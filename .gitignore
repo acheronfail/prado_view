@@ -1,0 +1,9 @@
+*.zip
+*.exe
+*.app/
+*.log
+.DS_Store
+dist/
+.aeb-build-*/
+__pycache__/
+*.py[cod]

@@ -1,0 +1,11 @@
+LIBRARY wow64cpu.dll
+EXPORTS
+BTCpuGetBopCode @1
+BTCpuGetContext @2
+BTCpuIsProcessorFeaturePresent @3
+BTCpuProcessInit @4
+BTCpuResetToConsistentState @5
+BTCpuSetContext @6
+BTCpuSimulate @7
+BTCpuTurboThunkControl @8
+__wine_get_unix_opcode @9

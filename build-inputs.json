@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "wine_runtime": {
+    "version": "11.0_1",
+    "url": "https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.0_1/wine-stable-11.0_1-osx64.tar.xz",
+    "sha256": "b50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388"
+  },
+  "wine_source": {
+    "version": "11.0",
+    "url": "https://github.com/wine-mirror/wine/archive/refs/tags/wine-11.0.tar.gz",
+    "sha256": "f09e8153aa46a581d2b56a5b1363b04832070b9409d9244a68cf482b243ff14a"
+  },
+  "toolchain": {
+    "version": "llvm-mingw-20250709-ucrt-macos-universal",
+    "url": "https://github.com/mstorsjo/llvm-mingw/releases/download/20250709/llvm-mingw-20250709-ucrt-macos-universal.tar.xz",
+    "sha256": "e0707a0a91a363e9adc896475b4915cd68fe70bb4391eec1860343b2b58846f0"
+  }
+}

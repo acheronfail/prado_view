@@ -1,0 +1,2 @@
+# Preserve upstream patch context lines, including their leading space.
+support/wine/rosetta-workaround.patch -whitespace
