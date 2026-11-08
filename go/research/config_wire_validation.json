@@ -1,0 +1,113 @@
+{
+  "method": "isolated native serializer replay from default phase + recorded read replies; saved calibration values not loaded",
+  "binary_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "complete": false,
+  "native_fields_compared": 1787,
+  "matching_values": 1764,
+  "different_fields": [
+    {
+      "section": "Generale",
+      "key": "NoteConfig"
+    },
+    {
+      "section": "Generale",
+      "key": "NomeConfigurazione"
+    },
+    {
+      "section": "Generale",
+      "key": "Centralina"
+    },
+    {
+      "section": "Emulazione",
+      "key": "Prt0007"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff0"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff1"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff2"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff3"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff4"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff5"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff6"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff7"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff8"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff9"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff10"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff12"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff13"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiff14"
+    },
+    {
+      "section": "PressioneDifferenziale",
+      "key": "CoeffPressDiffByte"
+    },
+    {
+      "section": "Emulazione",
+      "key": "Prt00043"
+    },
+    {
+      "section": "Iniezione",
+      "key": "NomeIniettore"
+    },
+    {
+      "section": "Sez0000",
+      "key": "Prt0001"
+    },
+    {
+      "section": "Sez0000",
+      "key": "Prt0002"
+    }
+  ],
+  "read_observation_statuses": {
+    "83": 237,
+    "202": 132,
+    "None": 19
+  },
+  "limitations": [
+    "Saved array shape (NumeroRighe/NumeroColonne) retained; no other saved field values loaded.",
+    "DFM components are excluded from native replay; their defaults/modes/callbacks now retained in the catalog.",
+    "One-byte reply for word-declared scalar134 is widened for this replay; native variable-width handling needs independent verification.",
+    "Curve setup/fallback conversions, branding defaults, model-name and application metadata are stubbed as described in config-schema.md.",
+    "Matching values may be unchanged defaults; matching alone is not a proof of each candidate read binding."
+  ]
+}

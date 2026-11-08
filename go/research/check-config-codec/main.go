@@ -35,7 +35,18 @@ func run() error {
 	if err != nil {
 		return err
 	}
-	encoded, err := config.Encode(plain, key)
+	doc, err := config.ParseDocument(plain)
+	if err != nil {
+		return err
+	}
+	serialized, err := doc.MarshalINI()
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(plain, serialized) {
+		return fmt.Errorf("ordered INI serialization differs from AEB")
+	}
+	encoded, err := config.Encode(serialized, key)
 	if err != nil {
 		return err
 	}

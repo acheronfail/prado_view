@@ -19,6 +19,7 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('exe',type=Path)
 parser.add_argument('decoded_config',type=Path)
 parser.add_argument('--output',required=True,type=Path)
+parser.add_argument('--transactions',type=Path,help='offline legacy read transactions; starts from native defaults, not saved values')
 args_cli=parser.parse_args()
 if args_cli.output.exists():parser.error('output already exists')
 path=args_cli.exe
@@ -49,6 +50,20 @@ if cfg.get('Generale','Centralina',fallback='')!='MODELLO_2568D':
  parser.error('this discovery profile requires MODELLO_2568D')
 out=[];reads=[];bindings={};last=[];cache={};mode=1
 skipped=collections.Counter()
+wire={};wire_observations=[];last_status=0
+if args_cli.transactions:
+ for line in args_cli.transactions.read_text().splitlines():
+  tx=json.loads(line);request=bytes.fromhex(tx.get('request_hex',''))
+  if not request or request[0] not in [8,9,10,40,41]:continue
+  # Legacy framing: operation, record, optional index/column, checksum.
+  body=request[:-1];at=2;serial=body[1]
+  if serial==255:
+   serial+=body[2];at+=1
+  row=body[at] if request[0] in [9,10,41] else None
+  col=body[at+1] if request[0]==10 else None
+  key=(serial,bool(request[0]&0x20),row,col)
+  wire.setdefault(key,tx)
+
 w(bp+8,obj);w(bp+12,mode);w(bp+24,0xffffffff);u.reg_write(UC_X86_REG_EBP,bp);u.reg_write(UC_X86_REG_ESP,bp-0x4000)
 w(obj+0x235c,0x2480);w(obj+0x2360,0x89);u.mem_write(obj+0x20d4,bytes.fromhex('0038340b'))
 # Valid pointer chains for the native protocol status probe. Status calls are intercepted.
@@ -56,7 +71,7 @@ w(obj+0x6c,obj+0x8000);w(obj+0x8040,obj+0x9000);w(obj+0x9000,obj+0xa000)
 w(0xc30608,obj)
 for i in range(256):w(0xc2fccc+i*4,i);w(0xc300cc+i*4,i)
 def hook(u,a,size,_):
- global heap
+ global heap,last_status
  if a==0x54c1cc:
   u.emu_stop();return
  ins=cache.get(a)
@@ -70,17 +85,37 @@ def hook(u,a,size,_):
  eax=reg(UC_X86_REG_EAX);edx=reg(UC_X86_REG_EDX);ecx=reg(UC_X86_REG_ECX)
  if target in [0x55086c,0x5508ec,0x550980]:
   reads.append(dict(at=hex(a),helper=hex(target),code=edx,destination=ecx-obj,index=args[0] if target!=0x55086c else None))
+  if args_cli.transactions:
+   serial=(edx&255)+(255 if edx&0x10000000 else 0)
+   row=args[0] if target!=0x55086c else None
+   col=args[1] if target==0x550980 else None
+   query=(serial,bool(edx&0x100) and col is None,row,col)
+   tx=wire.get(query);payload=bytes.fromhex(tx.get('payload_hex','')) if tx else b''
+   last_status=0 if tx and tx['status']==83 else 4
+   count=((edx>>12)&255) if edx&0x100 and target!=0x550980 else 1
+   width=2 if edx&0x200 else 1
+   if last_status==0:
+    if count==1 and len(payload)==1 and width==2:width=1
+    if len(payload)!=count*width:
+     raise RuntimeError(f'wire length mismatch for {query}: {len(payload)} vs {count*width}')
+    for index in range(count):
+     value=int.from_bytes(payload[index*width:(index+1)*width],'little',signed=bool(edx&0x400))
+     w(ecx+index*4,value)
+   wire_observations.append(dict(at=hex(a),query=list(query),status=tx['status'] if tx else None))
+
   if target==0x5508ec:u.reg_write(UC_X86_REG_ESP,sp+4)
   if target==0x550980:u.reg_write(UC_X86_REG_ESP,sp+8)
   u.reg_write(UC_X86_REG_EAX,1)
  elif target in [0x4fd928,0x4fda34]:
   section,key=string(args[3]),string(args[2]);v=cfg.get(section,key,fallback=None)
+  if args_cli.transactions and (section,key) not in [('MappaCoefficientiK','NumeroRighe'),('MappaCoefficientiK','NumeroColonne')]:v=None
   bindings[(section,key)]={'offset':args[1]-obj,'reader':hex(target),'at':hex(a)}
   if v is not None:
    if target==0x4fda34:u.mem_write(args[1],bytes([int(v)&255]))
    else:w(args[1],int(v))
  elif target==0x4fdb40:
   v=cfg.get(string(args[3]),string(args[2]),fallback=None)
+  if args_cli.transactions:v=None
   if v is not None:u.mem_write(args[1],v.encode('latin1')+b'\0')
  elif target in [0x4fdec4,0x4fde34]:
   out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=args[1]))
@@ -138,7 +173,7 @@ def hook(u,a,size,_):
  elif target is None and ins.op_str=='dword ptr [ebx + 0xcc]':
   reads.append(dict(at=hex(a),helper='metadata_query_unresolved',code=edx,index=ecx));u.reg_write(UC_X86_REG_EAX,0xffffffff)
  elif target is None and ins.op_str in ['dword ptr [edx + 0xe4]', 'dword ptr [edx + 0xe8]']:
-  u.reg_write(UC_X86_REG_EAX,0)
+  u.reg_write(UC_X86_REG_EAX,last_status if ins.op_str.endswith('0xe8]') else 0)
  elif target is None:
   raise RuntimeError(f'indirect at {a:x}: {ins.op_str}')
  else:raise RuntimeError(f'unhandled call {target:x} at {a:x}, args {[hex(x) for x in args]}')
@@ -160,6 +195,13 @@ saved={(s,k):v for s in cfg for k,v in cfg[s].items()}
 produced={(x['section'],x['key']):x for x in out}
 missing=saved.keys()-produced.keys()
 extra=produced.keys()-saved.keys()
+value_matches=[];value_differences=[]
+if args_cli.transactions:
+ for key,item in produced.items():
+  if key not in saved:continue
+  value=item['value']
+  if isinstance(value,int) and value>=0x80000000:value-=0x100000000
+  (value_matches if str(value)==saved[key] else value_differences).append({'section':key[0],'key':key[1]})
 schema=[]
 for key,value in produced.items():
  item={k:v for k,v in value.items() if k!='value'}
@@ -230,6 +272,11 @@ result={
  'extra_keys':[{'section':s,'key':k} for s,k in sorted(extra)],
  'component_candidates':components,
  'unreconciled_keys':[{'section':s,'key':k} for s,k in sorted(unreconciled)],
+ 'offline_wire_replay':None if not args_cli.transactions else {
+  'saved_values_loaded':False,'saved_shape_loaded':['NumeroRighe','NumeroColonne'],
+  'observations':wire_observations,'matching_native_values':len(value_matches),
+  'different_native_values':value_differences,
+ },
  'skipped_calls':dict(sorted(skipped.items())),
  'native_fields':schema,'read_calls':reads,
 }

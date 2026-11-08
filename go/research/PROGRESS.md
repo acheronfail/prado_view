@@ -47,6 +47,17 @@ joins. See research/config-schema.md and config_schema_evidence.json. The reusab
 trace_config_schema.py verifies EXEhash/model, bounds instructions, intercepts OS/
 wire calls, fails unknown calls, and emits no private values. Reproduction took1.5s.
 This is discovery evidence, not complete value/default/conversion verification.
+New production building block: config.Document orderedINIwriter (no blanklines
+between sections). Complete decoded→orderedparse→marshal→encrypt matches original
+47797-byte file exactly. Tests cover order/emptyvalues/ambiguousline rejection.
+Tracer --transactions now loads native defaults and capturedreadreplies (retains
+only mapdimensions fromsavedshape), matching1764/1787nativefields. Remaining23
+listed in config_wire_validation.json;237ACK/132NAK/19missing observations. This
+does not prove eachbinding (unchangeddefaults also match). Native worddeclared134
+has onebytereply: researchwidensit, needsindependentparserverification. Component
+catalog now retains DefaultValue/OldReadFileMode/bounds/OnGetData/OnSetData. These
+components mix raw and engineering filevalues; some callbacks bypass ordinary
+SerialCode reads. Do not request all DFMcodes blindly or copy an old car template.
 Resolve DFM defaults/sharedmasks/order/runtimevariant and metadataquery124/index1,
 then implement Go freshread serializer and minimal Save ECU config UI. Do not ship
 a partial dump or reuse old car values as a complete live configuration.

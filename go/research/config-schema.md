@@ -31,6 +31,12 @@ python3 -m venv /tmp/aeb-schema-venv
 The output path must not exist. Some macOS sandboxes prevent Unicorn's JIT;
 the tool needs normal local process execution in that case. No live ECU is needed.
 
+Add `--transactions verified-transactions.jsonl` to replay legacy read replies.
+That mode ignores saved field values, retaining only the two map dimensions for
+shape. Negative or missing replies leave the native initialization value intact.
+The report compares saved native values but includes only counts/different key
+names, not their private values. It is still a stubbed research environment.
+
 ## Current evidence
 
 `config_schema_evidence.json` records the reproduced results:
@@ -53,6 +59,29 @@ ASCII `AutoCal_2` at `b5043c`, and sets dimension30 (`415eef`). Other variants u
 `AutoCal` and dimension18. It calls `42f8ac` to change the section and `415f74`
 to resize component arrays. For this inventory the saved section establishes the
 variant; live detection of that variant still needs verification.
+
+## Fresh-read replay and file writer
+
+The original capture replay matches 1,764 of the 1,787 native saved values after
+initializing defaults and applying recorded reads, with no saved calibration
+values loaded. There are 237 successful,132 negative and19 missing read
+observations (some queries repeat). The23 different fields are listed in
+`config_wire_validation.json`; metadata, stubbed differential curves and two
+emulation fields remain. Unchanged defaults also count as matches: this is not
+proof that every candidate binding is correct.
+
+The component catalog now retains `DefaultValue`, `OldReadFileMode`, value bounds,
+`OnGetData` and `OnSetData`. Those matter: components can serialize engineering
+values or raw values, and callbacks may bypass the ordinary serial-code path.
+Do not blindly treat every DFM SerialCode as a literal request for this legacy ECU.
+The native scalar134 descriptor declares a word but the capture has a one-byte
+reply. The research replay widens that scalar; native variable-width handling
+still needs independent verification before production use.
+
+Go `config.Document` now preserves section/key order and writes canonical INI
+without separator blank lines. Decode→ordered parse→serialize→encrypt reproduces
+the complete47,797-byte AEB file exactly. The codec verifier checks this stronger
+roundtrip. This proves file serialization, not fresh data collection.
 
 ## Remaining implementation
 
