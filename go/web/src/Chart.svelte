@@ -4,7 +4,7 @@
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
  import {colors,channelName,modeName,type Sample} from './types';
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',single=false,label,events=[],started,bounds,yRange,onZoom}: {samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;single?:boolean;label?:string;events?:ChartEvent[];started:number;bounds:[number,number];yRange:[number,number];onZoom:(b:[number,number])=>void}=$props();
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',single=false,compact=false,label,events=[],started,bounds,yRange,onZoom}: {samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;single?:boolean;compact?:boolean;label?:string;events?:ChartEvent[];started:number;bounds:[number,number];yRange:[number,number];onZoom:(b:[number,number])=>void}=$props();
  let host:HTMLDivElement;
  let graph:uPlot|undefined;
  let mounted=$state(false),hover=$state<number|null>(null),inside=$state(false),hoverLeft=$state(0);
@@ -44,7 +44,7 @@
  });
  $effect(()=>{
   if(!mounted||!host)return;
-  const resize=()=>{height=single?Math.max(200,Math.min(520,window.innerHeight-480)):window.innerWidth>760?Math.max(130,Math.min(280,Math.floor((window.innerHeight-540)/2))):190;if(graph&&host.clientWidth>0)graph.setSize({width:host.clientWidth,height});};const ro=new ResizeObserver(resize);ro.observe(host);window.addEventListener('resize',resize);resize();return()=>{ro.disconnect();window.removeEventListener('resize',resize);};
+  const resize=()=>{height=compact&&window.innerWidth<=980?(single?200:110):single?Math.max(200,Math.min(520,window.innerHeight-480)):window.innerWidth>760?Math.max(130,Math.min(280,Math.floor((window.innerHeight-540)/2))):190;if(graph&&host.clientWidth>0)graph.setSize({width:host.clientWidth,height});};const ro=new ResizeObserver(resize);ro.observe(host);window.addEventListener('resize',resize);resize();return()=>{ro.disconnect();window.removeEventListener('resize',resize);};
  });
  const hovered=$derived(hover===null?null:samples[hover]);
 </script>

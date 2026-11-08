@@ -9,6 +9,21 @@ troubleshooting work is tracked in `docs/troubleshooting.md`, including manual
 sources, ordered milestones, validation gates and an efficiency policy. Online
 changes remain unauthorized. No new branch was needed.
 
+## Docked diagnostics workspace — 2026-11-09
+
+Moved Diagnostics from the app header to the chart toolbar. Desktop panel docks
+right beside summary/charts; <=980px uses a vertically resizable bottom panel
+and compact charts. Faults and six independent injector switches are primary;
+hours/comparison use details disclosures. Panel stays mounted when hidden, so
+comparison/disclosure state survives; charts retain pause, hidden channels and
+zoom. Close returns keyboard focus to Diagnostics. Acquisition is unaffected.
+Native visual passes refined panel alignment and compact fit; verified all six
+controls, both charts, pause/channel selection and disclosure preservation.
+Review screenshots: /tmp/gasscope-diagnostics-wide.png and
+/tmp/gasscope-diagnostics-compact.png. Svelte check (zero warnings), frontend
+7 tests/build and signed native build pass. Demo previews closed cleanly.
+No vehicle or Windows/Linux testing in this UI-only revision.
+
 ## Injector-row UI revision — 2026-11-09
 
 User clarified that the six injector channels each need an override toggle in

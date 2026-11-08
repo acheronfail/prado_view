@@ -40,7 +40,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   buttons hide/show lines. The same time window and pause controls apply.
   Unavailable/inactive readings stay gaps, and extrapolated temperatures are
   omitted. Hover values include the fuel mode at that point in time.
-- **Checks** opens ECU-reported faults, injector timings and petrol-substitution
+- **Diagnostics** opens ECU-reported faults, injector timings and petrol-substitution
   status. The captured ECU profile polls diagnosis every three seconds. Missing
   diagnosis in older/unsupported recordings is explicit; unknown fault bits are
   retained. JSONL retains raw
@@ -49,13 +49,13 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   from raw evidence. Unavailable new sensor columns stay empty.
   ECU operating time shows gas/petrol hours and minutes when both counter
   components are available. It is not a computed service-due interval.
-- **Checks → Clear faults** appears for reported faults during a live supported
+- **Diagnostics → Clear faults** appears for reported faults during a live supported
   session. It saves and syncs the diagnosis before issuing any clear, then reads
   status again. **Before clear** reveals the original reported faults and survives
   reopen/export. Active faults may return; clearing does not establish a repair.
   Operating-hour counters are preserved. Demo introduces an injector signal fault
   after ten seconds so this flow can be explored without a vehicle.
-- **Checks → Petrol override** places one switch in each injector row (A/B/C and
+- **Diagnostics → Petrol override** places one switch in each injector row (A/B/C and
   A'/B'/C' for the six-channel profile). On runs that channel on petrol; Off
   restores gas without changing other selections. Overrides remain selected
   until switched off, recording stops or fuel operation changes. There is no
@@ -63,7 +63,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   state; foreign masks and conflicting checks are refused. Demo supports the same
   independent selections. JSONL retains action/write/readback evidence, including
   restoration, and replay displays it without enabling controls.
-- **Checks → Compare fuels** compares petrol injection times while running on
+- **Diagnostics → Compare fuels** compares petrol injection times while running on
   petrol versus gas. It finds steady periods at similar RPM and manifold
   pressure in retained history and shows each channel's measured change.
   Use a warm engine at steady load. Missing/stale diagnosis, reported faults,
@@ -221,3 +221,14 @@ The underlying shared-mask control retains lifecycle restoration and rejects
 external changes. Earlier bank-wide hardware tests passed; the new individual
 row endpoint is covered by ECU-peer, controller/replay and native demo checks,
 and has not yet been tested on the vehicle. See hardware-validation.md.
+
+## Docked diagnostics workspace
+
+Diagnostics is opened from the chart toolbar. At desktop widths it occupies a
+350px right panel beside the summary and live charts. At narrower widths it
+stacks below compact charts and can be resized vertically. Opening it on a
+small window brings the chart workspace into view. Faults and six injector
+override switches stay prominent; operating time and fuel comparison expand on
+demand. The panel scrolls independently and its close button returns keyboard
+focus to the toolbar. Opening/closing it preserves chart pause, selections,
+zoom and diagnostic disclosure/comparison state. It never stops acquisition.
