@@ -124,7 +124,7 @@ if __name__ == '__main__':
                 'Active','Coeffs','OnConvertToUser','OnConvertToEcu','Type',
                 'RowIndex','ColIndex','ArrayDimension','FileSection','FileKeyName',
                 'RowCount','ColCount','DefaultValue','OldReadFileMode',
-                'ValueMin','ValueMax','OnGetData','OnSetData'}
+                'ValueMin','ValueMax','OnGetData','OnSetData','StoreUserValue'}
         def walk(component):
             yield component
             for child in component['children']:

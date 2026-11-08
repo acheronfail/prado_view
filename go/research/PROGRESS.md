@@ -38,6 +38,26 @@ Reusable read-only verifier: research/check-config-codec. Synthetic decoder fixt
 has arbitrary discarded lookahead; encoder emits nativeCRLF, verified against
 the actual file. No private config content/key is included in fixtures.
 
+LATEST COMPONENT MILESTONE: AutoCal runtime initializer413f9c recovered from
+original nativecode with DFMform layout, actualfeature16 andselectors0/4. Evidence
+research/autocal_defaults_evidence.json, generatorautocal_defaults.py. Original
+8c8650 and8c8ddc nowexecute onall553(module0)/577(module4)componentdefaults, plus
+exhaustiveuint16customcallbackinputs. Compressedfixture config/testdata/component_defaults.json.gz;
+1124standardGoFormattercasespass,6customdefaultcasesretained. Customconversion
+tableshave65375temptransitionsand656eachtime/pressuretransitions; gzipkeeps359KiB.
+CRITICAL CORRECTION: StoreUserValue(obj121,defaulttrue)selectsraw/physicaloutput;
+OldReadFileMode isseparateobj135readcompatflag. GoComponentFormat andDFMcatalog
+corrected. Precisionquantizationimplemented. 571/577factorymatchesoldAEBfile;
+remainingMODULE_VERSIONand5FreezeFrameflagsarepersistedstate,notfactorydefaults.
+NEXT COMPONENT ASSEMBLY: generateGoDefault/schema fromnativefactoryreport+DFM,
+readfreshModuleVersion371(row0)ifprotocolsupports; legacy0unavailable→native0,
+AutoCal(module0)18pointarrays, notcachedAutoCal_2/module4. Fullfreshfilemayhave2340
+keys ratherthan2364becauseitsoptionalunsupportedmoduleisfreshdefault0. Do not
+copyoldhost'smodule4/freezeflags. Bothnativevariantsareknownandcanbesupported.
+Buildcomponentquerygroups(54f1cc), oldscalar/vec/matrixframecoordinates, handle
+3customcallbackswithnativecompressedlookuptransitions; completeDoc+metadata+
+SaveUIthroughacquisitionownerremainunfinished. Noadditionalcarconnectionneeded.
+
 NEXT: complete the native configuration serializer/schema. Full configuration export is still
 incomplete. New isolated Unicorn trace covers all2364 saved key names:1787 native
 save keys (noextras),577 component candidatekeys. The last105 are AutoCal→AutoCal_2
@@ -67,7 +87,7 @@ Publishedfieldtable starts EXEfileoffset74f192 (fieldnameMNFLD_PRESS_THD):entrie
 uint32offset,uint16typeindex,uint8len,name. Formoffset6c=MNFLD_PRESS_THD(18),70=
 PETR_INJ_TBP(resize30),a0=MUL_ACT(resize30),c0=CALIBRATION_VAL_1(10),c4=MODULE_VERSION.
 ScalarDefaultValue=obj168double; vectorDefaultValue=obj160doublearrayptr, size4c.
-413f9c calls8ccdd0(defaultvectorelementsetter) and8c945c(scalardefaultsetter). Can
+413f9c calls8ccdd0(defaultvectorelementsetter) and8c945c(ValueMaxsetter). Can
 emulate these on DFM component objects to recover runtime defaults without oldfile.
 The native-field document is intermediate, not a complete encodedAEB file/UIyet.
 New production building block: config.Document orderedINIwriter (no blanklines

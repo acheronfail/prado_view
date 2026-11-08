@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Execute native component default conversions on DFM/runtime factory data.
+
+No saved configuration is read. Original 8c8650/8c8ddc execute in Unicorn with
+explicit metadata and the researched default reducer curve. Every external CALL
+is whitelisted; entrypoints, imports, GUI and serial I/O are never available.
+"""
+import argparse,hashlib,json,re,struct
+from pathlib import Path
+from unicorn import Uc,UC_ARCH_X86,UC_MODE_32,UC_HOOK_CODE
+from unicorn.x86_const import *
+from capstone import Cs,CS_ARCH_X86,CS_MODE_32,CS_OP_IMM,CS_OP_MEM
+from extract_dfm import extract
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('autocal_defaults',type=Path);p.add_argument('--output',required=True,type=Path);p.add_argument('--custom-tables',action='store_true');a=p.parse_args()
+b=a.exe.read_bytes();digest=hashlib.sha256(b).hexdigest();runtime=json.loads(a.autocal_defaults.read_text())
+if digest!='714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433' or runtime['binary_sha256']!=digest:p.error('unsupported inputs')
+root=Path(__file__).resolve().parents[1]
+missing=json.loads((root/'research/config_schema_evidence.json').read_text())['missing_keys']
+def walk(node):
+ yield node
+ for child in node['children']:yield from walk(child)
+components=[]
+for form in extract(a.exe)['forms']:
+ for c in walk(form):
+  props=c['properties'];section=props.get('FileSection');prefix=props.get('FileKeyName')
+  if not section or not prefix:continue
+  section='AutoCal_2' if section=='AutoCal' else section
+  if any(x['section']==section and x['key'].startswith(prefix) and (x['key']==prefix or re.fullmatch(r'[0-9]+(?:_[0-9]+)?',x['key'][len(prefix):])) for x in missing):components.append(dict(c,form=form['name']))
+u=Uc(UC_ARCH_X86,UC_MODE_32);u.mem_map(0x400000,0x1200000);u.mem_map(0x3000000,0x3000000)
+pe=struct.unpack_from('<I',b,60)[0];n=struct.unpack_from('<H',b,pe+6)[0];opt=struct.unpack_from('<H',b,pe+20)[0]
+for i in range(n):
+ _,va,size,raw=struct.unpack_from('<4I',b,pe+24+opt+i*40+8);u.mem_write(0x400000+va,b[raw:raw+size])
+def w(address,value):u.mem_write(address,struct.pack('<I',value&0xffffffff))
+def r(address):return struct.unpack('<I',u.mem_read(address,4))[0]
+curve=json.loads((root/'internal/telemetry/sensor_curves.json').read_text())['curves']['default']
+w(0xc3060c,len(curve['adc']));w(0xc30610,curve['base_c']);w(0xc30614,curve['step_c'])
+for i,value in enumerate(curve['adc']):w(0xb8f240+i*4,value)
+obj=0x3000000;vmt=obj+0x1000;sp=0x5fe0000;sentinel=0x5ff0000;result=sentinel+0x1000
+# Return shim consumes the native ST(0) engineering result into a double.
+u.mem_write(sentinel,b'\xdd\x1d'+struct.pack('<I',result)+b'\x90')
+callbacks={'PreInj_temperaturaGasConvertToEcu':(0x551144,0x551170),
+           'PreInj_tempoBenzMinConvertToEcu':(0x551188,0x5511a8),
+           'PreInj_pressGasMaxConvertToEcu':(0x551104,0x551124)}
+bridges=[sentinel+0x100,sentinel+0x200]
+allowed={0xad6dbc,0x8c9c88,0xad711c,0x8c7e64,0xad6eac,0xad70e4,0x4f6364,0x4f61f8,0x5c5190}
+allowed.update(x for pair in callbacks.values() for x in pair);allowed.update(bridges)
+md=Cs(CS_ARCH_X86,CS_MODE_32);md.detail=True;cache={}
+def hook(u,address,size,_):
+ ins=cache.get(address)
+ if ins is None:ins=next(md.disasm(bytes(u.mem_read(address,size)),address));cache[address]=ins
+ if ins.mnemonic!='call':return
+ operand=ins.operands[0]
+ if operand.type==CS_OP_IMM:target=operand.imm
+ elif operand.type==CS_OP_MEM:
+  mem=operand.mem
+  if mem.index or mem.segment:raise ValueError('unhandled indexed/segment call')
+  base=u.reg_read(globals()['UC_X86_REG_'+md.reg_name(mem.base).upper()]) if mem.base else 0
+  target=r(base+mem.disp)
+ else:raise ValueError('unhandled register call')
+ if target not in allowed:raise ValueError(f'unhandled call {target:x} at {address:x}')
+u.hook_add(UC_HOOK_CODE,hook)
+def bridge(address,code,target):
+ # Patch only the shim's own relative CALL; original executable bytes are inert
+ # outside the isolated emulator and are never changed on disk.
+ where=code.index(b'\xe8');code=code[:where+1]+struct.pack('<i',target-(address+where+5))+code[where+5:]
+ u.mem_write(address,code)
+ u.ctl_remove_cache(address,address+len(code))
+ # The two shims are regenerated for each custom field; do not reuse stale
+ # disassembly from a previous callback.
+ for pc in list(cache):
+  if address<=pc<address+len(code):del cache[pc]
+def run(entry,args,physical=False,registers=None):
+ w(sp,sentinel)
+ u.mem_write(sp+4,args)
+ u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_FPCW,0x1272)
+ for reg,value in (registers or {}).items():u.reg_write(reg,value)
+ end=sentinel+6 if physical else sentinel
+ u.emu_start(entry,end,count=20000)
+ if u.reg_read(UC_X86_REG_EIP)!=end:raise ValueError('instruction budget exhausted')
+ return struct.unpack('<d',u.mem_read(result,8))[0] if physical else u.reg_read(UC_X86_REG_EAX)
+profiles=[];custom_tables={}
+for profile in runtime['profiles']:
+ module=profile['module_selector'];overrides={x['name']:x for x in profile['fields']};entries=[]
+ for c in components:
+  props=c['properties'];default=props.get('DefaultValue',0);rows=1;cols=1
+  if c['class']=='TAebVector':
+   cols=props.get('ArrayDimension',len(default)-1 if isinstance(default,list) else 0)
+   defaults=default[1:] if isinstance(default,list) else [default]*cols
+  elif c['class']=='TAebMatrix':
+   rows=props.get('RowCount',default[0] if isinstance(default,list) else 0);cols=props.get('ColCount',default[1] if isinstance(default,list) else 0)
+   defaults=default[2:] if isinstance(default,list) else [default]*(rows*cols)
+  else:defaults=[default]
+  bounds=(props.get('ValueMin',0),props.get('ValueMax',0))
+  section=props['FileSection']
+  if section=='AutoCal':
+   override=overrides[c['name']];section=override['section'];default=override['default'];defaults=default if isinstance(default,list) else [default]
+   cols=len(defaults) if c['class']=='TAebVector' else 1;bounds=(override['value_min'],override['value_max'])
+  if len(defaults)!=rows*cols:raise ValueError(f'default shape mismatch {c["name"]}')
+  u.mem_write(obj,bytes(0x1000));w(obj,vmt)
+  width=props.get('DataLength',1);w(obj+0x60,width);w(obj+0x5c,props.get('DataMask',(1<<(8*width))-1));u.mem_write(obj+0x71,bytes([props.get('Signed',False)]))
+  transformation=props.get('Transformation','ttNone');w(obj+0x7c,{'ttNone':0,'ttFormula':1,'ttCustom':4}[transformation])
+  for i,coefficient in enumerate(props.get('Coeffs',[1,0,0,1])):u.mem_write(obj+0x88+i*8,struct.pack('<d',coefficient))
+  u.mem_write(obj+0xa8,struct.pack('<d',props.get('Precision',0)))
+  u.mem_write(obj+0xb0,struct.pack('<dd',*bounds))
+  if transformation=='ttCustom':
+   to_ecu,to_user=callbacks[props['OnConvertToEcu']]
+   # cdecl(obj,double) -> event ECX=integer output, stack=double (RET8).
+   bridge(bridges[0],bytes.fromhex('5589e583ec048d4dfcff7510ff750ce8000000008b45fc89ec5dc3'),to_ecu)
+   # cdecl(obj,raw) -> event ECX=raw, stack=double output (RET4), returns ST0.
+   bridge(bridges[1],bytes.fromhex('5589e583ec088b4d0c8d45f850e800000000dd45f889ec5dc3'),to_user)
+   w(vmt+0x68,bridges[0]);w(vmt+0x70,bridges[1])
+  if transformation=='ttCustom' and a.custom_tables and c['name'] not in custom_tables:
+   transitions=[];previous=None
+   for raw in range(1<<(8*width)):
+    physical=run(0x8c8ddc,struct.pack('<Ii',obj,raw),True)
+    value=format(physical,'.6g')
+    if value!=previous:transitions.append(dict(first=raw,value=value));previous=value
+   custom_tables[c['name']]=transitions
+  for index,value in enumerate(defaults):
+   raw=run(0x8c8650,struct.pack('<IdI',obj,value,0))
+   if raw>=0x80000000:raw-=0x100000000
+   physical=run(0x8c8ddc,struct.pack('<Ii',obj,raw),True)
+   kind=props.get('Type','')
+   suffix=''
+   if c['class']=='TAebVector' or c['class']=='TAebMatrix' and kind=='mtVector':suffix=str(index)
+   elif c['class']=='TAebMatrix':suffix=f'{index//cols}_{index%cols}'
+   elif kind=='ntVectorElement':suffix=str(props.get('RowIndex',0))
+   elif kind=='ntMatrixElement':suffix=f'{props.get("RowIndex",0)}_{props.get("ColIndex",0)}'
+   entries.append(dict(name=c['name'],section=section,key=props['FileKeyName']+suffix,raw=raw,physical=physical,
+                       value=format(physical,'.6g') if props.get('StoreUserValue',True) else str(raw)))
+ profiles.append(dict(module_selector=module,entries=entries))
+with a.output.open('x') as f:json.dump(dict(binary_sha256=digest,scope='native default conversions; C %g spelling inferred from format literal',profiles=profiles,custom_tables=custom_tables),f,indent=2);f.write('\n')
+print([(x['module_selector'],len(x['entries'])) for x in profiles])

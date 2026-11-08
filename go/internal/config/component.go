@@ -7,16 +7,18 @@ import (
 )
 
 // ComponentFormat is the file conversion metadata of an AEB component. Native
-// TAebNumber.WriteToFile (8caf30) writes its stored integer directly in the new
-// mode; OldReadFileMode applies ConvertToUser (8c8ddc) and prints with "%g".
+// TAebNumber.WriteToFile (8caf30) writes its stored integer directly when
+// StoreUserValue is false; true applies ConvertToUser (8c8ddc) and prints "%g".
 // Vector/matrix writers use the same element conversion.
+// Schema builders must supply the native constructor default StoreUserValue=true.
 type ComponentFormat struct {
-	OldReadFileMode bool      `json:"OldReadFileMode"`
-	Width           int       `json:"DataLength"`
-	Mask            uint32    `json:"DataMask"`
-	Signed          bool      `json:"Signed"`
-	Transformation  string    `json:"Transformation"`
-	Coefficients    []float64 `json:"Coeffs"`
+	StoreUserValue bool      `json:"StoreUserValue"`
+	Width          int       `json:"DataLength"`
+	Mask           uint32    `json:"DataMask"`
+	Signed         bool      `json:"Signed"`
+	Transformation string    `json:"Transformation"`
+	Coefficients   []float64 `json:"Coeffs"`
+	Precision      float64   `json:"Precision"`
 }
 
 // FormatValue serializes a stored ECU integer. It does not read the ECU, select
@@ -26,7 +28,7 @@ func (f ComponentFormat) FormatValue(raw int64) (string, error) {
 	if raw < math.MinInt32 || raw > math.MaxInt32 {
 		return "", fmt.Errorf("component value does not fit a native integer")
 	}
-	if !f.OldReadFileMode {
+	if !f.StoreUserValue {
 		// Preserve the entire stored value, including bits outside a component's
 		// mask. The native integer writer does not call ConvertToUser.
 		return strconv.FormatInt(raw, 10), nil
@@ -64,6 +66,20 @@ func (f ComponentFormat) FormatValue(raw int64) (string, error) {
 	}
 	if math.IsNaN(value) || math.IsInf(value, 0) {
 		return "", fmt.Errorf("component formula produced a non-finite value")
+	}
+	if f.Precision < 0 || math.IsNaN(f.Precision) || math.IsInf(f.Precision, 0) {
+		return "", fmt.Errorf("invalid component precision")
+	}
+	if f.Precision != 0 {
+		// Native 8c9050 rounds to the nearer floor/ceiling multiple, choosing
+		// the ceiling on a tie. This occurs before the final %g formatting.
+		lower := math.Floor(value/f.Precision) * f.Precision
+		upper := math.Ceil(value/f.Precision) * f.Precision
+		if upper-value <= value-lower {
+			value = upper
+		} else {
+			value = lower
+		}
 	}
 	return strconv.FormatFloat(value, 'g', 6, 64), nil
 }

@@ -85,7 +85,7 @@ and increment yields7813 using double precision. The previous emulator setting
 yielded7814. This is an emulation setting supported by the saved result, not an
 independent measurement of the original application's startup control word.
 
-The component catalog now retains `DefaultValue`, `OldReadFileMode`, value bounds,
+The component catalog now retains `DefaultValue`, `OldReadFileMode`, `StoreUserValue`, value bounds,
 `OnGetData` and `OnSetData`. Those matter: components can serialize engineering
 values or raw values, and callbacks may bypass the ordinary serial-code path.
 Do not blindly treat every DFM SerialCode as a literal request for this legacy ECU.
@@ -108,8 +108,8 @@ I/O occur. Every export needs a new Reader under the existing acquisition owner.
 Tests exercise original request/echo/response frames across an unsupported reply,
 cancellation, coordinate separation, private result buffers and fatal failures.
 
-`config.ComponentFormat` implements native raw integer versus old-mode engineering
-serialization. At `8cb244`, flag121 selects `8c8ddc` plus `%g` (literal `bc6da1`),
+`config.ComponentFormat` implements native raw integer versus engineering
+serialization, selected by `StoreUserValue` (constructor default true). At `8cb244`, flag121 selects `8c8ddc` plus `%g` (literal `bc6da1`),
 or the direct integer writer. ConvertToUser applies the component mask and signed
 byte/word interpretation before its rational formula; raw serialization preserves
 the stored integer, including other bits in a shared register. Custom conversions
@@ -163,3 +163,45 @@ It must not be offered as a complete AEB export.
    configuration as a substitute for fresh reads.
 5. Add a minimal Save ECU configuration action through the acquisition owner.
    It must finish or report failure without producing a partial "complete" file.
+
+## Component factory conversion milestone
+
+`autocal_defaults.py` executes original413f9c with a DFM-backed form object,
+including the real feature16 predicate and module selectors0/4. It recovers35
+published fields and both sets of runtime engineering defaults/limits. Published
+field names are checked against the DFM. The final reset loop is skipped here;
+`component_defaults.py` separately executes original8c8650 (engineering→raw) and
+8c8ddc (raw→file value), with original callbacks and the verified default reducer
+ADC curve. All external calls are whitelisted; no saved configuration is read.
+
+The crucial storage property is **StoreUserValue**, at object121, constructor
+true. RTTI encodes its getter/setter as `210100ff210100ff`; its property name is
+`StoreUserValue`. `OldReadFileMode` is a different property at135 and must not be
+used to select output representation. The corrected catalog retains both.
+
+The compressed native fixture `internal/config/testdata/component_defaults.json.gz`
+contains553 default fields for module0 and577 for module4, plus exhaustive raw-word
+conversion transitions for the three custom PreInj callbacks. Go verifies all1124
+standard formatting cases (the six custom default cases are retained separately).
+It now includes precision quantization at8c9050 before final `%g` formatting.
+Native custom-call shims explicitly invalidate Unicorn's translated-code cache
+when regenerated; clearing only the disassembler cache is insufficient.
+
+571 of577 native factory values agree with the saved module4 file. The other six
+are MODULE_VERSION and five freeze-frame flags whose saved state differs from
+factory initialization. Do not import those saved values as factory defaults.
+A fresh unsupported module read must use the native default instead of inferring
+an ECU module version from a previous host configuration.
+
+Reproduce the factory evidence with the research Python environment:
+
+```sh
+python autocal_defaults.py researched.exe --output /tmp/autocal-defaults.json
+python component_defaults.py researched.exe /tmp/autocal-defaults.json \
+  --custom-tables --output /tmp/component-defaults.json
+```
+
+Both tools are in `go/research`. The conversion report contains only native factory
+values and synthetic exhaustive inputs. `%g` string spelling is inferred from the
+native format literal; the conversion arithmetic executes original code. Remaining
+product work is component read/schema assembly, final metadata and the Save action.

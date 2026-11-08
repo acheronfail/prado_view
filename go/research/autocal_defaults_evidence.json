@@ -1,0 +1,528 @@
+{
+  "binary_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "entry": "0x413f9c",
+  "field_table_file_offset": "0x74f192",
+  "scope": "engineering defaults only; reset/raw conversion omitted",
+  "profiles": [
+    {
+      "module_selector": 0,
+      "fields": [
+        {
+          "name": "MNFLD_PRESS_THD",
+          "section": "AutoCal",
+          "key": "MnfldPressThd",
+          "default": [
+            0.2,
+            0.3,
+            0.35,
+            0.4,
+            0.5,
+            0.55,
+            0.6,
+            0.63,
+            0.66,
+            0.7,
+            0.735,
+            0.765,
+            0.8,
+            0.85,
+            0.88,
+            0.9,
+            0.95,
+            1.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "PETR_INJ_TBP",
+          "section": "AutoCal",
+          "key": "PetrInjTBp",
+          "default": [
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5,
+            6.0,
+            7.0,
+            8.0,
+            9.0,
+            10.0,
+            12.0,
+            14.0,
+            16.0,
+            18.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "AUTO_CAL_ENABLE",
+          "section": "AutoCal",
+          "key": "AutoCalEnable",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "VECT_AUTOCAL_U8_1",
+          "section": "AutoCal",
+          "key": "AUTOCAL_IDLE_MIN_BUF_UPD_PETR_THD",
+          "default": 6.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "VECT_AUTOCAL_U8_2",
+          "section": "AutoCal",
+          "key": "MaxAutomatch",
+          "default": 3.0,
+          "value_min": 1.0,
+          "value_max": 99.0
+        },
+        {
+          "name": "EN_CDN_T_THD",
+          "section": "AutoCal",
+          "key": "EnCdnTThd",
+          "default": 1.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "MUL_ACT",
+          "section": "AutoCal",
+          "key": "AutoCalMulAct",
+          "default": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "LIMIT_PRESSURE_MIN",
+          "section": "AutoCal",
+          "key": "PressureMin",
+          "default": 0.25,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "LIMIT_PRESSURE_MAX",
+          "section": "AutoCal",
+          "key": "PressureMax",
+          "default": 0.85,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "CALIBRATION_VAL_1",
+          "section": "AutoCal",
+          "key": "CALIBRATION_VAL_1",
+          "default": [
+            8.0,
+            4.0,
+            3.0,
+            20.0,
+            1.0,
+            6.0,
+            8.0,
+            3.0,
+            3.0,
+            7.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "MODULE_VERSION",
+          "section": "AutoCal",
+          "key": "MODULE_VERSION",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "VECT_AUTOCAL_U8_0",
+          "section": "AutoCal",
+          "key": "AUTOCAL_IDLE_MIN_BUF_PETR_THD",
+          "default": 1.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "NUM_ATUOMATCH_EXECUTED",
+          "section": "AutoCal",
+          "key": "NumAutomatchExecuted",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "MAX_RPM_FOR_AUTOCAL",
+          "section": "AutoCal",
+          "key": "MaxRPMForAutocal",
+          "default": 3000.0,
+          "value_min": 400.0,
+          "value_max": 8000.0
+        },
+        {
+          "name": "DISABLE_ACQ_BAND",
+          "section": "AutoCal",
+          "key": "DISABLE_ACQ_BAND",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DELTA_MNFLD_PRESS_THD",
+          "section": "AutoCal",
+          "key": "DELTA_MNFLD_PRESS_THD",
+          "default": 0.05,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DELTA_PETR_INJ_T_THD",
+          "section": "AutoCal",
+          "key": "DELTA_PETR_INJ_T_THD",
+          "default": 1.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DIFF_ENG_SPD_THD",
+          "section": "AutoCal",
+          "key": "DIFF_ENG_SPD_THD",
+          "default": 400.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DIFF_MNFLD_PRESS_THD",
+          "section": "AutoCal",
+          "key": "DIFF_MNFLD_PRESS_THD",
+          "default": 0.5,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DIFF_PETR_TINJ_T_THD",
+          "section": "AutoCal",
+          "key": "DIFF_PETR_TINJ_T_THD",
+          "default": 4.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DELTA_ENG_SPD_THD",
+          "section": "AutoCal",
+          "key": "DELTA_ENG_SPD_THD",
+          "default": 100.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        }
+      ],
+      "calls": {
+        "0x42eff8": 4,
+        "0x4ffd10": 4,
+        "0x8ca1fc": 3,
+        "0x8ccdd0": 64,
+        "0x42f7f8": 1
+      }
+    },
+    {
+      "module_selector": 4,
+      "fields": [
+        {
+          "name": "MNFLD_PRESS_THD",
+          "section": "AutoCal_2",
+          "key": "MnfldPressThd",
+          "default": [
+            0.15,
+            0.25,
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5,
+            0.55,
+            0.6,
+            0.65,
+            0.7,
+            0.75,
+            0.8,
+            0.85,
+            0.9,
+            0.95,
+            1.0,
+            1.1
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "PETR_INJ_TBP",
+          "section": "AutoCal_2",
+          "key": "PetrInjTBp",
+          "default": [
+            0.5,
+            1.0,
+            1.5,
+            2.0,
+            2.5,
+            3.0,
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5,
+            6.0,
+            6.5,
+            7.0,
+            7.5,
+            8.0,
+            8.5,
+            9.0,
+            9.5,
+            10.0,
+            11.0,
+            12.0,
+            13.0,
+            14.0,
+            15.0,
+            16.0,
+            17.0,
+            18.0,
+            20.0,
+            22.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "AUTO_CAL_ENABLE",
+          "section": "AutoCal_2",
+          "key": "AutoCalEnable",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "VECT_AUTOCAL_U8_1",
+          "section": "AutoCal_2",
+          "key": "AUTOCAL_IDLE_MIN_BUF_UPD_PETR_THD",
+          "default": 3.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "VECT_AUTOCAL_U8_2",
+          "section": "AutoCal_2",
+          "key": "MaxAutomatch",
+          "default": 3.0,
+          "value_min": 1.0,
+          "value_max": 99.0
+        },
+        {
+          "name": "EN_CDN_T_THD",
+          "section": "AutoCal_2",
+          "key": "EnCdnTThd",
+          "default": 1.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "MUL_ACT",
+          "section": "AutoCal_2",
+          "key": "AutoCalMulAct",
+          "default": [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "LIMIT_PRESSURE_MIN",
+          "section": "AutoCal_2",
+          "key": "PressureMin",
+          "default": 0.197266,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "LIMIT_PRESSURE_MAX",
+          "section": "AutoCal_2",
+          "key": "PressureMax",
+          "default": 1.00195,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "CALIBRATION_VAL_1",
+          "section": "AutoCal_2",
+          "key": "CALIBRATION_VAL_1",
+          "default": [
+            1.0,
+            3.0,
+            3.0,
+            1.0,
+            3.0,
+            3.0,
+            1.0,
+            3.0,
+            3.0,
+            1.0
+          ],
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "MODULE_VERSION",
+          "section": "AutoCal_2",
+          "key": "MODULE_VERSION",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "VECT_AUTOCAL_U8_0",
+          "section": "AutoCal_2",
+          "key": "AUTOCAL_IDLE_MIN_BUF_PETR_THD",
+          "default": 3.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "NUM_ATUOMATCH_EXECUTED",
+          "section": "AutoCal_2",
+          "key": "NumAutomatchExecuted",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "MAX_RPM_FOR_AUTOCAL",
+          "section": "AutoCal_2",
+          "key": "MaxRPMForAutocal",
+          "default": 3000.0,
+          "value_min": 400.0,
+          "value_max": 8000.0
+        },
+        {
+          "name": "DISABLE_ACQ_BAND",
+          "section": "AutoCal_2",
+          "key": "DISABLE_ACQ_BAND",
+          "default": 0.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DELTA_MNFLD_PRESS_THD",
+          "section": "AutoCal_2",
+          "key": "DELTA_MNFLD_PRESS_THD",
+          "default": 0.05,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DELTA_PETR_INJ_T_THD",
+          "section": "AutoCal_2",
+          "key": "DELTA_PETR_INJ_T_THD",
+          "default": 1.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DIFF_ENG_SPD_THD",
+          "section": "AutoCal_2",
+          "key": "DIFF_ENG_SPD_THD",
+          "default": 400.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DIFF_MNFLD_PRESS_THD",
+          "section": "AutoCal_2",
+          "key": "DIFF_MNFLD_PRESS_THD",
+          "default": 0.5,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DIFF_PETR_TINJ_T_THD",
+          "section": "AutoCal_2",
+          "key": "DIFF_PETR_TINJ_T_THD",
+          "default": 4.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        },
+        {
+          "name": "DELTA_ENG_SPD_THD",
+          "section": "AutoCal_2",
+          "key": "DELTA_ENG_SPD_THD",
+          "default": 200.0,
+          "value_min": 0.0,
+          "value_max": 0.0
+        }
+      ],
+      "calls": {
+        "0x42eff8": 4,
+        "0x4ffd10": 4,
+        "0x8ca1fc": 3,
+        "0x8ccdd0": 88,
+        "0x42f7f8": 1
+      }
+    }
+  ]
+}
