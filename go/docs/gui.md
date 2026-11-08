@@ -15,6 +15,13 @@ The macOS menu bar provides GasScope (About, Hide and Quit), Edit and Window
 menus with standard keyboard shortcuts. Quit follows the same shutdown path as
 closing the window, allowing the acquisition owner to finish its cleanup.
 
+- During a supported live recording, **Save → ECU configuration** saves a fresh
+  complete AEB-compatible `.ml8` backup to the export folder. Charts pause briefly
+  during the read; **Stop recording** cancels it. Finish injector/bank overrides
+  first. Demo and replay cannot produce ECU backups. Current support is
+  MODELLO_2568D/11.52 with legacy protocol0, timing scale2560 and the verified
+  capability/temperature profile. Other profiles report an error rather than
+  producing an incomplete file. Backup does not change ECU settings.
 - Petrol and gas have separate charts with matching channel colours and a
   shared time axis. Their vertical scales adjust independently so small
   differences remain visible; read the numbered millisecond axes when comparing.

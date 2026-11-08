@@ -85,20 +85,21 @@ func view(s telemetry.Snapshot) Sample {
 }
 
 type State struct {
-	Title          string                     `json:"title,omitempty"`
-	Simulated      bool                       `json:"simulated"`
-	Status         string                     `json:"status"`
-	Source         string                     `json:"source"`
-	Device         string                     `json:"device,omitempty"`
-	Error          string                     `json:"error,omitempty"`
-	Count          int                        `json:"count"`
-	Started        time.Time                  `json:"started"`
-	Session        string                     `json:"session"`
-	History        []Sample                   `json:"history,omitempty"`
-	Injector       telemetry.InjectorStatus   `json:"injector"`
-	CanClearFaults bool                       `json:"can_clear_faults"`
-	CanChangeFuel  bool                       `json:"can_change_fuel"`
-	Actions        []telemetry.InjectorAction `json:"actions,omitempty"`
+	Title                string                     `json:"title,omitempty"`
+	Simulated            bool                       `json:"simulated"`
+	Status               string                     `json:"status"`
+	Source               string                     `json:"source"`
+	Device               string                     `json:"device,omitempty"`
+	Error                string                     `json:"error,omitempty"`
+	Count                int                        `json:"count"`
+	Started              time.Time                  `json:"started"`
+	Session              string                     `json:"session"`
+	History              []Sample                   `json:"history,omitempty"`
+	Injector             telemetry.InjectorStatus   `json:"injector"`
+	CanClearFaults       bool                       `json:"can_clear_faults"`
+	CanSaveConfiguration bool                       `json:"can_save_configuration"`
+	CanChangeFuel        bool                       `json:"can_change_fuel"`
+	Actions              []telemetry.InjectorAction `json:"actions,omitempty"`
 }
 type event struct {
 	kind string

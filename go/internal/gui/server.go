@@ -189,6 +189,21 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, map[string]bool{"ok": true})
 	})
+	mux.HandleFunc("POST /api/configuration", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a live recording"))
+			return
+		}
+		path, err := c.SaveConfiguration(r.Context(), body.Session)
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, map[string]string{"name": filepath.Base(path), "folder": c.options.ExportDir})
+	})
 	mux.HandleFunc("POST /api/export", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Format string `json:"format"`

@@ -32,8 +32,13 @@ export function metricValue(sample:Sample,key:MetricKey):number|null {
  const value=sample[key];
  return sample.mode!=='inactive'&&typeof value==='number'&&Number.isFinite(value)?value:null;
 }
+// A long configuration read pauses sampling. Break the line at its first
+// resumed sample instead of drawing an invented trajectory through the pause.
+function followsGap(samples:Sample[],i:number):boolean {
+ return i>0&&Date.parse(samples[i].time)-Date.parse(samples[i-1].time)>1000;
+}
 export function metricSeries(samples:Sample[],metrics:Metric[],visible:Set<string>):(number|null)[][] {
- return [samples.map(s=>Date.parse(s.time)/1000),...metrics.map(m=>samples.map(s=>visible.has(m.key)?metricValue(s,m.key):null))];
+ return [samples.map(s=>Date.parse(s.time)/1000),...metrics.map(m=>samples.map((s,i)=>!followsGap(samples,i)&&visible.has(m.key)?metricValue(s,m.key):null))];
 }
 export function metricRange(samples:Sample[],metrics:Metric[],visible:Set<string>,unit:string):[number,number] {
  let lo=Infinity,hi=-Infinity;
@@ -53,8 +58,8 @@ export function elapsedLabel(seconds:number,precision=0):string {
 }
 
 export function chartSeries(samples:Sample[],ids:string[],visible:Set<string>,fuel:'petrol'|'gas'):(number|null)[][] {
- return [samples.map(s=>Date.parse(s.time)/1000),...ids.map(id=>samples.map(s=>{
-  if(!visible.has(id)||(fuel==='gas'&&s.mode!=='gas'))return null;
+ return [samples.map(s=>Date.parse(s.time)/1000),...ids.map(id=>samples.map((s,i)=>{
+  if(followsGap(samples,i)||!visible.has(id)||(fuel==='gas'&&s.mode!=='gas'))return null;
   return s.channels.find(c=>c.id===id)?.[fuel]??null;
  }))];
 }

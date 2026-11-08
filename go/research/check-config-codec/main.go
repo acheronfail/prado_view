@@ -46,7 +46,7 @@ func run() error {
 	if !bytes.Equal(plain, serialized) {
 		return fmt.Errorf("ordered INI serialization differs from AEB")
 	}
-	encoded, err := config.Encode(serialized, key)
+	encoded, err := config.EncodeDocument(doc)
 	if err != nil {
 		return err
 	}

@@ -89,6 +89,9 @@ func (r *Reader) Read(ctx context.Context, q Query) (ReadResult, error) {
 	return cloneResult(result), nil
 }
 
+// Err reports a transaction failure that prevents further use of the stream.
+func (r *Reader) Err() error { return r.failure }
+
 // Results returns only completed reads, in request order, with independent data
 // buffers. It is evidence for an export, not an AEB configuration file.
 func (r *Reader) Results() []ReadResult {

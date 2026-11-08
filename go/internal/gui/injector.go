@@ -17,14 +17,15 @@ type injectorReader interface {
 	DrainInjectorActions() []telemetry.InjectorAction
 }
 type injectorRequest struct {
-	ctx         context.Context
-	channel     string
-	restore     bool
-	clearFaults bool
-	fuel        string
-	bank        int
-	bankPetrol  bool
-	reply       chan error
+	ctx           context.Context
+	channel       string
+	restore       bool
+	clearFaults   bool
+	fuel          string
+	bank          int
+	bankPetrol    bool
+	configuration *configurationResult
+	reply         chan error
 }
 
 // InjectorCheck queues work for the recording owner. No caller touches serial
@@ -93,11 +94,16 @@ func (c *Controller) saveInjector(r reader, enc *json.Encoder) error {
 		canClear = cr.CanClearFaults()
 	}
 	status := ir.InjectorStatus()
+	canConfig := false
+	if cr, ok := r.(configurationReader); ok {
+		canConfig = cr.CanSaveConfiguration()
+	}
 	canFuel := false
 	if fr, ok := r.(fuelReader); ok {
 		canFuel = fr.CanChangeFuel()
 	}
-	changed := status != c.state.Injector || canClear != c.state.CanClearFaults || canFuel != c.state.CanChangeFuel || len(events) > 0
+	changed := canConfig != c.state.CanSaveConfiguration || status != c.state.Injector || canClear != c.state.CanClearFaults || canFuel != c.state.CanChangeFuel || len(events) > 0
+	c.state.CanSaveConfiguration = canConfig
 	c.state.CanChangeFuel = canFuel
 	c.state.CanClearFaults = canClear
 	c.state.Injector = status
@@ -129,12 +135,18 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		return nil
 	}
 	ir, ok := r.(injectorReader)
-	if !ok {
+	if !ok && q.configuration == nil {
 		q.reply <- fmt.Errorf("injector checks are unavailable for this source")
 		return nil
 	}
 	var recordingErr error
-	if q.bank != 0 {
+	if q.configuration != nil {
+		if cr, ok := r.(configurationReader); ok {
+			q.configuration.data, err = cr.ExportConfiguration(ctx, q.configuration.name)
+		} else {
+			err = fmt.Errorf("configuration saving is unavailable for this source")
+		}
+	} else if q.bank != 0 {
 		if br, ok := r.(bankReader); ok {
 			err = br.SetBankPetrol(ctx, q.bank, q.bankPetrol)
 		} else {

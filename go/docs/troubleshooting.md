@@ -300,3 +300,18 @@ owned pulse, and unverified release is retained/reported. Independent bank overr
 use available channels in the two native groups and restore owned masks on stop.
 Labels are A/B/C and A'/B'/C', with explicit bank headings. Offline/race/controller/
 replay tests and a focused demo visual pass cover the controls; no new car writes.
+
+## Configuration backup and desktop completion
+
+Save → ECU configuration now reads and encodes a complete fresh `.ml8` through
+the acquisition owner for the guarded MODELLO_2568D legacy profile. Native factory
+fallbacks cover unavailable optional records; old vehicle settings are not used
+as defaults. The standalone production encoder reproduces the original AEB-saved
+file byte for byte when given the independently decoded document. Complete public
+synthetic fixtures cover assembly and encryption. Cancellation or read failure
+produces no partial backup. Import/restore is outside this implementation.
+
+The macOS app has standard application, Edit and Window menus and cleanup-aware
+Quit. Automated/race checks and native visual checks pass. Windows/Linux testing
+is explicitly deferred to the user's later manual testing. New maintenance writes
+and full backup reads remain ready for supervised vehicle validation.

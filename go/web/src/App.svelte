@@ -9,7 +9,7 @@
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
  let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
  let visible=$state(new Set<string>()),paused=$state(false),frozen=$state.raw<Sample[]>([]),zoom=$state<[number,number]|null>(null);
- let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false);
+ let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false),savingConfiguration=$state(false);
  let fileInput:HTMLInputElement;
  let checksOpen=$state(false);
  let chartView=$state('injectors'),metricVisible=$state(new Set<string>(['pressure','map','reducer','gas_temp','battery']));
@@ -84,7 +84,7 @@
    const response=await fetch('api/open',{method:'POST',headers:{'X-Recording-Name':encodeURIComponent(file.name)},body:file});if(!response.ok){const b=await response.json();throw new Error(b.error);}
   }catch(e){error=e instanceof TypeError?'The file could not be opened. Select it again or try another recording.':(e as Error).message;}finally{busy=false;fileInput.value='';}
  }
- async function save(format='jsonl'){saveMenu=false;busy=true;error='';try{const r=await api('export',{format});notify(`${format==='csv'?'CSV':'Recording'} saved to ${r.folder.split(/[\\/]/).filter(Boolean).pop()}.`);}catch(e){error=(e as Error).message;}finally{busy=false;}}
+ async function save(format='jsonl'){saveMenu=false;savingConfiguration=format==='ml8';busy=true;error='';try{const r=await api(format==='ml8'?'configuration':'export',format==='ml8'?{session:session.session}:{format});notify(`${format==='ml8'?'ECU configuration':format==='csv'?'CSV':'Recording'} saved to ${r.folder.split(/[\\/]/).filter(Boolean).pop()}.`);}catch(e){error=(e as Error).message;}finally{busy=false;savingConfiguration=false;}}
  const portLabel=(p:string)=>p.replace('/dev/cu.','').replace('/dev/','');
 </script>
 
@@ -97,8 +97,8 @@
    <button class="button quiet" onclick={()=>checksOpen=!checksOpen} disabled={!latest} aria-expanded={checksOpen}>Checks</button>
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
-   <div class="save-wrap"><button class="button secondary" onclick={()=>saveMenu=!saveMenu} disabled={isActive||!samples.length||busy} aria-expanded={saveMenu}><Icon name="save" size={18}/>Save<Icon name="chevron" size={14}/></button>
-    {#if saveMenu}<div class="save-menu"><button onclick={()=>save('jsonl')}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button></div>{/if}
+   <div class="save-wrap"><button class="button secondary" onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(isActive||!samples.length))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
+    {#if saveMenu}<div class="save-menu">{#if !isActive}<button onclick={()=>save('jsonl')}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
   </div>
  </header>
@@ -111,7 +111,7 @@
    </div>
    <div class="record-controls">
     {#if session.status==='recording'}<span class="record-status"><i></i>Recording <b>{duration(elapsed)}</b></span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Stopping…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Recording stopped'}</span>{/if}
-    <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={busy||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'stop':'play'} size={17}/>{session.status==='stopping'?'Stopping…':isActive?'Stop recording':'Start recording'}</button>
+    <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'stop':'play'} size={17}/>{session.status==='stopping'?'Stopping…':isActive?'Stop recording':'Start recording'}</button>
    </div>
   </section>
   {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}

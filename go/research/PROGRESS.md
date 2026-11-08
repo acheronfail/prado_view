@@ -49,14 +49,22 @@ CRITICAL CORRECTION: StoreUserValue(obj121,defaulttrue)selectsraw/physicaloutput
 OldReadFileMode isseparateobj135readcompatflag. GoComponentFormat andDFMcatalog
 corrected. Precisionquantizationimplemented. 571/577factorymatchesoldAEBfile;
 remainingMODULE_VERSIONand5FreezeFrameflagsarepersistedstate,notfactorydefaults.
-NEXT COMPONENT ASSEMBLY: generateGoDefault/schema fromnativefactoryreport+DFM,
-readfreshModuleVersion371(row0)ifprotocolsupports; legacy0unavailable→native0,
-AutoCal(module0)18pointarrays, notcachedAutoCal_2/module4. Fullfreshfilemayhave2340
-keys ratherthan2364becauseitsoptionalunsupportedmoduleisfreshdefault0. Do not
-copyoldhost'smodule4/freezeflags. Bothnativevariantsareknownandcanbesupported.
-Buildcomponentquerygroups(54f1cc), oldscalar/vec/matrixframecoordinates, handle
-3customcallbackswithnativecompressedlookuptransitions; completeDoc+metadata+
-SaveUIthroughacquisitionownerremainunfinished. Noadditionalcarconnectionneeded.
+COMPLETE EXPORT MILESTONE: component query groups and all three native custom
+callbacks now assemble into ReadDocument. Legacy0 fresh module fallback0 yields
+2340 fields; both native component variants are fixture-tested. Save ECU
+configuration is queued through the acquisition owner; no separate serial reader.
+Transport failures stop capture, cancellation and failure leave no partial file,
+active owned overrides block export. Production standalone EncodeDocument matches
+all47797 bytes of the independently DLL-decoded original AEB file. GUI Save menu
+and progress state are integrated; Stop remains available during saving.
+
+Acceptance passed: full Go tests/vet, focused acquisition/config/GUI race tests,
+Svelte check/7 tests/build and signed native macOS build. Native visual pass
+confirmed chart/check labels, bank controls, Save menu and normal Quit; app closed.
+Chart lines now break across sampling pauses; Stop remains enabled during save. Windows/Linux testing
+remains explicitly out of scope. New control writes and full configuration reads
+need later car validation; none is claimed here. No ECU restore is implemented.
+The following older NEXT entries are historical recovery checkpoints.
 
 NEXT: complete the native configuration serializer/schema. Full configuration export is still
 incomplete. New isolated Unicorn trace covers all2364 saved key names:1787 native

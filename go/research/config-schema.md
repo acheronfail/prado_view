@@ -1,7 +1,7 @@
 # Configuration schema recovery
 
 The native file encoder is byte-exact against a complete AEB-saved file. Live
-configuration export is still incomplete. This inventory recovers the save/read
+configuration export is now implemented for the guarded MODELLO_2568D legacy profile (see completion below). The following inventory records its recovery history. This inventory recovers the save/read
 bindings needed to build it; it is not a production export schema.
 
 `trace_config_schema.py` executes the researched serializer's arithmetic and
@@ -147,11 +147,11 @@ substituted saved-file/replay values. Supported profile guards currently require
 ID0038340b, protocol0, timebase2560 and the captured capability words (allowing
 the transient fuel-control bits), plus the default temperature selector0.
 
-The returned document is deliberately intermediate. The577 component-backed
-fields, runtime defaults, final metadata and full Save action remain incomplete.
-It must not be offered as a complete AEB export.
+ReadNativeFields remains an intermediate API. ReadDocument now combines it with
+ReadComponentFields and producer metadata; only that complete document is offered
+by the acquisition owner and Save UI.
 
-## Remaining implementation
+## Recovery checklist (completed; historical plan)
 
 1. Validate component defaults, serialization order, dimensions and shared masks,
    including the runtime AutoCal variant. DFM matching alone is insufficient.
@@ -205,3 +205,28 @@ Both tools are in `go/research`. The conversion report contains only native fact
 values and synthetic exhaustive inputs. `%g` string spelling is inferred from the
 native format literal; the conversion arithmetic executes original code. Remaining
 product work is component read/schema assembly, final metadata and the Save action.
+
+## Complete export implementation
+
+`config.ReadDocument` combines all 1787 native fields with 553 (module0) or
+577 (module4) component fields. Factory defaults and exhaustive custom conversions
+come from isolated original native execution, independently of saved car values.
+Fresh legacy protocol0 cannot read extended module371, so it selects native
+module0: 2340 settings rather than a host-cached module4 file's 2364. It does not
+reuse the earlier configuration's optional module version or freeze-frame flags.
+
+`EncodeDocument` embeds the compatible file obfuscation key; no AEB install is
+needed. The read-only verifier decodes using Resources.dll independently and
+re-encodes through this production API: the original file matches all 47797 bytes.
+Public synthetic original-code fixtures verify native fields, both component
+variants, custom callbacks and a complete encrypted configuration. Byte identity
+is a format/codec check; fresh metadata and live values naturally change files.
+
+Save queues reads on the acquisition owner, uses a fresh per-export cache, and
+pauses polling until complete. Only validated CA/10 unsupported replies fall back
+to verified native defaults; transport failures stop polling without retry. Stop
+and window closure cancel between bounded transactions. Active owned overrides
+prevent export. Partial or cancelled exports create no configuration file.
+Files are created exclusively with mode0600 in the existing export directory.
+This full export has not yet been exercised on the car; new ECU writes and file
+restore remain separate manual validation tasks. Import/restore is not implemented.

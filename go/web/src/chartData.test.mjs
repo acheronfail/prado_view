@@ -54,3 +54,9 @@ test('technician labels use letters and a prime for the second bank',async()=>{
  assert.equal(channelName({group:2,name:'A'}),"A'");
  assert.equal(channelName({group:2,name:'C'}),"C'");
 });
+
+ test('configuration sampling pauses break timing and sensor lines',()=>{
+ const samples=[0,200,5000,5200].map(ms=>({time:new Date(1762646400000+ms).toISOString(),mode:'gas',pressure:1,channels:[{id:'A',petrol:3,gas:5}]}));
+ assert.deepEqual(chartSeries(samples,['A'],new Set(['A']),'gas')[1],[5,5,null,5]);
+ assert.deepEqual(metricSeries(samples,metricGroups.pressure.series,new Set(['pressure']))[1],[1,1,null,1]);
+ });
