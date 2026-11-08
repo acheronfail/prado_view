@@ -118,8 +118,26 @@ runtime licenses. Output is ignored by Git:
 | Platform | Native prerequisite | Output |
 | --- | --- | --- |
 | macOS | Xcode command-line tools; target macOS 13.3+ | `bin/GasScope.app` (ad-hoc signed) |
-| Windows | MinGW-w64 C/C++ toolchain on PATH; WebView2 runtime | `bin/GasScope.exe` |
+| Windows | MinGW-w64 C/C++ toolchain and windres on PATH; WebView2 runtime | `bin/GasScope.exe` |
 | Linux | C/C++, pkg-config, GTK3 and WebKitGTK development/runtime libraries | `bin/gasscope` |
+
+The green waveform icon is shared by the header, browser favicon and native
+window. macOS bundles include `GasScope.icns` for Finder and the Dock; Windows
+builds embed a multi-resolution icon in the executable (set `WINDRES` if the
+resource compiler is not on PATH). Linux builds include `gasscope.svg` and a
+`gasscope.desktop` launcher beside the binary. The launcher points at that build
+directory; rebuild after moving it. Desktop environments may require marking the
+launcher trusted before use. No launcher is installed into system directories.
+
+The editable artwork is `web/public/icon.svg`. After changing it, run
+`python3 scripts/generate-icons.py` on macOS (requires librsvg's `rsvg-convert`
+and Apple's `iconutil`), then
+rebuild the app. Generated PNG/ICO/ICNS files are checked in, so ordinary builds
+need no image conversion tools. macOS artwork uses a padded, continuous-corner
+shape and the same multi-resolution ICNS for the bundle and running app. The
+build refreshes that bundle's Launch Services registration so Finder picks up
+icon changes. Native windows embed the artwork (ICNS on macOS, PNG elsewhere)
+so direct `go run -tags desktop ./cmd/aeb gui` launches also use the icon.
 
 On Linux the build script selects WebKitGTK 4.1 when installed, otherwise the
 binding's 4.0 dependency. A per-build pkg-config adapter changes the older Go

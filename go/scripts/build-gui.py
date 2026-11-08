@@ -34,14 +34,51 @@ if platform.system()=='Darwin':
  app=output/'GasScope.app';contents=app/'Contents';binary=contents/'MacOS/GasScope'
  binary.parent.mkdir(parents=True,exist_ok=True)
  (contents/'Resources').mkdir(exist_ok=True)
- (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='local.gasscope.desktop',CFBundleName='GasScope',CFBundleDisplayName='GasScope',CFBundleExecutable='GasScope',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
+ shutil.copyfile(root/'internal/branding/icon.icns',contents/'Resources/GasScope.icns')
+ (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='local.gasscope.desktop',CFBundleName='GasScope',CFBundleDisplayName='GasScope',CFBundleExecutable='GasScope',CFBundleIconFile='GasScope.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
 else:
  binary=output/('GasScope.exe' if platform.system()=='Windows' else 'gasscope')
  if platform.system()=='Windows':flags+=' -H windowsgui'
-subprocess.run(['go','build','-tags','desktop','-ldflags',flags,'-o',str(binary),'./cmd/aeb'],cwd=root,env=env,check=True)
+# Windows Explorer reads the executable's icon resource. Keep this temporary
+# object out of ordinary CLI builds and remove it even when compilation fails.
+resource=None
+try:
+ if platform.system()=='Windows':
+  windres=os.environ.get('WINDRES') or shutil.which('windres')
+  if not windres:raise SystemExit('Install MinGW-w64 windres (or set WINDRES) to embed the application icon.')
+  arch=subprocess.check_output(['go','env','GOARCH'],cwd=root,env=env,text=True).strip()
+  target={'amd64':'pe-x86-64','386':'pe-i386','arm64':'pe-aarch64-little'}.get(arch)
+  if not target:raise SystemExit('Unsupported Windows icon resource architecture: '+arch)
+  candidate=root/'cmd/aeb'/('gasscope_icon_windows_'+arch+'.syso')
+  if candidate.exists():raise SystemExit('Refusing to overwrite '+str(candidate))
+  resource=candidate
+  with tempfile.TemporaryDirectory(prefix='gasscope-icon-') as temporary:
+   rc=Path(temporary)/'icon.rc'
+   rc.write_text('1 ICON "'+(root/'internal/branding/icon.ico').as_posix()+'"\n')
+   subprocess.run([windres,'--target='+target,'-i',str(rc),'-o',str(resource)],check=True)
+ subprocess.run(['go','build','-tags','desktop','-ldflags',flags,'-o',str(binary),'./cmd/aeb'],cwd=root,env=env,check=True)
+finally:
+ if resource is not None:resource.unlink(missing_ok=True)
 subprocess.run([sys.executable,str(root/'scripts/generate-notices.py')],cwd=root,env=env,check=True)
 if platform.system()=='Darwin':
  shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',contents/'Resources/THIRD_PARTY_NOTICES.txt')
  subprocess.run(['codesign','--force','--deep','--sign','-',str(app)],check=True)
-else:shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',output/'THIRD_PARTY_NOTICES.txt')
+ # Finder may have cached this locally built bundle before it had an icon.
+ # Notify Launch Services about this bundle only; don't reset global caches.
+ app.touch()
+ lsregister=Path('/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister')
+ if lsregister.exists():
+  registration=subprocess.run([str(lsregister),'-f',str(app)],capture_output=True,text=True)
+  if registration.returncode:
+   print('Built app; Finder icon refresh unavailable in this environment. Reopen the build folder in Finder to refresh it.',file=sys.stderr)
+else:
+ shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',output/'THIRD_PARTY_NOTICES.txt')
+ if platform.system()=='Linux':
+  shutil.copyfile(root/'web/public/icon.svg',output/'gasscope.svg')
+  # Desktop-entry escaping is separate from shell quoting; Exec also expands %.
+  def desktop_value(value):
+   return str(value).replace('\\','\\\\').replace('\n','\\n').replace('\r','\\r')
+  executable=str(binary).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')
+  executable=desktop_value('"'+executable+'"')
+  (output/'gasscope.desktop').write_text('[Desktop Entry]\nType=Application\nName=GasScope\nComment=Injector timing and ECU telemetry\nExec='+executable+' gui\nIcon='+desktop_value(output/'gasscope.svg')+'\nTerminal=false\nCategories=Utility;\nStartupWMClass=GasScope\n')
 print('Built',app if platform.system()=='Darwin' else binary)

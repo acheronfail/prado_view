@@ -20,6 +20,8 @@ func Open(ctx context.Context, url string) error {
 	}
 	defer w.Destroy()
 	w.SetTitle("GasScope")
+	removeIcon := installIcon(w.Window())
+	defer removeIcon()
 	w.SetSize(1200, 860, webview.HintNone)
 	w.SetSize(820, 620, webview.HintMin)
 	removeMenu := installMenu(w.Window())

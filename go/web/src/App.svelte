@@ -98,7 +98,7 @@
 <svelte:head><title>GasScope · Injector timings</title></svelte:head>
 <div class="app-shell">
  <header class="app-header">
-  <div class="brand"><span class="brand-mark"><svg viewBox="0 0 26 26" fill="none" aria-hidden="true"><path d="M3 17 8 8l5 12 5-15 5 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>GasScope</span></div>
+  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>GasScope</span></div>
   <div class="header-actions">
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
