@@ -77,6 +77,7 @@ type Snapshot struct {
 	Gas            []Cylinder `json:"gas"`
 	Packets        []Packet   `json:"packets"`
 	Context        *Context   `json:"context,omitempty"`
+	Diagnosis      *Diagnosis `json:"diagnosis,omitempty"`
 }
 
 func Timing(raw uint16, timebase uint16) float64 { return float64(raw) * float64(timebase) / 1e6 }

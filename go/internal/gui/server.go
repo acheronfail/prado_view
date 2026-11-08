@@ -79,6 +79,92 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		jsonOut(w, p)
 	})
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, c.State()) })
+	mux.HandleFunc("POST /api/bank", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+			Bank    int    `json:"bank"`
+			Petrol  *bool  `json:"petrol"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || (body.Bank != 1 && body.Bank != 2) || body.Petrol == nil {
+			fail(w, 400, fmt.Errorf("choose a bank and fuel"))
+			return
+		}
+		if err := c.SetBankPetrol(r.Context(), body.Session, body.Bank, *body.Petrol); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/fuel", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+			Fuel    string `json:"fuel"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || (body.Fuel != "gas" && body.Fuel != "petrol") {
+			fail(w, 400, fmt.Errorf("choose gas or petrol"))
+			return
+		}
+		if err := c.SetFuel(r.Context(), body.Session, body.Fuel); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/injector/result", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a recording"))
+			return
+		}
+		state := c.State()
+		if body.Session == "" || body.Session != state.Session {
+			fail(w, 409, fmt.Errorf("recording changed"))
+			return
+		}
+		result := InjectorCheckResult(state.History, state.Actions)
+		result.Session = state.Session
+		result.Simulated = state.Simulated
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/faults/clear", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a live recording"))
+			return
+		}
+		if err := c.ClearFaults(r.Context(), body.Session); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/injector", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session   string `json:"session"`
+			Channel   string `json:"channel"`
+			Operation string `json:"operation"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || (body.Operation != "start" && body.Operation != "restore") {
+			fail(w, 400, fmt.Errorf("choose an injector action"))
+			return
+		}
+		if err := c.InjectorCheck(r.Context(), body.Session, body.Channel, body.Operation == "restore"); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/compare", func(w http.ResponseWriter, r *http.Request) {
+		state := c.State()
+		result := CompareFuels(state.History)
+		result.Session = state.Session
+		result.Simulated = state.Simulated
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/start", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Source string `json:"source"`

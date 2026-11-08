@@ -1,2 +1,5 @@
 # Preserve upstream patch context lines, including their leading space.
 support/wine/rosetta-workaround.patch -whitespace
+
+# Generated Svelte bundles contain intentional whitespace inside JS literals.
+go/internal/gui/assets/assets/*.js -whitespace

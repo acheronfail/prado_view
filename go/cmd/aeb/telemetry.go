@@ -282,6 +282,13 @@ func buildReport(args []string, out, errout io.Writer) (result error) {
 	scanner.Buffer(make([]byte, 65536), 1024*1024)
 	samples := []telemetry.Snapshot{}
 	for scanner.Scan() {
+		a, e := telemetry.RecordingAction(scanner.Bytes())
+		if e != nil {
+			return e
+		}
+		if a != nil {
+			continue
+		}
 		var s telemetry.Snapshot
 		if err := json.Unmarshal(scanner.Bytes(), &s); err != nil {
 			return fmt.Errorf("line %d: %w", len(samples)+1, err)
@@ -299,6 +306,12 @@ func buildReport(args []string, out, errout io.Writer) (result error) {
 			decoded.Context = s.Context
 		}
 		decoded.Simulated = s.Simulated || strings.Contains(s.TimebaseSource, "SIMULATED")
+		if s.Diagnosis != nil {
+			decoded.Diagnosis, err = telemetry.DecodeDiagnosis(s.Diagnosis.Parameters)
+			if err != nil {
+				return fmt.Errorf("line %d: %w", len(samples)+1, err)
+			}
+		}
 		if calibration != nil {
 			if err := telemetry.ApplyConfig(&decoded.Main, *calibration); err != nil {
 				return err

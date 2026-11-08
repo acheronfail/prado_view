@@ -1,0 +1,43 @@
+{
+  "source": "AEB2001N numerical Display observed on vehicle, 2026-11-09 Australia/Adelaide. Screenshots and raw traffic retained under ignored captures/2026-11-09-direct. Each row matches one checksum-valid packet1 response.",
+  "identification": "0038340b",
+  "timebase": 2560,
+  "samples": [
+    {
+      "time": "2026-11-08T21:18:21.012358Z",
+      "payload_hex": "c602c413000000002404008029678005821e01e200610000000000000b04",
+      "expected": {
+        "rpm": "710",
+        "gas_ms": "0.00",
+        "gas_bank2_ms": "0.00",
+        "petrol_ms": "2.71",
+        "petrol_bank2_ms": "2.65",
+        "gas_pressure_bar": "1.41",
+        "map_bar": "0.29",
+        "battery_v": "13.3",
+        "reducer_c": "67",
+        "gas_c": "23",
+        "lambda1_v": "3.84",
+        "lambda2_v": "1.90"
+      }
+    },
+    {
+      "time": "2026-11-08T21:20:07.752434Z",
+      "payload_hex": "c702bd160000e204130300902466aa047d3b01db005f0000920500000b05",
+      "expected": {
+        "rpm": "711",
+        "gas_ms": "3.20",
+        "gas_bank2_ms": "3.65",
+        "petrol_ms": "2.01",
+        "petrol_bank2_ms": "3.30",
+        "gas_pressure_bar": "1.19",
+        "map_bar": "0.32",
+        "battery_v": "12.9",
+        "reducer_c": "71",
+        "gas_c": "25",
+        "lambda1_v": "3.71",
+        "lambda2_v": "1.86"
+      }
+    }
+  ]
+}

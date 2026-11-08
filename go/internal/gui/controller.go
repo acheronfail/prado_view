@@ -29,18 +29,33 @@ type Channel struct {
 	Gas    *float64 `json:"gas"`
 }
 type Sample struct {
-	Time     time.Time `json:"time"`
-	RPM      uint16    `json:"rpm"`
-	Mode     string    `json:"mode"`
-	Pressure float64   `json:"pressure"`
-	Channels []Channel `json:"channels"`
-	Reducer  *float64  `json:"reducer,omitempty"`
-	GasTemp  *float64  `json:"gas_temp,omitempty"`
-	Battery  *float64  `json:"battery,omitempty"`
+	Time      time.Time  `json:"time"`
+	RPM       uint16     `json:"rpm"`
+	Mode      string     `json:"mode"`
+	Pressure  float64    `json:"pressure"`
+	MAP       float64    `json:"map"`
+	Channels  []Channel  `json:"channels"`
+	Reducer   *float64   `json:"reducer,omitempty"`
+	GasTemp   *float64   `json:"gas_temp,omitempty"`
+	Battery   *float64   `json:"battery,omitempty"`
+	Diagnosis *CheckData `json:"diagnosis,omitempty"`
+}
+
+type CheckData struct {
+	Time            time.Time         `json:"time"`
+	Faults          []telemetry.Fault `json:"faults"`
+	GasOverrideMask *uint16           `json:"gas_override_mask,omitempty"`
+	GasFaultMask    *byte             `json:"gas_fault_mask,omitempty"`
+	PetrolFaultMask *byte             `json:"petrol_fault_mask,omitempty"`
+	GasMinutes      *uint32           `json:"gas_minutes,omitempty"`
+	PetrolMinutes   *uint32           `json:"petrol_minutes,omitempty"`
 }
 
 func view(s telemetry.Snapshot) Sample {
-	v := Sample{Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, Battery: s.Main.BatteryV}
+	v := Sample{Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, MAP: s.Main.ManifoldPressureBar, Battery: s.Main.BatteryV}
+	if s.Diagnosis != nil {
+		v.Diagnosis = &CheckData{Time: s.Diagnosis.Time, Faults: s.Diagnosis.Faults, GasOverrideMask: s.Diagnosis.GasOverrideMask, GasFaultMask: s.Diagnosis.GasFaultMask, PetrolFaultMask: s.Diagnosis.PetrolFaultMask, GasMinutes: s.Diagnosis.GasMinutes, PetrolMinutes: s.Diagnosis.PetrolMinutes}
+	}
 	if !s.Main.ReducerTemperatureExtrapolated {
 		v.Reducer = s.Main.ReducerTemperatureC
 	}
@@ -70,16 +85,20 @@ func view(s telemetry.Snapshot) Sample {
 }
 
 type State struct {
-	Title     string    `json:"title,omitempty"`
-	Simulated bool      `json:"simulated"`
-	Status    string    `json:"status"`
-	Source    string    `json:"source"`
-	Device    string    `json:"device,omitempty"`
-	Error     string    `json:"error,omitempty"`
-	Count     int       `json:"count"`
-	Started   time.Time `json:"started"`
-	Session   string    `json:"session"`
-	History   []Sample  `json:"history,omitempty"`
+	Title          string                     `json:"title,omitempty"`
+	Simulated      bool                       `json:"simulated"`
+	Status         string                     `json:"status"`
+	Source         string                     `json:"source"`
+	Device         string                     `json:"device,omitempty"`
+	Error          string                     `json:"error,omitempty"`
+	Count          int                        `json:"count"`
+	Started        time.Time                  `json:"started"`
+	Session        string                     `json:"session"`
+	History        []Sample                   `json:"history,omitempty"`
+	Injector       telemetry.InjectorStatus   `json:"injector"`
+	CanClearFaults bool                       `json:"can_clear_faults"`
+	CanChangeFuel  bool                       `json:"can_change_fuel"`
+	Actions        []telemetry.InjectorAction `json:"actions,omitempty"`
 }
 type event struct {
 	kind string
@@ -104,6 +123,7 @@ type Controller struct {
 	subscribers map[chan event]bool
 	cancel      context.CancelFunc
 	done        chan struct{}
+	commands    chan injectorRequest
 	file        string
 	options     Options
 }
@@ -142,6 +162,7 @@ func (c *Controller) historyLocked() []Sample {
 }
 func (c *Controller) snapshotLocked(history bool) State {
 	s := c.state
+	s.Actions = append([]telemetry.InjectorAction(nil), s.Actions...)
 	if history {
 		s.History = c.historyLocked()
 	}
@@ -214,6 +235,7 @@ func (c *Controller) Start(source, device string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	c.cancel = cancel
 	c.done = make(chan struct{})
+	c.commands = make(chan injectorRequest, 1)
 	c.file = f.Name()
 	c.history = nil
 	c.historyHead = 0
@@ -223,14 +245,14 @@ func (c *Controller) Start(source, device string) error {
 	}
 	c.state = State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: filepath.Base(c.file)}
 	c.sendLocked("state", c.state)
-	go c.run(ctx, source, device, started, f, c.done)
+	go c.run(ctx, source, device, started, f, c.done, c.commands)
 	return nil
 }
-func (c *Controller) run(ctx context.Context, source, device string, started time.Time, f *os.File, done chan struct{}) {
+func (c *Controller) run(ctx context.Context, source, device string, started time.Time, f *os.File, done chan struct{}, commands chan injectorRequest) {
 	var failure error
 	defer func() {
-		if err := f.Close(); failure == nil && err != nil {
-			failure = fmt.Errorf("save recording: %w", err)
+		if err := f.Close(); err != nil {
+			failure = errors.Join(failure, fmt.Errorf("save recording: %w", err))
 		}
 		c.mu.Lock()
 		c.cancel()
@@ -256,15 +278,20 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		}
 		return
 	}
+	enc := json.NewEncoder(f)
 	defer func() {
-		if err := r.Close(); failure == nil && err != nil {
-			failure = err
+		failure = errors.Join(failure, r.Close(), c.saveInjector(r, enc))
+		if err := f.Sync(); err != nil {
+			failure = errors.Join(failure, err)
 		}
 	}()
 	if ctx.Err() != nil {
 		return
 	}
-	enc := json.NewEncoder(f)
+	if err := c.saveInjector(r, enc); err != nil {
+		failure = err
+		return
+	}
 	if d, ok := r.(*demo); ok && c.options.DemoHistory > 0 {
 		for offset := time.Duration(0); offset < c.options.DemoHistory; offset += 200 * time.Millisecond {
 			if ctx.Err() != nil {
@@ -291,7 +318,19 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 	}
 	c.mu.Unlock()
 	for ctx.Err() == nil {
+		select {
+		case q := <-commands:
+			if failure = c.runInjector(ctx, q, r, enc, f.Sync); failure != nil {
+				return
+			}
+		default:
+		}
 		s, err := r.Next(ctx)
+		persistErr := c.saveInjector(r, enc)
+		if persistErr != nil {
+			failure = errors.Join(err, persistErr)
+			return
+		}
 		if err != nil {
 			if ctx.Err() == nil {
 				failure = err
@@ -311,11 +350,22 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		case <-ctx.Done():
 			timer.Stop()
 			return
+		case q := <-commands:
+			timer.Stop()
+			if failure = c.runInjector(ctx, q, r, enc, f.Sync); failure != nil {
+				return
+			}
 		case <-timer.C:
 		}
 	}
 }
 func friendlyError(err error) string {
+	if errors.Is(err, acquisition.ErrFuelPulseUnverified) {
+		return "Fuel-switch release could not be verified. Check the fuel selection in AEB before continuing."
+	}
+	if errors.Is(err, acquisition.ErrRestorationUnverified) {
+		return "Injector restoration could not be verified. The selected channel may still be running on petrol. Check it in AEB before continuing."
+	}
 	s := err.Error()
 	if strings.Contains(s, "deadline") || strings.Contains(s, "timeout") {
 		return "No response from the ECU. Check its power and the cable, then try again."
@@ -359,6 +409,9 @@ func recompute(s telemetry.Snapshot) (telemetry.Snapshot, error) {
 		err = s.Context.Apply(&v.Main)
 		v.Context = s.Context
 	}
+	if err == nil && s.Diagnosis != nil {
+		v.Diagnosis, err = telemetry.DecodeDiagnosis(s.Diagnosis.Parameters)
+	}
 	v.Simulated = s.Simulated || strings.Contains(s.TimebaseSource, "SIMULATED")
 	return v, err
 }
@@ -390,8 +443,24 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	head, count := 0, 0
 	var first, last time.Time
 	simulated := false
+	var actions []telemetry.InjectorAction
 	enc := json.NewEncoder(f)
 	for scanner.Scan() {
+		action, e := telemetry.RecordingAction(scanner.Bytes())
+		if e != nil {
+			return e
+		}
+		if action != nil {
+			if e = enc.Encode(action); e != nil {
+				return e
+			}
+			actions = append(actions, *action)
+			if len(actions) > 256 {
+				actions = actions[1:]
+			}
+			simulated = simulated || action.Simulated
+			continue
+		}
 		var raw telemetry.Snapshot
 		if err := json.Unmarshal(scanner.Bytes(), &raw); err != nil {
 			return fmt.Errorf("this is not a GasScope JSONL recording (line %d)", count+1)
@@ -423,7 +492,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	if err := scanner.Err(); err != nil {
 		return err
 	}
-	if count == 0 {
+	if count == 0 && len(actions) == 0 {
 		return fmt.Errorf("the recording is empty")
 	}
 	if err := f.Close(); err != nil {
@@ -442,7 +511,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	if runes := []rune(name); len(runes) > 200 {
 		name = string(runes[:200])
 	}
-	c.state = State{Status: "replay", Source: "replay", Title: name, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
+	c.state = State{Status: "replay", Source: "replay", Title: name, Actions: actions, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
 	keep = true
 	c.sendLocked("state", c.snapshotLocked(true))
 	return nil
@@ -454,7 +523,7 @@ func (c *Controller) Export(format string) (string, error) {
 	if active(c.state.Status) {
 		return "", fmt.Errorf("stop recording before saving a copy")
 	}
-	if c.state.Count == 0 || c.file == "" {
+	if (c.state.Count == 0 && len(c.state.Actions) == 0) || c.file == "" {
 		return "", fmt.Errorf("no recording to save")
 	}
 	if format != "jsonl" && format != "csv" {
@@ -519,14 +588,27 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		name := fmt.Sprintf("group%d_%s", telemetry.DisplayGroups[i], telemetry.DisplayChannels[i])
 		header = append(header, "petrol_"+name+"_ms", "gas_"+name+"_ms")
 	}
+	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v")
 	if err := w.Write(header); err != nil {
 		return err
 	}
 	scan := bufio.NewScanner(in)
 	scan.Buffer(make([]byte, 65536), 1024*1024)
 	for scan.Scan() {
+		a, e := telemetry.RecordingAction(scan.Bytes())
+		if e != nil {
+			return e
+		}
+		if a != nil {
+			continue
+		}
 		var s telemetry.Snapshot
 		if err := json.Unmarshal(scan.Bytes(), &s); err != nil {
+			return err
+		}
+		var err error
+		s, err = recompute(s)
+		if err != nil {
 			return err
 		}
 		v := view(s)
@@ -538,6 +620,17 @@ func exportCSV(out io.Writer, in io.Reader) error {
 				} else {
 					row = append(row, fmt.Sprint(*n))
 				}
+			}
+		}
+		var manifold *float64
+		if v.Mode != "inactive" {
+			manifold = &v.MAP
+		}
+		for _, n := range []*float64{manifold, v.Reducer, v.GasTemp, v.Battery} {
+			if n == nil {
+				row = append(row, "")
+			} else {
+				row = append(row, fmt.Sprint(*n))
 			}
 		}
 		if err := w.Write(row); err != nil {

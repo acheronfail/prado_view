@@ -1,9 +1,10 @@
 # AEB2001N protocol evidence
 
 These findings combine local static inspection of AEB2001N **8.0.0.33** with
-a 2026-11-08 captured official-app session on the user's ECU. The independent
-Go client has not yet transmitted to the real ECU. Its serial tests use a macOS
-pseudo-terminal emulator; real traffic is validated by offline replay.
+captured official-app sessions and a direct Go read/chart validation on
+2026-11-09. The independent client now reads the real ECU successfully;
+1019 Go snapshots and exact official numerical-display matches are retained.
+See hardware-validation.md. Go maintenance writes remain hardware-unvalidated.
 
 ## Source binaries and reproducibility
 
@@ -100,8 +101,123 @@ It is implemented but needs hardware verification, including selector behavior.
 
 Integer widths and signedness affect reply parsing, rather than these request
 bytes. Whole vectors return multiple values in the payload. Matrix reads are
-performed row-by-row. Parameter support is read-only; write operations and
+performed row-by-row. General parameter support is read-only; arbitrary writes and
 firmware/programming paths are not exposed.
+
+## Diagnosis reads (desktop Checks)
+
+The captured profile `0038340b` uses vector29 (`28 1d 45`): five bytes, with
+fault index `group*8+bit`. All 74 captured replies are `0000000000`. Native
+`5056b4` chooses29 for ordinary types; types14/17/47/48 use57 instead (type
+gate initialized at `4fd679..4fd6ee`). The normal constructor `4a599a..4a6173`
+loads labels from `LANG_MAIN`, a JSON resource embedded in the EXE. Indexes
+233..241,799..806,1024..1026 supply list positions0..19. Position10 is reserved;
+unknown bits remain unknown. `research/diagnosis_methods.py` reproduces the
+English label indexes and the form's Tag masks as data, without running AEB.
+
+The three-second diagnosis timer is `4a700c`, reaching `4a9404`. Injector fault
+details conditionally read scalar32 (gas) and33 (petrol) when aggregate bits0/1
+are set (`4a9694`, `4a9b92`). This profile uses byte masks. Type35 additionally
+combines34/35 as high bytes and is not enabled by the desktop profile. The native
+`4aaf30` compacts masks for textual cylinder lists; our UI retains wire-slot
+bits and maps them directly to the established ECU display channel IDs.
+
+Scalar172 (`08 ac b4`) is a uint16 override mask: 61 captured replies are0000.
+DFM `ImageOff*` Tags are1,2,4,8,16,32,64,128,256,512 for A..I,L. Off ORs a
+Tag; On clears it. These are petrol substitution masks, not physical cylinder
+numbers. Desktop reads the mask but does not write it. Each raw parameter and
+its timestamp is recorded; replay recomputes diagnosis instead of trusting
+cached labels or masks. “Reported” does not distinguish active from historical
+faults, prove diagnostic enablement, or certify mechanical injector health.
+
+The Off/On handler capability gate is still material: `507118` returns object
+20e0, loaded from scalar21 at `514b08`, **not the serial protocol version**.
+Captured21=02. **Correction:** feature27's pointer is at `4ffd20+27*4=4ffd8c`
+and targets `4ffe74`, which tests **first capability word bit5** (object235c,
+mask20). The captured first word2480 leaves this bit clear, so the ordinary
+type38 branch passes the connected/configuration-level gate. An earlier analysis
+used the wrong jump-table entry and incorrectly concluded substitution was
+unsupported. `diagnosis_methods.py` now reads the pointer and TEST instruction
+from PE data directly; `research/injector_control_evidence.json` records the
+result and captured inputs. Special ECU types remain outside the Go support gate.
+
+### Injector override write foundation
+
+The EXE Off/On handlers call `550a1c` with code `0x200|172`. That helper selects
+legacy DLL slotb8 (`419848`) or version2 slot15c (`419998`). The legacy word
+command is12, IDac, then low/high mask bytes; version2 uses13, IDac, bank00,
+then low/high bytes. DLL `416fb4..417001` confirms low-byte-first buffering.
+Normal mask zero is `12 ac 00 00 be`; selecting wireE/display2A is
+`12 ac 10 00 ce`. Version2 selection is `13 ac 00 10 00 cf`.
+
+Write success is an empty `53 00 53` response. This is independently observed
+29 times for command12 configuration-name writes in the official capture;
+**no injector-mask write was captured**. Native `41994f..419978` reads the ACK,
+one count byte and checksum. The new internal `WriteInjectorOverrideMask` API
+requires this validated empty response, rejects unknown bits/versions before
+transmitting, and exposes no arbitrary parameter write. Unit tests cover all
+echo modes, fragmented I/O, fixed legacy/version2 vectors, bad checksums,
+negative/truncated responses and unexpected payloads. They do not prove ECU
+state changed. The GUI now implements readback, exclusive ownership, timed
+restoration, action evidence and disconnect handling through the acquisition
+owner. The CLI has no actuator command. No physical ECU write has been sent
+by Go.
+
+### Fault clearing
+
+The Clear Errors handler `4a91f0` calls `505724` with group1, indexes0..4 and
+value0. For the normal profile (`object+3d1=0`) the helper uses record29 from
+`c2fd40`; the alternate profile uses record57 (`c2fdb0`) and is not enabled by
+our session. Runtime initializer `432874..432890` fills the two record-ID tables
+at c2fccc/c300cc with0..255. `5056b4` rereads vector29 after every element write.
+
+Element writes use `550b1c`, DLL vtable slotbc (`419dfc`) or v2 slot164
+(`419f58`). A legacy byte element clear is `12 1d INDEX 00 CHECKSUM`; version2
+is `13 1d 00 INDEX 00 CHECKSUM`. For index0 these are `121d00002f` and
+`131d00000030`. Both require a validated empty ACK.
+
+The trailing handler call at `4a9248..4a9257` invokes property enum78 with0.
+The actual two-level switch entry (`509792+4e`, case53) targets `50a1b8`, which
+loads c2fe04, i.e. scalar record78, width1. It dispatches `550a1c` using scalar
+byte command11 (legacy) or12 (v2): `114e005f` / `124e000060`. Record78's displayed
+meaning is not assumed; it is retained as the extra step in the original clear
+operation. Captured read `084e56` returned00 once. **No fault-clear writes were
+captured or sent to the car by Go.** The separate hours-reset handler `4a9290`
+writes records59/60 and indexed86; our fault-clear path never writes them.
+
+The session restricts clearing to the captured identification0038340b, refuses
+active injector overrides, and requires the controller to durably save a prepared
+diagnosis action before any write. Every write/ACK and intervening vector read is
+retained; final diagnosis is refreshed. A transaction error ends the stream and
+leaves an incomplete action rather than retrying. JSONL uses diagnosis_action
+records with before/after raw parameter evidence; replay recomputes labels and
+counters from those parameters. Acknowledged clearing is not a repair verdict;
+active faults may remain or reappear. Offline framing, failure, persistence and
+simulator tests are evidence for implementation, not hardware validation.
+
+### ECU operating time
+
+`4aa8b1..4aaa37` computes the gas display; `4aaaed..4aac6b` computes petrol.
+The diagnosis field table associates object440 with `LabelTGas` and444 with
+`LabelTBenz`. The decoded units are:
+
+```text
+gas minutes    = uint16LE(scalar59) * 20 + uint16LE(element86[0]) / 60
+petrol minutes = uint16LE(scalar60) * 20 + uint16LE(element86[2]) / 60
+```
+
+The divisions above are integer divisions. Getter `5087be/5087fc` multiplies
+the coarse words by20; element getter `50940f..509457` divides the seconds
+word by60. The UI then divides total minutes by60 to format hours/minutes.
+Captured reads:59=`730f`,86[0]=`8000`,60=`570a`,86[2]=`f503`. These produce
+79102 gas minutes (1318h22m) and52956 petrol minutes (882h36m). Wire reads are
+`08 3b 43`, `09 56 00 5f`, `08 3c 44`, `09 56 02 61`.
+
+Desktop diagnosis polls these at the established three-second cadence and
+retains each indexed raw reply with its timestamp. Both components are required
+for a fuel's total; older recordings without either are unavailable, not zero.
+These are ECU counters, not independently verified vehicle lifetime or service
+intervals. No rollover unwrapping is attempted. Counter resets are not exposed.
 
 ## Main telemetry: packet 1
 

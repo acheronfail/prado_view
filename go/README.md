@@ -1,13 +1,14 @@
 # AEB client and GasScope
 
-Independent Go CLI and GasScope desktop GUI for AEB2001N's read protocol and
+Independent Go CLI and GasScope desktop GUI for AEB2001N telemetry and
 injector timing analysis. Go 1.25+; native desktop builds use the system webview
 and cgo. Serial access and browser mode support macOS, Windows and Linux.
 Offline tools and browser mode also build without cgo.
 
 **Experimental: statically reverse-engineered from AEB2001N 8.0.0.33 and
 validated against captured official-app traffic from a MODELLO_2568D ECU,
-firmware 11.52. The independent Go serial client still needs a direct ECU test.**
+firmware 11.52. Direct Go reads and native macOS live charts were validated on
+the vehicle on 2026-11-09; actuator writes remain hardware-unvalidated.**
 
 ## Live desktop charts
 
@@ -22,7 +23,11 @@ GasScope plots a line for each available injector channel on separate petrol/gas
 charts. It includes start/stop, pause/zoom, a cable-free demo, recording-file
 review and JSONL/CSV saving. The Svelte/Tailwind/uPlot bundle is embedded in Go;
 no frontend server or Node installation is needed by the person running it.
-See [GUI usage, platform builds and verification](docs/gui.md).
+Checks adds ECU faults/operating hours, bounded one-channel petrol substitution,
+fault clearing with saved diagnosis, and matched fuel timing comparisons.
+Pressure/temperature/battery views share chart controls and event annotations.
+See [GUI usage, platform builds and verification](docs/gui.md) and the
+[completion audit and open validation gates](docs/validation.md).
 
 ## Build and inspect
 
@@ -110,7 +115,8 @@ each serial I/O operation (1ms–1m). Any protocol failure ends the command;
 no automatic record scans, retries, calibration writes or firmware programming
 are implemented. Identification/session-opening requests are transmitted by
 live commands. Official AEB hardware traffic was captured and replayed offline; the Go client
-has only transmitted to pseudo-terminal emulators so far.
+has now also read the vehicle directly. See [vehicle validation](docs/hardware-validation.md)
+for captures, exact official-display matches and remaining hardware gates.
 
 `--trace PATH` creates a new raw-I/O JSONL file and refuses overwrite. Trace
 chunks are I/O boundaries, not packets, and only show this client's traffic.

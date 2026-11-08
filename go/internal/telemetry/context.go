@@ -14,6 +14,7 @@ type Parameter struct {
 	Vector bool      `json:"vector"`
 	Time   time.Time `json:"time"`
 	Hex    string    `json:"payload_hex"`
+	Index  *uint16   `json:"index,omitempty"`
 }
 
 // Context retains calibration replies separately from diagnostic packets.

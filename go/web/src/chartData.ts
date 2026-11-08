@@ -1,4 +1,48 @@
-import type {Sample} from './types';
+import {modeName,channelName,type Sample,type InjectorAction} from './types.ts';
+
+export type ChartEvent={time:number;label:string};
+// A mode change after a sampling gap has no observed transition time. Leave
+// that interval unmarked instead of implying the switch happened at reconnect.
+export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[number,number]):ChartEvent[]{
+ const events:ChartEvent[]=[];
+ for(let i=1;i<samples.length;i++){
+  const time=Date.parse(samples[i].time)/1000,previous=Date.parse(samples[i-1].time)/1000;
+  if(time>previous&&time-previous<=1&&samples[i].mode!==samples[i-1].mode)events.push({time,label:modeName(samples[i].mode)});
+ }
+ for(const a of actions){
+  if(a.result!=='verified')continue;
+  const time=Date.parse(a.time)/1000;
+  if(a.kind==='diagnosis_action'&&a.operation==='clear_faults'){events.push({time,label:'Fault clear'});continue;}
+  const slot=['A','B','C','D','E','F','G','H','I','L'].indexOf(a.channel??'');
+  if(slot<0||a.kind!=='injector_action')continue;
+  const channel=channelName({group:[1,1,1,1,2,2,2,2,1,2][slot],name:['A','B','C','D','A','B','C','D','E','E'][slot]});
+  events.push({time,label:a.operation==='start'?`${channel} → petrol`:`${channel} → gas`});
+ }
+ return events.filter(e=>Number.isFinite(e.time)&&e.time>=bounds[0]&&e.time<=bounds[1]).sort((a,b)=>a.time-b.time);
+}
+
+export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery';
+export type Metric={key:MetricKey;label:string;color:string};
+export const metricGroups:Record<string,{unit:string;series:Metric[]}>={
+ pressure:{unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
+ temperature:{unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'}]},
+ battery:{unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
+};
+export function metricValue(sample:Sample,key:MetricKey):number|null {
+ const value=sample[key];
+ return sample.mode!=='inactive'&&typeof value==='number'&&Number.isFinite(value)?value:null;
+}
+export function metricSeries(samples:Sample[],metrics:Metric[],visible:Set<string>):(number|null)[][] {
+ return [samples.map(s=>Date.parse(s.time)/1000),...metrics.map(m=>samples.map(s=>visible.has(m.key)?metricValue(s,m.key):null))];
+}
+export function metricRange(samples:Sample[],metrics:Metric[],visible:Set<string>,unit:string):[number,number] {
+ let lo=Infinity,hi=-Infinity;
+ for(const s of samples)for(const m of metrics){const value=visible.has(m.key)?metricValue(s,m.key):null;if(value!==null){lo=Math.min(lo,value);hi=Math.max(hi,value);}}
+ if(lo===Infinity)return unit==='°C'?[0,100]:unit==='V'?[0,16]:[0,2];
+ const step=unit==='°C'?1:unit==='V'?.5:.1;
+ const pad=Math.max(step,(hi-lo)*.15);
+ return [unit==='°C'?Math.floor((lo-pad)/step)*step:Math.max(0,Math.floor((lo-pad)/step)*step),Math.ceil((hi+pad)/step)*step];
+}
 
 export function elapsedLabel(seconds:number,precision=0):string {
  const unit=10**precision;

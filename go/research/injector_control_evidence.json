@@ -1,0 +1,800 @@
+{
+  "sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "form": "TFormDiagnosi",
+  "methods": {
+    "ActionAddMarkerExecute": {
+      "events": [
+        "ActionAddMarker.OnExecute"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb722ac",
+          "method_va": "0x47ebb4"
+        },
+        {
+          "entry_va": "0xb77593",
+          "method_va": "0x4ab8c4"
+        },
+        {
+          "entry_va": "0xb790d8",
+          "method_va": "0x4aff50"
+        },
+        {
+          "entry_va": "0xb7cf42",
+          "method_va": "0x4bc908"
+        },
+        {
+          "entry_va": "0xb84c89",
+          "method_va": "0x4d7cb4"
+        },
+        {
+          "entry_va": "0xb87ca4",
+          "method_va": "0x4e2b20"
+        }
+      ]
+    },
+    "BackToDiagClick": {
+      "events": [
+        "BackToDiag.OnClick",
+        "BackToDiag2.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7761b",
+          "method_va": "0x4abcf8"
+        }
+      ]
+    },
+    "BtnAdjBenzClick": {
+      "events": [
+        "BtnAdjGas.OnClick",
+        "BtnAdjBenz.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77605",
+          "method_va": "0x4abce4"
+        }
+      ]
+    },
+    "BtnFFResetClick": {
+      "events": [
+        "BtnFFReset.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb776ba",
+          "method_va": "0x4acec0"
+        }
+      ]
+    },
+    "BtnGoToFFClick": {
+      "events": [
+        "BtnGoToFF.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77669",
+          "method_va": "0x4acacc"
+        }
+      ]
+    },
+    "ButtonAzzeraErroriClick": {
+      "events": [
+        "ButtonAzzeraErrori.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb773a1",
+          "method_va": "0x4a91f0"
+        }
+      ]
+    },
+    "ButtonAzzeraTempiClick": {
+      "events": [
+        "ButtonAzzeraTempi.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb773bf",
+          "method_va": "0x4a9290"
+        }
+      ]
+    },
+    "ButtonExitClick": {
+      "events": [
+        "ButtonExit.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7757d",
+          "method_va": "0x4ab8bc"
+        },
+        {
+          "entry_va": "0xb790c2",
+          "method_va": "0x4aff48"
+        },
+        {
+          "entry_va": "0xb87c8e",
+          "method_va": "0x4e2b18"
+        },
+        {
+          "entry_va": "0xb8c763",
+          "method_va": "0x4ecb88"
+        },
+        {
+          "entry_va": "0xb8dbf1",
+          "method_va": "0x4ef4f4"
+        },
+        {
+          "entry_va": "0xba622c",
+          "method_va": "0x556d18"
+        }
+      ]
+    },
+    "ButtonSwitchClick": {
+      "events": [
+        "ImageGasFuel2.OnClick",
+        "ImagePetrolFuel2.OnClick",
+        "ImageDisconnectedFuel.OnClick",
+        "ImageWaitingFuel.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb71bfa",
+          "method_va": "0x478498"
+        },
+        {
+          "entry_va": "0xb77565",
+          "method_va": "0x4ab748"
+        },
+        {
+          "entry_va": "0xb87bdb",
+          "method_va": "0x4e22ec"
+        }
+      ]
+    },
+    "CheckBoxEcuLockedClick": {
+      "events": [
+        "CheckBoxEcuLocked.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb72aea",
+          "method_va": "0x48bd40"
+        },
+        {
+          "entry_va": "0xb776d0",
+          "method_va": "0x4ab2c4"
+        }
+      ]
+    },
+    "CheckDiagnosiClick": {
+      "events": [
+        "CheckDiagnosi.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb774e6",
+          "method_va": "0x4ab014"
+        }
+      ]
+    },
+    "CheckDiagnosiKeyPress": {
+      "events": [
+        "CheckDiagnosi.OnKeyPress",
+        "CheckDiagnosis.OnKeyPress",
+        "CheckBoxEcuLocked.OnKeyPress"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb774ca",
+          "method_va": "0x4aafd8"
+        }
+      ]
+    },
+    "CheckDiagnosisClick": {
+      "events": [
+        "CheckDiagnosis.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7754b",
+          "method_va": "0x4ab29c"
+        }
+      ]
+    },
+    "ComboAzioneChange": {
+      "events": [
+        "ComboAzione.OnChange"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77471",
+          "method_va": "0x4aafd0"
+        }
+      ]
+    },
+    "ComboAzioneEnter": {
+      "events": [
+        "ComboAzione.OnEnter"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77489",
+          "method_va": "0x4aafd4"
+        }
+      ]
+    },
+    "ComboAzioneKeyDown": {
+      "events": [
+        "ComboAzione.OnKeyDown"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77458",
+          "method_va": "0x4aafc8"
+        }
+      ]
+    },
+    "FFListClickCheck": {
+      "events": [
+        "FFList.OnClickCheck"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7767e",
+          "method_va": "0x4acc28"
+        }
+      ]
+    },
+    "FormActivate": {
+      "events": [
+        "FormDiagnosi.OnActivate"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77428",
+          "method_va": "0x4a45ec"
+        },
+        {
+          "entry_va": "0xb79032",
+          "method_va": "0x4ae8a4"
+        }
+      ]
+    },
+    "FormClose": {
+      "events": [
+        "FormDiagnosi.OnClose"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb51894",
+          "method_va": "0x4171a4"
+        },
+        {
+          "entry_va": "0xb70c9d",
+          "method_va": "0x43bfa8"
+        },
+        {
+          "entry_va": "0xb774ba",
+          "method_va": "0x4a6f00"
+        },
+        {
+          "entry_va": "0xb78ff5",
+          "method_va": "0x4ae7fc"
+        },
+        {
+          "entry_va": "0xb7cf07",
+          "method_va": "0x4b4da0"
+        },
+        {
+          "entry_va": "0xb84a6d",
+          "method_va": "0x4c23e0"
+        },
+        {
+          "entry_va": "0xb87ba8",
+          "method_va": "0x4dda50"
+        },
+        {
+          "entry_va": "0xb8bc68",
+          "method_va": "0x4ec2e4"
+        },
+        {
+          "entry_va": "0xb8ddfb",
+          "method_va": "0x4f0810"
+        },
+        {
+          "entry_va": "0xba6304",
+          "method_va": "0x5574cc"
+        },
+        {
+          "entry_va": "0xbc4ee8",
+          "method_va": "0x8bf760"
+        }
+      ]
+    },
+    "FormShow": {
+      "events": [
+        "FormDiagnosi.OnShow"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb51885",
+          "method_va": "0x4170dc"
+        },
+        {
+          "entry_va": "0xb70cc2",
+          "method_va": "0x439ebc"
+        },
+        {
+          "entry_va": "0xb774ff",
+          "method_va": "0x4ab2c8"
+        },
+        {
+          "entry_va": "0xb79156",
+          "method_va": "0x4affb4"
+        },
+        {
+          "entry_va": "0xb7d10a",
+          "method_va": "0x4bd930"
+        },
+        {
+          "entry_va": "0xb848af",
+          "method_va": "0x4c2578"
+        },
+        {
+          "entry_va": "0xb87bb8",
+          "method_va": "0x4dd720"
+        },
+        {
+          "entry_va": "0xb897f2",
+          "method_va": "0x4e8374"
+        },
+        {
+          "entry_va": "0xb8b3a9",
+          "method_va": "0x4eb6fc"
+        },
+        {
+          "entry_va": "0xb8ddbb",
+          "method_va": "0x4f0604"
+        }
+      ]
+    },
+    "ImageOffClick": {
+      "events": [
+        "ImageWhiteOffA.OnClick",
+        "ImageOffA.OnClick",
+        "ImageWhiteOffL.OnClick",
+        "ImageWhiteOffH.OnClick",
+        "ImageWhiteOffG.OnClick",
+        "ImageWhiteOffF.OnClick",
+        "ImageWhiteOffE.OnClick",
+        "ImageWhiteOffI.OnClick",
+        "ImageWhiteOffD.OnClick",
+        "ImageWhiteOffC.OnClick",
+        "ImageWhiteOffB.OnClick",
+        "ImageOffL.OnClick",
+        "ImageOffH.OnClick",
+        "ImageOffG.OnClick",
+        "ImageOffF.OnClick",
+        "ImageOffE.OnClick",
+        "ImageOffI.OnClick",
+        "ImageOffD.OnClick",
+        "ImageOffB.OnClick",
+        "ImageOffC.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7750e",
+          "method_va": "0x4ab5b0"
+        }
+      ]
+    },
+    "ImageOnClick": {
+      "events": [
+        "ImageWhiteOnA.OnClick",
+        "ImageOnA.OnClick",
+        "ImageWhiteOnB.OnClick",
+        "ImageWhiteOnC.OnClick",
+        "ImageWhiteOnD.OnClick",
+        "ImageWhiteOnI.OnClick",
+        "ImageWhiteOnE.OnClick",
+        "ImageWhiteOnF.OnClick",
+        "ImageWhiteOnG.OnClick",
+        "ImageWhiteOnH.OnClick",
+        "ImageWhiteOnL.OnClick",
+        "ImageOnB.OnClick",
+        "ImageOnC.OnClick",
+        "ImageOnD.OnClick",
+        "ImageOnI.OnClick",
+        "ImageOnE.OnClick",
+        "ImageOnF.OnClick",
+        "ImageOnG.OnClick",
+        "ImageOnH.OnClick",
+        "ImageOnL.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77522",
+          "method_va": "0x4ab67c"
+        }
+      ]
+    },
+    "ImagePetrolFuel2MouseEnter": {
+      "events": [
+        "ImagePetrolFuel2.OnMouseEnter"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb775b0",
+          "method_va": "0x4ab8d4"
+        }
+      ]
+    },
+    "ImagePetrolFuel2MouseLeave": {
+      "events": [
+        "ImagePetrolFuel2.OnMouseLeave"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb775d1",
+          "method_va": "0x4ab904"
+        }
+      ]
+    },
+    "ListDiagnosiClick": {
+      "events": [
+        "ListDiagnosi.OnClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77410",
+          "method_va": "0x4aafbc"
+        }
+      ]
+    },
+    "ListDiagnosiKeyDown": {
+      "events": [
+        "ListDiagnosi.OnKeyDown"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb774a0",
+          "method_va": "0x4aafac"
+        }
+      ]
+    },
+    "ListDiagnosiKeyPress": {
+      "events": [
+        "ListDiagnosi.OnKeyPress"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb773dc",
+          "method_va": "0x4aafa8"
+        }
+      ]
+    },
+    "ListDiagnosiSelectItem": {
+      "events": [
+        "ListDiagnosi.OnSelectItem"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7743b",
+          "method_va": "0x4aafc0"
+        }
+      ]
+    },
+    "MemoFFDblClick": {
+      "events": [
+        "MemoFF.OnDblClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77695",
+          "method_va": "0x4ace90"
+        }
+      ]
+    },
+    "PagesDrawTab": {
+      "events": [
+        "Pages.OnDrawTab"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb775f2",
+          "method_va": "0x4abc70"
+        }
+      ]
+    },
+    "SpinAdjBenz_0DownClick": {
+      "events": [
+        "SpinAdjBenz_0.OnDownClick",
+        "SpinAdjBenz_1.OnDownClick",
+        "SpinAdjBenz_2.OnDownClick",
+        "SpinAdjBenz_3.OnDownClick",
+        "SpinAdjBenz_4.OnDownClick",
+        "SpinAdjBenz_5.OnDownClick",
+        "SpinAdjBenz_6.OnDownClick",
+        "SpinAdjBenz_7.OnDownClick",
+        "SpinAdjBenz_8.OnDownClick",
+        "SpinAdjBenz_9.OnDownClick",
+        "SpinAdjGas_0.OnDownClick",
+        "SpinAdjGas_1.OnDownClick",
+        "SpinAdjGas_2.OnDownClick",
+        "SpinAdjGas_3.OnDownClick",
+        "SpinAdjGas_4.OnDownClick",
+        "SpinAdjGas_5.OnDownClick",
+        "SpinAdjGas_6.OnDownClick",
+        "SpinAdjGas_7.OnDownClick",
+        "SpinAdjGas_8.OnDownClick",
+        "SpinAdjGas_9.OnDownClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77631",
+          "method_va": "0x4ac888"
+        }
+      ]
+    },
+    "SpinAdjBenz_0UpClick": {
+      "events": [
+        "SpinAdjBenz_0.OnUpClick",
+        "SpinAdjBenz_1.OnUpClick",
+        "SpinAdjBenz_2.OnUpClick",
+        "SpinAdjBenz_3.OnUpClick",
+        "SpinAdjBenz_4.OnUpClick",
+        "SpinAdjBenz_5.OnUpClick",
+        "SpinAdjBenz_6.OnUpClick",
+        "SpinAdjBenz_7.OnUpClick",
+        "SpinAdjBenz_8.OnUpClick",
+        "SpinAdjBenz_9.OnUpClick",
+        "SpinAdjGas_0.OnUpClick",
+        "SpinAdjGas_1.OnUpClick",
+        "SpinAdjGas_2.OnUpClick",
+        "SpinAdjGas_3.OnUpClick",
+        "SpinAdjGas_4.OnUpClick",
+        "SpinAdjGas_5.OnUpClick",
+        "SpinAdjGas_6.OnUpClick",
+        "SpinAdjGas_7.OnUpClick",
+        "SpinAdjGas_8.OnUpClick",
+        "SpinAdjGas_9.OnUpClick"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb7764e",
+          "method_va": "0x4ac898"
+        }
+      ]
+    },
+    "TabFFShow": {
+      "events": [
+        "TabFF.OnShow"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb776aa",
+          "method_va": "0x4ace94"
+        }
+      ]
+    },
+    "TimerTempiTimer": {
+      "events": [
+        "TimerTempi.OnTimer"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77535",
+          "method_va": "0x4a7158"
+        }
+      ]
+    },
+    "TimerTimer": {
+      "events": [
+        "Timer.OnTimer"
+      ],
+      "candidates": [
+        {
+          "entry_va": "0xb77390",
+          "method_va": "0x4a700c"
+        },
+        {
+          "entry_va": "0xb7ce62",
+          "method_va": "0x4b97fc"
+        },
+        {
+          "entry_va": "0xb87b1f",
+          "method_va": "0x4ddb98"
+        }
+      ]
+    }
+  },
+  "gas_substitution_masks": {
+    "A": 1,
+    "L": 512,
+    "H": 128,
+    "G": 64,
+    "F": 32,
+    "E": 16,
+    "I": 256,
+    "D": 8,
+    "B": 2,
+    "C": 4
+  },
+  "injector_control_feature": {
+    "index": 27,
+    "jump_entry_va": "0x4ffd8c",
+    "target_va": "0x4ffe74",
+    "object_byte_offset": "0x235c",
+    "mask": 32
+  },
+  "fault_clear": {
+    "handler_va": "0x4a91f0",
+    "handler_prefix_hex": "535657558be833f68d9d600c0000a128eec2006a008bfeb9",
+    "vector_helper_va": "0x505724",
+    "element_write_helper_va": "0x550b1c",
+    "normal_record": 29,
+    "alternate_record": 57,
+    "element_indexes": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "value": 0,
+    "reread_after_each_element": true,
+    "trailing_enum": 78,
+    "enum_dispatch_case": 53,
+    "enum_target_va": "0x50a1b8",
+    "trailing_record": 78,
+    "trailing_record_width_bytes": 1,
+    "runtime_table_initializer_va": "0x432874",
+    "operating_time_reset_handler_va": "0x4a9290",
+    "hardware_validated": false
+  },
+  "normal_fault_labels": [
+    {
+      "bit": 0,
+      "language_index": 233,
+      "key": "LABELDIAGNOSI_INSBENZ0",
+      "english": "Gas injectors"
+    },
+    {
+      "bit": 1,
+      "language_index": 234,
+      "key": "LABELDIAGNOSI_INSBENZ1",
+      "english": "Petrol injectors connection"
+    },
+    {
+      "bit": 2,
+      "language_index": 235,
+      "key": "LABELDIAGNOSI_INSBENZ2",
+      "english": "Tank solenoid valve"
+    },
+    {
+      "bit": 3,
+      "language_index": 236,
+      "key": "LABELDIAGNOSI_INSBENZ3",
+      "english": "Reducer solenoid valve"
+    },
+    {
+      "bit": 4,
+      "language_index": 237,
+      "key": "LABELDIAGNOSI_INSBENZ4",
+      "english": "Gas pressure sensor"
+    },
+    {
+      "bit": 5,
+      "language_index": 238,
+      "key": "LABELDIAGNOSI_INSBENZ5",
+      "english": "Map sensor"
+    },
+    {
+      "bit": 6,
+      "language_index": 239,
+      "key": "LABELDIAGNOSI_INSBENZ6",
+      "english": "Gas temperature sensor"
+    },
+    {
+      "bit": 7,
+      "language_index": 240,
+      "key": "LABELDIAGNOSI_INSBENZ7",
+      "english": "Water temperature sensor"
+    },
+    {
+      "bit": 8,
+      "language_index": 241,
+      "key": "LABELDIAGNOSI_INSBENZ8",
+      "english": "Changeover switch presence"
+    },
+    {
+      "bit": 9,
+      "language_index": 799,
+      "key": "LABELDIAGNOSI_INSBENZ14",
+      "english": "Level sensor"
+    },
+    {
+      "bit": 10,
+      "language_index": 800,
+      "key": "LABELDIAGNOSI_INSBENZ15",
+      "english": "Not used"
+    },
+    {
+      "bit": 11,
+      "language_index": 801,
+      "key": "LABELDIAGNOSI_INSBENZ16",
+      "english": "Gas temperature"
+    },
+    {
+      "bit": 12,
+      "language_index": 802,
+      "key": "LABELDIAGNOSI_INSBENZ17",
+      "english": "Oxygen sensor"
+    },
+    {
+      "bit": 13,
+      "language_index": 803,
+      "key": "LABELDIAGNOSI_INSBENZ18",
+      "english": "Gas over pressure"
+    },
+    {
+      "bit": 14,
+      "language_index": 804,
+      "key": "LABELDIAGNOSI_INSBENZ19",
+      "english": "Sensors supply"
+    },
+    {
+      "bit": 15,
+      "language_index": 805,
+      "key": "LABELDIAGNOSI_INSBENZ20",
+      "english": "Mil on"
+    },
+    {
+      "bit": 16,
+      "language_index": 806,
+      "key": "LABELDIAGNOSI_INSBENZ21",
+      "english": "Reducer temperature high"
+    },
+    {
+      "bit": 17,
+      "language_index": 1024,
+      "key": "LABELDIAGNOSI_MAIN_RELE",
+      "english": "Main rele"
+    },
+    {
+      "bit": 18,
+      "language_index": 1025,
+      "key": "LABELDIAGNOSI_PETROL_RELE",
+      "english": "Petrol rele"
+    },
+    {
+      "bit": 19,
+      "language_index": 1026,
+      "key": "LABELDIAGNOSI_PWM_POMPAGAS",
+      "english": "Pump PWM"
+    }
+  ],
+  "captured_control_reads": {
+    "000202": {
+      "0038340b": 4
+    },
+    "08151d": {
+      "02": 2
+    },
+    "28032b": {
+      "80248900": 2
+    },
+    "08acb4": {
+      "0000": 61
+    },
+    "084e56": {
+      "00": 1
+    }
+  },
+  "captured_other_command12_empty_acks": 29,
+  "captured_fault_clear_write_count": 0,
+  "captured_injector_mask_write_count": 0
+}

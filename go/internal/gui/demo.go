@@ -10,8 +10,14 @@ import (
 )
 
 type demo struct {
-	started time.Time
-	profile *telemetry.Context
+	started       time.Time
+	profile       *telemetry.Context
+	check         telemetry.InjectorStatus
+	actions       []telemetry.InjectorAction
+	last          *telemetry.Snapshot
+	faults        [5]byte
+	faultSeeded   bool
+	fuelSelection string
 }
 
 func newDemo() *demo {
@@ -27,11 +33,23 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 		return telemetry.Snapshot{}, err
 	}
 	t := now.Sub(d.started).Seconds()
+	if t >= 10 && !d.faultSeeded {
+		d.faults[0] = 1
+		d.faultSeeded = true
+	}
 	tb := uint16(2560)
 	main := make([]byte, 30)
 	petrol := make([]byte, 16)
 	gas := make([]byte, 16)
 	rpm := 820 + 150*math.Pow(math.Sin(t/7), 2) + 1000*math.Pow(math.Max(0, math.Sin(t/13)), 6)
+	manifold := 420 + 50*math.Sin(t/6)
+	// Start at steady idle so the common injector check can be explored before
+	// the demo moves on to variable-load/fuel-change examples. This is simulated
+	// behaviour, not a model of how any particular engine responds to a check.
+	if t < 45 {
+		rpm = 900 + 5*math.Sin(t)
+		manifold = 420 + 4*math.Sin(t/6)
+	}
 	p := 2.65 + 0.35*math.Sin(t/6) + 0.12*math.Sin(t/1.7)
 	mode := byte(0x90)
 	if math.Mod(t, 60) > 45 {
@@ -40,6 +58,21 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 	if math.Mod(t, 60) > 55 {
 		mode = 0x88
 	}
+	if d.fuelSelection == "gas" {
+		mode = 0x90
+	} else if d.fuelSelection == "petrol" {
+		mode = 0x80
+	}
+	if d.check.State == "active" && ((!d.check.Expires.IsZero() && !now.Before(d.check.Expires)) || mode != 0x90) {
+		operation := "timeout"
+		if mode != 0x90 {
+			operation = "fuel_changed"
+		}
+		d.restoreCheck(operation, now)
+	}
+	if t < 45 && d.check.State == "active" {
+		rpm -= 25
+	}
 	binary.LittleEndian.PutUint16(main, uint16(rpm))
 	main[3] = 95
 	main[11] = mode
@@ -47,7 +80,7 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 	main[16] = 82
 	main[19] = 234
 	binary.LittleEndian.PutUint16(main[14:], uint16(1180+35*math.Sin(t/9)))
-	binary.LittleEndian.PutUint16(main[17:], uint16(420+50*math.Sin(t/6)))
+	binary.LittleEndian.PutUint16(main[17:], uint16(manifold))
 	for i := 0; i < 8; i++ {
 		pv, gv := uint16(0xffff), uint16(0xffff)
 		if i != 3 && i != 7 {
@@ -63,6 +96,22 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 		binary.LittleEndian.PutUint16(petrol[2*i:], pv)
 		binary.LittleEndian.PutUint16(gas[2*i:], gv)
 	}
+	mask := uint16(0)
+	if d.check.State == "active" && d.check.Kind == "bank" {
+		mask = d.check.Mask
+		for i := 0; i < 8; i++ {
+			if mask&(1<<uint(i)) != 0 {
+				binary.LittleEndian.PutUint16(gas[2*i:], 0)
+			}
+		}
+	} else if d.check.State == "active" {
+		for i, id := range telemetry.Channels {
+			if id == d.check.Channel {
+				mask = 1 << uint(i)
+				binary.LittleEndian.PutUint16(gas[2*i:], 0)
+			}
+		}
+	}
 	binary.LittleEndian.PutUint16(main[6:], binary.LittleEndian.Uint16(gas))
 	binary.LittleEndian.PutUint16(main[8:], binary.LittleEndian.Uint16(petrol))
 	packets := []telemetry.Packet{{Record: 1, Time: now, Hex: hex.EncodeToString(main)}, {Record: 4, Time: now.Add(time.Millisecond), Hex: hex.EncodeToString(petrol)}, {Record: 5, Time: now.Add(2 * time.Millisecond), Hex: hex.EncodeToString(gas)}}
@@ -73,6 +122,17 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 	err = d.profile.Apply(&s.Main)
 	s.Simulated = true
 	s.Context = d.profile
+	if err == nil {
+		zero, two := uint16(0), uint16(2)
+		m := make([]byte, 2)
+		binary.LittleEndian.PutUint16(m, mask)
+		parameters := []telemetry.Parameter{{Record: 29, Vector: true, Time: now, Hex: hex.EncodeToString(d.faults[:])}, {Record: 172, Time: now, Hex: hex.EncodeToString(m)}, {Record: 59, Time: now, Hex: "6801"}, {Record: 86, Index: &zero, Time: now, Hex: "2c01"}, {Record: 60, Time: now, Hex: "8900"}, {Record: 86, Index: &two, Time: now, Hex: "0000"}}
+		if d.faults[0]&1 != 0 {
+			parameters = append(parameters, telemetry.Parameter{Record: 32, Time: now, Hex: "20"})
+		}
+		s.Diagnosis, err = telemetry.DecodeDiagnosis(parameters)
+	}
+	d.last = &s
 	return s, err
 }
-func (d *demo) Close() error { return nil }
+func (d *demo) Close() error { d.restoreCheck("close", time.Now().UTC()); return nil }

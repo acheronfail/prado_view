@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"encoding/csv"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http/httptest"
 	"os"
@@ -25,6 +27,65 @@ func testController(t *testing.T) *Controller {
 	}
 	t.Cleanup(c.Close)
 	return c
+}
+
+func TestCSVSensorEvidence(t *testing.T) {
+	d := newDemo()
+	s, err := d.at(context.Background(), d.started)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reducer, battery := fmt.Sprint(*s.Main.ReducerTemperatureC), fmt.Sprint(*s.Main.BatteryV)
+	s.Main.ManifoldPressureBar = 9
+	fake := 999.0
+	s.Main.ReducerTemperatureC = &fake
+	var input, output bytes.Buffer
+	if err := json.NewEncoder(&input).Encode(s); err != nil {
+		t.Fatal(err)
+	}
+	b, _ := hex.DecodeString(s.Packets[0].Hex)
+	b[11] = 0
+	s.Packets[0].Hex = hex.EncodeToString(b)
+	if err := json.NewEncoder(&input).Encode(s); err != nil {
+		t.Fatal(err)
+	}
+	if err := exportCSV(&output, &input); err != nil {
+		t.Fatal(err)
+	}
+	rows, err := csv.NewReader(&output).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rows[0][25] != "manifold_pressure_bar" || rows[1][25] != "0.42" || rows[1][26] != reducer || rows[1][28] != battery {
+		t.Fatal("cached values or missing sensor columns", rows)
+	}
+	for _, value := range rows[2][25:] {
+		if value != "" {
+			t.Fatal("inactive sensor exported as a measurement", rows[2])
+		}
+	}
+}
+
+func TestReplayRecomputesDiagnosis(t *testing.T) {
+	s, err := newDemo().Next(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.Diagnosis.Faults = []telemetry.Fault{{Index: 4, Name: "tampered cached fault"}}
+	v, err := recompute(s)
+	if err != nil || len(v.Diagnosis.Faults) != 0 {
+		t.Fatal("cached diagnosis trusted", v.Diagnosis, err)
+	}
+	s.Diagnosis.Parameters[0].Hex = "0200000000"
+	s.Diagnosis.Parameters = append(s.Diagnosis.Parameters, telemetry.Parameter{Record: 33, Hex: "10"})
+	v, err = recompute(s)
+	if err != nil || len(v.Diagnosis.Faults) != 1 || v.Diagnosis.PetrolFaultMask == nil || *v.Diagnosis.PetrolFaultMask != 16 {
+		t.Fatal("diagnosis evidence lost", v.Diagnosis, err)
+	}
+	s.Diagnosis.Parameters[0].Hex = "00"
+	if _, err = recompute(s); err == nil {
+		t.Fatal("malformed diagnosis accepted")
+	}
 }
 func waitFor(t *testing.T, condition func() bool) {
 	t.Helper()

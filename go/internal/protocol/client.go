@@ -1,4 +1,5 @@
-// Package protocol implements the read-side subset recovered from ProtoAeb.dll.
+// Package protocol implements read operations and narrow injector/fault-clear
+// writes recovered from ProtoAeb.dll.
 // Record IDs and engineering units are deliberately left to the caller.
 package protocol
 
@@ -31,7 +32,10 @@ func (e *StatusError) Error() string {
 
 // Client is synchronous; a transport timeout must be supplied by the caller.
 // After any transaction error, close the transport rather than reusing a
-// potentially misaligned stream. No retries or write commands are implemented.
+// potentially misaligned stream. No retries are implemented. Exposed writes are
+// limited to injector override and fault clearing. The caller must check ECU
+// capabilities, save evidence and manage readback/restoration as appropriate
+// while owning the transport.
 type Client struct {
 	Transport io.ReadWriter
 	Echo      Echo
@@ -179,6 +183,32 @@ func (c *Client) ReadRecord(id byte) ([]byte, error) {
 // packet read used by the main telemetry refresher and cylinder diagnostics.
 // It differs from scalar/vector parameter reads (08/28).
 func (c *Client) ReadPacket(id byte) ([]byte, error) { return c.exchange([]byte{0x48, id}) }
+
+// WriteInjectorOverrideMask writes only scalar172 as uint16LE. A set bit selects
+// petrol substitution for that wire channel; zero restores normal channel selection.
+// DLL419848 (slot b8) emits12/ID/word;419998 (slot15c) emits13/ID/bank/word.
+// This primitive does not decide channel availability or verify state readback.
+func (c *Client) WriteInjectorOverrideMask(mask uint16) error {
+	if mask & ^uint16(0x03ff) != 0 {
+		return fmt.Errorf("injector mask contains unknown channel bits")
+	}
+	if c.Version > 2 {
+		return fmt.Errorf("unsupported protocol version %d", c.Version)
+	}
+	body := []byte{0x12, 172}
+	if c.Version == 2 {
+		body = []byte{0x13, 172, 0}
+	}
+	body = append(body, byte(mask), byte(mask>>8))
+	payload, err := c.exchange(body)
+	if err != nil {
+		return fmt.Errorf("write injector override: %w", err)
+	}
+	if len(payload) != 0 {
+		return fmt.Errorf("unexpected injector-write acknowledgement payload %x", payload)
+	}
+	return nil
+}
 
 // ReadParameter implements scalar, vector, vector-element, matrix-row and
 // matrix-element reads. SerialCode is the number stored in the app's forms.

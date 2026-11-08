@@ -1,0 +1,103 @@
+package telemetry
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+// RecordingAction distinguishes action evidence from legacy bare snapshots.
+// Unknown record types fail closed instead of silently disappearing on export.
+func RecordingAction(line []byte) (*InjectorAction, error) {
+	var tag struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(line, &tag); err != nil {
+		return nil, err
+	}
+	if tag.Kind == "" {
+		return nil, nil
+	}
+	if tag.Kind != "injector_action" && tag.Kind != "diagnosis_action" && tag.Kind != "fuel_action" && tag.Kind != "bank_action" {
+		return nil, fmt.Errorf("unknown recording record %q", tag.Kind)
+	}
+	var a InjectorAction
+	if err := json.Unmarshal(line, &a); err != nil {
+		return nil, err
+	}
+	if a.Time.IsZero() {
+		return nil, fmt.Errorf("injector action has no timestamp")
+	}
+	if tag.Kind == "bank_action" {
+		switch a.Operation {
+		case "bank_override", "restore", "close", "fuel_changed", "cancelled":
+		default:
+			return nil, fmt.Errorf("unknown bank operation")
+		}
+		if a.Operation == "bank_override" && a.Bank != 1 && a.Bank != 2 {
+			return nil, fmt.Errorf("unknown ECU bank")
+		}
+		if a.Mask > 1023 {
+			return nil, fmt.Errorf("invalid bank override mask")
+		}
+		switch a.Result {
+		case "verified", "unverified", "rejected":
+		default:
+			return nil, fmt.Errorf("unknown bank outcome")
+		}
+		return &a, nil
+	}
+	if tag.Kind == "fuel_action" {
+		if a.Operation != "fuel_select" && a.Operation != "fuel_pulse_release" {
+			return nil, fmt.Errorf("unknown fuel operation")
+		}
+		if a.Operation == "fuel_select" && a.Fuel != "gas" && a.Fuel != "petrol" {
+			return nil, fmt.Errorf("unknown requested fuel")
+		}
+		switch a.Result {
+		case "verified", "unverified", "rejected":
+		default:
+			return nil, fmt.Errorf("unknown fuel outcome")
+		}
+		return &a, nil
+	}
+	if tag.Kind == "diagnosis_action" {
+		if a.Operation != "clear_faults" {
+			return nil, fmt.Errorf("unknown diagnosis operation")
+		}
+		switch a.Result {
+		case "prepared", "verified", "unverified", "rejected":
+		default:
+			return nil, fmt.Errorf("unknown diagnosis outcome")
+		}
+		if a.Result == "prepared" && a.Before == nil {
+			return nil, fmt.Errorf("fault clear preparation has no diagnosis evidence")
+		}
+		if a.Result == "verified" && (a.Before == nil || a.After == nil) {
+			return nil, fmt.Errorf("fault clear has no before/after evidence")
+		}
+		for _, d := range []**Diagnosis{&a.Before, &a.After} {
+			if *d != nil {
+				decoded, err := DecodeDiagnosis((*d).Parameters)
+				if err != nil {
+					return nil, fmt.Errorf("fault-clear diagnosis evidence: %w", err)
+				}
+				*d = decoded
+			}
+		}
+		return &a, nil
+	}
+	switch a.Operation {
+	case "start", "restore", "timeout", "close", "rollback", "cancelled", "fuel_changed":
+	default:
+		return nil, fmt.Errorf("unknown injector operation")
+	}
+	switch a.Result {
+	case "rejected", "verified", "unverified":
+	default:
+		return nil, fmt.Errorf("unknown injector outcome")
+	}
+	if a.Mask > 1023 {
+		return nil, fmt.Errorf("invalid injector action mask")
+	}
+	return &a, nil
+}

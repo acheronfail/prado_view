@@ -1,0 +1,196 @@
+package gui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+
+	"aeb.local/client/internal/acquisition"
+	"aeb.local/client/internal/telemetry"
+)
+
+type injectorReader interface {
+	StartInjectorCheck(context.Context, string) error
+	RestoreInjectorCheck() error
+	InjectorStatus() telemetry.InjectorStatus
+	DrainInjectorActions() []telemetry.InjectorAction
+}
+type injectorRequest struct {
+	ctx         context.Context
+	channel     string
+	restore     bool
+	clearFaults bool
+	fuel        string
+	bank        int
+	bankPetrol  bool
+	reply       chan error
+}
+
+// InjectorCheck queues work for the recording owner. No caller touches serial
+// I/O; the recording token prevents a delayed click affecting a later session.
+func (c *Controller) InjectorCheck(ctx context.Context, session, channel string, restore bool) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, channel: channel, restore: restore, reply: make(chan error, 1)})
+}
+func (c *Controller) ClearFaults(ctx context.Context, session string) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, clearFaults: true, reply: make(chan error, 1)})
+}
+func (c *Controller) SetFuel(ctx context.Context, session, fuel string) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, fuel: fuel, reply: make(chan error, 1)})
+}
+func (c *Controller) SetBankPetrol(ctx context.Context, session string, bank int, enabled bool) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, bank: bank, bankPetrol: enabled, reply: make(chan error, 1)})
+}
+func (c *Controller) queueAction(ctx context.Context, session string, q injectorRequest) error {
+	c.mu.Lock()
+	if c.state.Status != "recording" || session == "" || c.state.Session != session || c.commands == nil {
+		c.mu.Unlock()
+		return fmt.Errorf("start a live recording first")
+	}
+	queue, done := c.commands, c.done
+	c.mu.Unlock()
+	select {
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-done:
+		return fmt.Errorf("recording has stopped")
+	case queue <- q:
+	default:
+		return fmt.Errorf("an injector action is already waiting")
+	}
+	select {
+	case err := <-q.reply:
+		return err
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-done:
+		select {
+		case err := <-q.reply:
+			return err
+		default:
+			return fmt.Errorf("recording has stopped")
+		}
+	}
+}
+
+func (c *Controller) saveInjector(r reader, enc *json.Encoder) error {
+	ir, ok := r.(injectorReader)
+	if !ok {
+		return nil
+	}
+	events := ir.DrainInjectorActions()
+	// Persist before publishing success; a sample write alone cannot retain a
+	// failed start/close action. The owner syncs the recording when closing.
+	for _, a := range events {
+		if err := enc.Encode(a); err != nil {
+			return fmt.Errorf("save injector action: %w", err)
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	canClear := false
+	if cr, ok := r.(faultReader); ok {
+		canClear = cr.CanClearFaults()
+	}
+	status := ir.InjectorStatus()
+	canFuel := false
+	if fr, ok := r.(fuelReader); ok {
+		canFuel = fr.CanChangeFuel()
+	}
+	changed := status != c.state.Injector || canClear != c.state.CanClearFaults || canFuel != c.state.CanChangeFuel || len(events) > 0
+	c.state.CanChangeFuel = canFuel
+	c.state.CanClearFaults = canClear
+	c.state.Injector = status
+	for _, a := range events {
+		c.appendActionLocked(a)
+	}
+	if changed {
+		c.sendLocked("state", c.state)
+	}
+	return nil
+}
+func (c *Controller) appendActionLocked(a telemetry.InjectorAction) {
+	c.state.Actions = append(c.state.Actions, a)
+	if len(c.state.Actions) > 256 {
+		c.state.Actions = append([]telemetry.InjectorAction(nil), c.state.Actions[len(c.state.Actions)-256:]...)
+	}
+}
+func (c *Controller) runInjector(parent context.Context, q injectorRequest, r reader, enc *json.Encoder, sync func() error) error {
+	ctx, cancel := context.WithCancel(q.ctx)
+	defer cancel()
+	stop := context.AfterFunc(parent, cancel)
+	defer stop()
+	if parent.Err() != nil {
+		cancel()
+	}
+	var err error
+	if e := ctx.Err(); e != nil {
+		q.reply <- e
+		return nil
+	}
+	ir, ok := r.(injectorReader)
+	if !ok {
+		q.reply <- fmt.Errorf("injector checks are unavailable for this source")
+		return nil
+	}
+	var recordingErr error
+	if q.bank != 0 {
+		if br, ok := r.(bankReader); ok {
+			err = br.SetBankPetrol(ctx, q.bank, q.bankPetrol)
+		} else {
+			err = fmt.Errorf("bank overrides are unavailable for this source")
+		}
+	} else if q.fuel != "" {
+		if fr, ok := r.(fuelReader); ok {
+			err = fr.SetFuel(ctx, q.fuel)
+		} else {
+			err = fmt.Errorf("fuel control is unavailable for this source")
+		}
+	} else if q.clearFaults {
+		cr, supported := r.(faultReader)
+		if !supported {
+			err = fmt.Errorf("fault clearing is unavailable for this source")
+		} else {
+			err = cr.ClearFaults(ctx, func(a telemetry.ECUAction) error {
+				if recordingErr = enc.Encode(a); recordingErr != nil {
+					return recordingErr
+				}
+				if recordingErr = sync(); recordingErr != nil {
+					return recordingErr
+				}
+				c.mu.Lock()
+				c.appendActionLocked(a)
+				c.sendLocked("state", c.state)
+				c.mu.Unlock()
+				return nil
+			})
+		}
+	} else if q.restore {
+		err = ir.RestoreInjectorCheck()
+	} else {
+		err = ir.StartInjectorCheck(ctx, q.channel)
+	}
+	persistErr := c.saveInjector(r, enc)
+	q.reply <- errors.Join(err, persistErr)
+	var fatal *acquisition.FatalError
+	if recordingErr != nil {
+		return errors.Join(err, recordingErr, persistErr)
+	}
+	if persistErr != nil || errors.As(err, &fatal) || errors.Is(err, acquisition.ErrRestorationUnverified) || errors.Is(err, acquisition.ErrFuelPulseUnverified) {
+		return errors.Join(err, persistErr)
+	}
+	return nil
+}
+
+type fuelReader interface {
+	CanChangeFuel() bool
+	SetFuel(context.Context, string) error
+}
+type bankReader interface {
+	SetBankPetrol(context.Context, int, bool) error
+}
+
+type faultReader interface {
+	CanClearFaults() bool
+	ClearFaults(context.Context, func(telemetry.ECUAction) error) error
+}

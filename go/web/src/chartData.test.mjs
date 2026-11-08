@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chartSeries,elapsedLabel} from './chartData.ts';
+import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,chartEvents} from './chartData.ts';
 
 test('a gas-off interval stays a gap while petrol remains available',()=>{
  const point=mode=>({time:'2026-11-09T00:00:00Z',mode,channels:[{id:'A',group:1,name:'A',petrol:0,gas:4},{id:'E',group:2,name:'A',petrol:null,gas:null}]});
@@ -16,4 +16,41 @@ test('zoomed time ticks distinguish subsecond samples and carry over minutes',()
  assert.equal(elapsedLabel(59.999,1),'01:00.0');
  assert.equal(elapsedLabel(-.001,2),'00:00.00');
  assert.equal(elapsedLabel(154.25,2),'02:34.25');
+});
+
+test('sensor plots preserve unavailable values and inactive gaps without dropping zero',()=>{
+ const point={time:'2026-11-09T00:00:00Z',mode:'petrol',channels:[],pressure:0,map:.4,reducer:-15,battery:12.4};
+ const samples=[point,{...point,mode:'inactive'},{...point,gas_temp:25}];
+ const visible=new Set(['pressure','map','reducer','gas_temp','battery']);
+ assert.deepEqual(metricSeries(samples,metricGroups.pressure.series,visible).slice(1),[[0,null,0],[.4,null,.4]]);
+ assert.deepEqual(metricSeries(samples,metricGroups.temperature.series,visible).slice(1),[[-15,null,-15],[null,null,25]]);
+ assert.deepEqual(metricSeries(samples,metricGroups.battery.series,new Set())[1],[null,null,null]);
+ assert.ok(metricRange(samples,metricGroups.temperature.series,visible,'°C')[0]<-15);
+ assert.deepEqual(metricRange([],metricGroups.temperature.series,visible,'°C'),[0,100]);
+ assert.deepEqual(metricSeries([{...point,battery:NaN}],metricGroups.battery.series,visible)[1],[null]);
+});
+
+
+test('event markers retain observed transitions and exclude unknown gap transitions',()=>{
+ const point=(second,mode)=>({time:new Date(1762646400000+second*1000).toISOString(),mode,channels:[]});
+ const samples=[point(0,'petrol'),point(.2,'gas'),point(.4,'gas'),point(.6,'waiting'),point(5,'petrol')];
+ const start=Date.parse(samples[0].time)/1000;
+ assert.deepEqual(chartEvents(samples,[],[start,start+10]).map(e=>e.label),['On gas','Switching to gas']);
+ assert.deepEqual(chartEvents(samples,[],[start+.3,start+10]).map(e=>e.label),['Switching to gas']);
+});
+
+test('action markers preserve display mapping and exclude rejected/prepared or future events',()=>{
+ const start=1762646400;
+ const action=(second,kind,operation,channel,result='verified')=>({time:new Date((start+second)*1000).toISOString(),kind,operation,channel,result});
+ const actions=[action(1,'injector_action','start','E'),action(2,'injector_action','timeout','E'),action(3,'diagnosis_action','clear_faults'),action(3,'diagnosis_action','clear_faults',undefined,'prepared'),action(4,'injector_action','start','A','rejected'),action(5,'injector_action','start','I'),action(6,'injector_action','start','L'),action(7,'injector_action','start','X')];
+ assert.deepEqual(chartEvents([],actions,[start,start+4]).map(e=>e.label),["A' → petrol","A' → gas",'Fault clear']);
+ assert.deepEqual(chartEvents([],actions,[start+5,start+8]).map(e=>e.label),['E → petrol',"E' → petrol"]);
+});
+
+
+test('technician labels use letters and a prime for the second bank',async()=>{
+ const {channelName}=await import('./types.ts');
+ assert.equal(channelName({group:1,name:'A'}),'A');
+ assert.equal(channelName({group:2,name:'A'}),"A'");
+ assert.equal(channelName({group:2,name:'C'}),"C'");
 });

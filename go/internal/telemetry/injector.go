@@ -1,0 +1,51 @@
+package telemetry
+
+import "time"
+
+// ECUAction records intent and observed outcome separately. A failed ACK
+// does not prove a write was rejected. These events must survive even when no
+// further telemetry sample can be acquired.
+type ECUAction struct {
+	Kind           string        `json:"kind"`
+	Time           time.Time     `json:"time"`
+	Operation      string        `json:"operation"`
+	Channel        string        `json:"channel,omitempty"`
+	Mask           uint16        `json:"requested_mask"`
+	Baseline       *uint16       `json:"baseline_mask,omitempty"`
+	Readback       *uint16       `json:"readback_mask,omitempty"`
+	WriteAttempted bool          `json:"write_attempted"`
+	Acknowledged   bool          `json:"acknowledged"`
+	Result         string        `json:"result"`
+	Error          string        `json:"error,omitempty"`
+	Expires        time.Time     `json:"expires,omitempty"`
+	Parameters     []Parameter   `json:"parameters,omitempty"`
+	Packets        []Packet      `json:"packets,omitempty"`
+	Simulated      bool          `json:"simulated"`
+	Before         *Diagnosis    `json:"before,omitempty"`
+	After          *Diagnosis    `json:"after,omitempty"`
+	Writes         []ActionWrite `json:"writes,omitempty"`
+	Fuel           string        `json:"fuel,omitempty"`
+	ObservedMode   string        `json:"observed_mode,omitempty"`
+	Bank           int           `json:"bank,omitempty"`
+	Enabled        bool          `json:"enabled,omitempty"`
+}
+
+// InjectorAction preserves source compatibility for the initial recording API.
+type InjectorAction = ECUAction
+
+type ActionWrite struct {
+	Record       uint16    `json:"record"`
+	Index        *uint16   `json:"index,omitempty"`
+	Hex          string    `json:"payload_hex"`
+	Time         time.Time `json:"time"`
+	Acknowledged bool      `json:"acknowledged"`
+}
+
+type InjectorStatus struct {
+	Kind      string    `json:"kind,omitempty"`
+	Mask      uint16    `json:"mask"`
+	Supported bool      `json:"supported"`
+	State     string    `json:"state"`
+	Channel   string    `json:"channel,omitempty"`
+	Expires   time.Time `json:"expires,omitempty"`
+}

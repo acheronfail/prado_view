@@ -41,14 +41,17 @@ def run(binary):
             commands=[('000202',frame(bytes.fromhex('0038340b'))),('01003a3b',frame(b'')),('002525',bytes.fromhex('ca0110db')),
                       ('087981',frame(bytes.fromhex('000a'))),('28032b',frame(bytes.fromhex('80248900'))),
                       ('2878a0',frame(bytes.fromhex('6400f4016400f40123003a03'))),('08868e',frame(b'\0')),
-                      ('28c2ea',frame(bytes.fromhex('7fff07ffc103ff7d3f426000000000000000000000000000000000000000')))]
+                      ('28c2ea',frame(bytes.fromhex('7fff07ffc103ff7d3f426000000000000000000000000000000000000000'))),('08151d',frame(bytes.fromhex('02')))]
             main=bytearray(30)
             for offset,value in [(0,2400),(6,2000),(8,1250),(14,1180),(17,650)]:struct.pack_into('<H',main,offset,value)
             main[11]=0x90;main[12]=127;main[16]=113;main[19]=204
             petrol=struct.pack('<8H',1250,1270,1290,65535,1310,1330,1350,65535)
             gas=struct.pack('<8H',2000,2020,2040,65535,2060,2080,2100,65535)
-            for _ in range(4):
+            for sample_index in range(4):
                 for request,payload in [('480149',main),('48044c',petrol),('48054d',gas)]:commands.append((request,frame(payload)))
+                if sample_index==0:
+                    commands.extend([('281d45',frame(bytes.fromhex('1300000000'))),('082028',frame(bytes.fromhex('20'))),('082129',frame(bytes.fromhex('04'))),('08acb4',frame(bytes.fromhex('0000')))])
+                    commands.extend([('083b43',frame(bytes.fromhex('730f'))),('0956005f',frame(bytes.fromhex('8000'))),('083c44',frame(bytes.fromhex('570a'))),('09560261',frame(bytes.fromhex('f503')))])
             commands.append(('480149',bytes.fromhex('530000'))) # checksum failure must stop the session
             errors=[]
             def emulate():
@@ -82,7 +85,15 @@ def run(binary):
             assert samples[0]['channels'][3]['petrol'] is None
             assert samples[0]['battery']==12 and samples[0]['reducer']==25
             assert samples[0]['mode']=='gas'
+            assert samples[0]['diagnosis']['faults'][2]['name']=='Gas pressure sensor'
+            assert samples[0]['diagnosis']['gas_override_mask']==0
+            assert samples[0]['diagnosis']['gas_fault_mask']==32
+            assert samples[0]['diagnosis']['petrol_fault_mask']==4
+            assert samples[0]['diagnosis']['gas_minutes']==79102
+            assert samples[0]['diagnosis']['petrol_minutes']==52956
             state=api('state');assert state['count']==4 and state['status']=='error'
+            comparison=api('compare',{})
+            assert comparison['session']==state['session'] and comparison['reason']
             exported=api('export',{'format':'jsonl'})
             raw=(Path(exported['folder'])/exported['name']).read_bytes()
             rows=[json.loads(x) for x in raw.splitlines()]

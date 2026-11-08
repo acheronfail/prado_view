@@ -1,5 +1,14 @@
 #include "textflag.h"
 
+// Pure Delphi register predicate: EAX=object, EDX=feature index; returns EAX.
+TEXT ·feature(SB), NOSPLIT, $0-16
+	MOVL target+0(FP), SI
+	MOVL object+4(FP), AX
+	MOVL index+8(FP), DX
+	CALL SI
+	MOVL AX, ret+12(FP)
+	RET
+
 // Cdecl argument in the local stack slot. The interpolation result is ST(0);
 // native ad711c consumes it and returns the truncated int64 in EDX:EAX.
 TEXT ·evaluate(SB), NOSPLIT, $4-20

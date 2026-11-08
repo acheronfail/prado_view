@@ -1,6 +1,6 @@
 # GasScope desktop GUI
 
-GasScope is a local, read-only injector timing recorder. The Svelte/Tailwind UI
+GasScope is a local injector timing recorder with supervised injector checks. The Svelte/Tailwind UI
 and uPlot charts are compiled into the Go executable. The native window uses
 WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. No Wine, Node.js,
 network account, CDN or bundled Chromium is needed to run the finished app.
@@ -18,6 +18,53 @@ AEB app, select **Vehicle ECU** and the USB adapter, then **Start recording**.
   intervals and unavailable channels remain gaps; they are not connected or
   replaced with zero.
 - Channel buttons hide/show the same channel on both charts.
+- Dashed timeline annotations identify observed fuel changes, verified injector
+  actions and fault clearing. They follow the selected time window and paused
+  view. Action markers show request times, not cycle-level actuator timestamps.
+  A fuel change across a sampling gap is not assigned an invented switch time.
+  Closely spaced labels are suppressed to preserve readability.
+- The chart-title selector switches between injector timings, pressure,
+  temperature and battery voltage. Pressure plots gas pressure above manifold
+  alongside manifold pressure; temperature plots reducer/gas readings. Signal
+  buttons hide/show lines. The same time window and pause controls apply.
+  Unavailable/inactive readings stay gaps, and extrapolated temperatures are
+  omitted. Hover values include the fuel mode at that point in time.
+- **Checks** opens ECU-reported faults, injector timings and petrol-substitution
+  status. The captured ECU profile polls diagnosis every three seconds. Missing
+  diagnosis in older/unsupported recordings is explicit; unknown fault bits are
+  retained. JSONL retains raw
+  diagnostic reads and replay recomputes them. CSV includes timing channels,
+  manifold pressure, reducer/gas temperatures and battery voltage, recomputed
+  from raw evidence. Unavailable new sensor columns stay empty.
+  ECU operating time shows gas/petrol hours and minutes when both counter
+  components are available. It is not a computed service-due interval.
+- **Checks → Clear faults** appears for reported faults during a live supported
+  session. It saves and syncs the diagnosis before issuing any clear, then reads
+  status again. **Before clear** reveals the original reported faults and survives
+  reopen/export. Active faults may return; clearing does not establish a repair.
+  Operating-hour counters are preserved. Demo introduces an injector signal fault
+  after ten seconds so this flow can be explored without a vehicle.
+- **Checks → Check one injector** selects one ECU channel to run on petrol for
+  20 seconds, with immediate **Restore gas**. It requires a live supported ECU,
+  running gas timings and no existing override. The acquisition loop verifies
+  readback and restores on timeout, fuel change, stop or close. Communication
+  failure reports restoration as unverified; it never claims the ECU restored
+  itself. JSONL preserves action/readback evidence, including failed actions;
+  replay retains those records. CSV contains telemetry rows only. Demo checks
+  exercise the same UI without serial I/O. After verified restoration, a compact
+  result shows mean RPM and selected-channel petrol/gas times before and during
+  the check. It requires continuous fresh override evidence, a steady baseline
+  and similar manifold pressure. Missing, short or mismatched intervals produce
+  a reason instead of a result. Values are observations, not a mechanical verdict.
+  Results use retained chart history and are recomputed from raw data on replay.
+  The demo begins at steady idle before its variable-load examples. Read/chart validation has now passed on the vehicle; actuator validation
+  remains pending.
+- **Checks → Compare fuels** compares petrol injection times while running on
+  petrol versus gas. It finds steady periods at similar RPM and manifold
+  pressure in retained history and shows each channel's measured change.
+  Use a warm engine at steady load. Missing/stale diagnosis, reported faults,
+  selected overrides, cutoff and mismatched/missing channels prevent comparison.
+  A result is a measurement, not a mechanical verdict or calibration instruction.
 - **Pause view** freezes the charts while recording continues. Drag across a
   chart to zoom into a time interval. **Resume live** returns to the live view.
 - **Stop recording** releases the adapter and leaves the data available to
@@ -28,16 +75,21 @@ AEB app, select **Vehicle ECU** and the USB adapter, then **Start recording**.
   Wine captures. Cached engineering values are recomputed from the raw evidence.
   Files up to 64 MB are accepted. Demo data stays labelled after reopening.
 
-The six active entries on the captured ECU are 1A/1B/1C and 2A/2B/2C. These are
+The six active entries are labelled A/B/C and A'/B'/C', grouped under Bank1
+and Bank2. Existing recordings retain their original numeric group fields; only
+the technician-facing labels change. These are
 **app display groups**, not established physical cylinder numbers or engine
 banks. No firing order or vehicle wiring map has been assumed. The chart can
 also display the other recovered channels when an ECU supplies them.
 
 The current ECU's identification, timing scale and calibration profile are
-supported. Independent Go-to-car validation is still pending. Read-only serial
+supported. Direct read/live-chart validation passed on2026-11-09; see
+hardware-validation.md. Injector/fault-clear writes remain unvalidated on the
+vehicle. Read-only serial
 requests still require an available, powered ECU; identification and polling do
-not start the engine or enable gas. No injector-disable, calibration-write,
-error-clear or firmware operations are exposed.
+not start the engine or enable gas. Exposed writes are the deliberate one-channel petrol-substitution check and
+fault clearing. Calibration editing, operating-hour resets and firmware operations
+are not exposed.
 
 ## Build
 
@@ -148,5 +200,23 @@ loopback API boundaries. Frontend tests cover gas-off gaps, missing versus zero
 values and fractional time labels after zooming. Native visual passes cover
 initial/recording/stopped states, channel toggles, pause, saving, normal window
 fit and full-history responsiveness. Browser checks cover the compact layout
-and recording file chooser. Car testing and Windows/Linux native runtime checks
+and recording file chooser. A browser pass also verified drag zoom, live resume
+  and fuel/action markers on timing and pressure charts. Car testing and Windows/Linux native runtime checks
 remain separate validation steps.
+
+## Fuel and bank controls
+
+During live recording, the Fuel tile offers Use petrol / Use gas. The captured
+ECU profile uses the recovered AEB momentary handshake, fresh flag reads, ACKs,
+control readback and observed fuel mode. An unverified pulse release stops the
+session and is reported explicitly. Other flag bits are preserved. Gas operation
+still depends on ECU changeover conditions; a request may report waiting.
+
+Checks includes independent Bank1 and Bank2 petrol overrides. Each selects all
+available channels in that ECU group, remains active until restored, and is
+restored when recording stops or fuel operation changes. Use petrol becomes
+Restore gas for a selected bank. The individual20-second injector check remains
+separate. Fuel switching/fault clearing are disabled while an override is owned.
+External masks are refused, not overwritten. These groups do not establish physical
+left/right banks or cylinder numbers. Actions survive recording reopen/export.
+Offline and demo tests pass; these new Go writes still need supervised car tests.

@@ -1,5 +1,5 @@
 // Offline differential check: map the researched EXE as inert data, relocate
-// it, then invoke only its two pure interpolation routines and integer cast.
+// it, then invoke established pure arithmetic and capability routines.
 // No entry point, initializer, imports, GUI or serial functions are executed.
 package main
 
@@ -17,6 +17,7 @@ import (
 
 func evaluate(target, trunc, raw uint32) int64
 func convertCallback(target, object, raw uint32) float64
+func feature(target, object, index uint32) uint32
 
 func main() {
 	if len(os.Args) != 3 {
@@ -130,12 +131,26 @@ func main() {
 			c.Values = append(c.Values, convertCallback(0x54ec88+delta, uint32(object), uint32(raw)))
 		}
 	}
+	type featureCase struct {
+		First  uint16 `json:"first_word"`
+		Second uint16 `json:"second_word"`
+		Value  uint32 `json:"feature27"`
+	}
+	var features []featureCase
+	for _, first := range []uint16{0x2480, 0x24a0, 0, 0xffff} {
+		for _, second := range []uint16{0, 0x89, 0x09, 0xffff} {
+			binary.LittleEndian.PutUint32(objectBytes[0x235c:], uint32(first))
+			binary.LittleEndian.PutUint32(objectBytes[0x2360:], uint32(second))
+			features = append(features, featureCase{first, second, feature(0x4ffd10+delta, uint32(object), 27)})
+		}
+	}
 	check(json.NewEncoder(os.Stdout).Encode(struct {
-		Source  string                        `json:"exe_sha256"`
-		Results map[string]map[string][]int64 `json:"results"`
-		Battery map[string][]float64          `json:"battery"`
-		MAP     []mapCase                     `json:"map"`
-	}{hash, results, battery, mapCases}))
+		Source   string                        `json:"exe_sha256"`
+		Results  map[string]map[string][]int64 `json:"results"`
+		Battery  map[string][]float64          `json:"battery"`
+		MAP      []mapCase                     `json:"map"`
+		Features []featureCase                 `json:"features"`
+	}{hash, results, battery, mapCases, features}))
 }
 
 func check(err error) {

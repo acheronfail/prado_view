@@ -1,7 +1,121 @@
 # Research checkpoint
 
 Active user-requested goal: finish native telemetry/read reimplementation and
-useful gas ECU charts. No commits, branches or online changes authorized.
+useful gas ECU charts. The progress commit was explicitly authorized below;
+no online changes are authorized.
+
+2026-11-09 update: user authorized a progress commit, now `fae1ef0`. Further
+troubleshooting work is tracked in `docs/troubleshooting.md`, including manual
+sources, ordered milestones, validation gates and an efficiency policy. Online
+changes remain unauthorized. No new branch was needed.
+
+## Active revised application goal
+
+User updated/resumed the formal goal on2026-11-09 and authorized commits at good
+progress points. Source goal now covers: A/B/C and A'/B'/C' labels; intuitive gas/
+petrol selection; diagnostics and independent bank petrol overrides; manual-based
+troubleshooting; byte-for-byte AEB-compatible complete configuration saving; native
+macOS application menu. Windows/Linux testing is excluded and deferred to the user.
+
+Current control milestone: fresh-read fuel flag pulse preserves all unrelated bits,
+uses captured500ms stages and verifies release/observed mode. Independent persistent
+bank masks share the acquisition owner, reject foreign overrides, restore on stop,
+and retain typed action evidence. Exact protocol, cancellation/lost-ACK, bank
+independence/foreign-mask and controller/replay tests pass. Browser pass verified
+fuel selection, A/A' bank labels, both overrides and independent restoration.
+
+NEXT: complete the native configuration serializer/schema and macOS menu.
+The control/diagnostics milestone is verified and being saved as a progress commit. Full configuration export is still
+incomplete: DFM bindings account for472/2364 saved keys; remaining native mappings
+must be recovered. Do not ship a partial dump as a complete compatible file.
+Config key strings are UTF16 in the EXE: OffsetMapInterno=b94b30, caller52cb6f;
+ParametriTempMotore=b919c2, caller50db2f. Continue there, not by scanning the ECU.
+The known file key/decoder exists; byte-compatible writer and full schema do not.
+
+## Direct vehicle validation update
+
+2026-11-09: user connected the ECU and supervised engine start/fuel changes.
+Direct Go identify and1019 telemetry snapshots succeeded (25 off,964 GUI,30 warm
+gas). Native macOS six-channel charts verified on real petrol/gas data. Official
+AEB capture has7567 validated transactions,0 framing rejections; 12 displayed
+values in each of2 screenshots match independently selected main packets. New
+vehicle_display fixture regression passes. Full evidence: docs/hardware-validation.md
+and ignored captures/2026-11-09-direct/validation-summary.json.
+
+User used AEB's toggle to select gas during official comparison; captured vector3
+writes changed first flags2480→2c80→3c80→3480. These are not Go writes; semantics
+remain unimplemented. Fresh calibration reads must not assume those flags are
+immutable. Capture closed normally, COM1 restored exit0, final Go read closed,
+user confirmed engine stopped/cable disconnected and port enumeration is[].
+
+Remaining: Go substitution/clear hardware validation, physical wiring map and
+native Windows/Linux runtime. No additional vehicle session is currently active.
+No new commit has been made. Earlier blocked-audit notes below are historical;
+vehicle availability was resolved for this read-only validation session.
+
+## Current checkpoint
+
+- Desktop GUI complete for recording/replay/export, six injector channels,
+  fault/counter Checks, fuel comparison, pressure/temp/battery charts. Native
+  Mac app built/signed; focused Go/frontend/PTY and visual checks passed.
+- Critical correction: feature27's jump-table entry4ffd8c targets4ffe74, testing
+  FIRST capability word bit5. Captured2480 leaves it clear; scalar21=02 qualifies.
+  Earlier claims that this ECU fails the native injector gate were incorrect.
+  The extractor now reads PE pointer/instruction bytes; factual inputs and
+  method evidence are saved in research/injector_control_evidence.json.
+- Injector write foundation: internal typed mask172 write,12/ac/wordLE legacy,
+  13/ac/00/wordLE v2. EmptyACK530053 observed29 times for OTHER writes; no172
+  writes captured. Fixed-frame/echo/fragment/checksum/rejection tests pass.
+  Capability predicate regression tests explicitly catch the earlier wrong word.
+- Original mapped-EXE feature27 executions now confirm16 first/second-word cases;
+  captured2480/0089 returnsfalse, allowing the native handler. All previous7168
+  sensor results are byte-for-byte unchanged. Fixture native_injector_capabilities.
+- Session backend now implements fresh capability/timing/baseline checks,
+  single-channel start/readback, 20-second expiry, cancellation/close restoration
+  and ordered action evidence. Failed transactions invalidate the stream; lost
+  ACK tests prove close does not retry on that stream or claim restoration.
+  Targeted acquisition/telemetry/GUI/protocol tests pass. No physical ECU writes.
+- GUI now queues injector actions on the acquisition owner. Start/restore/close
+  evidence is recorded as typed JSONL records, retained on reopen/export, and
+  skipped explicitly by telemetry CSV/CLI reports. Unverified restoration takes
+  precedence over earlier timeout errors. Session tokens reject stale clicks.
+- Checks exposes one channel selector, Run on petrol, countdown and Restore gas.
+  Demo implements substitution, mask/timing changes, expiry and restoration;
+  Go/race/controller HTTP/replay/export tests pass. Focused compact visual pass
+  verifies substitution/readback labels and manual restoration; car still pending.
+- Compact visual pass confirms manual/20-second automatic restoration and
+  retained channel selection. Native Mac app rebuilt/ad-hoc signed and verified.
+- Fault clearing recovered: record29 byte elements0..4 zero with intervening
+  reads, then scalar78=0. Session gates exactID, refuses injector overrides,
+  requires durable pre-clear evidence, records ACK/readback and fresh diagnosis.
+  Controller queues clear on the owner; JSONL before/after survives replay/export
+  and recomputes labels from raw parameters. Hours59/60/86 are never written.
+- UI adds Clear faults and Before clear disclosure. Demo seeds one signal fault
+  after10sec; focused Go/race/frontend checks pass. Visual proof confirms
+  clearing removes current faults while Before clear retains the original fault.
+  Native Mac app rebuilt/signed; original read/record/replay PTY regression passes.
+- Completion audit: docs/validation.md. Chart fuel/action annotations implemented;
+  frontend tests and timing/pressure browser visual passes (including drag zoom
+  and resume) pass. Paused/ranged charts exclude future/out-of-range actions.
+- Injector result gap closed: observed before/during mean RPM and selected-channel
+  timings, verified actions/masks, continuity/freshness and matched MAP checks.
+  Raw-replay test defeats tampered cached RPM. Compact result visually verified;
+  demo begins at steady idle. No mechanical verdict. See docs/validation.md.
+- NEXT: hardware gates below after the successful read-only vehicle session.
+  No session is active; do not request vehicle time for offline analysis.
+  No new commit authorized.
+- External-validation blocker audit 3 (third consecutive goal turn): current app's ports command again returned [];
+  host reports Darwin; native app signature verifies. No connected ECU or target
+  Windows/Linux host is available for the remaining gates. The vehicle availability
+  question is pending. Goal is blocked on these external validation dependencies. No additional offline software gap is identified by the
+  requirement audit; do not invent new features or repeat completed test matrices.
+- Hardware gates: direct Go read/official-display comparison now passed.
+  Real actuator validation, physical wiring-to-cylinder mapping and native
+  Windows/Linux runtime remain open; further fully warm comparisons are
+  vehicle-diagnostic follow-up rather than proof of the read protocol.
+- Efficiency: avoid repeated full validation matrices; test changed layers once.
+  File-picker automation previously blocked for~6min despite success; use existing
+  fixtures/backend tests for data work. Capture visual proof only for changed UI.
 
 ## Implemented and tested
 
