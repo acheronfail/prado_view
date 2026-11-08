@@ -1,0 +1,246 @@
+package gui
+
+import (
+	"bytes"
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"aeb.local/client/internal/telemetry"
+)
+
+func testController(t *testing.T) *Controller {
+	t.Helper()
+	c, err := New(Options{DataDir: t.TempDir(), Ports: func() ([]string, error) { return []string{"test-port"}, nil }})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(c.Close)
+	return c
+}
+func waitFor(t *testing.T, condition func() bool) {
+	t.Helper()
+	limit := time.NewTimer(3 * time.Second)
+	defer limit.Stop()
+	tick := time.NewTicker(5 * time.Millisecond)
+	defer tick.Stop()
+	for !condition() {
+		select {
+		case <-limit.C:
+			t.Fatal("capture did not reach the expected state")
+		case <-tick.C:
+		}
+	}
+}
+
+func TestDemoRecordStopExportAndReopen(t *testing.T) {
+	c := testController(t)
+	if err := c.Start("demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Start("demo", ""); err == nil {
+		t.Fatal("second recording took over the active session")
+	}
+	waitFor(t, func() bool { return c.State().Count >= 3 })
+	c.Stop()
+	waitFor(t, func() bool { return c.State().Status == "stopped" })
+	original := c.State()
+	if original.Count < 3 || original.History[0].Channels[0].Petrol == nil {
+		t.Fatal("missing chart data")
+	}
+	saved, err := c.Export("jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(saved)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	reopened := testController(t)
+	if err := reopened.Load(f); err != nil {
+		t.Fatal(err)
+	}
+	if reopened.State().Count != original.Count || reopened.State().History[0].Battery == nil || !reopened.State().Simulated {
+		t.Fatal("reopen lost evidence or sensor conversions")
+	}
+	path, err := c.Export("csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := csv.NewReader(bytes.NewReader(b)).ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != original.Count+1 || rows[0][5] != "petrol_group1_A_ms" || rows[1][11] != "" || rows[1][2] != "true" {
+		t.Fatal("CSV count, labels or unavailable channel conversion incorrect")
+	}
+	if _, err := c.Export("../csv"); err == nil {
+		t.Fatal("invalid export format accepted")
+	}
+}
+
+type failingReader struct {
+	sample telemetry.Snapshot
+	calls  int
+	closed bool
+}
+
+func (r *failingReader) Next(context.Context) (telemetry.Snapshot, error) {
+	r.calls++
+	if r.calls > 1 {
+		return telemetry.Snapshot{}, errors.New("cable unplugged")
+	}
+	return r.sample, nil
+}
+func (r *failingReader) Close() error { r.closed = true; return nil }
+func TestDisconnectPreservesLastGoodDataAndReleasesPort(t *testing.T) {
+	c := testController(t)
+	sample, err := newDemo().Next(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &failingReader{sample: sample}
+	c.options.Open = func(string) (reader, error) { return r, nil }
+	if err := c.Start("serial", "other-port"); err == nil {
+		t.Fatal("unlisted serial device accepted")
+	}
+	if err := c.Start("serial", "test-port"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return c.State().Status == "error" })
+	if !r.closed || c.State().Count != 1 || len(c.State().History) != 1 {
+		t.Fatal("disconnect lost the recording or leaked port ownership")
+	}
+	if _, err := c.Export("jsonl"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestReplayValidationDoesNotReplaceGoodRecording(t *testing.T) {
+	c := testController(t)
+	s, err := newDemo().Next(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.Encode(s)
+	if err := c.Load(bytes.NewReader(buf.Bytes())); err != nil {
+		t.Fatal(err)
+	}
+	session := c.State().Session
+	for _, bad := range []string{"not json", buf.String() + buf.String(), ""} {
+		if err := c.Load(strings.NewReader(bad)); err == nil {
+			t.Fatal("invalid recording accepted")
+		}
+		if c.State().Session != session {
+			t.Fatal("invalid import replaced the current recording")
+		}
+	}
+}
+
+func TestSlowClientsAndHistoryAreBounded(t *testing.T) {
+	c := testController(t)
+	_, ch := c.Subscribe()
+	c.mu.Lock()
+	for i := 0; i < maxHistory+2; i++ {
+		c.addLocked(Sample{Time: time.Unix(int64(i), 0)})
+	}
+	for i := 0; i < 100; i++ {
+		c.sendLocked("sample", Sample{})
+	}
+	subscribers := len(c.subscribers)
+	c.mu.Unlock()
+	if subscribers != 0 {
+		t.Fatal("slow client was not disconnected")
+	}
+	for range ch {
+	} // queue drains and closes instead of blocking capture
+	c.Unsubscribe(ch)
+	s := c.State()
+	if len(s.History) != maxHistory || s.Count != maxHistory+2 || s.History[0].Time.Unix() != 2 {
+		t.Fatal("history bound or chronological order failed")
+	}
+}
+
+func TestLoopbackAPIRequiresTokenHostAndSameOrigin(t *testing.T) {
+	c := testController(t)
+	h := (&Server{controller: c}).handler("/secret/", "127.0.0.1:1234")
+	cases := []struct {
+		path, host, origin, method, body string
+		status                           int
+	}{
+		{"/secret/", "127.0.0.1:1234", "", "GET", "", 200},
+		{"/", "127.0.0.1:1234", "", "GET", "", 404},
+		{"/secret/", "evil.example", "", "GET", "", 404},
+		{"/secret/api/start", "127.0.0.1:1234", "https://evil.example", "POST", `{"source":"demo"}`, 403},
+		{"/secret/api/start", "127.0.0.1:1234", "", "GET", "", 404},
+		{"/secret/api/start", "127.0.0.1:1234", "", "POST", `{"source":"invalid"}`, 409},
+	}
+	for _, test := range cases {
+		r := httptest.NewRequest(test.method, "http://"+test.host+test.path, strings.NewReader(test.body))
+		r.Header.Set("Origin", test.origin)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		if w.Code != test.status {
+			t.Fatalf("%+v got %d: %s", test, w.Code, w.Body.String())
+		}
+	}
+	if c.State().Status != "ready" {
+		t.Fatal("rejected request started capture")
+	}
+}
+
+func TestFullRecordingSurvivesHistoryLimit(t *testing.T) {
+	c := testController(t)
+	s, err := newDemo().Next(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	for i := 0; i < maxHistory+2; i++ {
+		for j := range s.Packets {
+			s.Packets[j].Time = time.Unix(int64(i+100), int64(j))
+		}
+		enc.Encode(s)
+	}
+	if err := c.Load(&buf); err != nil {
+		t.Fatal(err)
+	}
+	out, err := c.Export("jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	f, err := os.Open(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	b, err := io.ReadAll(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Count(b, []byte{'\n'}) != maxHistory+2 {
+		t.Fatal("export clipped to chart history")
+	}
+	if len(c.State().History) != maxHistory {
+		t.Fatal("chart history was not bounded")
+	}
+	if filepath.Dir(out) != c.options.ExportDir {
+		t.Fatal("export went outside selected folder")
+	}
+}

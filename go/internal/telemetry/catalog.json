@@ -1,0 +1,3760 @@
+{
+  "binary_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "components": [
+    {
+      "form": "AgasLevDM",
+      "name": "LO_PASS_FILT_CON_FAST",
+      "class": "TAebNumber",
+      "file_offset": "0xa46129",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 276,
+        "Transformation": "ttFormula",
+        "Precision": 0.0001,
+        "FileSection": "Agaslev",
+        "FileKeyName": "VectAgaslevKFilter",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          32768.0
+        ]
+      }
+    },
+    {
+      "form": "AgasLevDM",
+      "name": "LO_PASS_FILT_CON_SLOW",
+      "class": "TAebNumber",
+      "file_offset": "0xa462d7",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 276,
+        "Transformation": "ttFormula",
+        "Precision": 0.0001,
+        "FileSection": "Agaslev",
+        "FileKeyName": "VectAgaslevKFilter",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          32768.0
+        ]
+      }
+    },
+    {
+      "form": "AgasLevDM",
+      "name": "ISTERESI_RIACCENSIONE",
+      "class": "TAebNumber",
+      "file_offset": "0xa4646c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 300,
+        "Precision": 1.0,
+        "FileSection": "RiaccLed",
+        "FileKeyName": "VectRiaccLed",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AgasLevDM",
+      "name": "SOGLIA_LED_1",
+      "class": "TAebNumber",
+      "file_offset": "0xa465ec",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 300,
+        "Precision": 1.0,
+        "FileSection": "RiaccLed",
+        "FileKeyName": "VectRiaccLed",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AgasLevDM",
+      "name": "SOGLIA_LED_2",
+      "class": "TAebNumber",
+      "file_offset": "0xa4674b",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 300,
+        "Precision": 1.0,
+        "FileSection": "RiaccLed",
+        "FileKeyName": "VectRiaccLed",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AgasLevDM",
+      "name": "SOGLIA_LED_3",
+      "class": "TAebNumber",
+      "file_offset": "0xa468aa",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 300,
+        "Precision": 1.0,
+        "FileSection": "RiaccLed",
+        "FileKeyName": "VectRiaccLed",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AgasLevDM",
+      "name": "SOGLIA_LED_4",
+      "class": "TAebNumber",
+      "file_offset": "0xa46a09",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 300,
+        "Precision": 1.0,
+        "FileSection": "RiaccLed",
+        "FileKeyName": "VectRiaccLed",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MNFLD_PRESS_THD",
+      "class": "TAebVector",
+      "file_offset": "0xa8ceb5",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 332,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "FileSection": "AutoCal",
+        "FileKeyName": "MnfldPressThd",
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "PETR_INJ_TBP",
+      "class": "TAebVector",
+      "file_offset": "0xa8d0ed",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 331,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "FileSection": "AutoCal",
+        "FileKeyName": "PetrInjTBp",
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          512.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "AUTO_CAL_ENABLE",
+      "class": "TAebNumber",
+      "file_offset": "0xa8d317",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 330,
+        "Precision": 1.0,
+        "FileSection": "AutoCal",
+        "FileKeyName": "AutoCalEnable",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "VECT_AUTOCAL_U8_1",
+      "class": "TAebNumber",
+      "file_offset": "0xa8d458",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 357,
+        "FileSection": "AutoCal",
+        "FileKeyName": "AUTOCAL_IDLE_MIN_BUF_UPD_PETR_THD",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "VECT_AUTOCAL_U8_2",
+      "class": "TAebNumber",
+      "file_offset": "0xa8d5a6",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 357,
+        "FileSection": "AutoCal",
+        "FileKeyName": "MaxAutomatch",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "EN_CDN_T_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa8d72b",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 359,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "FileSection": "AutoCal",
+        "FileKeyName": "EnCdnTThd",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "PETR_INJ_TBUF",
+      "class": "TAebVector",
+      "file_offset": "0xa8d89a",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 354,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          512.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MNFLD_PRESS_BUF",
+      "class": "TAebVector",
+      "file_offset": "0xa8daa2",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 355,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "NUM_BUF_UPD_PETR",
+      "class": "TAebVector",
+      "file_offset": "0xa8dcb4",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 347,
+        "Precision": 1.0,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "PETR_INJ_TBUF_GAS_PREV",
+      "class": "TAebVector",
+      "file_offset": "0xa8dea5",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 349,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          512.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MNFLD_PRESS_BUF_GAS_PREV",
+      "class": "TAebVector",
+      "file_offset": "0xa8e0b6",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 350,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "PETR_INJ_TBUF_GAS",
+      "class": "TAebVector",
+      "file_offset": "0xa8e2d1",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 351,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          512.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "NUM_BUF_UPD_GAS",
+      "class": "TAebVector",
+      "file_offset": "0xa8e4dd",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 348,
+        "Precision": 1.0,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MUL_ACT",
+      "class": "TAebVector",
+      "file_offset": "0xa8e6cd",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 353,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "FileSection": "AutoCal",
+        "FileKeyName": "AutoCalMulAct",
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          16384.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MNFLD_PRESS_BUF_GAS",
+      "class": "TAebVector",
+      "file_offset": "0xa8e8f6",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 352,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "ReadOnly": true,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "LIMIT_PRESSURE_MIN",
+      "class": "TAebNumber",
+      "file_offset": "0xa8eb0d",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 361,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "AutoCal",
+        "FileKeyName": "PressureMin",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "GAS_POINT_2DELETE",
+      "class": "TAebVector",
+      "file_offset": "0xa8ec62",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 366,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "PETROL_POINT_2DELETE",
+      "class": "TAebVector",
+      "file_offset": "0xa8ee02",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 365,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "LIMIT_PRESSURE_MAX",
+      "class": "TAebNumber",
+      "file_offset": "0xa8efa5",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 362,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "AutoCal",
+        "FileKeyName": "PressureMax",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "ACQUIRED_ZONES_PETROL",
+      "class": "TAebVector",
+      "file_offset": "0xa8f0fa",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 367,
+        "ReadOnly": true,
+        "ArrayDimension": 4,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "ACQUIRED_ZONES_GAS",
+      "class": "TAebVector",
+      "file_offset": "0xa8f233",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 368,
+        "ReadOnly": true,
+        "ArrayDimension": 4,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "CALIBRATION_VAL_1",
+      "class": "TAebVector",
+      "file_offset": "0xa8f369",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 370,
+        "FileSection": "AutoCal",
+        "FileKeyName": "CALIBRATION_VAL_1",
+        "ArrayDimension": 10,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MODULE_VERSION",
+      "class": "TAebNumber",
+      "file_offset": "0xa8f4f9",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 371,
+        "FileSection": "AutoCal",
+        "FileKeyName": "MODULE_VERSION",
+        "ReadOnly": true,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "VECT_AUTOCAL_U8_0",
+      "class": "TAebNumber",
+      "file_offset": "0xa8f606",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 357,
+        "FileSection": "AutoCal",
+        "FileKeyName": "AUTOCAL_IDLE_MIN_BUF_PETR_THD",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "NUM_ATUOMATCH_EXECUTED",
+      "class": "TAebNumber",
+      "file_offset": "0xa8f766",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 372,
+        "Precision": 1.0,
+        "FileSection": "AutoCal",
+        "FileKeyName": "NumAutomatchExecuted",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "MAX_RPM_FOR_AUTOCAL",
+      "class": "TAebNumber",
+      "file_offset": "0xa8f8b5",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 378,
+        "FileSection": "AutoCal",
+        "FileKeyName": "MaxRPMForAutocal",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "PETR_MNFLD_PRESS_RV",
+      "class": "TAebVector",
+      "file_offset": "0xa8fa04",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 397,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "GAS_MNFLD_PRESS_RV",
+      "class": "TAebVector",
+      "file_offset": "0xa8fc11",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 398,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DISABLE_ACQ_BAND",
+      "class": "TAebNumber",
+      "file_offset": "0xa8fe1d",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 395,
+        "FileSection": "AutoCal",
+        "FileKeyName": "DISABLE_ACQ_BAND",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DELTA_MNFLD_PRESS_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa8ff1a",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 390,
+        "Transformation": "ttFormula",
+        "Precision": 0.001,
+        "FileSection": "AutoCal",
+        "FileKeyName": "DELTA_MNFLD_PRESS_THD",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DELTA_PETR_INJ_T_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa90078",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 392,
+        "Transformation": "ttFormula",
+        "FileSection": "AutoCal",
+        "FileKeyName": "DELTA_PETR_INJ_T_THD",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          512.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DIFF_ENG_SPD_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa901bf",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 387,
+        "FileSection": "AutoCal",
+        "FileKeyName": "DIFF_ENG_SPD_THD",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DIFF_MNFLD_PRESS_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa902f2",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 389,
+        "Transformation": "ttFormula",
+        "FileSection": "AutoCal",
+        "FileKeyName": "DIFF_MNFLD_PRESS_THD",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1024.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DIFF_PETR_TINJ_T_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa90448",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 391,
+        "Transformation": "ttFormula",
+        "FileSection": "AutoCal",
+        "FileKeyName": "DIFF_PETR_TINJ_T_THD",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          512.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM",
+      "name": "DELTA_ENG_SPD_THD",
+      "class": "TAebNumber",
+      "file_offset": "0xa9059e",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 388,
+        "FileSection": "AutoCal",
+        "FileKeyName": "DELTA_ENG_SPD_THD",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "PETR_INJ_TBUF_GAS_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa90717",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 334,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "PETR_INJ_TBUF_GAS_PREV_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa90901",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 335,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "PETR_INJ_TBUF_PETR_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa90af0",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 336,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "MNFLD_PRESS_BUF_GAS_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa90cdc",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 337,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "MNFLD_PRESS_BUF_GAS_PREV_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa90eca",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 338,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "MNFLD_PRESS_BUF_PETR_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa910bc",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 339,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "BUF_UPD_GAS_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa912aa",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 340,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "BUF_UPD_PETR_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa91490",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 341,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "VECT_EE_S16",
+      "class": "TAebVector",
+      "file_offset": "0xa91677",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 342,
+        "Precision": 1.0,
+        "ArrayDimension": 3,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "VECT_EE_U16",
+      "class": "TAebVector",
+      "file_offset": "0xa917b4",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 343,
+        "Precision": 1.0,
+        "ArrayDimension": 3,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "MUL_ACT_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa918f1",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 344,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "MUL_PREV_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa91ad3",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 345,
+        "Precision": 1.0,
+        "ArrayDimension": 18,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "MUL_UPD_CALL_CNTR_EE",
+      "class": "TAebNumber",
+      "file_offset": "0xa91cb5",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 346,
+        "Precision": 1.0,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "AutoCalDM_EE",
+      "name": "VECT_AUTOCAL_EE",
+      "class": "TAebVector",
+      "file_offset": "0xa91da9",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 356,
+        "Precision": 1.0,
+        "ArrayDimension": 4,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "FFDataModuleSingleArray",
+      "name": "FF_Version",
+      "class": "TAebNumber",
+      "file_offset": "0xb73ed1",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 376,
+        "ReadOnly": true,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "FFDataModuleSingleArray",
+      "name": "FF_ErrorCodeType",
+      "class": "TAebNumber",
+      "file_offset": "0xb73fa9",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 376,
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "FFDataModuleSingleArray",
+      "name": "FF_FullBuffer",
+      "class": "TAebVector",
+      "file_offset": "0xb74089",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 376,
+        "ReadOnly": true,
+        "ArrayDimension": 82,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempRid",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5310a",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "OnConvertToUser": "TempRidConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 12,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TInj2",
+      "class": "TAebPacketData",
+      "file_offset": "0xf53210",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "Signed": true,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "TInj2ConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 24,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TInj",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5332b",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "TInjConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 6,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ValoreLambda",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5343c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "ValoreLambdaConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 2,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ValoreLambda2",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5354e",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "ValoreLambda2ConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 21,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TInjBenz",
+      "class": "TAebPacketData",
+      "file_offset": "0xf53662",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "TInjBenzConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 8,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TInj2Benz",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5377b",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "Signed": true,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "TInj2BenzConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 28,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CorrGas",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5389e",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Signed": true,
+        "OnConvertToUser": "CorrGasConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 20,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "Giri",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5398e",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempGas",
+      "class": "TAebPacketData",
+      "file_offset": "0xf53a53",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "OnConvertToUser": "TempGasConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 16,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ValorePressione",
+      "class": "TAebPacketData",
+      "file_offset": "0xf53b59",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 14,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1000.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ValorePressioneColl",
+      "class": "TAebPacketData",
+      "file_offset": "0xf53c52",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 1,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 17,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1000.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifTInjPfMirae",
+      "class": "TAebVector",
+      "file_offset": "0xf53da2",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 252,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_INJ_PF_MIRAE",
+        "ArrayDimension": 17,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifPressPfMirae",
+      "class": "TAebVector",
+      "file_offset": "0xf53fb7",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 253,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_PRESS_PF_MIRAE",
+        "ArrayDimension": 17,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CoeffInjPressure",
+      "class": "TAebMatrix",
+      "file_offset": "0xf541cf",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 254,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "COEFF_INJ_PRESSURE_LI",
+        "ColCount": 17,
+        "RowCount": 17,
+        "Type": "mtMatrix",
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CoeffInjGeneralFactor",
+      "class": "TAebMatrix",
+      "file_offset": "0xf54f9c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 256,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "COEFF_INJ_GENERAL_FACTOR",
+        "ColCount": 9,
+        "RowCount": 1,
+        "Type": "mtVector",
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifInjGeneralFactor",
+      "class": "TAebVector",
+      "file_offset": "0xf55191",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 255,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_INJ_GENERAL_FACTOR",
+        "ArrayDimension": 9,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifOffsetVBat",
+      "class": "TAebVector",
+      "file_offset": "0xf5536c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 257,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_OFFSET_VBAT",
+        "ArrayDimension": 12,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CoeffOffsetVBat",
+      "class": "TAebMatrix",
+      "file_offset": "0xf5555d",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 258,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "COEFF_OFFSET_VBAT",
+        "ColCount": 12,
+        "RowCount": 1,
+        "Type": "mtVector",
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifFuelPumpSpeedControl",
+      "class": "TAebVector",
+      "file_offset": "0xf5573e",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 259,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_FUEL_PUMP_SPEED_CONTROL",
+        "ArrayDimension": 9,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CoeffFuelPumpSpeedControl",
+      "class": "TAebMatrix",
+      "file_offset": "0xf558fc",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 260,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "COEFF_FUEL_PUMP_SPEED_CONTROL",
+        "ColCount": 9,
+        "RowCount": 1,
+        "Type": "mtVector",
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CoeffRitardoCambio",
+      "class": "TAebMatrix",
+      "file_offset": "0xf55ab8",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 262,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "COEFF_RITARDO_CAMBIO_LI",
+        "ColCount": 6,
+        "RowCount": 1,
+        "Type": "mtVector",
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifTempRitardoCambio",
+      "class": "TAebVector",
+      "file_offset": "0xf55c42",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 261,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_TEMP_RITARDO_CAMBIO_LI",
+        "ArrayDimension": 6,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempoAccensionePompa",
+      "class": "TAebNumber",
+      "file_offset": "0xf55dd1",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "TEMPO_ACCENSIONE_POMPA_LI",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "Dummy1",
+      "class": "TAebNumber",
+      "file_offset": "0xf55f21",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "Type": "ntVectorElement",
+        "RowIndex": 5,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RitardoRitornoBenz",
+      "class": "TAebNumber",
+      "file_offset": "0xf55ffe",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RITARDO_RITORNO_BENZ_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "InitPwmAccPompa",
+      "class": "TAebNumber",
+      "file_offset": "0xf56156",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "INIT_PWM_ACC_POMPA",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GradinoPwmAccPompa",
+      "class": "TAebNumber",
+      "file_offset": "0xf562a6",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GRADINO_PWM_ACCENSIONE_POMPA_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GradinoTempoAccPompa",
+      "class": "TAebNumber",
+      "file_offset": "0xf56406",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GRADINO_TEMPO_ACCENSIONE_POMPA_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "MaxRitornoDryRun",
+      "class": "TAebNumber",
+      "file_offset": "0xf56569",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "MAX_RITORNO_DRY_RUN",
+        "Type": "ntVectorElement",
+        "RowIndex": 11,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PeriodTimeRetGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf566bb",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PERIOD_TIME_RET_GAS",
+        "Type": "ntVectorElement",
+        "RowIndex": 10,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "LevSensThres",
+      "class": "TAebNumber",
+      "file_offset": "0xf5680d",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "LEV_SENS_THRES_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 9,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempoSpegnimentoReleGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf56959",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "TEMPO_SPEGIMENTO_RELE_GAS",
+        "Type": "ntVectorElement",
+        "RowIndex": 8,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "Dummy2",
+      "class": "TAebNumber",
+      "file_offset": "0xf56ab8",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "Type": "ntVectorElement",
+        "RowIndex": 7,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RitardoRitornoForzBenz",
+      "class": "TAebNumber",
+      "file_offset": "0xf56b95",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RITARDO_RITORNO_FORZ_BENZ_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 6,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "Dummy4",
+      "class": "TAebNumber",
+      "file_offset": "0xf56cde",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "Type": "ntVectorElement",
+        "RowIndex": 14,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TimeEmergStartInj",
+      "class": "TAebNumber",
+      "file_offset": "0xf56dbb",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "TIME_EMERG_START_INJ",
+        "Type": "ntVectorElement",
+        "RowIndex": 13,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempoRitornoDef",
+      "class": "TAebNumber",
+      "file_offset": "0xf56f0f",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 263,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "TEMPO_RITORNO_DEF",
+        "Type": "ntVectorElement",
+        "RowIndex": 12,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GiriMinPassGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf5705e",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GIRI_MIN_PASS_GAS_LI",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GiriMaxPassGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf571b2",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GIRI_MAX_PASS_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GiriMaxFunzGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf57311",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GIRI_MAX_FUNZ_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GiriMinFunzGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf57471",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GIRI_MIN_FUNZ_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PressMaxPassGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf575b9",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PRESS_MAX_PASS_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 5,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PressMinPassGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf5771b",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PRESS_MIN_PASS_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PressMinFunzGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf5787d",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PRESS_MIN_FUNZ_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 6,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PressMaxFunzGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf579df",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PRESS_MAX_FUNZ_GAS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 7,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "IsteresiGiriMirae",
+      "class": "TAebNumber",
+      "file_offset": "0xf57b41",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "ISTERESI_GIRI_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 8,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "IsteresiPressMirae",
+      "class": "TAebNumber",
+      "file_offset": "0xf57ca0",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "ISTERESI_PRESS_LI",
+        "Type": "ntVectorElement",
+        "RowIndex": 9,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PressDryRunDrop",
+      "class": "TAebNumber",
+      "file_offset": "0xf57e01",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PRESS_DRY_RUN_DROP",
+        "Type": "ntVectorElement",
+        "RowIndex": 10,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TimeSamplePressDrop",
+      "class": "TAebNumber",
+      "file_offset": "0xf57f60",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "TIME_SAMPLE_PRESS_DROP",
+        "Type": "ntVectorElement",
+        "RowIndex": 11,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "NumSamplePressDrop",
+      "class": "TAebNumber",
+      "file_offset": "0xf580c7",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 264,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "NUM_SAMPLE_PRESS_DROP",
+        "Type": "ntVectorElement",
+        "RowIndex": 12,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GeneralFlagsMirae0",
+      "class": "TAebNumber",
+      "file_offset": "0xf5822c",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 265,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "GENERAL_FLAGS_MIRAE0",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PetrolPumpTimeOn",
+      "class": "TAebNumber",
+      "file_offset": "0xf58370",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 266,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PETROL_PUMP_TIME_ON",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PetrolPumpTimeOff",
+      "class": "TAebNumber",
+      "file_offset": "0xf584c6",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 266,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PETROL_PUMP_TIME_OFF",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ValoreMap",
+      "class": "TAebPacketData",
+      "file_offset": "0xf58629",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "OnConvertToUser": "ValoreMapConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 3,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ValoreLambdaMax",
+      "class": "TAebPacketData",
+      "file_offset": "0xf5872f",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "Precision": 0.01,
+        "OnConvertToUser": "ValoreLambdaMaxConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 4,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ZonaFiltro",
+      "class": "TAebPacketData",
+      "file_offset": "0xf58847",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Precision": 1.0,
+        "OnConvertToUser": "ValoreLambdaMaxConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 10,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "FlagStatus1",
+      "class": "TAebPacketData",
+      "file_offset": "0xf58941",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Precision": 1.0,
+        "OnConvertToUser": "ValoreLambdaMaxConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 11,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "Livello",
+      "class": "TAebPacketData",
+      "file_offset": "0xf58a3c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Precision": 1.0,
+        "OnConvertToUser": "ValoreLambdaMaxConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 13,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TensioneBatteria",
+      "class": "TAebPacketData",
+      "file_offset": "0xf58b33",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "Transformation": "ttCustom",
+        "Precision": 0.1,
+        "OnConvertToUser": "TensioneBatteriaConvertToUser",
+        "ReadOnly": true,
+        "TimeInterval": 100,
+        "Offset": 19,
+        "Active": true,
+        "Coeffs": [
+          665.0,
+          0.0,
+          0.0,
+          8415.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "NumKRes",
+      "class": "TAebNumber",
+      "file_offset": "0xf58c4d",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 267,
+        "ReadOnly": true,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "DenKRes",
+      "class": "TAebNumber",
+      "file_offset": "0xf58d28",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 267,
+        "ReadOnly": true,
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PwmPompa",
+      "class": "TAebPacketData",
+      "file_offset": "0xf58e5a",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 1,
+        "ReadOnly": true,
+        "Offset": 30,
+        "Active": true,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CoeffColdCrankingFuel",
+      "class": "TAebMatrix",
+      "file_offset": "0xf58f00",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 271,
+        "Transformation": "ttFormula",
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "COEFF_COLD_CRANKING_FUEL",
+        "ColCount": 8,
+        "RowCount": 1,
+        "Type": "mtVector",
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          100.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "RifColdCrankingFuel",
+      "class": "TAebVector",
+      "file_offset": "0xf590be",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 270,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "RIF_COLD_CRANKING_FUEL",
+        "ArrayDimension": 8,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "GeneralFlagsMirae1",
+      "class": "TAebNumber",
+      "file_offset": "0xf5925e",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 265,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "MinRpmAttivPompaContrAuto",
+      "class": "TAebNumber",
+      "file_offset": "0xf59330",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 268,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "MIN_RPM_ATTIV_POMPA_CONTR_AUTO",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "DeltaRpmAttivPompaContrVol",
+      "class": "TAebNumber",
+      "file_offset": "0xf59489",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 268,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "DELTA_RPM_ATTIV_POMPA_CONTR_VOL",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "MinTempoAttivPompa",
+      "class": "TAebNumber",
+      "file_offset": "0xf595d7",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 268,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "MIN_TEMPO_ATTIV_POMPA",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "MinMapAttivPompa",
+      "class": "TAebNumber",
+      "file_offset": "0xf5972b",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 268,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "MIN_MAP_ATTIV_POMPA",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "MapInjRefBank1",
+      "class": "TAebNumber",
+      "file_offset": "0xf5987b",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 309,
+        "FileSection": "MappaCoefficientiK",
+        "FileKeyName": "MapInjRefBank1",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "MapInjRefBank2",
+      "class": "TAebNumber",
+      "file_offset": "0xf59994",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 309,
+        "FileSection": "MappaCoefficientiK",
+        "FileKeyName": "MapInjRefBank2",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PeriodoAttivPompaBenz",
+      "class": "TAebNumber",
+      "file_offset": "0xf59ab8",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 268,
+        "FileSection": "LIQUID_INJECTION",
+        "FileKeyName": "PERIODO_ATTIV_POMPA_BENZ",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PressBombolaPerRetrop",
+      "class": "TAebNumber",
+      "file_offset": "0xf59c12",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 311,
+        "Precision": 1.0,
+        "FileSection": "SensoreDiLivello",
+        "FileKeyName": "PressBombolaPerRetrop",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ClonedEcuDoneGasH",
+      "class": "TAebNumber",
+      "file_offset": "0xf59d68",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 312,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ClonedEcuRemainingGasH",
+      "class": "TAebNumber",
+      "file_offset": "0xf59e42",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 312,
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ClonedEcuIsBlocked",
+      "class": "TAebNumber",
+      "file_offset": "0xf59f2c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 313,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ClonedEcuRealFw0",
+      "class": "TAebNumber",
+      "file_offset": "0xf59fee",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 174,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ClonedEcuRealFw1",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a0b9",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 174,
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempoFunzionamentoGas_sec",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a18f",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 86,
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempoFunzionamentoGas_20min",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a271",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 59,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_0",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a34a",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_1",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a4cf",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_2",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a639",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_3",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a7a3",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_4",
+      "class": "TAebNumber",
+      "file_offset": "0xf5a90d",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_5",
+      "class": "TAebNumber",
+      "file_offset": "0xf5aa77",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 5,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_6",
+      "class": "TAebNumber",
+      "file_offset": "0xf5abe1",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 6,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_7",
+      "class": "TAebNumber",
+      "file_offset": "0xf5ad4b",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 7,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_8",
+      "class": "TAebNumber",
+      "file_offset": "0xf5aeb5",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 8,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjBenzPers_9",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b01f",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 242,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetBenz",
+        "Type": "ntVectorElement",
+        "RowIndex": 9,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_0",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b189",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_1",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b2e6",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_2",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b44e",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 2,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_3",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b5b6",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_4",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b71e",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_5",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b886",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 5,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_6",
+      "class": "TAebNumber",
+      "file_offset": "0xf5b9ee",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 6,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_7",
+      "class": "TAebNumber",
+      "file_offset": "0xf5bb56",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 7,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_8",
+      "class": "TAebNumber",
+      "file_offset": "0xf5bcbe",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 8,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "OffsetInjGasPers_9",
+      "class": "TAebNumber",
+      "file_offset": "0xf5be26",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 243,
+        "Signed": true,
+        "Transformation": "ttFormula",
+        "FileSection": "ADJUST_INJ",
+        "FileKeyName": "OffsetGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 9,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.05,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TempoGasDopoTimeoutService_20min",
+      "class": "TAebNumber",
+      "file_offset": "0xf5bf8e",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 360,
+        "Transformation": "ttFormula",
+        "Precision": 1.0,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.33333,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "TimeDelayOnIdleForSwitchBackToGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf5c09c",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 445,
+        "Transformation": "ttFormula",
+        "Precision": 0.1,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PreInj_tempoPicco",
+      "class": "TAebNumber",
+      "file_offset": "0xf5c1b0",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 241,
+        "FileSection": "PRERISCALDAMENTO_ADVANCED",
+        "FileKeyName": "TempoPicco",
+        "Type": "ntVectorElement",
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PreInj_tempoMantenimento",
+      "class": "TAebNumber",
+      "file_offset": "0xf5c2f5",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 241,
+        "Transformation": "ttFormula",
+        "FileSection": "PRERISCALDAMENTO_ADVANCED",
+        "FileKeyName": "TempoMantenimento",
+        "Type": "ntVectorElement",
+        "RowIndex": 1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1000.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PreInj_temperaturaGas",
+      "class": "TAebNumber",
+      "file_offset": "0xf5c485",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 241,
+        "Transformation": "ttCustom",
+        "MeasureUnit": "TEMPERATURA_GRADI_C",
+        "Precision": 2.0,
+        "OnConvertToEcu": "PreInj_temperaturaGasConvertToEcu",
+        "OnConvertToUser": "PreInj_temperaturaGasConvertToUser",
+        "FileSection": "PRERISCALDAMENTO_ADVANCED",
+        "FileKeyName": "TemperaturaGas",
+        "Type": "ntVectorElement",
+        "RowIndex": 11,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PreInj_tempoBenzMin",
+      "class": "TAebNumber",
+      "file_offset": "0xf5c6aa",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 241,
+        "Transformation": "ttCustom",
+        "Precision": 0.1,
+        "OnConvertToEcu": "PreInj_tempoBenzMinConvertToEcu",
+        "OnConvertToUser": "PreInj_tempoBenzMinConvertToUser",
+        "FileSection": "PRERISCALDAMENTO_ADVANCED",
+        "FileKeyName": "TempoinjBenzMinimo",
+        "Type": "ntVectorElement",
+        "RowIndex": 3,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PreInj_pressGasMax",
+      "class": "TAebNumber",
+      "file_offset": "0xf5c8c0",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 241,
+        "Transformation": "ttCustom",
+        "MeasureUnit": "PRESSIONE_BAR",
+        "Precision": 0.1,
+        "OnConvertToEcu": "PreInj_pressGasMaxConvertToEcu",
+        "OnConvertToUser": "PreInj_pressGasMaxConvertToUser",
+        "FileSection": "PRERISCALDAMENTO_ADVANCED",
+        "FileKeyName": "PressioneGasMax",
+        "Type": "ntVectorElement",
+        "RowIndex": 4,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "CamshaftTeeth",
+      "class": "TAebNumber",
+      "file_offset": "0xf5cad7",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 249,
+        "FileSection": "Accensione-Cambio",
+        "FileKeyName": "CamshaftTeeth",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "ECUFunctionalitiesVector",
+      "class": "TAebVector",
+      "file_offset": "0xf5cbce",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 194,
+        "ArrayDimension": 30,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "DurataSovrapp2EV",
+      "class": "TAebNumber",
+      "file_offset": "0xf5ce28",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 375,
+        "Transformation": "ttFormula",
+        "Precision": 0.01,
+        "FileSection": "SensoreDiLivello",
+        "FileKeyName": "DurataSovrapposizione2Ev",
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          0.001,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "FreezeFrameEn",
+      "class": "TAebVector",
+      "file_offset": "0xf5cf7e",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 377,
+        "FileSection": "FreezeFrame",
+        "FileKeyName": "FreezeFrameEn",
+        "ArrayDimension": 5,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "FlagConfig4",
+      "class": "TAebVector",
+      "file_offset": "0xf5d0c8",
+      "properties": {
+        "DataLength": 2,
+        "DataMask": 65535,
+        "SerialCode": 436,
+        "FileSection": "FlagConfigs",
+        "FileKeyName": "FlagConfig4",
+        "ArrayDimension": 2,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    {
+      "form": "StreamDati",
+      "name": "PreattivazioneElettrovalvole",
+      "class": "TAebVector",
+      "file_offset": "0xf5d1fc",
+      "properties": {
+        "DataMask": 255,
+        "SerialCode": 238,
+        "ArrayDimension": 1,
+        "RowIndex": -1,
+        "ColIndex": -1,
+        "Coeffs": [
+          1.0,
+          0.0,
+          0.0,
+          10.0
+        ]
+      }
+    }
+  ]
+}

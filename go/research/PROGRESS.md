@@ -1,0 +1,217 @@
+# Research checkpoint
+
+Active user-requested goal: finish native telemetry/read reimplementation and
+useful gas ECU charts. No commits, branches or online changes authorized.
+
+## Implemented and tested
+
+- Native PE inspection; independent framing/echo/checksum/session logic.
+- Scalar/vector/element/matrix-row/matrix-element reads, legacy extended IDs
+  and version-2 banked IDs; raw diagnostic packet reads use **48**, not 08.
+- Main packet 1, petrol channel timings packet 4, gas channel timings packet 5.
+- Wire control-ID order A,B,C,D,E,F,G,H,I,L; uint16 LE, ffff unavailable.
+  IMPORTANT: these are internal IDs, not literal harness labels. Display groups
+  are 1A/1B/1C/1D/2A/2B/2C/2D/1E/2E, recovered from DFM captions/positions.
+  JSON now has zero-based slot,display_group,display_channel. Physical bank/
+  cylinder mapping is still not established.
+- Timing scale raw*timebase/1e6 ms; timebase scalar121, app fallback2560.
+- Monitor captures raw packets and each receipt timestamp, JSONL.
+- Offline self-contained HTML report: timing channels, RPM, pressures, spread,
+  pulse-width ratios, time window, hover, summary stats and CSV export.
+- 173 declared form fields in embedded catalogue, direct/formula decoders;
+  remaining custom callbacks explicitly raw. `read-field` supports declared
+  scalar/vector/matrix/packet data. No write or firmware operations exposed.
+- Go tests and vet pass; cgo-disabled offline tests pass. Native PTY smoke
+  tests cover protocol1/2 x byte/frame/none echo, timebase and typed monitor.
+- Reproducible DFM extractor: 33 real forms, one ignored literal TPF0 signature,
+  zero parse errors. Generated catalogue matches checked-in metadata.
+- Read inventory:321 calls to helper55086c(scalar/vector),5508ec(element/row),
+  550980(matrix element); all 321 record IDs recovered,314 complete codes locally
+  resolved,7 runtime counts. JSON compact
+  metadata is embedded as native_reads.json; tool can regenerate full evidence.
+
+## Real cable session completed; continue offline
+
+AEB closed normally, cable disconnected, COM1 registry/symlink restored to
+absent (session restore exit0). Do not relaunch or request the cable again for
+work that can be done offline. Original capture/config and derived results:
+`go/captures/2026-11-08-prado/` (ignored). `session.json` records restoration.
+
+- Native serial traffic, NOT all USB bus traffic; 9600 baud, buffered echo.
+- `serial.71324.jsonl`: 2165 checksum-valid exchanges,0 rejected.
+- `verified-transactions.jsonl` includes negative replies. Earlier ad-hoc
+  `transactions.jsonl` contains successful replies only; prefer verified file.
+- `engine-off-decoded.jsonl`:latest26 fresh packet groups, with raw calibration
+  context and corrected display groups. `engine-off-decoded.html`:latest report
+  including thermal/battery charts and contextual conversion/extrapolation flags.
+  Older engine-off-v2/context/calibrated files are intermediate artifacts.
+- Engine never started; pulse widths/RPM zero. No running fuel comparison yet.
+- ID `0038340b`, firmware11.52, LPG. Version-query `ca0110db`: exact legacy
+  fallback to protocol0 is implemented and tested. This was a real bug fixed.
+- Scalar121 returned `000a` =>2560. Main1 length30. Cylinder4/5 length16:
+  A/B/C,E/F/G present; D/H=ffff unavailable; I/L not sent. Decoder handles all.
+- User saved `PRADO 07 4LTR.ml8`; decoded successfully to
+  `config-decoded.txt`: model `MODELLO_2568D`,34 sections2364 settings.
+  Optional metadata has defaults; do not infer displacement/cylinder wiring.
+- `config` CLI accepts encrypted files with original Resources.dll (read as
+  data only), or plaintext INI. Optional --decoded creates a new file.
+- Model-specific `read-profile`/`dump` repeats251 distinct successful reads,
+  guarded by exact identification and protocol. Regression test compares full
+  emitted request-stream digest to captured reads, excluding writes/unsupported.
+- Fuel-mode decoder follows native fuel image bit priority80/10/08. Report has
+  mode filtering, avoids joining across excluded samples, handles empty mode.
+- Go tests, vet, no-cgo tests, nine native PTY cases pass (versions1/2 plus
+  captured version0 fallback with --read-calibration, all three echo modes). Report JS syntax and
+  functional mock-DOM smoke pass. Browser visual preview still blocked.
+- The independent Go client has NOT transmitted to the real ECU.
+
+## Research artifacts (outside repo)
+
+- /tmp/aeb-protocol.asm (full DLL disassembly)
+- /tmp/aeb-exe.asm (full EXE disassembly)
+- /tmp/aeb-exe-pe.txt (PE metadata and named exports)
+- /tmp/aeb-forms.json (full form parse; older copy includes a false empty form)
+- /tmp/aeb-native-reads.json (full 321-call inventory with instruction setup)
+- /tmp/aeb-showasm.py: python3 ... [dll] START_HEX END_HEX prints compact asm.
+- /tmp/aeb binary; /tmp/aeb-synthetic.jsonl, /tmp/aeb-synthetic-report.html.
+  These report inputs are explicitly synthetic, never a real vehicle capture.
+
+EXE: ~/Library/Application Support/AEB2001N/wineprefix/drive_c/AEB2001N/__out_release_S.exe
+DLL: same directory/ProtoAeb.dll. Hashes, VMT and detailed evidence in docs/protocol.md.
+
+## Remaining meaningful work
+
+1. Finish auditing indirect native read paths; direct helper IDs all recovered,
+   seven array counts runtime-dependent (does not affect wire requests).
+2. Remaining diagnostic/status bits and indirect read paths. Temperature, MAP
+   and default battery conversion now implemented from context. Custom battery
+   scaling for other capability profiles is explicitly unresolved, never guessed.
+3. Direct Go-client hardware comparison and running petrol/gas data, plus
+   physical harness-to-cylinder mapping. Official-app traffic is validated,
+   but do not present replay/PTY tests as direct-client hardware validation.
+4. Browser visual verification of report is pending: CUA rejected file:// URLs
+   under URL policy and explicitly prohibited workarounds. CUA part was closed
+   with completion_summary. HTML/template tests and JS syntax checks pass; do
+   not route around that browser rejection via localhost/another browser.
+
+## Useful next native leads
+
+All addresses are preferred VAs, image base400000.
+- Code table globals C2FCCC..C300CC initialize to identity0..255 at432874.
+- Main callbacks54ea9c..54ed50; battery54f9d0; MAP54ec88.
+- Timing getter507108 -> object+2358; scalar121 load50d56f.
+- Config sensor type object+20e8: scalar134 load50d608.
+  low5bits reducer type; bits5..7 gas type.
+- Custom gas curve: record138 signed byte vector5 -> object2220, load50dbe3;
+  record139 byte vector30 -> object2234, load50e0b7.
+  getter503774 indexes params:2 step,3 base temperature,4 point count.
+  getter5037e0 indexes ADC table. Setup504740; interpolation4f61f8.
+- Gas curve custom support: feature index10 via4ffd10 jump table4ffd20 ->
+  4ffec2 tests bit2 of object2360. Capability record3 word vector2 loads
+  object235c(first word stored as int32),2360(second word stored as int32)
+  at50ca61. Need distinguish raw word array from native int32 destination.
+- Reducer sensor setup504030 jump table: index0..31 low5 sensor code.
+  Some fixed curves use static float resistance arrays at B8EC0C, B8EE84,
+  B8F098 etc plus 4700/pullup resistors, rounded ADC values. Defaults vary
+  with model/global app flags; do not blindly pick one table for all vehicles.
+- MAP profile record120 signed word vector6 -> object1e6c at52cc4a;
+  getter503844(index) returns these parameters. Feature index12 ->4ffe46
+  tests bit3 of object235c. MAP callback54ec88 chooses fixed or configured
+  gain/offset based on this feature, not just sensor raw byte.
+- Battery54f9d0: raw/255*5*multiplier; default multiplier3, some ECU types4;
+  alternative takes INTEGER quotient from object170/object174 TAebNumbers.
+  Gate507c90 requires object2440 !=0 and bit0 of23f8. Need map these fields
+  and ECU type byte20d5 from identification before assigning volts.
+
+## Configuration format evidence
+
+Native4ff7a0: key[i%len] shifted i%5, XOR ciphertext; Prt0 enters feedback
+previousPlain XOR decrementing byte counter. Feedback CRLF consumes two normal
+lookahead bytes without output. Resources.dll `_GetPass` (NOT `_GetKeyPass`)
+is the export bound to b5d26c at4336f1 (stringbaseB5D478+140). Constructor4f6bbe
+sets it via4ff4b0. Resources_InitPers4016c8 uses cumulative-byte decode401614
+from50717e to50731b. Only this file-format key is needed; do not dump unrelated
+password exports. Config decoder checks exact Resources.dll SHA first.
+
+Model-specific config values match capture: Flag1=9344 (2480),Flag2=137 (89),
+record3 `80248900`; sensor134=00; vector138 `125c05ec1e`, vector139
+`e7e0d8cec3b7aa9c8e807265594e443b332c26211d191613100e0c0b0a08`;
+MAP vector120 `6400f4016400f40123003a03` =>100,500,100,500,35,826.
+MAP callback54ec88 constants verified1000,1020,10,100. Battery default multiplier
+3 except ECU type5d/5e/63 gets4; custom ADC factor gate still needs resolving.
+
+## Native sensor differential verification (latest turn)
+
+Previous goal turn classified as progress. This turn adds authoritative native
+function evidence and working context-aware monitoring/report conversions.
+
+- research/extract_sensor_curves.py regenerates derived ADC tables from exact
+  EXE hash. Native ad711c is truncation toward zero (x87 RC11), NOT rounding.
+- research/nativecheck is a separate 32-bit Windows Go module. It manually maps
+  and relocates the hash-checked EXE; never invokes entrypoint, imports, AEB UI
+  or serial. Only original interpolation/cast and battery/MAP callbacks execute.
+- Original reference: /tmp/aeb-native-sensors-v4.json, checked-in factual output
+  internal/telemetry/testdata/native_sensors.json. 7168 comparisons:5120 exact
+  temperature integer results +2048 float battery/MAP results (tol1e-12).
+- Native comparison caught float64 cancellation at exact degree boundaries;
+  integer-rational interpolation now matches ALL original results.
+- Context records3,120,134,138,139,194 retained with raw bytes/timestamps; importer
+  resets context on changed identification or serial. Reports recompute context
+  derived values, tested against deliberately stale cached values.
+- monitor --read-calibration guards exact identification0038340b, reads3,120,
+  134,194 and custom138/139 iffFlag2 bit2. Existing defaultmonitor stays compatible.
+- This ECU sensor134=0 ->both default48point tables, base-55 step5,4700/4700.
+  Reducer code0 branch5040ab GetPersCode2000 unsupported=>empty=>false.
+  Gas default branch code1000 Resources507242 empty=>false, SubCliCode=0,
+  sensor134 available so legacy branding override not taken. Type0x38 only is
+  supported for automatic temperature selection; other types explicitly noted.
+- Record194byte12 ->object23f8 due int32 expansion of bytevector at23c8.
+  Bit0 clear means defaultbattery scaling irrespectivehostenable2440. IDbyte1
+  is nativeobject20d5 (GetIdentification destination20d4 at4fd667).
+  Defaultfactor3 except5d/5e/63 use4, validatedoriginalcallbacks allADC.
+- Actual engine-off temps raw0 =>app extrapolation177C, outsideADC2..252. JSON
+  retains/flags them; physicaltemperaturechart omits. They are not established
+  sensor measurements. BatteryADC0 =>0Vappvalue; modeinactive; MAPraw86=>.943137bar.
+- New chart labels G1A..G1E/G2A..G2E use app display groups, not physical banks.
+  DFM LabelE captionA/top185; I captionE/top155; L captionE/top265. Petrol form
+  matchingLabelInj controls confirms. Earlier docs calling A-I,L harness letters
+  were corrected; originalJSONchannel IDs retained for compatibility.
+
+Next useful offline research: diagnosis flags/error IDs and packet8; FormDiagnosi
+Timer interval3000ms/TimerTempi50ms. Only _FormDiagnosi global exported in PE
+list, so recover TimerTimer event address from class method table or trace VMT.
+Potential cylinder-count setting: saved Accensione-Cambio.NumeroCilindri=193 is
+encoded, not literal cylinder count. It is dynamically created, absent in the
+173 form catalogue. Do not infer engine count from default metadata N cilindri=0.
+
+## GasScope GUI milestone — 2026-11-09
+
+- Implemented embedded Svelte 5/Tailwind 4 UI with uPlot, a loopback Go server,
+  and a native system webview. macOS app built at `bin/GasScope.app`; browser
+  mode uses the same embedded assets. See `docs/gui.md` for builds and usage.
+- Separate six-channel petrol/gas charts, channel toggles, pause/resume,
+  selectable time windows, RPM/pressure/fuel/spread, recording, raw JSONL/CSV
+  exports and validated recording replay. Simulated data remains labelled on
+  export/reopen. Gas-off periods and absent readings stay gaps.
+- Read-only acquisition integrates identification, legacy fallback, timebase,
+  supported calibration and packets 1/4/5. Serial discovery now works across
+  platforms; macOS excludes unrelated Bluetooth/audio ports.
+- Native macOS visual passes verified empty/live/stopped states, toggles,
+  pause/resume, history selection, save and normal window fit. Browser passes
+  verified compact layout and file import. Hover values were visible in the
+  native chart. Drag selection is implemented but native automated pointer
+  tests did not reliably trigger it; it is not counted as visually validated.
+- Stress pass seeded 30 minutes, then continued capture beyond 10,000 samples.
+  Shallow sample reactivity, visible-window plotting, stable metadata and 1 Hz
+  overview painting keep the retained 9,000-point history responsive. Latest
+  30-minute view observation: renderer ~5% CPU/~171 MiB RSS on this Mac.
+- Go tests/vet, GUI race tests, no-cgo tests and frontend checks/tests passed.
+  Windows/Linux no-cgo backend cross-builds passed. Native Windows/Linux runtime
+  validation is outstanding. PTY integration covers real native serial I/O,
+  SSE, six-channel scaling, checksum failure, port restoration and replay.
+- Saved native demo screenshot: `docs/gui-demo.png`. Test sessions stayed local;
+  the long-running native demo and temporary preview server were stopped.
+
+The GUI milestone is ready for car testing. The larger research goal remains
+active: direct Go-to-ECU serial validation, running petrol/gas comparison against
+AEB, physical wiring mapping and remaining diagnosis decoding are outstanding.

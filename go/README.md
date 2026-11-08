@@ -1,0 +1,179 @@
+# AEB client and GasScope
+
+Independent Go CLI and GasScope desktop GUI for AEB2001N's read protocol and
+injector timing analysis. Go 1.25+; native desktop builds use the system webview
+and cgo. Serial access and browser mode support macOS, Windows and Linux.
+Offline tools and browser mode also build without cgo.
+
+**Experimental: statically reverse-engineered from AEB2001N 8.0.0.33 and
+validated against captured official-app traffic from a MODELLO_2568D ECU,
+firmware 11.52. The independent Go serial client still needs a direct ECU test.**
+
+## Live desktop charts
+
+```sh
+cd go
+python3 scripts/build-gui.py
+# On macOS:
+open bin/GasScope.app
+```
+
+GasScope plots a line for each available injector channel on separate petrol/gas
+charts. It includes start/stop, pause/zoom, a cable-free demo, recording-file
+review and JSONL/CSV saving. The Svelte/Tailwind/uPlot bundle is embedded in Go;
+no frontend server or Node installation is needed by the person running it.
+See [GUI usage, platform builds and verification](docs/gui.md).
+
+## Build and inspect
+
+```sh
+cd go
+go test ./...
+go build -o /tmp/aeb ./cmd/aeb
+/tmp/aeb help
+/tmp/aeb ports
+/tmp/aeb inspect "$HOME/Library/Application Support/AEB2001N/wineprefix/drive_c/AEB2001N/ProtoAeb.dll"
+/tmp/aeb catalog --filter TInj
+```
+
+## Capture and graph
+
+Quit Windows AEB first. Substitute the real adapter path and confirm baud/echo
+against the working setup. The captured Wine session used 9600 baud and buffered request echo.
+Use `--echo frame` to reproduce that transport behavior; 8N1 is the app setup;
+DTR/RTS behavior remains to be verified. The client disables flow control,
+requests exclusive access, and restores termios settings on normal close.
+
+```sh
+/tmp/aeb identify --device /dev/cu.usbserial-ADAPTER --baud 9600 --echo frame
+
+# Packets 1 (main), 4 (petrol), 5 (gas); obtain timebase from scalar 121.
+# Ctrl-C stops continuous capture. The output is one snapshot per JSON line.
+/tmp/aeb monitor --device /dev/cu.usbserial-ADAPTER --count 0 \
+  --interval 200ms --echo frame --trace /tmp/aeb-wire.jsonl > /tmp/aeb-capture.jsonl
+
+# Self-contained HTML; open the resulting file in your browser.
+/tmp/aeb report --input /tmp/aeb-capture.jsonl --output /tmp/aeb-report.html
+```
+
+Charts show petrol/gas timing for the app’s **two A–E display groups**, RPM,
+pressures, temperatures, battery voltage, channel spread and pulse-width ratios. They include displayed-series/channel toggles, ECU fuel-mode filtering, time-window
+selection, hover values, selected-window statistics and CSV export. Raw packet
+evidence and individual receipt timestamps are retained in the JSONL capture.
+
+A channel is an app display entry, not a confirmed physical cylinder or engine
+bank. JSON retains internal control IDs A–I,L and adds `slot`, `display_group`
+and `display_channel`. Internal E means group 2 A; I means group 1 E; L means
+group 2 E. The wire order is not alphabetical order within each display group.
+Unavailable timing `ffff` becomes `null`; channels absent from a shorter reply
+also remain absent. This ECU sends eight slots: A/B/C are available in both
+display groups, D is unavailable in both, and both E entries are omitted. The scale is
+`raw × timebase / 1,000,000` milliseconds; 2560 is the app's fallback timebase,
+not a universal constant. Use `--timebase N` only with an established value;
+the capture records that it was an override. A failed automatic timebase read
+stops monitoring instead of silently substituting a scale.
+
+Use `monitor --read-calibration` on the captured MODELLO_2568D/11.52 profile
+to retain fresh calibration replies and decode temperature, battery and MAP.
+It checks ECU identification and reads parameters 3,120,134,194 plus 138/139
+when the custom gas curve is enabled. Unsupported conversions stay unavailable
+with notes; raw bytes remain in the capture. Reports recompute these values.
+A saved decoded INI can also supply MAP calibration (`report --config FILE`). Fuel mode
+follows the app's status-byte display logic (inactive/petrol/waiting/gas).
+Pulse-width ratios are not air/fuel ratios. Sequential packet readings are not
+cycle-by-cycle injector events; the report displays packet skew.
+
+## Other read operations
+
+```sh
+/tmp/aeb read-packet --device /dev/cu.usbserial-ADAPTER --record 4
+/tmp/aeb read-parameter --device /dev/cu.usbserial-ADAPTER --record 121
+/tmp/aeb read-parameter --device /dev/cu.usbserial-ADAPTER --record 20 --vector
+/tmp/aeb read-field --device /dev/cu.usbserial-ADAPTER --name StreamDati.ValorePressione
+/tmp/aeb catalog --filter AutoCalDM
+```
+
+The numeric parameter examples demonstrate the API; support depends on ECU
+firmware. `--row N` selects a vector element or matrix row; `--column N`
+selects a matrix element. `--vector` selects a whole vector or matrix row.
+`read-field` uses metadata from the 173 declared scalar/vector/matrix/packet
+fields, applies established rational formulas and leaves custom callbacks raw.
+It is not an exhaustive catalogue of dynamically created app fields.
+
+`read-record` is a scalar-read compatibility alias. Diagnostic packets use
+`read-packet` (`48`), not scalar command `08`. Legacy versions 0/1 and the
+version-2 banked parameter layout are implemented; later versions fail closed.
+
+`--echo byte` checks each byte; `--echo frame` checks one whole echoed request;
+`--echo none` is for a transport known to suppress echo. `--timeout` bounds
+each serial I/O operation (1ms–1m). Any protocol failure ends the command;
+no automatic record scans, retries, calibration writes or firmware programming
+are implemented. Identification/session-opening requests are transmitted by
+live commands. Official AEB hardware traffic was captured and replayed offline; the Go client
+has only transmitted to pseudo-terminal emulators so far.
+
+`--trace PATH` creates a new raw-I/O JSONL file and refuses overwrite. Trace
+chunks are I/O boundaries, not packets, and only show this client's traffic.
+The `report` command likewise refuses to overwrite an existing file. Shell
+redirection of monitor output follows normal shell overwrite behavior.
+
+See [protocol evidence](docs/protocol.md) for binary hashes, native addresses,
+wire formats, recovered offsets/scales and remaining research work.
+
+## Saved configuration and captured-session replay
+
+The 2026-11-08 capture and saved configuration are backed up under the ignored
+`captures/2026-11-08-prado/` directory. The temporary Wine COM1 mapping was
+restored after the session. This is serial API traffic scoped to the adapter,
+not a raw USB bus capture. The engine stayed off.
+
+```sh
+/tmp/aeb config --input 'captures/2026-11-08-prado/PRADO 07 4LTR.ml8' \
+  --resources "$HOME/Library/Application Support/AEB2001N/wineprefix/drive_c/AEB2001N/Resources.dll"
+
+/tmp/aeb import-capture --input captures/2026-11-08-prado/serial.71324.jsonl \
+  --output /tmp/replayed.jsonl --transactions /tmp/verified.jsonl
+/tmp/aeb report --input /tmp/replayed.jsonl --output /tmp/replayed.html
+# Optionally add --config captures/2026-11-08-prado/config-decoded.txt
+# to apply the saved external MAP calibration.
+
+/tmp/aeb read-profile
+# Repeats only the 251 distinct reads that succeeded in this session.
+# Requires matching identification 0038340b and protocol version 0.
+/tmp/aeb dump --device /dev/cu.usbserial-ADAPTER --baud 9600 --echo frame \
+  --trace /tmp/dump-wire.jsonl > /tmp/settings.jsonl
+```
+
+`config` reads the original Resources.dll as data to recover this release's
+file-format key; it never executes the DLL. It accepts plaintext INI too.
+`--decoded NEW.ini` optionally saves a decoded copy, refusing overwrite.
+No original configuration is modified. The file reports `MODELLO_2568D` and
+`PRADO 07 4LTR`; optional vehicle-description fields contain defaults, so they
+must not be treated as verified engine specifications or a cylinder map.
+
+The replay validated 2,165 exchanges with zero rejected envelopes and produced
+26 fresh main/petrol/gas packet groups. It preserves negative replies in the
+transaction log. AEB's unsupported protocol-version query returns `ca0110db`;
+the client now follows the app's legacy version-0 fallback for that exact reply.
+The timebase read returned 2560. These are engine-off observations; running
+petrol/gas timing comparisons and direct-client hardware verification remain.
+
+`dump` stops on the first failure. It is a profile of this observed ECU/app
+session, not every optional screen or firmware feature. Generic read APIs and
+the form/native catalogues cover the other established read shapes. The
+profile includes neither AEB's configuration-save writes nor unsupported reads.
+
+## Native conversion validation
+
+The offline checker in `research/nativecheck/` executes only the original
+EXE's pure arithmetic routines under Wine, with controlled data. The checked-in
+fixture covers 5,120 temperature interpolation/cast results and 2,048 battery
+and MAP results. Go tests compare all of them. This revealed a truncation-boundary
+error that is now fixed with integer-rational temperature interpolation.
+
+The app extrapolates temperatures outside its calibrated ADC range. JSON keeps
+that result with an extrapolation flag; the temperature chart excludes it. The
+engine-off capture has out-of-range temperature inputs, so those converted
+numbers do not establish actual sensor temperatures. Missing context never
+silently supplies a default curve or battery factor. These offline comparisons
+verify arithmetic, while physical sensor and direct-client checks remain.

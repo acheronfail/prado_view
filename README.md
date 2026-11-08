@@ -2,6 +2,18 @@
 
 A self-contained macOS wrapper for the official Windows AEB2001N installer. Wine 11.0, Mono, Gecko, fonts, native libraries, and the Rosetta workaround are included. The tested AEB release is **8.0.0.33**; USB/ECU communication was confirmed on an Apple M4 running macOS 15.6.
 
+## Native Go protocol client
+
+The independent client in [`go/`](go/README.md) includes **GasScope**, a native
+desktop GUI with live petrol/gas injector timing charts. Its embedded Svelte UI
+uses the system webview; it runs without Wine. See the [GUI guide](go/docs/gui.md).
+
+The CLI inspects AEB binaries and
+implements identification, scalar/vector/matrix reads, per-channel petrol/gas
+timing capture and offline charts. See its [protocol notes](go/docs/protocol.md) for the recovered
+wire format, timing scale, channel mapping and remaining validation work. The Go
+client has not yet been validated against an ECU.
+
 ## Build
 
 On the build Mac, install `just`, Python 3.9 or newer, and Xcode command-line tools. Apple Silicon also needs Apple's Rosetta support to run the Intel Windows compatibility runtime. No installed Wine, CrossOver, Homebrew LLVM, or existing Wine prefix is used by the build.

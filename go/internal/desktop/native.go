@@ -1,0 +1,37 @@
+//go:build desktop && cgo
+
+package desktop
+
+import (
+	"context"
+	"fmt"
+	webview "github.com/webview/webview_go"
+	"runtime"
+)
+
+func init() { runtime.LockOSThread() }
+
+const Available = true
+
+func Open(ctx context.Context, url string) error {
+	w := webview.New(false)
+	if w == nil {
+		return fmt.Errorf("could not create the system webview")
+	}
+	defer w.Destroy()
+	w.SetTitle("GasScope")
+	w.SetSize(1200, 860, webview.HintNone)
+	w.SetSize(820, 620, webview.HintMin)
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		select {
+		case <-ctx.Done():
+			w.Terminate()
+		case <-done:
+		}
+	}()
+	w.Navigate(url)
+	w.Run()
+	return nil
+}

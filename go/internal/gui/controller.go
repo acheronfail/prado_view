@@ -1,0 +1,549 @@
+package gui
+
+import (
+	"bufio"
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+	"time"
+
+	"aeb.local/client/internal/acquisition"
+	"aeb.local/client/internal/serial"
+	"aeb.local/client/internal/telemetry"
+)
+
+const maxHistory = 9000
+
+type Channel struct {
+	ID     string   `json:"id"`
+	Group  int      `json:"group"`
+	Name   string   `json:"name"`
+	Petrol *float64 `json:"petrol"`
+	Gas    *float64 `json:"gas"`
+}
+type Sample struct {
+	Time     time.Time `json:"time"`
+	RPM      uint16    `json:"rpm"`
+	Mode     string    `json:"mode"`
+	Pressure float64   `json:"pressure"`
+	Channels []Channel `json:"channels"`
+	Reducer  *float64  `json:"reducer,omitempty"`
+	GasTemp  *float64  `json:"gas_temp,omitempty"`
+	Battery  *float64  `json:"battery,omitempty"`
+}
+
+func view(s telemetry.Snapshot) Sample {
+	v := Sample{Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, Battery: s.Main.BatteryV}
+	if !s.Main.ReducerTemperatureExtrapolated {
+		v.Reducer = s.Main.ReducerTemperatureC
+	}
+	if !s.Main.GasTemperatureExtrapolated {
+		v.GasTemp = s.Main.GasTemperatureC
+	}
+	if s.Main.FuelMode == "inactive" {
+		v.Battery = nil
+		v.Reducer = nil
+		v.GasTemp = nil
+	}
+	for i, id := range telemetry.Channels {
+		ch := Channel{ID: id, Group: telemetry.DisplayGroups[i], Name: telemetry.DisplayChannels[i]}
+		for _, c := range s.Petrol {
+			if c.Channel == id {
+				ch.Petrol = c.Milliseconds
+			}
+		}
+		for _, c := range s.Gas {
+			if c.Channel == id {
+				ch.Gas = c.Milliseconds
+			}
+		}
+		v.Channels = append(v.Channels, ch)
+	}
+	return v
+}
+
+type State struct {
+	Title     string    `json:"title,omitempty"`
+	Simulated bool      `json:"simulated"`
+	Status    string    `json:"status"`
+	Source    string    `json:"source"`
+	Device    string    `json:"device,omitempty"`
+	Error     string    `json:"error,omitempty"`
+	Count     int       `json:"count"`
+	Started   time.Time `json:"started"`
+	Session   string    `json:"session"`
+	History   []Sample  `json:"history,omitempty"`
+}
+type event struct {
+	kind string
+	data []byte
+}
+type reader interface {
+	Next(context.Context) (telemetry.Snapshot, error)
+	Close() error
+}
+type Options struct {
+	DemoHistory time.Duration
+	DataDir     string
+	ExportDir   string
+	Ports       func() ([]string, error)
+	Open        func(string) (reader, error)
+}
+type Controller struct {
+	mu          sync.Mutex
+	state       State
+	history     []Sample
+	historyHead int
+	subscribers map[chan event]bool
+	cancel      context.CancelFunc
+	done        chan struct{}
+	file        string
+	options     Options
+}
+
+func New(options Options) (*Controller, error) {
+	if options.DemoHistory < 0 || options.DemoHistory > 30*time.Minute {
+		return nil, fmt.Errorf("demo history must be between 0 and 30m")
+	}
+	if options.Ports == nil {
+		options.Ports = serial.Ports
+	}
+	if options.Open == nil {
+		options.Open = func(path string) (reader, error) { return acquisition.Open(path) }
+	}
+	if options.DataDir == "" {
+		return nil, fmt.Errorf("capture directory is required")
+	}
+	if options.ExportDir == "" {
+		options.ExportDir = filepath.Join(options.DataDir, "exports")
+	}
+	if err := os.MkdirAll(filepath.Join(options.DataDir, "sessions"), 0700); err != nil {
+		return nil, err
+	}
+	return &Controller{state: State{Status: "ready"}, subscribers: map[chan event]bool{}, options: options}, nil
+}
+func active(status string) bool {
+	return status == "connecting" || status == "recording" || status == "stopping"
+}
+func (c *Controller) historyLocked() []Sample {
+	if len(c.history) < maxHistory || c.historyHead == 0 {
+		return append([]Sample(nil), c.history...)
+	}
+	r := make([]Sample, 0, len(c.history))
+	r = append(r, c.history[c.historyHead:]...)
+	return append(r, c.history[:c.historyHead]...)
+}
+func (c *Controller) snapshotLocked(history bool) State {
+	s := c.state
+	if history {
+		s.History = c.historyLocked()
+	}
+	return s
+}
+func (c *Controller) State() State { c.mu.Lock(); defer c.mu.Unlock(); return c.snapshotLocked(true) }
+func (c *Controller) sendLocked(kind string, data any) {
+	b, _ := json.Marshal(data)
+	for ch := range c.subscribers {
+		select {
+		case ch <- event{kind, b}:
+		default:
+			close(ch)
+			delete(c.subscribers, ch)
+		}
+	}
+}
+func (c *Controller) Subscribe() (State, chan event) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	ch := make(chan event, 64)
+	c.subscribers[ch] = true
+	return c.snapshotLocked(true), ch
+}
+func (c *Controller) Unsubscribe(ch chan event) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.subscribers[ch] {
+		delete(c.subscribers, ch)
+		close(ch)
+	}
+}
+func (c *Controller) addLocked(v Sample) {
+	if len(c.history) < maxHistory {
+		c.history = append(c.history, v)
+	} else {
+		c.history[c.historyHead] = v
+		c.historyHead = (c.historyHead + 1) % maxHistory
+	}
+	c.state.Count++
+}
+func (c *Controller) Start(source, device string) error {
+	if source != "demo" && source != "serial" {
+		return fmt.Errorf("choose a vehicle or demonstration")
+	}
+	if source == "serial" {
+		ports, err := c.options.Ports()
+		if err != nil {
+			return err
+		}
+		found := false
+		for _, p := range ports {
+			if p == device {
+				found = true
+			}
+		}
+		if !found {
+			return fmt.Errorf("the selected adapter is no longer connected")
+		}
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if active(c.state.Status) {
+		return fmt.Errorf("stop the current recording first")
+	}
+	f, err := os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "session-"+time.Now().Format("20060102-150405")+"-*.jsonl")
+	if err != nil {
+		return err
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	c.cancel = cancel
+	c.done = make(chan struct{})
+	c.file = f.Name()
+	c.history = nil
+	c.historyHead = 0
+	started := time.Now().UTC()
+	if source == "demo" {
+		started = started.Add(-c.options.DemoHistory)
+	}
+	c.state = State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: filepath.Base(c.file)}
+	c.sendLocked("state", c.state)
+	go c.run(ctx, source, device, started, f, c.done)
+	return nil
+}
+func (c *Controller) run(ctx context.Context, source, device string, started time.Time, f *os.File, done chan struct{}) {
+	var failure error
+	defer func() {
+		if err := f.Close(); failure == nil && err != nil {
+			failure = fmt.Errorf("save recording: %w", err)
+		}
+		c.mu.Lock()
+		c.cancel()
+		c.cancel = nil
+		c.state.Status = "stopped"
+		if failure != nil {
+			c.state.Status = "error"
+			c.state.Error = friendlyError(failure)
+		}
+		c.sendLocked("state", c.state)
+		close(done)
+		c.mu.Unlock()
+	}()
+	var r reader
+	if source == "demo" {
+		r = &demo{started: started, profile: newDemo().profile}
+	} else {
+		r, failure = c.options.Open(device)
+	}
+	if failure != nil {
+		if ctx.Err() != nil {
+			failure = nil
+		}
+		return
+	}
+	defer func() {
+		if err := r.Close(); failure == nil && err != nil {
+			failure = err
+		}
+	}()
+	if ctx.Err() != nil {
+		return
+	}
+	enc := json.NewEncoder(f)
+	if d, ok := r.(*demo); ok && c.options.DemoHistory > 0 {
+		for offset := time.Duration(0); offset < c.options.DemoHistory; offset += 200 * time.Millisecond {
+			if ctx.Err() != nil {
+				return
+			}
+			s, err := d.at(ctx, started.Add(offset))
+			if err != nil {
+				failure = err
+				return
+			}
+			if err := enc.Encode(s); err != nil {
+				failure = err
+				return
+			}
+			c.mu.Lock()
+			c.addLocked(view(s))
+			c.mu.Unlock()
+		}
+	}
+	c.mu.Lock()
+	if c.state.Status != "stopping" {
+		c.state.Status = "recording"
+		c.sendLocked("state", c.snapshotLocked(c.options.DemoHistory > 0 && source == "demo"))
+	}
+	c.mu.Unlock()
+	for ctx.Err() == nil {
+		s, err := r.Next(ctx)
+		if err != nil {
+			if ctx.Err() == nil {
+				failure = err
+			}
+			return
+		}
+		if err := enc.Encode(s); err != nil {
+			failure = fmt.Errorf("save recording: %w", err)
+			return
+		}
+		c.mu.Lock()
+		c.addLocked(view(s))
+		c.sendLocked("sample", view(s))
+		c.mu.Unlock()
+		timer := time.NewTimer(200 * time.Millisecond)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return
+		case <-timer.C:
+		}
+	}
+}
+func friendlyError(err error) string {
+	s := err.Error()
+	if strings.Contains(s, "deadline") || strings.Contains(s, "timeout") {
+		return "No response from the ECU. Check its power and the cable, then try again."
+	}
+	if strings.Contains(s, "permission") || strings.Contains(s, "access is denied") {
+		return "The serial adapter could not be opened. Close AEB or any other app using it, then try again."
+	}
+	if strings.Contains(s, "checksum") {
+		return "The ECU sent invalid data. Check the cable and try again. Your recording has been kept."
+	}
+	if strings.Contains(s, "busy") {
+		return "The adapter is in use. Close AEB or any other ECU app, then try again."
+	}
+	return "Recording stopped: " + s
+}
+func (c *Controller) Stop() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.cancel != nil && c.state.Status != "stopping" {
+		c.state.Status = "stopping"
+		c.cancel()
+		c.sendLocked("state", c.state)
+	}
+}
+func (c *Controller) Close() {
+	c.Stop()
+	c.mu.Lock()
+	done := c.done
+	c.mu.Unlock()
+	if done != nil {
+		<-done
+	}
+}
+
+func recompute(s telemetry.Snapshot) (telemetry.Snapshot, error) {
+	v, err := telemetry.DecodePackets(s.Packets, s.Timebase, s.TimebaseSource)
+	if err != nil {
+		return v, err
+	}
+	if s.Context != nil {
+		err = s.Context.Apply(&v.Main)
+		v.Context = s.Context
+	}
+	v.Simulated = s.Simulated || strings.Contains(s.TimebaseSource, "SIMULATED")
+	return v, err
+}
+
+func (c *Controller) Load(input io.Reader) (err error) {
+	return c.LoadNamed(input, "")
+}
+func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
+	c.mu.Lock()
+	busy := active(c.state.Status)
+	c.mu.Unlock()
+	if busy {
+		return fmt.Errorf("stop recording before opening a file")
+	}
+	f, err := os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "opened-*.jsonl")
+	if err != nil {
+		return err
+	}
+	keep := false
+	defer func() {
+		f.Close()
+		if !keep {
+			os.Remove(f.Name())
+		}
+	}()
+	scanner := bufio.NewScanner(input)
+	scanner.Buffer(make([]byte, 65536), 1024*1024)
+	var history []Sample
+	head, count := 0, 0
+	var first, last time.Time
+	simulated := false
+	enc := json.NewEncoder(f)
+	for scanner.Scan() {
+		var raw telemetry.Snapshot
+		if err := json.Unmarshal(scanner.Bytes(), &raw); err != nil {
+			return fmt.Errorf("this is not a GasScope JSONL recording (line %d)", count+1)
+		}
+		s, err := recompute(raw)
+		if err != nil {
+			return fmt.Errorf("recording line %d: %w", count+1, err)
+		}
+		if s.Time.IsZero() || (!last.IsZero() && !s.Time.After(last)) {
+			return fmt.Errorf("recording timestamps must increase")
+		}
+		if count == 0 {
+			first = s.Time
+		}
+		last = s.Time
+		simulated = simulated || s.Simulated
+		count++
+		if err := enc.Encode(s); err != nil {
+			return err
+		}
+		v := view(s)
+		if len(history) < maxHistory {
+			history = append(history, v)
+		} else {
+			history[head] = v
+			head = (head + 1) % maxHistory
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return err
+	}
+	if count == 0 {
+		return fmt.Errorf("the recording is empty")
+	}
+	if err := f.Close(); err != nil {
+		return err
+	}
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if active(c.state.Status) {
+		return fmt.Errorf("stop recording before opening a file")
+	}
+	c.history = history
+	c.historyHead = head
+	c.file = f.Name()
+	c.done = nil
+	name = strings.ReplaceAll(strings.ReplaceAll(name, "\r", " "), "\n", " ")
+	if runes := []rune(name); len(runes) > 200 {
+		name = string(runes[:200])
+	}
+	c.state = State{Status: "replay", Source: "replay", Title: name, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
+	keep = true
+	c.sendLocked("state", c.snapshotLocked(true))
+	return nil
+}
+
+func (c *Controller) Export(format string) (string, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if active(c.state.Status) {
+		return "", fmt.Errorf("stop recording before saving a copy")
+	}
+	if c.state.Count == 0 || c.file == "" {
+		return "", fmt.Errorf("no recording to save")
+	}
+	if format != "jsonl" && format != "csv" {
+		return "", fmt.Errorf("choose recording or CSV")
+	}
+	if err := os.MkdirAll(c.options.ExportDir, 0700); err != nil {
+		return "", err
+	}
+	base := "GasScope-"
+	if c.state.Simulated {
+		base += "demo-"
+	}
+	base += time.Now().Format("2006-01-02_15-04-05")
+	var path string
+	var out *os.File
+	var err error
+	for n := 0; n < 1000; n++ {
+		name := base
+		if n > 0 {
+			name += fmt.Sprintf("-%d", n+1)
+		}
+		path = filepath.Join(c.options.ExportDir, name+"."+format)
+		out, err = os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
+		if !os.IsExist(err) {
+			break
+		}
+	}
+	if err != nil {
+		return "", err
+	}
+	complete := false
+	defer func() {
+		out.Close()
+		if !complete {
+			os.Remove(path)
+		}
+	}()
+	in, err := os.Open(c.file)
+	if err != nil {
+		return "", err
+	}
+	defer in.Close()
+	if format == "jsonl" {
+		_, err = io.Copy(out, in)
+	} else {
+		err = exportCSV(out, in)
+	}
+	if err != nil {
+		return "", err
+	}
+	if err := out.Close(); err != nil {
+		return "", err
+	}
+	complete = true
+	return path, nil
+}
+
+func exportCSV(out io.Writer, in io.Reader) error {
+	w := csv.NewWriter(out)
+	header := []string{"time", "fuel_mode", "simulated", "rpm", "gas_pressure_bar"}
+	for i := range telemetry.Channels {
+		name := fmt.Sprintf("group%d_%s", telemetry.DisplayGroups[i], telemetry.DisplayChannels[i])
+		header = append(header, "petrol_"+name+"_ms", "gas_"+name+"_ms")
+	}
+	if err := w.Write(header); err != nil {
+		return err
+	}
+	scan := bufio.NewScanner(in)
+	scan.Buffer(make([]byte, 65536), 1024*1024)
+	for scan.Scan() {
+		var s telemetry.Snapshot
+		if err := json.Unmarshal(scan.Bytes(), &s); err != nil {
+			return err
+		}
+		v := view(s)
+		row := []string{v.Time.Format(time.RFC3339Nano), v.Mode, fmt.Sprint(s.Simulated), fmt.Sprint(v.RPM), fmt.Sprint(v.Pressure)}
+		for _, ch := range v.Channels {
+			for _, n := range []*float64{ch.Petrol, ch.Gas} {
+				if n == nil {
+					row = append(row, "")
+				} else {
+					row = append(row, fmt.Sprint(*n))
+				}
+			}
+		}
+		if err := w.Write(row); err != nil {
+			return err
+		}
+	}
+	w.Flush()
+	return errors.Join(scan.Err(), w.Error())
+}

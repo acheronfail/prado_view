@@ -1,0 +1,174 @@
+package gui
+
+import (
+	"context"
+	"crypto/rand"
+	"embed"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io/fs"
+	"net"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+//go:embed assets/* assets/assets/*
+var assets embed.FS
+
+type Server struct {
+	URL        string
+	http       *http.Server
+	controller *Controller
+	listener   net.Listener
+}
+
+func Listen(options Options) (*Server, error) {
+	c, err := New(options)
+	if err != nil {
+		return nil, err
+	}
+	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		return nil, err
+	}
+	token := make([]byte, 24)
+	if _, err := rand.Read(token); err != nil {
+		ln.Close()
+		return nil, err
+	}
+	prefix := "/" + hex.EncodeToString(token) + "/"
+	s := &Server{URL: "http://" + ln.Addr().String() + prefix, controller: c, listener: ln}
+	s.http = &http.Server{Handler: s.handler(prefix, ln.Addr().String()), ReadHeaderTimeout: 5 * time.Second, IdleTimeout: 90 * time.Second}
+	go s.http.Serve(ln)
+	return s, nil
+}
+func (s *Server) Close() {
+	s.controller.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	s.http.Shutdown(ctx)
+	s.http.Close()
+}
+
+func jsonOut(w http.ResponseWriter, v any) {
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(v)
+}
+func fail(w http.ResponseWriter, status int, err error) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(status)
+	json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
+}
+
+func (s *Server) handler(prefix, host string) http.Handler {
+	mux := http.NewServeMux()
+	c := s.controller
+	mux.HandleFunc("GET /api/ports", func(w http.ResponseWriter, r *http.Request) {
+		p, err := c.options.Ports()
+		if err != nil {
+			fail(w, 500, err)
+			return
+		}
+		if p == nil {
+			p = []string{}
+		}
+		jsonOut(w, p)
+	})
+	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, c.State()) })
+	mux.HandleFunc("POST /api/start", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Source string `json:"source"`
+			Device string `json:"device"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a source and adapter"))
+			return
+		}
+		if err := c.Start(body.Source, body.Device); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/stop", func(w http.ResponseWriter, r *http.Request) { c.Stop(); w.WriteHeader(http.StatusAccepted) })
+	mux.HandleFunc("POST /api/open", func(w http.ResponseWriter, r *http.Request) {
+		name, _ := url.PathUnescape(r.Header.Get("X-Recording-Name"))
+		if err := c.LoadNamed(http.MaxBytesReader(w, r.Body, 64<<20), name); err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("POST /api/export", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Format string `json:"format"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, err)
+			return
+		}
+		path, err := c.Export(body.Format)
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, map[string]string{"name": filepath.Base(path), "folder": c.options.ExportDir})
+	})
+	mux.HandleFunc("GET /api/events", func(w http.ResponseWriter, r *http.Request) {
+		f, ok := w.(http.Flusher)
+		if !ok {
+			fail(w, 500, fmt.Errorf("streaming unavailable"))
+			return
+		}
+		w.Header().Set("Content-Type", "text/event-stream")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("X-Accel-Buffering", "no")
+		state, ch := c.Subscribe()
+		defer c.Unsubscribe(ch)
+		b, _ := json.Marshal(state)
+		fmt.Fprintf(w, "event: state\ndata: %s\n\n", b)
+		f.Flush()
+		ticker := time.NewTicker(15 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-r.Context().Done():
+				return
+			case e, ok := <-ch:
+				if !ok {
+					return
+				}
+				if _, err := fmt.Fprintf(w, "event: %s\ndata: %s\n\n", e.kind, e.data); err != nil {
+					return
+				}
+				f.Flush()
+			case <-ticker.C:
+				if _, err := fmt.Fprint(w, ": keepalive\n\n"); err != nil {
+					return
+				}
+				f.Flush()
+			}
+		}
+	})
+	sub, _ := fs.Sub(assets, "assets")
+	mux.Handle("GET /", http.FileServer(http.FS(sub)))
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Host != host || !strings.HasPrefix(r.URL.Path, prefix) {
+			http.NotFound(w, r)
+			return
+		}
+		if origin := r.Header.Get("Origin"); origin != "" && origin != "http://"+host {
+			http.Error(w, "Origin rejected", http.StatusForbidden)
+			return
+		}
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "no-referrer")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'")
+		w.Header().Set("Cache-Control", "no-store")
+		http.StripPrefix(strings.TrimSuffix(prefix, "/"), mux).ServeHTTP(w, r)
+	})
+}
