@@ -22,6 +22,8 @@ func Open(ctx context.Context, url string) error {
 	w.SetTitle("GasScope")
 	w.SetSize(1200, 860, webview.HintNone)
 	w.SetSize(820, 620, webview.HintMin)
+	removeMenu := installMenu(w.Window())
+	defer removeMenu()
 	done := make(chan struct{})
 	defer close(done)
 	go func() {

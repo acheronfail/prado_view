@@ -11,6 +11,10 @@ On this Mac, open `go/bin/GasScope.app` from the repository root. Choose
 **Try the demo** to explore without a cable. To use the ECU, close the official
 AEB app, select **Vehicle ECU** and the USB adapter, then **Start recording**.
 
+The macOS menu bar provides GasScope (About, Hide and Quit), Edit and Window
+menus with standard keyboard shortcuts. Quit follows the same shutdown path as
+closing the window, allowing the acquisition owner to finish its cleanup.
+
 - Petrol and gas have separate charts with matching channel colours and a
   shared time axis. Their vertical scales adjust independently so small
   differences remain visible; read the numbered millisecond axes when comparing.

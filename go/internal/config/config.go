@@ -1,4 +1,4 @@
-// Package config reads the INI configuration saved by AEB2001N.
+// Package config reads and encodes the INI configuration saved by AEB2001N.
 package config
 
 import (
@@ -90,6 +90,57 @@ func Decode(b, key []byte) ([]byte, error) {
 	}
 	if _, err := Parse(out); err != nil {
 		return nil, err
+	}
+	return out, nil
+}
+
+// Encode reproduces native 4ff4fc's file encoding, including the repeated CRLF
+// lookahead after each Prt0 feedback line. It encodes an already complete INI;
+// collecting and serializing the ECU's complete configuration is a separate step.
+// The caller supplies the release-specific key returned by FileKey.
+func Encode(plain, key []byte) ([]byte, error) {
+	if len(key) == 0 {
+		return nil, fmt.Errorf("encrypted config requires a file-format key")
+	}
+	plain = bytes.TrimPrefix(plain, []byte("DECRYPTED_MLTP_FILE\r\n"))
+	if _, err := Parse(plain); err != nil {
+		return nil, err
+	}
+	// Native files use CRLF. Reject ambiguous input instead of silently changing
+	// the bytes of a configuration the caller intends to preserve.
+	for i, v := range plain {
+		if v == '\n' && (i == 0 || plain[i-1] != '\r') || v == '\r' && (i+1 == len(plain) || plain[i+1] != '\n') {
+			return nil, fmt.Errorf("configuration must use CRLF line endings")
+		}
+	}
+	out := []byte("ENCRYPTED_MLTP_FILE\r\n")
+	i := 0
+	write := func(v byte) {
+		out = append(out, v^(key[i%len(key)]<<uint(i%5)))
+		i++
+	}
+	normal := true
+	var counter byte
+	var hist [3]byte
+	for _, v := range plain {
+		encoded := v
+		if !normal {
+			encoded ^= hist[2] ^ counter
+			counter--
+		}
+		write(encoded)
+		if normal && hist == [3]byte{'P', 'r', 't'} && v == '0' {
+			normal = false
+		}
+		if !normal && hist[2] == '\r' && v == '\n' {
+			normal = true
+			write('\r')
+			write('\n')
+		}
+		hist = [3]byte{hist[1], hist[2], v}
+	}
+	if !normal {
+		return nil, fmt.Errorf("unterminated Prt0 configuration line")
 	}
 	return out, nil
 }

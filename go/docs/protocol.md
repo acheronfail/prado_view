@@ -393,6 +393,26 @@ feedback CRLF, the native decoder consumes two normal-mode lookahead bytes.
 The implementation reproduces that behavior and validates the resulting INI.
 This format supplies no integrity checksum.
 
+Native encoder `4ff4fc` is now reimplemented alongside the decoder. At
+`4ff709..4ff761` it writes an additional normally encoded CRLF after each feedback
+line; those are the decoder's discarded lookahead bytes. The byte counter carries
+across feedback lines. Encoding the decoded file saved by AEB reproduced all
+47,797 original bytes, SHA-256
+`51cbc5b4782a148562a4ae81fd7daa6e74a70193cedfceb98f766321008979fa`.
+Recheck locally with `go run ./research/check-config-codec Resources.dll saved.ml8`.
+This verifies file encoding, not complete live configuration export.
+
+The native serializer links INI keys to object fields and separate wire reads.
+For example, `52cd2c..52cdf3` writes these `Generale` keys through integer writer
+`4fdec4`, in order: `OffsetMapInterno`, `PendenzaMapInterno`, `OffsetMapEsterno`,
+`PendenzaMapEsterno`, `OffsetDiff`, `PendenzaDiff`. Their object offsets are
+`1e6c,1e70,1e74,1e78,1e7c,1e80`. The sibling read branch at `52cc28` reads vector
+record120 through `55086c` with native descriptor `6700`, into offset `1e6c`.
+The six words therefore map directly to those six keys. The file-reading branch
+uses `4fd928`; mode bit2 selects ECU reading and bit4 selects INI writing.
+Key strings are UTF-16LE in this executable. Other serializer blocks, loops,
+conditional branches and defaults still need recovery before complete export.
+
 The key used by this file operation comes from Resources.dll `_GetPass`
 (`401e18`), initialized by `401614` using cumulative addition of bytes at
 `50717e`. EXE `4336f1` binds that export to `b5d26c`; constructor `4f6bbe`

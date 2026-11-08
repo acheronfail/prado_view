@@ -24,13 +24,32 @@ and retain typed action evidence. Exact protocol, cancellation/lost-ACK, bank
 independence/foreign-mask and controller/replay tests pass. Browser pass verified
 fuel selection, A/A' bank labels, both overrides and independent restoration.
 
-NEXT: complete the native configuration serializer/schema and macOS menu.
-The control/diagnostics milestone is verified and being saved as a progress commit. Full configuration export is still
+The control/diagnostics milestone is saved in commit `fae1f6b`.
+Native macOS GasScope/Edit/Window menus are implemented and built/ad-hoc signed.
+CUA verified menu entries and Quit; the launched process exited0 and app inventory
+confirmed no GasScope process after final shutdown. Quit targets window closure,
+preserving the Go server/acquisition cleanup path. No car writes were exercised.
+
+Config encoder4ff4fc is implemented, with CRLF lookahead and feedback counter
+retained across lines. Actual AEB saved.ml8 decode/re-encode matches all47797
+bytes exactly (34sections/2364settings), SHA256
+51cbc5b4782a148562a4ae81fd7daa6e74a70193cedfceb98f766321008979fa.
+Reusable read-only verifier: research/check-config-codec. Synthetic decoder fixture
+has arbitrary discarded lookahead; encoder emits nativeCRLF, verified against
+the actual file. No private config content/key is included in fixtures.
+
+NEXT: complete the native configuration serializer/schema. Full configuration export is still
 incomplete: DFM bindings account for472/2364 saved keys; remaining native mappings
 must be recovered. Do not ship a partial dump as a complete compatible file.
 Config key strings are UTF16 in the EXE: OffsetMapInterno=b94b30, caller52cb6f;
 ParametriTempMotore=b919c2, caller50db2f. Continue there, not by scanning the ECU.
-The known file key/decoder exists; byte-compatible writer and full schema do not.
+The file encoder is now verified; full live schema/serializer and Save ECU config
+UI are still missing. Breakthrough: serializer blocks use modebit2 for ECU reads,
+modebit4 for INI writes. At52cc28 record120 descriptor6700 populates six object
+words1e6c..1e80; at52cd2c writer4fdec4 binds them to Generale's six MAP/differential
+offset/slope keys (see protocol.md). Recover other blocks by the same offset join;
+4fd928 is INI integer reader,4fdec4 integer writer. Dynamic loops/defaults/branch
+conditions must also be retained; do not assume the complete schema is only DFM.
 
 ## Direct vehicle validation update
 
