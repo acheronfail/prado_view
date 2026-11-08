@@ -1,0 +1,68 @@
+# Configuration schema recovery
+
+The native file encoder is byte-exact against a complete AEB-saved file. Live
+configuration export is still incomplete. This inventory recovers the save/read
+bindings needed to build it; it is not a production export schema.
+
+`trace_config_schema.py` executes the researched serializer's arithmetic and
+control flow inside Unicorn, without running AEB, loading its DLLs or accessing
+a serial device. It intercepts every external call and rejects unknown calls.
+The EXE hash and model are checked. The function entry/OS setup is bypassed;
+tracing starts at `50c369` and stops at `54c1cc`, before final UI/file cleanup.
+An instruction limit bounds every phase.
+
+The three phases load the existing decoded configuration (mode1), trace native
+read descriptors without replacing object data (mode2), then trace saving
+(mode4). The input file supplies array shape and profile state. Therefore this
+does **not** independently validate field values, defaults or transformations.
+The report lists skipped helpers and limitations explicitly. It contains no
+private calibration values.
+
+Reproduce from the repository root with an isolated research Python environment:
+
+```sh
+python3 -m venv /tmp/aeb-schema-venv
+/tmp/aeb-schema-venv/bin/pip install unicorn==2.1.4 capstone==5.0.9
+/tmp/aeb-schema-venv/bin/python go/research/trace_config_schema.py \
+  /path/to/__out_release_S.exe /path/to/decoded.ini \
+  --output /tmp/config-schema.json
+```
+
+The output path must not exist. Some macOS sandboxes prevent Unicorn's JIT;
+the tool needs normal local process execution in that case. No live ECU is needed.
+
+## Current evidence
+
+`config_schema_evidence.json` records the reproduced results:
+
+- 1,787 native save keys match the saved file, with no extra native keys.
+- 389 read/helper observations, including one unresolved metadata query.
+- 1,750 native fields have candidate reads by joining expanded dword offsets.
+- 577 remaining keys match DFM component bindings, including the runtime
+  `AutoCal_2` variant. All 2,364 saved keys are reconciled by name.
+
+For the independently inspected calibration example, record120 (`6778`) writes
+six expanded words to object offsets `1e6c..1e80`. Those offsets bind to the six
+`Generale` MAP/differential offset and slope keys. The trace reproduces this join.
+`Accensione-Cambio.NumeroCilindri` joins to scalar20, rather than the INI key's
+spelling suggesting a wire ID. Its encoded value is not a literal cylinder count.
+
+The final 105 keys originally appeared absent because the DFM section is `AutoCal`.
+Native selector `415e7c` compares its second argument to4 (`415eaa`), chooses
+ASCII `AutoCal_2` at `b5043c`, and sets dimension30 (`415eef`). Other variants use
+`AutoCal` and dimension18. It calls `42f8ac` to change the section and `415f74`
+to resize component arrays. For this inventory the saved section establishes the
+variant; live detection of that variant still needs verification.
+
+## Remaining implementation
+
+1. Validate component defaults, serialization order, dimensions and shared masks,
+   including the runtime AutoCal variant. DFM matching alone is insufficient.
+2. Resolve metadata query124/index1 at `52dc44` and its dependent optional branch.
+3. Validate read-to-field transformations, temporary-buffer copies and aliases;
+   offset joins are candidates. Preserve native unsupported-record defaults.
+4. Build a Go serializer with a complete fresh read plan, then compare its output
+   against native AEB using controlled offline fixtures. Do not copy an old car
+   configuration as a substitute for fresh reads.
+5. Add a minimal Save ECU configuration action through the acquisition owner.
+   It must finish or report failure without producing a partial "complete" file.

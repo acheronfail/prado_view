@@ -412,6 +412,9 @@ The six words therefore map directly to those six keys. The file-reading branch
 uses `4fd928`; mode bit2 selects ECU reading and bit4 selects INI writing.
 Key strings are UTF-16LE in this executable. Other serializer blocks, loops,
 conditional branches and defaults still need recovery before complete export.
+The reproducible isolated serializer trace now reconciles all2,364 saved key names
+and supplies candidate read bindings; see `../research/config-schema.md` for its
+coverage and remaining conversion/default verification requirements.
 
 The key used by this file operation comes from Resources.dll `_GetPass`
 (`401e18`), initialized by `401614` using cumulative addition of bytes at

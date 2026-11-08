@@ -39,8 +39,17 @@ has arbitrary discarded lookahead; encoder emits nativeCRLF, verified against
 the actual file. No private config content/key is included in fixtures.
 
 NEXT: complete the native configuration serializer/schema. Full configuration export is still
-incomplete: DFM bindings account for472/2364 saved keys; remaining native mappings
-must be recovered. Do not ship a partial dump as a complete compatible file.
+incomplete. New isolated Unicorn trace covers all2364 saved key names:1787 native
+save keys (noextras),577 component candidatekeys. The last105 are AutoCal→AutoCal_2
+runtime renaming/dimension30 (415e7c; secondargument4), previously missed by matching
+literal DFM sections. 389read observations;1750nativefields have candidate offset
+joins. See research/config-schema.md and config_schema_evidence.json. The reusable
+trace_config_schema.py verifies EXEhash/model, bounds instructions, intercepts OS/
+wire calls, fails unknown calls, and emits no private values. Reproduction took1.5s.
+This is discovery evidence, not complete value/default/conversion verification.
+Resolve DFM defaults/sharedmasks/order/runtimevariant and metadataquery124/index1,
+then implement Go freshread serializer and minimal Save ECU config UI. Do not ship
+a partial dump or reuse old car values as a complete live configuration.
 Config key strings are UTF16 in the EXE: OffsetMapInterno=b94b30, caller52cb6f;
 ParametriTempMotore=b919c2, caller50db2f. Continue there, not by scanning the ECU.
 The file encoder is now verified; full live schema/serializer and Save ECU config

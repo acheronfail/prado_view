@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+"""Discover native AEB configuration field bindings in an isolated x86 emulator.
+
+Usage: python trace_config_schema.py researched.exe decoded.ini --output schema.json
+Requires unicorn==2.1.4 and capstone==5.0.9 in a separate research environment.
+The EXE is hash checked and mapped as DATA in Unicorn. Its entrypoint/initializers
+are never run. Every external CALL is intercepted, explicitly emulated, or rejected;
+only a short whitelist of researched native helpers executes inside Unicorn.
+No imports, filesystem operations from the EXE, GUI or serial devices are available.
+Output contains names/offsets, not private calibration values. It explicitly reports
+omitted sections and uncertain joins. This is research tooling, not the app runtime.
+"""
+import sys,struct,json,hashlib,configparser,argparse,collections,re
+from pathlib import Path
+from unicorn import *
+from unicorn.x86_const import *
+from capstone import *
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('exe',type=Path)
+parser.add_argument('decoded_config',type=Path)
+parser.add_argument('--output',required=True,type=Path)
+args_cli=parser.parse_args()
+if args_cli.output.exists():parser.error('output already exists')
+path=args_cli.exe
+b=path.read_bytes()
+if hashlib.sha256(b).hexdigest()!='714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433':
+ parser.error('unsupported EXE build')
+u=Uc(UC_ARCH_X86,UC_MODE_32);u.mem_map(0x400000,0x1200000);u.mem_map(0,0x1000);u.mem_map(0x3000000,0x1000000);u.mem_map(0x4000000,0x100000)
+pe=struct.unpack_from('<I',b,60)[0];n=struct.unpack_from('<H',b,pe+6)[0];opt=struct.unpack_from('<H',b,pe+20)[0]
+for i in range(n):
+ _,va,size,raw=struct.unpack_from('<4I',b,pe+24+opt+i*40+8);u.mem_write(0x400000+va,b[raw:raw+size])
+obj=0x3000000;bp=0x4080000;heap=0x3100000;md=Cs(CS_ARCH_X86,CS_MODE_32);md.detail=True
+r=lambda a:struct.unpack('<I',u.mem_read(a,4))[0]
+def w(a,x):u.mem_write(a,struct.pack('<I',x&0xffffffff))
+def reg(x):return u.reg_read(x)
+def string(a):
+ if not a:return ''
+ data=bytearray()
+ for i in range(10000):
+  c=bytes(u.mem_read(a+i*2,2))
+  if c==b'\0\0':break
+  data.extend(c)
+ return data.decode('utf-16le')
+def alloc(s):
+ global heap
+ a=heap;data=s.encode('utf-16le')+b'\0\0';w(a,len(s));a+=4;u.mem_write(a,data);heap=a+len(data)+8;return a
+cfg=configparser.ConfigParser(interpolation=None);cfg.optionxform=str;cfg.read(args_cli.decoded_config)
+if cfg.get('Generale','Centralina',fallback='')!='MODELLO_2568D':
+ parser.error('this discovery profile requires MODELLO_2568D')
+out=[];reads=[];bindings={};last=[];cache={};mode=1
+skipped=collections.Counter()
+w(bp+8,obj);w(bp+12,mode);w(bp+24,0xffffffff);u.reg_write(UC_X86_REG_EBP,bp);u.reg_write(UC_X86_REG_ESP,bp-0x4000)
+w(obj+0x235c,0x2480);w(obj+0x2360,0x89);u.mem_write(obj+0x20d4,bytes.fromhex('0038340b'))
+# Valid pointer chains for the native protocol status probe. Status calls are intercepted.
+w(obj+0x6c,obj+0x8000);w(obj+0x8040,obj+0x9000);w(obj+0x9000,obj+0xa000)
+w(0xc30608,obj)
+for i in range(256):w(0xc2fccc+i*4,i);w(0xc300cc+i*4,i)
+def hook(u,a,size,_):
+ global heap
+ if a==0x54c1cc:
+  u.emu_stop();return
+ ins=cache.get(a)
+ if ins is None:
+  ins=next(md.disasm(bytes(u.mem_read(a,size)),a));cache[a]=ins
+ last.append(f'{a:x} {ins.mnemonic} {ins.op_str}')
+ if len(last)>10:last.pop(0)
+ if ins.mnemonic!='call':return
+ target=ins.operands[0].imm if ins.operands[0].type==CS_OP_IMM else None
+ sp=reg(UC_X86_REG_ESP);args=[r(sp+i*4) for i in range(6)]
+ eax=reg(UC_X86_REG_EAX);edx=reg(UC_X86_REG_EDX);ecx=reg(UC_X86_REG_ECX)
+ if target in [0x55086c,0x5508ec,0x550980]:
+  reads.append(dict(at=hex(a),helper=hex(target),code=edx,destination=ecx-obj,index=args[0] if target!=0x55086c else None))
+  if target==0x5508ec:u.reg_write(UC_X86_REG_ESP,sp+4)
+  if target==0x550980:u.reg_write(UC_X86_REG_ESP,sp+8)
+  u.reg_write(UC_X86_REG_EAX,1)
+ elif target in [0x4fd928,0x4fda34]:
+  section,key=string(args[3]),string(args[2]);v=cfg.get(section,key,fallback=None)
+  bindings[(section,key)]={'offset':args[1]-obj,'reader':hex(target),'at':hex(a)}
+  if v is not None:
+   if target==0x4fda34:u.mem_write(args[1],bytes([int(v)&255]))
+   else:w(args[1],int(v))
+ elif target==0x4fdb40:
+  v=cfg.get(string(args[3]),string(args[2]),fallback=None)
+  if v is not None:u.mem_write(args[1],v.encode('latin1')+b'\0')
+ elif target in [0x4fdec4,0x4fde34]:
+  out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=args[1]))
+
+ elif target in [0xae1438,0x404718,0xadefa0,0x50b940,0x504030,0x504740,0x54f524]:
+  skipped[hex(target)]+=1
+ elif target in [0x8c945c,0x8ccdd0]:
+  u.reg_write(UC_X86_REG_ESP,sp+8)
+ elif target==0x4fdf54:
+  v=bytearray();ptr=args[1]
+  while u.mem_read(ptr,1)!=b'\0':v.extend(u.mem_read(ptr,1));ptr+=1
+  out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=v.decode('latin1')))
+ elif target==0xace330:
+  u.mem_write(args[0],bytes(u.mem_read(args[1],args[2])));u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0xace7bb:
+  u.mem_write(args[0],bytes([args[1]&255])*args[2]);u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target in [0x4f65c0,0x4f6364]:
+  u.reg_write(UC_X86_REG_EAX,0)
+ elif target==0xae1520:
+  u.reg_write(UC_X86_REG_EAX,int(string(r(args[0]))==string(r(args[1]))))
+ elif target==0x5a612c:
+  w(edx,alloc(string(eax).replace('\\','/').rsplit('/',1)[-1]));u.reg_write(UC_X86_REG_EAX,edx)
+ elif target==0x4066b8:
+  ptr=heap;data=string(r(args[1])).encode('latin1')+b'\0';u.mem_write(ptr,data);heap+=len(data)+8;w(args[0],ptr);u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0x54ca50:
+  w(args[0],alloc(cfg['Generale']['Centralina']));u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0x433134:
+  w(eax,0)
+ elif target==0x43337c:
+  w(args[0],0);u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0x41208c:
+  w(args[0],0);u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target in [0x432b30,0x432f2c]:
+  w(args[0],0);u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target is None and ins.op_str in ['dword ptr [0xb5d240]','dword ptr [0xb5d29c]','dword ptr [0xb5d2a0]']:
+  u.reg_write(UC_X86_REG_EAX,0)
+ elif target==0x4046e8:
+  w(args[0],0);u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target in [0xae11b4,0xae12e8]:
+  if target==0xae11b4:
+   raw=bytearray();ptr=args[1]
+   while ptr and u.mem_read(ptr,1)!=b'\0':raw.extend(u.mem_read(ptr,1));ptr+=1
+   text=raw.decode('latin1')
+  else:text=string(args[1])
+  w(args[0],alloc(text));u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0xae148c:
+  w(args[0],alloc(string(r(args[1]))+string(r(args[2]))));u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0xae1cf4:
+  w(args[0],alloc(string(args[1])+string(r(args[2]))));u.reg_write(UC_X86_REG_EAX,args[0])
+ elif target==0x5a4c74:
+  w(edx,alloc(str(eax)));u.reg_write(UC_X86_REG_EAX,edx)
+ elif target in [0x4ffd10,0x502534,0x50253c,0xad711c,0x4f60f4,0x505134,0x5c5190,0x507108,0x50905c,0x5052f0,0x4fc004,0x5077ac,0x507eac]:
+  # Execute the original pure capability predicate; no OS calls.
+  return
+ elif target is None and ins.op_str=='dword ptr [ebx + 0xcc]':
+  reads.append(dict(at=hex(a),helper='metadata_query_unresolved',code=edx,index=ecx));u.reg_write(UC_X86_REG_EAX,0xffffffff)
+ elif target is None and ins.op_str in ['dword ptr [edx + 0xe4]', 'dword ptr [edx + 0xe8]']:
+  u.reg_write(UC_X86_REG_EAX,0)
+ elif target is None:
+  raise RuntimeError(f'indirect at {a:x}: {ins.op_str}')
+ else:raise RuntimeError(f'unhandled call {target:x} at {a:x}, args {[hex(x) for x in args]}')
+ u.reg_write(UC_X86_REG_EIP,a+size)
+u.hook_add(UC_HOOK_CODE,hook)
+phase_results=[]
+for mode in [1,2,4]:
+ w(bp+12,mode)
+ u.reg_write(UC_X86_REG_EBP,bp)
+ u.reg_write(UC_X86_REG_ESP,bp-0x4000)
+ try:
+  u.emu_start(0x50c369,0x54c87a,count=2000000)
+  if reg(UC_X86_REG_EIP)!=0x54c1cc:raise RuntimeError('instruction budget exhausted')
+  phase_results.append({'mode':mode,'reached_boundary':True})
+ except Exception as e:
+  print('\n'.join(last),file=sys.stderr)
+  raise RuntimeError(f'phase {mode} failed: {e}') from e
+saved={(s,k):v for s in cfg for k,v in cfg[s].items()}
+produced={(x['section'],x['key']):x for x in out}
+missing=saved.keys()-produced.keys()
+extra=produced.keys()-saved.keys()
+schema=[]
+for key,value in produced.items():
+ item={k:v for k,v in value.items() if k!='value'}
+ binding=bindings.get(key)
+ if binding:item['file_read_binding']=binding
+ candidates=[]
+ if binding and 0<=binding['offset']<0x8000:
+  for read in reads:
+   if 'destination' not in read:continue
+   code=read['code'];count=((code>>12)&255) if code&0x100 else 1
+   delta=binding['offset']-read['destination']
+   if 0<=delta<4*count and delta%4==0:
+    candidates.append(dict(read,element=delta//4))
+ if candidates:item['candidate_reads']=candidates
+ schema.append(item)
+# A separate DFM inventory supplies candidate component bindings. This is a
+# naming reconciliation only: native component defaults/serialization need their
+# own verification before these can form a production export schema.
+catalog_path=Path(__file__).resolve().parents[1]/'internal/telemetry/catalog.json'
+catalog=json.loads(catalog_path.read_text())
+if catalog['binary_sha256']!=hashlib.sha256(b).hexdigest():raise ValueError('catalog build mismatch')
+components=[]
+component_covered=set()
+for component in catalog['components']:
+ props=component['properties'];section=props.get('FileSection');prefix=props.get('FileKeyName')
+ rename=None
+ if section=='AutoCal' and 'AutoCal_2' in cfg:
+  # Native 415e7c selects AutoCal_2 when its second argument is 4.
+  # The saved section establishes this variant for this discovery input.
+  section='AutoCal_2'
+  rename={'section':section,'native_selector':'0x415e7c','argument':4,
+          'selection_source':'section present in supplied saved file',
+          'dimension_helper':'0x415f74','native_dimension':30}
+ if not section or not prefix:continue
+ matches=[]
+ for sec,key in sorted(missing):
+  if sec!=section or not key.startswith(prefix):continue
+  suffix=key[len(prefix):]
+  if suffix and not re.fullmatch(r'[0-9]+(?:_[0-9]+)?',suffix):continue
+  matches.append(key);component_covered.add((sec,key))
+ if matches:
+  item=dict(component,matched_file_keys=matches)
+  if rename:item['runtime_variant']=rename
+  components.append(item)
+unreconciled=missing-component_covered
+result={
+ 'binary_sha256':hashlib.sha256(b).hexdigest(),
+ 'method':'isolated x86 emulation of native serializer modes 1,2,4; stubbed environment',
+ 'complete':False,
+ 'phases':phase_results,
+ 'limitations':[
+  'Discovery only: not a complete live exporter or proof of field value conversion.',
+  'DFM component serializer 54f524 is skipped; component lists are not initialized.',
+  'Curve setup/fallback conversions, branding defaults and build metadata are stubbed.',
+  'Read helpers log descriptors but retain the existing object values; no serial I/O.',
+  'Metadata query cc returns unavailable; its dependent optional branch is not traced.',
+  'Candidate read matches join expanded dword offsets; aliases/transforms need validation.',
+  'Only identification 0038340b and supplied file shape are exercised.',
+  'AutoCal_2 variant inferred from saved section; live variant selection still needs verification.',
+ ],
+ 'counts':{'saved_keys':len(saved),'native_save_keys':len(produced),
+           'matched_keys':len(saved.keys()&produced.keys()),'missing_keys':len(missing),
+           'extra_keys':len(extra),'read_calls':len(reads),
+           'component_candidate_keys':len(component_covered),'unreconciled_keys':len(unreconciled),
+           'fields_with_candidate_reads':sum('candidate_reads' in x for x in schema)},
+ 'missing_by_section':dict(sorted(collections.Counter(s for s,k in missing).items())),
+ 'missing_keys':[{'section':s,'key':k} for s,k in sorted(missing)],
+ 'extra_keys':[{'section':s,'key':k} for s,k in sorted(extra)],
+ 'component_candidates':components,
+ 'unreconciled_keys':[{'section':s,'key':k} for s,k in sorted(unreconciled)],
+ 'skipped_calls':dict(sorted(skipped.items())),
+ 'native_fields':schema,'read_calls':reads,
+}
+with args_cli.output.open('x') as f:json.dump(result,f,indent=2);f.write('\n')
+print(json.dumps(result['counts'],sort_keys=True))
