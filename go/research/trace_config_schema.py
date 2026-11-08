@@ -7,10 +7,11 @@ The EXE is hash checked and mapped as DATA in Unicorn. Its entrypoint/initialize
 are never run. Every external CALL is intercepted, explicitly emulated, or rejected;
 only a short whitelist of researched native helpers executes inside Unicorn.
 No imports, filesystem operations from the EXE, GUI or serial devices are available.
-Output contains names/offsets, not private calibration values. It explicitly reports
+The schema output contains names/offsets, not private calibration values.
+Optional --values-output creates a private 0600 local comparison file. It explicitly reports
 omitted sections and uncertain joins. This is research tooling, not the app runtime.
 """
-import sys,struct,json,hashlib,configparser,argparse,collections,re
+import sys,struct,json,hashlib,configparser,argparse,collections,re,os
 from pathlib import Path
 from unicorn import *
 from unicorn.x86_const import *
@@ -19,6 +20,8 @@ parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('exe',type=Path)
 parser.add_argument('decoded_config',type=Path)
 parser.add_argument('--output',required=True,type=Path)
+parser.add_argument('--x87-control',type=lambda s:int(s,0),default=0x1272,help='emulated x87 control word; 53-bit precision reproduces the saved timing default')
+parser.add_argument('--values-output',type=Path,help='private native values for local comparison; never commit')
 parser.add_argument('--transactions',type=Path,help='offline legacy read transactions; starts from native defaults, not saved values')
 args_cli=parser.parse_args()
 if args_cli.output.exists():parser.error('output already exists')
@@ -30,6 +33,9 @@ u=Uc(UC_ARCH_X86,UC_MODE_32);u.mem_map(0x400000,0x1200000);u.mem_map(0,0x1000);u
 pe=struct.unpack_from('<I',b,60)[0];n=struct.unpack_from('<H',b,pe+6)[0];opt=struct.unpack_from('<H',b,pe+20)[0]
 for i in range(n):
  _,va,size,raw=struct.unpack_from('<4I',b,pe+24+opt+i*40+8);u.mem_write(0x400000+va,b[raw:raw+size])
+# 53-bit arithmetic reproduces the independently observed Prt00043 default.
+# This is an explicit emulation setting, not a measurement of AEB's startup CW.
+u.reg_write(UC_X86_REG_FPCW,args_cli.x87_control)
 obj=0x3000000;bp=0x4080000;heap=0x3100000;md=Cs(CS_ARCH_X86,CS_MODE_32);md.detail=True
 r=lambda a:struct.unpack('<I',u.mem_read(a,4))[0]
 def w(a,x):u.mem_write(a,struct.pack('<I',x&0xffffffff))
@@ -69,6 +75,13 @@ w(obj+0x235c,0x2480);w(obj+0x2360,0x89);u.mem_write(obj+0x20d4,bytes.fromhex('00
 # Valid pointer chains for the native protocol status probe. Status calls are intercepted.
 w(obj+0x6c,obj+0x8000);w(obj+0x8040,obj+0x9000);w(obj+0x9000,obj+0xa000)
 w(0xc30608,obj)
+curve_source=Path(__file__).resolve().parents[1]/'internal/telemetry/sensor_curves.json'
+curve_doc=json.loads(curve_source.read_text())
+if curve_doc['exe_sha256']!=hashlib.sha256(b).hexdigest():raise ValueError('curve build mismatch')
+curve=curve_doc['curves']['default']
+w(0xc30620,len(curve['adc']));w(0xc30624,curve['base_c']);w(0xc30628,curve['step_c'])
+for i,adc in enumerate(curve['adc']):w(0xb8f308+i*4,adc)
+
 for i in range(256):w(0xc2fccc+i*4,i);w(0xc300cc+i*4,i)
 def hook(u,a,size,_):
  global heap,last_status
@@ -84,7 +97,7 @@ def hook(u,a,size,_):
  sp=reg(UC_X86_REG_ESP);args=[r(sp+i*4) for i in range(6)]
  eax=reg(UC_X86_REG_EAX);edx=reg(UC_X86_REG_EDX);ecx=reg(UC_X86_REG_ECX)
  if target in [0x55086c,0x5508ec,0x550980]:
-  reads.append(dict(at=hex(a),helper=hex(target),code=edx,destination=ecx-obj,index=args[0] if target!=0x55086c else None))
+  reads.append(dict(at=hex(a),helper=hex(target),code=edx,destination=ecx-obj,index=args[0] if target!=0x55086c else None,column=args[1] if target==0x550980 else None))
   if args_cli.transactions:
    serial=(edx&255)+(255 if edx&0x10000000 else 0)
    row=args[0] if target!=0x55086c else None
@@ -118,7 +131,7 @@ def hook(u,a,size,_):
   if args_cli.transactions:v=None
   if v is not None:u.mem_write(args[1],v.encode('latin1')+b'\0')
  elif target in [0x4fdec4,0x4fde34]:
-  out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=args[1]))
+  out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=int(bool(args[1]&255)) if target==0x4fde34 else args[1]))
 
  elif target in [0xae1438,0x404718,0xadefa0,0x50b940,0x504030,0x504740,0x54f524]:
   skipped[hex(target)]+=1
@@ -132,7 +145,7 @@ def hook(u,a,size,_):
   u.mem_write(args[0],bytes(u.mem_read(args[1],args[2])));u.reg_write(UC_X86_REG_EAX,args[0])
  elif target==0xace7bb:
   u.mem_write(args[0],bytes([args[1]&255])*args[2]);u.reg_write(UC_X86_REG_EAX,args[0])
- elif target in [0x4f65c0,0x4f6364]:
+ elif target==0x4f6364:
   u.reg_write(UC_X86_REG_EAX,0)
  elif target==0xae1520:
   u.reg_write(UC_X86_REG_EAX,int(string(r(args[0]))==string(r(args[1]))))
@@ -167,11 +180,19 @@ def hook(u,a,size,_):
   w(args[0],alloc(string(args[1])+string(r(args[2]))));u.reg_write(UC_X86_REG_EAX,args[0])
  elif target==0x5a4c74:
   w(edx,alloc(str(eax)));u.reg_write(UC_X86_REG_EAX,edx)
- elif target in [0x4ffd10,0x502534,0x50253c,0xad711c,0x4f60f4,0x505134,0x5c5190,0x507108,0x50905c,0x5052f0,0x4fc004,0x5077ac,0x507eac]:
+ elif target in [0x4ffd10,0x502534,0x50253c,0xad711c,0x4f60f4,0x505134,0x5c5190,0x507108,0x50905c,0x5052f0,0x4fc004,0x5077ac,0x507eac,0x4f65c0]:
   # Execute the original pure capability predicate; no OS calls.
   return
  elif target is None and ins.op_str=='dword ptr [ebx + 0xcc]':
-  reads.append(dict(at=hex(a),helper='metadata_query_unresolved',code=edx,index=ecx));u.reg_write(UC_X86_REG_EAX,0xffffffff)
+  if args_cli.transactions:
+   # The recorded probe precedes vector124 and returns a two-byte element.
+   # Keep this release/profile-specific until the DLL's generic dispatch is recovered.
+   probe=wire.get((edx,False,0,None))
+   width=len(bytes.fromhex(probe['payload_hex'])) if probe and probe['status']==83 else -1
+   reads.append(dict(at=hex(a),helper='captured_element_width_probe',code=edx,index=ecx,reply_width=width))
+   u.reg_write(UC_X86_REG_EAX,width&0xffffffff)
+  else:
+   reads.append(dict(at=hex(a),helper='metadata_query_unresolved',code=edx,index=ecx));u.reg_write(UC_X86_REG_EAX,0xffffffff)
  elif target is None and ins.op_str in ['dword ptr [edx + 0xe4]', 'dword ptr [edx + 0xe8]']:
   u.reg_write(UC_X86_REG_EAX,last_status if ins.op_str.endswith('0xe8]') else 0)
  elif target is None:
@@ -191,6 +212,8 @@ for mode in [1,2,4]:
  except Exception as e:
   print('\n'.join(last),file=sys.stderr)
   raise RuntimeError(f'phase {mode} failed: {e}') from e
+if args_cli.values_output:
+ with os.fdopen(os.open(args_cli.values_output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as f:json.dump(out,f,indent=2)
 saved={(s,k):v for s in cfg for k,v in cfg[s].items()}
 produced={(x['section'],x['key']):x for x in out}
 missing=saved.keys()-produced.keys()
@@ -251,13 +274,15 @@ result={
  'binary_sha256':hashlib.sha256(b).hexdigest(),
  'method':'isolated x86 emulation of native serializer modes 1,2,4; stubbed environment',
  'complete':False,
+ 'emulated_x87_control':hex(args_cli.x87_control),
  'phases':phase_results,
  'limitations':[
   'Discovery only: not a complete live exporter or proof of field value conversion.',
   'DFM component serializer 54f524 is skipped; component lists are not initialized.',
   'Curve setup/fallback conversions, branding defaults and build metadata are stubbed.',
   'Read helpers log descriptors but retain the existing object values; no serial I/O.',
-  'Metadata query cc returns unavailable; its dependent optional branch is not traced.',
+  'Without wire replay, metadata query cc is unavailable. Wire replay uses the captured record124 element probe width.',
+  'x87 precision is an explicit emulation setting; 53-bit matches the captured timing default, startup CW is not independently measured.',
   'Candidate read matches join expanded dword offsets; aliases/transforms need validation.',
   'Only identification 0038340b and supplied file shape are exercised.',
   'AutoCal_2 variant inferred from saved section; live variant selection still needs verification.',

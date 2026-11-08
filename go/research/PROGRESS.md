@@ -58,6 +58,19 @@ has onebytereply: researchwidensit, needsindependentparserverification. Componen
 catalog now retains DefaultValue/OldReadFileMode/bounds/OnGetData/OnSetData. These
 components mix raw and engineering filevalues; some callbacks bypass ordinary
 SerialCode reads. Do not request all DFMcodes blindly or copy an old car template.
+LATEST: Go config.Reader now implements fresh per-export caching, querycoordinates,
+explicit unavailable-vs-zero, strict CA/10 continuation, fatal-stream poisoning,
+cancellation and defensivebuffers; original3capturedframes regression passes.
+Go ComponentFormat implements native rawinteger vs physical%g filemodes, masks,
+signedwidth andrationalformula; rejectsunresolvedcallbacks. Full Go tests/vetpass.
+Native replay improvedto1781/1787 withonly6metadatafields different. Capturedrecord124
+elementprobe returns2bytes→signedwordvector branch; gasinverse4f65c0 noworiginalnative
+withverifieddefaultADC; booleanwriteruseslowbyte. Explicit53bitx87precision resolves
+defaultPrt00043=7813 (previousemulator7814); startupcontrolwordnotindependentlymeasured.
+Trace --values-output optionalprivate0600, --x87-control explicit; row+columnretained.
+Next product work: full schema/default/component assembly and fresh readplan under
+acquisitionowner, then minimalSave action. These Go buildingblocks are not yet
+connected to a complete export or GUI. Do not claim all2364freshfields are verified.
 Resolve DFM defaults/sharedmasks/order/runtimevariant and metadataquery124/index1,
 then implement Go freshread serializer and minimal Save ECU config UI. Do not ship
 a partial dump or reuse old car values as a complete live configuration.

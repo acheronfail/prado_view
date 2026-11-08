@@ -62,13 +62,28 @@ variant; live detection of that variant still needs verification.
 
 ## Fresh-read replay and file writer
 
-The original capture replay matches 1,764 of the 1,787 native saved values after
+The original capture replay now matches 1,781 of the 1,787 native saved values after
 initializing defaults and applying recorded reads, with no saved calibration
-values loaded. There are 237 successful,132 negative and19 missing read
-observations (some queries repeat). The23 different fields are listed in
-`config_wire_validation.json`; metadata, stubbed differential curves and two
-emulation fields remain. Unchanged defaults also count as matches: this is not
+values loaded. There are 238 successful,132 negative and19 missing read
+observations (some queries repeat). The6 different fields are listed in
+`config_wire_validation.json`; these are configuration/application metadata.
+Unchanged defaults also count as matches: this is not
 proof that every candidate binding is correct.
+
+Record124's captured element probe (`097c0085 → 5302fd0b5d`) establishes a two-byte
+reply for this profile. Replaying that width selects native descriptor `f77c` and
+reads the15 signed-word differential coefficients. This removes the curve-value
+differences; generic DLL metadata dispatch still needs separate recovery.
+The original gas inverse-temperature converter `4f65c0` now executes using the
+independently verified default ADC curve, resolving the unsupported102 fallback.
+Native boolean writer `4fde34` consumes the low byte, rather than the whole pushed
+dword. Matrix read observations now retain both row and column.
+
+Explicit 53-bit x87 precision (`--x87-control 0x1272`) reproduces the last timing
+default. For timebase2560, `20 / (2560 / 4000 * .004) + .5` followed by truncation
+and increment yields7813 using double precision. The previous emulator setting
+yielded7814. This is an emulation setting supported by the saved result, not an
+independent measurement of the original application's startup control word.
 
 The component catalog now retains `DefaultValue`, `OldReadFileMode`, value bounds,
 `OnGetData` and `OnSetData`. Those matter: components can serialize engineering
@@ -82,6 +97,24 @@ Go `config.Document` now preserves section/key order and writes canonical INI
 without separator blank lines. Decode→ordered parse→serialize→encrypt reproduces
 the complete47,797-byte AEB file exactly. The codec verifier checks this stronger
 roundtrip. This proves file serialization, not fresh data collection.
+
+## Go collection and component conversion
+
+`config.Reader` now owns a fresh per-export query cache. It preserves full matrix
+coordinates and vector/element distinctions, keeps unsupported parameters separate
+from supported zero values, and only continues after the captured checksum-validated
+CA/10 unsupported response. Other errors poison the read set; no retries or further
+I/O occur. Every export needs a new Reader under the existing acquisition owner.
+Tests exercise original request/echo/response frames across an unsupported reply,
+cancellation, coordinate separation, private result buffers and fatal failures.
+
+`config.ComponentFormat` implements native raw integer versus old-mode engineering
+serialization. At `8cb244`, flag121 selects `8c8ddc` plus `%g` (literal `bc6da1`),
+or the direct integer writer. ConvertToUser applies the component mask and signed
+byte/word interpretation before its rational formula; raw serialization preserves
+the stored integer, including other bits in a shared register. Custom conversions
+remain explicit errors. Component default selection, callbacks, dimensions and the
+complete document assembly still need implementation before a Save action is ready.
 
 ## Remaining implementation
 
