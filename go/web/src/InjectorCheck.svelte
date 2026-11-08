@@ -37,5 +37,5 @@
  </div>
 {/if}
 <style>
- .injector-check{border-top:1px solid #edf0f3;margin-top:20px;padding-top:18px}h3{font-size:14px;margin:0 0 12px}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}label{display:flex;align-items:center;gap:8px;color:#526271}select,button{border:1px solid #dce2e8;border-radius:6px;background:white;padding:8px 12px;font:inherit}button{background:#137963;color:white;border-color:#137963;cursor:pointer}button:disabled{opacity:.45;cursor:default}p{font-size:12px;color:#72808d;margin:10px 0 0}.warning{color:#9c4141}strong{font-weight:500}
+ .injector-check{border-top:1px solid #edf0f3;margin-top:20px;padding-top:18px}h3{font-size:14px;margin:0 0 12px}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px}label{display:flex;align-items:center;gap:8px;color:#526271}select,button{border:1px solid #dce2e8;border-radius:6px;background:white;padding:8px 12px;font-size:inherit;font-weight:inherit}button{background:#137963;color:white;border-color:#137963;cursor:pointer}button:disabled{opacity:.45;cursor:default}p{font-size:12px;color:#72808d;margin:10px 0 0}.warning{color:#9c4141}strong{font-weight:500}
 </style>

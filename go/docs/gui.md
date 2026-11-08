@@ -225,8 +225,8 @@ still depends on ECU changeover conditions; a request may report waiting.
 
 Checks includes independent Bank1 and Bank2 petrol overrides. Each selects all
 available channels in that ECU group, remains active until restored, and is
-restored when recording stops or fuel operation changes. Use petrol becomes
-Restore gas for a selected bank. The individual20-second injector check remains
+restored when recording stops or fuel operation changes. Each row has a one-press On/Off switch: On selects petrol for that bank, and
+Off restores gas. The individual20-second injector check remains
 separate. Fuel switching/fault clearing are disabled while an override is owned.
 External masks are refused, not overwritten. These groups do not establish physical
 left/right banks or cylinder numbers. Actions survive recording reopen/export.
