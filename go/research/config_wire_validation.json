@@ -32,8 +32,8 @@
   ],
   "read_observation_statuses": {
     "83": 238,
-    "202": 132,
-    "None": 19
+    "202": 149,
+    "None": 2
   },
   "limitations": [
     "Saved array shape (NumeroRighe/NumeroColonne) retained; no other saved field values loaded.",
@@ -44,5 +44,15 @@
     "53-bit x87 precision reproduces the timing default; original application startup CW is not independently measured.",
     "Matching values may be unchanged defaults; matching alone is not a proof of each candidate read binding."
   ],
-  "emulated_x87_control": "0x1272"
+  "emulated_x87_control": "0x1272",
+  "go_native_assembly": {
+    "compared_fields": 1787,
+    "matched_fields": 1787,
+    "distinct_queries": 326,
+    "wire_requests": 324,
+    "local_extended_unavailable": 2,
+    "public_fixture": "internal/config/testdata/native_fields.json",
+    "private_replay_also_matches": true,
+    "scope": "native fields only; components and final metadata assembly still incomplete"
+  }
 }

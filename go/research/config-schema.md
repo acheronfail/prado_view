@@ -64,7 +64,7 @@ variant; live detection of that variant still needs verification.
 
 The original capture replay now matches 1,781 of the 1,787 native saved values after
 initializing defaults and applying recorded reads, with no saved calibration
-values loaded. There are 238 successful,132 negative and19 missing read
+values loaded. There are238 successful,149 negative and2 locally unsupported extended read
 observations (some queries repeat). The6 different fields are listed in
 `config_wire_validation.json`; these are configuration/application metadata.
 Unchanged defaults also count as matches: this is not
@@ -115,6 +115,41 @@ byte/word interpretation before its rational formula; raw serialization preserve
 the stored integer, including other bits in a shared register. Custom conversions
 remain explicit errors. Component default selection, callbacks, dimensions and the
 complete document assembly still need implementation before a Save action is ready.
+
+## Go native-field assembly
+
+`config.ReadNativeFields` now assembles all1,787 native fields. It matches both the
+original captured-reply run and a separately generated synthetic native fixture
+exactly:1,787 matches,0 differences,326 distinct queries (324 wire requests and2
+locally unavailable extended records). The public fixture contains synthetic
+payloads and independent original-AEB expected fields, with no saved car values.
+The Go test drives the actual protocol client with request echoes/checksums and
+rejects any query absent from the fixture. Malformed successful payload lengths
+fail instead of producing a partly populated document.
+
+The earlier trace had matrix-helper arguments reversed: native550980's first
+stack argument is the column and the second is the row. At541872 it pushes the
+varying row then zero; captured frames query rows0..17,column0 of record203.
+Correcting that eliminates the17 previously "missing" negative replies.
+
+Native notes are now read too. At510b18..510d7d, record27's48 element bytes become
+64 printable characters: each three-byte group supplies the high two bits for
+one character and low six bits for the following three, then adds0x20. Record53
+contains an official flag in bit7 of byte0 and a NUL-terminated28-byte description
+at byte2;505134/51cc8f copy these into the file metadata.
+
+The generated `native_model2568d.json` separates factory initialization values
+from fresh read sources. Generate it with `build_native_config_schema.py` using
+an isolated `--defaults-only` trace, its `--values-output`, and the separate wire
+binding trace. Factory traces execute modes1/4 only, ignore saved field values
+except shape, and bind their output values by SHA-256. The generator rejects
+substituted saved-file/replay values. Supported profile guards currently require
+ID0038340b, protocol0, timebase2560 and the captured capability words (allowing
+the transient fuel-control bits), plus the default temperature selector0.
+
+The returned document is deliberately intermediate. The577 component-backed
+fields, runtime defaults, final metadata and full Save action remain incomplete.
+It must not be offered as a complete AEB export.
 
 ## Remaining implementation
 

@@ -21,10 +21,12 @@ parser.add_argument('exe',type=Path)
 parser.add_argument('decoded_config',type=Path)
 parser.add_argument('--output',required=True,type=Path)
 parser.add_argument('--x87-control',type=lambda s:int(s,0),default=0x1272,help='emulated x87 control word; 53-bit precision reproduces the saved timing default')
+parser.add_argument('--defaults-only',action='store_true',help='native default initialization and save only; ignores saved values except map shape')
 parser.add_argument('--values-output',type=Path,help='private native values for local comparison; never commit')
 parser.add_argument('--transactions',type=Path,help='offline legacy read transactions; starts from native defaults, not saved values')
 args_cli=parser.parse_args()
 if args_cli.output.exists():parser.error('output already exists')
+if args_cli.defaults_only and args_cli.transactions:parser.error('defaults-only cannot load transactions')
 path=args_cli.exe
 b=path.read_bytes()
 if hashlib.sha256(b).hexdigest()!='714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433':
@@ -71,6 +73,7 @@ if args_cli.transactions:
   wire.setdefault(key,tx)
 
 w(bp+8,obj);w(bp+12,mode);w(bp+24,0xffffffff);u.reg_write(UC_X86_REG_EBP,bp);u.reg_write(UC_X86_REG_ESP,bp-0x4000)
+w(obj+0x2358,2560) # Supported profile timebase, independently read as scalar121.
 w(obj+0x235c,0x2480);w(obj+0x2360,0x89);u.mem_write(obj+0x20d4,bytes.fromhex('0038340b'))
 # Valid pointer chains for the native protocol status probe. Status calls are intercepted.
 w(obj+0x6c,obj+0x8000);w(obj+0x8040,obj+0x9000);w(obj+0x9000,obj+0xa000)
@@ -97,11 +100,11 @@ def hook(u,a,size,_):
  sp=reg(UC_X86_REG_ESP);args=[r(sp+i*4) for i in range(6)]
  eax=reg(UC_X86_REG_EAX);edx=reg(UC_X86_REG_EDX);ecx=reg(UC_X86_REG_ECX)
  if target in [0x55086c,0x5508ec,0x550980]:
-  reads.append(dict(at=hex(a),helper=hex(target),code=edx,destination=ecx-obj,index=args[0] if target!=0x55086c else None,column=args[1] if target==0x550980 else None))
+  reads.append(dict(at=hex(a),helper=hex(target),code=edx,destination=ecx-obj,index=(args[1] if target==0x550980 else args[0]) if target!=0x55086c else None,column=args[0] if target==0x550980 else None))
   if args_cli.transactions:
    serial=(edx&255)+(255 if edx&0x10000000 else 0)
-   row=args[0] if target!=0x55086c else None
-   col=args[1] if target==0x550980 else None
+   row=(args[1] if target==0x550980 else args[0]) if target!=0x55086c else None
+   col=args[0] if target==0x550980 else None
    query=(serial,bool(edx&0x100) and col is None,row,col)
    tx=wire.get(query);payload=bytes.fromhex(tx.get('payload_hex','')) if tx else b''
    last_status=0 if tx and tx['status']==83 else 4
@@ -121,17 +124,17 @@ def hook(u,a,size,_):
   u.reg_write(UC_X86_REG_EAX,1)
  elif target in [0x4fd928,0x4fda34]:
   section,key=string(args[3]),string(args[2]);v=cfg.get(section,key,fallback=None)
-  if args_cli.transactions and (section,key) not in [('MappaCoefficientiK','NumeroRighe'),('MappaCoefficientiK','NumeroColonne')]:v=None
+  if (args_cli.transactions or args_cli.defaults_only) and (section,key) not in [('MappaCoefficientiK','NumeroRighe'),('MappaCoefficientiK','NumeroColonne')]:v=None
   bindings[(section,key)]={'offset':args[1]-obj,'reader':hex(target),'at':hex(a)}
   if v is not None:
    if target==0x4fda34:u.mem_write(args[1],bytes([int(v)&255]))
    else:w(args[1],int(v))
  elif target==0x4fdb40:
   v=cfg.get(string(args[3]),string(args[2]),fallback=None)
-  if args_cli.transactions:v=None
+  if args_cli.transactions or args_cli.defaults_only:v=None
   if v is not None:u.mem_write(args[1],v.encode('latin1')+b'\0')
  elif target in [0x4fdec4,0x4fde34]:
-  out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=int(bool(args[1]&255)) if target==0x4fde34 else args[1]))
+  out.append(dict(at=hex(a),writer=hex(target),section=string(args[3]),key=string(args[2]),value=int(bool(args[1]&255)) if target==0x4fde34 else args[1]))
 
  elif target in [0xae1438,0x404718,0xadefa0,0x50b940,0x504030,0x504740,0x54f524]:
   skipped[hex(target)]+=1
@@ -140,7 +143,7 @@ def hook(u,a,size,_):
  elif target==0x4fdf54:
   v=bytearray();ptr=args[1]
   while u.mem_read(ptr,1)!=b'\0':v.extend(u.mem_read(ptr,1));ptr+=1
-  out.append(dict(at=hex(a),section=string(args[3]),key=string(args[2]),value=v.decode('latin1')))
+  out.append(dict(at=hex(a),writer=hex(target),section=string(args[3]),key=string(args[2]),value=v.decode('latin1')))
  elif target==0xace330:
   u.mem_write(args[0],bytes(u.mem_read(args[1],args[2])));u.reg_write(UC_X86_REG_EAX,args[0])
  elif target==0xace7bb:
@@ -201,7 +204,7 @@ def hook(u,a,size,_):
  u.reg_write(UC_X86_REG_EIP,a+size)
 u.hook_add(UC_HOOK_CODE,hook)
 phase_results=[]
-for mode in [1,2,4]:
+for mode in ([1,4] if args_cli.defaults_only else [1,2,4]):
  w(bp+12,mode)
  u.reg_write(UC_X86_REG_EBP,bp)
  u.reg_write(UC_X86_REG_ESP,bp-0x4000)
@@ -275,6 +278,8 @@ result={
  'method':'isolated x86 emulation of native serializer modes 1,2,4; stubbed environment',
  'complete':False,
  'emulated_x87_control':hex(args_cli.x87_control),
+ 'defaults_only':args_cli.defaults_only,
+ 'values_sha256':hashlib.sha256(args_cli.values_output.read_bytes()).hexdigest() if args_cli.values_output else None,
  'phases':phase_results,
  'limitations':[
   'Discovery only: not a complete live exporter or proof of field value conversion.',

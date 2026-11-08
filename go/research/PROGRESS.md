@@ -47,6 +47,29 @@ joins. See research/config-schema.md and config_schema_evidence.json. The reusab
 trace_config_schema.py verifies EXEhash/model, bounds instructions, intercepts OS/
 wire calls, fails unknown calls, and emits no private values. Reproduction took1.5s.
 This is discovery evidence, not complete value/default/conversion verification.
+LATEST PRODUCT MILESTONE: config.ReadNativeFields now assembles all1787 native
+fields inGo. Both privatecaptured-reply originalnativecomparison and independent
+syntheticfixture pass1787/1787,326distinctqueries=324wire+2localextendedunavailable.
+Public synthetic original-code fixture internal/config/testdata/native_fields.json
+uses actualprotocolClient/echo/checksum inGo tests; no oldcar values included.
+Schema native_model2568d.json has isolatedfactorydefaults plus separatefreshsources;
+build_native_config_schema.py checks factory modes1/4+valuefileSHA, preventing stale
+car/replay values asdefaults. trace --defaults-only ignores saved values except
+mapshape and seeds supportedtimebase2560. Protocol0/ID/timebase/capability/defaultsensor134=0 guards.
+Notesrecord27:48byteelements→64printable6bitpackedchars (510b18..510d7d). Record53
+vector30:bit7 byte0=Ufficiale, bytes2..29=NULterminatedDescrizAuto. Correctedhelper
+550980 coordinates:stackarg0=column,arg1=row (54189c);17missingrecord203 replies
+nowcorrectnegativecapturedreads. Only2unobservedextendedqueries remainlocal/skipped.
+Next required:577component fields/defaults, finalmetadata, completeSave integration.
+Useful AutoCal default research breakthrough: native413f9c sets runtime defaults;
+42eff8 queries purefeature16; moduleversion viaform+c4 (GetInt) selects4/30points.
+Publishedfieldtable starts EXEfileoffset74f192 (fieldnameMNFLD_PRESS_THD):entries
+uint32offset,uint16typeindex,uint8len,name. Formoffset6c=MNFLD_PRESS_THD(18),70=
+PETR_INJ_TBP(resize30),a0=MUL_ACT(resize30),c0=CALIBRATION_VAL_1(10),c4=MODULE_VERSION.
+ScalarDefaultValue=obj168double; vectorDefaultValue=obj160doublearrayptr, size4c.
+413f9c calls8ccdd0(defaultvectorelementsetter) and8c945c(scalardefaultsetter). Can
+emulate these on DFM component objects to recover runtime defaults without oldfile.
+The native-field document is intermediate, not a complete encodedAEB file/UIyet.
 New production building block: config.Document orderedINIwriter (no blanklines
 between sections). Complete decoded→orderedparse→marshal→encrypt matches original
 47797-byte file exactly. Tests cover order/emptyvalues/ambiguousline rejection.
