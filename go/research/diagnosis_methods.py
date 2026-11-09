@@ -98,6 +98,34 @@ def discover(path):
             'hardware_validated':False,
         }
 
+        # The installed form publishes editing events, but all seven bodies are
+        # return-only stubs. Do not infer writable controls from DFM names alone.
+        inert = {
+            'ListDiagnosiClick': (0x4aafbc, 'c3'),
+            'ListDiagnosiSelectItem': (0x4aafc0, '558bec5dc20400'),
+            'ListDiagnosiKeyPress': (0x4aafa8, 'c3'),
+            'ListDiagnosiKeyDown': (0x4aafac, '558bec5dc20400'),
+            'ComboAzioneChange': (0x4aafd0, 'c3'),
+            'ComboAzioneEnter': (0x4aafd4, 'c3'),
+            'ComboAzioneKeyDown': (0x4aafc8, '558bec5dc20400'),
+        }
+        handlers = []
+        for name, (va, expected) in inert.items():
+            binding = result[name]
+            if len(binding['candidates']) != 1 or int(binding['candidates'][0]['method_va'], 16) != va:
+                raise ValueError('unexpected per-fault event binding: '+name)
+            body = b[file_offset(va):file_offset(va)+len(bytes.fromhex(expected))]
+            if body.hex() != expected:
+                raise ValueError('per-fault handler is no longer inert: '+name)
+            handlers.append({'name':name, 'events':binding['events'], 'method_va':hex(va),
+                'body_hex':body.hex(), 'sha256':hashlib.sha256(body).hexdigest(),
+                'behaviour':'return-only stub; no calls, branches or ECU/configuration access'})
+        output['per_fault_editing'] = {
+            'scope':'Published list/response events of this exact installed build; no claim about other builds or product profiles.',
+            'finding':'All seven bound per-fault editor handlers are inert. No individual detection/response write workflow is established.',
+            'handlers':handlers,
+        }
+
         start = b.index(b'{\r\n    "LBL"')
         language, _ = json.JSONDecoder().raw_decode(b[start:].decode('utf-8', errors='replace'))
         indexes = list(range(233, 242))+list(range(799, 807))+list(range(1024, 1027))
@@ -109,6 +137,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('exe')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--editing-only', action='store_true', help='emit only the installed per-fault binding/stub audit')
     parser.add_argument('--capture', type=Path, help='optional verified-transactions.jsonl from the official app')
     args = parser.parse_args()
     evidence = discover(args.exe)
@@ -122,6 +151,8 @@ if __name__ == '__main__':
         evidence['captured_other_command12_empty_acks'] = sum(row['request_hex'].startswith('1235') and row['response_hex'] == '530053' for row in rows)
         evidence['captured_fault_clear_write_count'] = sum(row['request_hex'].startswith(('121d', '131d', '114e', '124e')) for row in rows)
         evidence['captured_injector_mask_write_count'] = sum(row['request_hex'].startswith('12ac') for row in rows)
+    if args.editing_only:
+        evidence = {'sha256':evidence['sha256'], 'form':evidence['form'], **evidence['per_fault_editing']}
     result = json.dumps(evidence, indent=2)+'\n'
     if args.output:
         args.output.write_text(result)

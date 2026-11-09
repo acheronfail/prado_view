@@ -22,7 +22,7 @@ progress; vehicle-dependent items remain explicitly pending.
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
 | Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; saved-file/live review | Other starting and transient extensions |
 | Transient response | Signed acceleration response, idle-entry leaning and petrol after cut-off with native injection-count units; staged files/live review | Physical cut-off behaviour, Mazda-specific and other transient extensions |
-| Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit | Per-fault editing bindings; other product profiles |
+| Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit; published per-fault editing handlers audited as inert | Other product profiles; no individual editing workflow in this build |
 | Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; basic Calibrate UI, live charts/RPM with Stop, durable before/after files, guarded owner and recording evidence | Physical mode/reply validation; advanced acquisition/product warnings |
 | OBD | Deferred at the user’s request | Outside the active goal |
 
@@ -105,9 +105,10 @@ and other specialized transformations retain their independent profile gates.
    are covered offline.
 2. Add the remaining pressure/MAP controls and starting/changeover/transient
    configuration using native handler, capability and serializer evidence.
-3. Recover actual per-fault editing bindings and additional diagnostic controls;
-   keep fault clearing distinct. Master legacy resets and diagnosis-disabled
-   complete reads/restores are implemented and awaiting vehicle validation.
+3. Investigate additional supported diagnostic/product controls; keep fault
+   clearing distinct. The installed per-fault editing events are proven return-only
+   stubs, so individual mask editing has no established native workflow. Master
+   resets and diagnosis-disabled complete reads/restores await vehicle validation.
 4. Investigate automatic-calibration runtime paths; implement behaviour established
    for the ECU's actual capabilities. OBD remains outside scope.
 5. Complete the consolidated vehicle checklist when the car is available.

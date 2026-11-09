@@ -88,8 +88,8 @@ The special custom-resource path still needs independent recovery if a future
 product selector0x800000 and native identity0x23 require it. It calls54fae8, resets
 the full internal action storage, loads resource-based detection/action values
 and writes a different block. It is not used by this installed ordinary build.
-Per-fault editing also needs actual GUI bindings and capability rules established;
-serializer fields alone do not establish that AEB offers editable per-fault switches.
+The installed per-fault GUI bindings are audited below; their handlers are inert.
+Serializer fields alone do not establish an individual write workflow.
 
 ## GasScope master control
 
@@ -105,3 +105,36 @@ The native default detection masks do not enable the high-temperature diagnosis
 bit. Consequently a master reset can remove the high-temperature control from
 the Temperature card, just as its existing enablement gate requires. The actual
 temperature threshold bytes are preserved. This operation never clears faults.
+
+## Individual fault editing: installed-build finding
+
+The form contains a checkbox ListDiagnosi and a three-choice ComboAzione response
+control, but the published editing events are empty in the installed executable.
+`diagnosis_methods.py --editing-only` matches the actual DFM event names to their
+published VCL method-table entries, verifies the full EXE hash, and checks each
+complete handler body. The compact retained audit is
+`research/diagnostic_editing_evidence.json`.
+
+| Bound event | Address | Complete body |
+| --- | --- | --- |
+| ListDiagnosi.OnClick | 4aafbc | Return |
+| ListDiagnosi.OnSelectItem | 4aafc0 | Frame setup/teardown; return with4-byte cleanup |
+| ListDiagnosi.OnKeyPress | 4aafa8 | Return |
+| ListDiagnosi.OnKeyDown | 4aafac | Frame setup/teardown; return with4-byte cleanup |
+| ComboAzione.OnChange | 4aafd0 | Return |
+| ComboAzione.OnEnter | 4aafd4 | Return |
+| ComboAzione.OnKeyDown | 4aafc8 | Frame setup/teardown; return with4-byte cleanup |
+
+These bodies contain no application reads/writes, calls or branches. Thus clicking
+or choosing these bound controls does not implement a per-fault detection/action
+write path in this build. The DFM's Checkbox/Items metadata is insufficient reason
+to invent such a path in GasScope. Individual detection/response editing remains
+unavailable; the supported master reset, startup check, fault reads/clear and
+injector checks remain independent. Complete configuration restoration retains
+its already-established mask serialization/readback.
+
+This is a static audit of the exact installed binary and its bound events. It does
+not establish behaviour of other executable builds, custom resource products or
+future dynamically installed callbacks. The audit executes no native code and
+requires no ECU or serial cable. Default diagnosis-method discovery retains its
+existing read/control evidence while adding the explicit stub classification.

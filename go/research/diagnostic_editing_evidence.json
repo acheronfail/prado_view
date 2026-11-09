@@ -1,0 +1,78 @@
+{
+  "sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "form": "TFormDiagnosi",
+  "scope": "Published list/response events of this exact installed build; no claim about other builds or product profiles.",
+  "finding": "All seven bound per-fault editor handlers are inert. No individual detection/response write workflow is established.",
+  "handlers": [
+    {
+      "name": "ListDiagnosiClick",
+      "events": [
+        "ListDiagnosi.OnClick"
+      ],
+      "method_va": "0x4aafbc",
+      "body_hex": "c3",
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    },
+    {
+      "name": "ListDiagnosiSelectItem",
+      "events": [
+        "ListDiagnosi.OnSelectItem"
+      ],
+      "method_va": "0x4aafc0",
+      "body_hex": "558bec5dc20400",
+      "sha256": "fa19148f285d5af720083cf08173cfb925f6e4c830afa1b00f24797b69a92a9e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    },
+    {
+      "name": "ListDiagnosiKeyPress",
+      "events": [
+        "ListDiagnosi.OnKeyPress"
+      ],
+      "method_va": "0x4aafa8",
+      "body_hex": "c3",
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    },
+    {
+      "name": "ListDiagnosiKeyDown",
+      "events": [
+        "ListDiagnosi.OnKeyDown"
+      ],
+      "method_va": "0x4aafac",
+      "body_hex": "558bec5dc20400",
+      "sha256": "fa19148f285d5af720083cf08173cfb925f6e4c830afa1b00f24797b69a92a9e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    },
+    {
+      "name": "ComboAzioneChange",
+      "events": [
+        "ComboAzione.OnChange"
+      ],
+      "method_va": "0x4aafd0",
+      "body_hex": "c3",
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    },
+    {
+      "name": "ComboAzioneEnter",
+      "events": [
+        "ComboAzione.OnEnter"
+      ],
+      "method_va": "0x4aafd4",
+      "body_hex": "c3",
+      "sha256": "ae3f4619b0413d70d3004b9131c3752153074e45725be13b9a148978895e359e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    },
+    {
+      "name": "ComboAzioneKeyDown",
+      "events": [
+        "ComboAzione.OnKeyDown"
+      ],
+      "method_va": "0x4aafc8",
+      "body_hex": "558bec5dc20400",
+      "sha256": "fa19148f285d5af720083cf08173cfb925f6e4c830afa1b00f24797b69a92a9e",
+      "behaviour": "return-only stub; no calls, branches or ECU/configuration access"
+    }
+  ]
+}
