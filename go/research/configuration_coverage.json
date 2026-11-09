@@ -333,6 +333,22 @@
       "end": "0x470b0b",
       "sha256": "6ac89dd38f6b2ffe116e532e760279d2b1e5ace8c3136c02b67741dadf6a38f9",
       "interpretation": "Complete published handler: EBX starts at0, is passed as the index to50a990, increments until12, then reads index0 through50905c. Both native controls bind this event. The same input is submitted at all12 indices. Indexed conversion, resulting stored values, per-cylinder mapping and ECU availability are not established by this handler alone."
+    },
+    {
+      "id": "petrol_idle_write_branch",
+      "event": "RadioGasClick",
+      "start": "0x474c38",
+      "end": "0x474d34",
+      "sha256": "931424d84ebedb214a62157b88f565f3bed65d8d59be1ea3caad043f479733c2",
+      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility of the additional Flag2 profiles and remaining capability gates are still required before a dedicated editor."
+    },
+    {
+      "id": "petrol_high_write_branch",
+      "event": "RadioGasAltiGiriClick",
+      "start": "0x474d98",
+      "end": "0x474f48",
+      "sha256": "f4f58995d7ed8357991ecd609e24bab3bbe8d402284a0d1d4e08bb5a269190af",
+      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility of the additional Flag2 profiles and remaining capability gates are still required before a dedicated editor."
     }
   ]
 }

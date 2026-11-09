@@ -1,0 +1,27 @@
+{
+  "scope": "Minimal physical read availability from the retained official November8 AEB capture. Payloads remain private. Requests, positive response framing, sizes and checksums verified during extraction. This does not establish acceptance or effects of new mode writes.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "transactions": [
+    {
+      "time": "2026-11-08T21:15:11.257085Z",
+      "request_hex": "08646c",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "1cddc306f8c40a89552919a585562c28e74d837df7459713d01c59258a3c1fcc"
+    },
+    {
+      "time": "2026-11-08T21:15:13.066305Z",
+      "request_hex": "28a0c8",
+      "status": 83,
+      "payload_bytes": 8,
+      "payload_sha256": "8f8670b9b05acc9437b49a7aa4d7afd2a015502a9eebf76588b9bd6099ed4051"
+    },
+    {
+      "time": "2026-11-08T21:15:13.082701Z",
+      "request_hex": "28a1c9",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "87ee4020947c10a8ce1f5af56537a70c3f2a690057667ab121c5b94e3f7c25ff"
+    }
+  ]
+}
