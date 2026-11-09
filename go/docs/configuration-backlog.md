@@ -152,3 +152,8 @@ preset/custom editor is implemented offline. MIN/MAX/FIND, full-tank recognition
 alternate products and vehicle validation remain.
 Camshaft249 binding and fitted unavailability are now retained explicitly in
 `engine-options.md`; the other-hardware coupled workflow remains research work.
+
+The [MIN/MAX/FIND backend](level-range.md) now has192 native capture cases,528
+complete FIND cases and a verified owner capture implementation. Endpoints live
+in native18, outside .ml8. GUI dispatch, durable runtime sidecar and the final
+reviewed FIND/clear workflow remain required; no completed UI parity is claimed.

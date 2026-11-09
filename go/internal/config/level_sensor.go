@@ -13,6 +13,7 @@ type LevelSensorOption struct {
 	Defaults []int  `json:"defaults,omitempty"`
 }
 type LevelSensor struct {
+	References *LevelRange         `json:"references,omitempty"`
 	Code       byte                `json:"code"`
 	Name       string              `json:"name"`
 	Thresholds [4]int              `json:"thresholds"`
@@ -21,9 +22,10 @@ type LevelSensor struct {
 	Options    []LevelSensorOption `json:"options"`
 }
 type LevelSensorEdit struct {
-	Sensor     *int  `json:"sensor,omitempty"`
-	Reset      bool  `json:"reset,omitempty"`
-	Thresholds []int `json:"thresholds,omitempty"`
+	Range      *LevelRange `json:"range,omitempty"`
+	Sensor     *int        `json:"sensor,omitempty"`
+	Reset      bool        `json:"reset,omitempty"`
+	Thresholds []int       `json:"thresholds,omitempty"`
 }
 
 // This is the installed DLL's model38 list, not all19 generic selector IDs.
@@ -83,6 +85,16 @@ func ReadLevelSensor(doc Document, reads []ReadResult) (LevelSensor, error) {
 		}
 		cartesio = c.Available && c.Data[8]&4 != 0
 	}
+	if reads != nil {
+		reference := restoreReads(reads)[Query{18, -1, -1, false}]
+		if reference.Available {
+			refs, e := DecodeLevelRange(reference.Data)
+			if e != nil {
+				return out, e
+			}
+			out.References = &refs
+		}
+	}
 	out.Options = levelSensorOptions(cartesio)
 	option, known := levelSensorOption(out.Code)
 	out.Name = "Other sensor"
@@ -98,7 +110,7 @@ func ReadLevelSensor(doc Document, reads []ReadResult) (LevelSensor, error) {
 // a preset resets its points; selecting a custom type retains stored raw points.
 // Reset explicitly reapplies a current preset. Ordinary unchanged drafts do not.
 func EditLevelSensor(data []byte, edit LevelSensorEdit) ([]byte, error) {
-	if edit.Sensor == nil && !edit.Reset && edit.Thresholds == nil {
+	if edit.Sensor == nil && !edit.Reset && edit.Thresholds == nil && edit.Range == nil {
 		return nil, fmt.Errorf("choose a level sensor change")
 	}
 	doc, e := OpenDocument(data)
@@ -135,6 +147,17 @@ func EditLevelSensor(data []byte, edit LevelSensorEdit) ([]byte, error) {
 			copy(points[:], option.Defaults)
 		}
 	}
+	if edit.Range != nil {
+		if edit.Thresholds != nil {
+			return nil, fmt.Errorf("choose calculated or manual thresholds")
+		}
+		calculated, e := CalculateLevelThresholds(code, *edit.Range)
+		if e != nil {
+			return nil, e
+		}
+		edit.Thresholds = calculated[:]
+	}
+
 	if edit.Thresholds != nil {
 		if len(edit.Thresholds) != 4 {
 			return nil, fmt.Errorf("provide all four level thresholds")

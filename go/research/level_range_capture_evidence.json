@@ -1,0 +1,11 @@
+{
+  "scope": "Minimal retained official positive18 word read. Framing/checksum verified offline; private payload excluded. This establishes read availability, not acceptance/persistence of new writes.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "transaction": {
+    "time": "2026-11-08T21:15:10.04058Z",
+    "request_hex": "08121a",
+    "status": 83,
+    "payload_bytes": 2,
+    "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+  }
+}

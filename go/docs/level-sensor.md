@@ -119,3 +119,8 @@ research work. Compare current sensor and displayed counts with AEB; then use a
 complete original backup for a reversible supported edit/load/readback/restore
 and restore the fitted sensor before running. Positive36/37 reads and protocol
 readback do not establish the accuracy of the physical tank gauge.
+
+The [endpoint/FIND backend investigation](level-range.md) now recovers native18
+capture persistence, live guards and rounded calculation. Verified acquisition
+capture and staged calculation helpers exist; guided UI dispatch and final FIND
+clear/readback integration remain unfinished.
