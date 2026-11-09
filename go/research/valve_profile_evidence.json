@@ -1,0 +1,82 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Audit native core file load/read/write with valve preactivation on and off.\nSynthetic input only; trace_native_restore.py intercepts all external calls.\nThis verifies layouts, not firmware support or physical valve operation.\n",
+  "profiles": [
+    {
+      "flag1": 9344,
+      "flag2": 137,
+      "enabled": true,
+      "trace_sha256": "1b8a10d8c3730ae4aa5c5f8703411a374d0a52af5f7ac0cb1b5dfb9e1cee0408"
+    },
+    {
+      "flag1": 9216,
+      "flag2": 137,
+      "enabled": false,
+      "trace_sha256": "0132cf868945220bf7ffe8effa8eeffb7d991de359b1f419a41985074a25d5e4"
+    },
+    {
+      "flag1": 1152,
+      "flag2": 137,
+      "enabled": true,
+      "trace_sha256": "bc99d65be3fa84971cff42c4be31079f173be8441fd6fbf9e0bac11e23512b67"
+    },
+    {
+      "flag1": 1024,
+      "flag2": 137,
+      "enabled": false,
+      "trace_sha256": "2c00f17d123fd69c5f65493cb8e32c4e005f3baadf3bef7fb0c51328498652db"
+    },
+    {
+      "flag1": 1168,
+      "flag2": 137,
+      "enabled": true,
+      "trace_sha256": "6faf4ef76de52d6178882f3a014d74bc7b612b7fb8f70b9d87e642b70b65748e"
+    },
+    {
+      "flag1": 1040,
+      "flag2": 137,
+      "enabled": false,
+      "trace_sha256": "fd6e6616404b21992b7e443ea4c81559924b764be2ed238b0de6ef02c5b35cd9"
+    },
+    {
+      "flag1": 9856,
+      "flag2": 137,
+      "enabled": true,
+      "trace_sha256": "bf35e89f3398311e8019c3db373ace8872cda898e3a446a02365b959446eb7e4"
+    },
+    {
+      "flag1": 9728,
+      "flag2": 137,
+      "enabled": false,
+      "trace_sha256": "64941bb2145aae90f2da2598cda81d48a9b4962d36a939c177bba34a05c55be6"
+    },
+    {
+      "flag1": 1664,
+      "flag2": 137,
+      "enabled": true,
+      "trace_sha256": "a1c323317d51b224b06730e27a276e06cd68b5e9fee300e31dd4b5918b8b7902"
+    },
+    {
+      "flag1": 1536,
+      "flag2": 137,
+      "enabled": false,
+      "trace_sha256": "536dea8a43d9831ade63828b39851b26ddf94e3776cf41a1308d1a1c24ff79d7"
+    },
+    {
+      "flag1": 1680,
+      "flag2": 137,
+      "enabled": true,
+      "trace_sha256": "6ea47fd8d7def6d6444bd97a24183beeb8af8ba887f8e2b4761af2022d4c1423"
+    },
+    {
+      "flag1": 1552,
+      "flag2": 137,
+      "enabled": false,
+      "trace_sha256": "09d89056e9ffae9a4817b2ed8ca50220f11e2462bc389b61327b6e754c79fef8"
+    }
+  ],
+  "read_descriptors": 395,
+  "file_bindings": 1784,
+  "write_calls": 774,
+  "trace_tool_sha256": "a1d0891c9b6aa26ad4a2c3742f1f702619f32b29b41d35bcc03f2e1e88c56c54"
+}

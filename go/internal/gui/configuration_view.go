@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	ValvePreactivation *config.ValvePreactivation      `json:"valve_preactivation,omitempty"`
 	Strategy           *config.StrategySetup           `json:"strategy,omitempty"`
 	LevelSensor        *config.LevelSensor             `json:"level_sensor,omitempty"`
 	EngineOptions      *config.EngineOptions           `json:"engine_options,omitempty"`
@@ -223,6 +224,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	if options, e := config.ReadEngineOptions(doc, reads); e == nil {
 		view.EngineOptions = &options
+	}
+	if valves, e := config.ReadValvePreactivation(doc, reads); e == nil {
+		view.ValvePreactivation = &valves
 	}
 	if heating, e := config.ReadInjectorHeating(doc, reads); e == nil {
 		view.Heating = &heating
@@ -420,6 +424,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		data[7] = 32 | 64
 		data[8] = 32 | 1 | 4
 		data[15] = 16 // Synthetic full-tank recognition capability.
+		data[16] = 4  // Synthetic valve-preactivation capability.
 		data[10] = 32
 		return data, nil
 	case 81:

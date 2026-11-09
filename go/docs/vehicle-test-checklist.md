@@ -71,3 +71,13 @@ checklist as a completed test. Windows/Linux runtime checks and OBD support are 
 After tests, reread the complete configuration, compare with the baseline, retain
 all outcomes and disconnect normally. Goal completion requires actual evidence
 for implemented vehicle cases; offline/demo results do not substitute for it.
+
+## Valve preactivation — supported ECU only
+
+- On the retained fitted profile, confirm there is no editable valve-preactivation
+  row: its saved Flag1 bit is not capability evidence.
+- On a model38 ECU advertising194 byte16 mask04, save a fresh backup, record the
+  original state, review one reversible toggle in Gas changeover and load it.
+- Confirm a named On/Off comparison, successful complete readback, unchanged
+  timings/calibrations and a durable original backup. Return to that backup and
+  confirm the original state. Do not substitute a direct valve actuation test.

@@ -25,7 +25,7 @@ type demo struct {
 
 func newDemo() *demo {
 	return &demo{started: time.Now(), profile: &telemetry.Context{Identification: "0038340b", Source: "SIMULATED calibration for demonstration", Parameters: []telemetry.Parameter{
-		{Record: 3, Vector: true, Hex: "80248900"}, {Record: 120, Vector: true, Hex: "6400f4016400f40123003a03"}, {Record: 134, Hex: "00"}, {Record: 194, Vector: true, Hex: "7fff07ffc103ff7d3f426000000000000000000000000000000000000000"},
+		{Record: 3, Vector: true, Hex: "80248900"}, {Record: 120, Vector: true, Hex: "6400f4016400f40123003a03"}, {Record: 134, Hex: "00"}, {Record: 194, Vector: true, Hex: "7fff07ffc103ff7d3f426000000000000400000000000000000000000000"},
 	}}}
 }
 func (d *demo) Next(ctx context.Context) (telemetry.Snapshot, error) {

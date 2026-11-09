@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are78 declarations mapped to
+actions, including form/image interactions. There are79 declarations mapped to
 implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and262 unreviewed. These are **not feature counts or completion percentages**.
+and261 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -44,7 +44,7 @@ focused investigations outside this primary configuration form.
 | TabCambio | 20 | 0 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 27 | 1 | 0 | 0 | 31 |
+| TabSensore | 28 | 1 | 0 | 0 | 30 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -73,7 +73,7 @@ GasScope should continue grouping technician tasks into small existing editors.
 | Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Implemented offline: signed native levels, explicit uniform replacement, grouped review, original backup and verified restore. Physical validation pending |
 | Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled editor implemented offline, including native time steps, inactive/sibling preservation, named review, backup/readback and visual/demo checks. Physical validation remains |
 | Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Idle/high-RPM encodings, native resets, codecs and classification recovered in `petrol-operation.md`. Complete-file compatibility is verified across48 profiles; reads/backups and existing diagnosis edits preserve the new states. The ordinary coupled editor is implemented with fresh native capability gates, named review, original backup and verified restore. Extended delay and partial/product routing remain; physical validation pending |
-| Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Ordinary three-mode changeover and emergency allowance implemented offline with native routing, capability-aware editing, review/backup/verified restore. Priming is a distinct special flag context; monofuel and priming remain. Heating enable is implemented with measured legacy parameters; parameter editing/product routing remains. Advanced heating and valve preactivation are not advertised by the retained fitted capture; other product contexts remain research work. See `starting-controls.md` |
+| Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Ordinary three-mode changeover and emergency allowance implemented offline with native routing, capability-aware editing, review/backup/verified restore. Priming is a distinct special flag context; monofuel and priming remain. Legacy heating enable/parameters and valve preactivation are implemented offline with native evidence and capability gates; advanced/product routing remains. Advanced heating and valve preactivation are not advertised by the retained fitted capture; other product contexts remain research work. See `starting-controls.md` |
 | Pressure, temperature and level sensors | `ComboSensorePressione`, `ComboSensoreMap`, offset/slope controls, `ComboSensore`, level thresholds, `DrawGridPressColl`, custom temperature controls | Calibration dependencies, units, product/profile migration and measured availability; current pressure/temperature correction editors remain independent |
 | Engine/injector extensions | `ComboFullGroup`, `CheckValvetronik`, `CheckMultiAir`, `CheckRPMFromCamshaft`, `CheckTurbo`, electrical/timing controls | Strategy/preset dependencies and actual capability; individual electrical writes must not be inferred from the existence of preset restoration |
 | Calibration workspace extensions | Map variants/selection actions, calibration RPM/temperature settings, remaining legacy/new calibration declarations | Fitted workflow selection and persistence. Existing physical217/233 unavailability must not be replaced by file defaults; basic command/reply validation still needs the car |
@@ -140,8 +140,8 @@ The [heating investigation](injector-heating.md) now adds the three legacy
 parameters to the shared ordinary checkbox editor. Runtime bounds are verified
 across application access levels, separate from ECU capabilities. Named typed
 review, original backup, fresh capability checks and complete verified restore
-are implemented offline. Advanced241, valve preactivation, other supported
-contexts and physical validation remain.
+are implemented offline. Advanced241, other supported contexts and physical
+validation remain; valve preactivation now has its separate capability-gated editor.
 
 The [engine-options investigation](engine-options.md) implements Valvetronik and
 MultiAir with native flags and a measured capability gate. Camshaft RPM remains a coupled path requiring other-hardware workflow evidence;
@@ -188,3 +188,7 @@ review and original backup/verified restore. Its four numeric inputs and MAP
 combo are mapped to implemented offline workflows. Positive calibration evidence
 and existing profile gates remain; alternate products and physical accuracy are
 not inferred from a successful stored-word transaction.
+
+Valve preactivation now has a [native-backed editor](valve-preactivation.md),
+with complete handler, core-layout and component-conversion audits. Its captured
+fitted capability remains clear. Advanced heating241 remains research work.

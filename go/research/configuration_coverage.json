@@ -573,6 +573,19 @@
         "research/pressure_calibration_evidence.json",
         "research/pressure_sensor_evidence.json"
       ]
+    },
+    {
+      "id": "valve_preactivation",
+      "status": "implemented",
+      "controls": [
+        "CheckElettrovalvole"
+      ],
+      "description": "Model38 valve preactivation with positive194 capability, staged review, backup and verified restore. Native flag and core/component profiles audited; physical validation pending.",
+      "references": [
+        "internal/config/valve_preactivation.go",
+        "web/src/ValvePreactivation.svelte",
+        "docs/valve-preactivation.md"
+      ]
     }
   ],
   "obd_control_names": [

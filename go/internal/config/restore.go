@@ -843,6 +843,22 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				d.Before = describeMap(from)
 				d.After = describeMap(to)
 			}
+			if (from^to)&valvePreactivationMask != 0 {
+				describe := func(flags uint64) string {
+					if flags&valvePreactivationMask != 0 {
+						return "On"
+					}
+					return "Off"
+				}
+				if !mapChanged && !sensitivityChanged {
+					d.Label = "Valve preactivation"
+					d.Before, d.After = describe(from), describe(to)
+				} else {
+					d.Label += " / valve preactivation"
+					d.Before += " · Valve preactivation: " + describe(from)
+					d.After += " · Valve preactivation: " + describe(to)
+				}
+			}
 			if mapChanged && describeMap(from) == describeMap(to) && err == nil {
 				d.Detail = "Pressure mode changes to match the saved sensor calibration."
 			}
