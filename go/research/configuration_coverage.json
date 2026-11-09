@@ -346,7 +346,9 @@
         "internal/config/petrol_operation.go",
         "web/src/PetrolOperation.svelte",
         "docs/petrol-operation.md",
-        "research/petrol_controls_evidence.json"
+        "research/petrol_controls_evidence.json",
+        "docs/petrol-extensions.md",
+        "research/petrol_extensions_evidence.json"
       ]
     },
     {

@@ -114,3 +114,14 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   emergency-start operation or grant additional allowed starts.
 - Fault clearing also resets used starts as AEB does; its button states both
   effects when the measured count is nonzero. Confirm both results separately.
+
+## Remaining petrol extensions — research in progress
+
+- Partial petrol: wait for the complete-file profile audit and compound editor.
+  Its inverted flag can also select Gas and reset high-RPM defaults; a flag-only
+  transaction is not the native workflow.
+- The two additional160 timing inputs and minimum-gas-time fallback retain
+  unresolved applicability/UI semantics. Their captured reads or enabled flags
+  must not be treated as physical validation.
+- Extended delay445 requires an advertised compatible protocol/profile and its
+  independent backup/readback path; it is absent from the captured legacy ECU.

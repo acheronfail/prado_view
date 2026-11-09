@@ -211,3 +211,10 @@ now has its separate [maintenance workflow](emergency-start-counter.md), distinc
 from the saved213 allowance, with its own native metadata dependency and durable
 before/after audit. Its action adds one implemented declaration; physical
 validation remains.
+
+[Petrol extension routing](petrol-extensions.md) now resolves the inverted
+partial-petrol flag, requested Gas-radio selection and actual native VCL callback
+behaviour. Two additional timings have mode/access gates; minimum-gas-time fallback
+has separate saved, capability and hidden-view state. Complete-file compatibility
+for partial-off profiles remains the next audit. No editor coverage count is
+increased merely from recovering these handlers.

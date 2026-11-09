@@ -159,8 +159,12 @@ protocol0 in GasScope does not address the extended record. Other-profile
 firmware support and separate persistence/backup still need evidence
 before exposing its write. No file key was invented.
 
-Partial-petrol mode and product-specific time inputs0/2 still need routing and
-applicability investigation. Their special flag contexts remain outside the
+The [extension routing audit](petrol-extensions.md) now establishes the inverted
+Flag2 mask0x2000 checkbox and its dependent Gas-radio callback, with real VCL
+SetChecked/Click execution. It also resolves the two timing-input access gates
+and the minimum-gas-time option's Flag3 mask0x8000/capability/hidden refresh.
+Complete-file compatibility for partial-off profiles, input semantics and the
+remaining product paths still need investigation. Their special flag contexts remain outside the
 audited ordinary profile. The current eleven declared controls are implemented
 offline, not the entire TabBenzina. The consolidated checklist retains physical
 validation and these extensions.
