@@ -17,7 +17,10 @@
  let chartView=$state('injectors'),metricVisible=$state(new Set<string>(['pressure','map','reducer','gas_temp','battery']));
  let lastPaint=0;let lastSession='';let knownIds=new Set<string>();let toastTimer:ReturnType<typeof setTimeout>;
  const isActive=$derived(active(session.status));
+ const isLive=$derived(session.status==='live'||session.status==='recording');
+
  const latest=$derived(samples[samples.length-1]);
+ const recordingElapsed=$derived(latest&&session.recording_started?Math.max(0,(Date.parse(latest.time)-Date.parse(session.recording_started))/1000):0);
  const display=$derived(paused?frozen:painted);
  const started=$derived(session.started&&!session.started.startsWith('0001')?Date.parse(session.started)/1000:Date.now()/1000);
  const end=$derived(display.length?Date.parse(display[display.length-1].time)/1000:started+windowSeconds);
@@ -65,15 +68,16 @@
   stream.addEventListener('sample',(e)=>{
    const s:Sample=JSON.parse((e as MessageEvent).data);if(samples.length&&Date.parse(s.time)<=Date.parse(samples[samples.length-1].time))return;
    for(const c of s.channels)if(!knownIds.has(c.id)&&(c.petrol!==null||c.gas!==null)){knownIds.add(c.id);definitions=[...definitions,c];visible=new Set([...visible,c.id]);}
-   samples=[...samples.slice(-8999),s];session={...session,count:session.count+1};
+   samples=[...samples.slice(-8999),s];session={...session,count:session.count+1,recording_count:(session.recording_count??0)+(session.recording?1:0)};
    const now=performance.now();if(!paused&&(windowSeconds<=300||now-lastPaint>=1000)){painted=samples;lastPaint=now;}
   });
   return()=>{stream.close();clearTimeout(toastTimer);};
  });
  async function start(kind=source){
-  if(busy)return;busy=true;error='';try{await api('start',{source:kind,device:kind==='serial'?device:''});source=kind;}catch(e){error=(e as Error).message;}finally{busy=false;}
+  if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});source=kind;}catch(e){error=(e as Error).message;}finally{busy=false;}
  }
  async function stop(){busy=true;error='';try{await api('stop',{});}catch(e){error=(e as Error).message;}finally{busy=false;}}
+ async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  function toggle(id:string){const n=new Set(visible);n.has(id)?n.delete(id):n.add(id);visible=n;}
  function toggleMetric(id:string){const n=new Set(metricVisible);n.has(id)?n.delete(id):n.add(id);metricVisible=n;}
  function pause(){if(paused){painted=samples;paused=false;zoom=null;}else{frozen=samples.slice();paused=true;}}
@@ -98,21 +102,22 @@
   <div class="header-actions">
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
-   <div class="save-wrap"><button class="button secondary" onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(isActive||!samples.length))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
-    {#if saveMenu}<div class="save-menu">{#if !isActive}<button onclick={()=>save('jsonl')}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
+   <div class="save-wrap"><button class="button secondary" onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
+    {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={()=>save('jsonl')}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
   </div>
  </header>
  <main>
-  <section class="connection-bar" aria-label="Recording controls">
+  <section class="connection-bar" aria-label="Connection and recording controls">
    <div class="source-controls">
     <div class="source-symbol"><Icon name={source==='demo'?'chart':'plug'} size={21}/></div>
     <label class="control-field source-field"><span>Source</span><select aria-label="Data source" bind:value={source} disabled={isActive||busy}><option value="serial">Vehicle ECU</option><option value="demo">Demonstration</option>{#if source==='replay'}<option value="replay" disabled>Recording file</option>{/if}</select></label>
     {#if source==='serial'}<span class="toolbar-divider"></span><label class="control-field port-field"><span>USB adapter</span><select aria-label="USB adapter" bind:value={device} disabled={isActive||busy||ports.length===0}>{#if !ports.length}<option value="">No adapter connected</option>{/if}{#each ports as p}<option value={p}>{portLabel(p)}</option>{/each}</select></label><button class="icon-button" aria-label="Refresh adapters" title="Refresh adapters" onclick={refresh} disabled={isActive||busy}><Icon name="refresh" size={17}/></button>{/if}
    </div>
    <div class="record-controls">
-    {#if session.status==='recording'}<span class="record-status"><i></i>Recording <b>{duration(elapsed)}</b></span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Stopping…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Recording stopped'}</span>{/if}
-    <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'stop':'play'} size={17}/>{session.status==='stopping'?'Stopping…':isActive?'Stop recording':'Start recording'}</button>
+    {#if session.recording}<span class="record-status"><i></i>Recording <b>{duration(recordingElapsed)}</b></span>{:else if isLive}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
+    {#if isLive}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
+    <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
    </div>
   </section>
   {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}
@@ -121,7 +126,7 @@
   {#if !samples.length&&!isActive}
    <section class="empty-screen">
     <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="#e4e9ee"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="#12856b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="#3976d2" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>See what your injectors are doing.</h1><p>Connect your USB adapter to start a recording.</p>
+    <h1>See what your injectors are doing.</h1><p>Connect your USB adapter to view live data.</p>
     <button class="button secondary" onclick={()=>start('demo')} disabled={busy||!connected}><Icon name="play" size={16}/>Try the demo</button>
    </section>
   {:else}

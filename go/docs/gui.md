@@ -9,15 +9,17 @@ network account, CDN or bundled Chromium is needed to run the finished app.
 
 On this Mac, open `go/bin/GasScope.app` from the repository root. Choose
 **Try the demo** to explore without a cable. To use the ECU, close the official
-AEB app, select **Vehicle ECU** and the USB adapter, then **Start recording**.
+AEB app, select **Vehicle ECU** and the USB adapter, then **Connect**. Charts and diagnostics work immediately; **Record** optionally
+saves telemetry. **Stop recording** keeps the live connection open. **Disconnect**
+releases the adapter and restores owned injector overrides.
 
 The macOS menu bar provides GasScope (About, Hide and Quit), Edit and Window
 menus with standard keyboard shortcuts. Quit follows the same shutdown path as
 closing the window, allowing the acquisition owner to finish its cleanup.
 
-- During a supported live recording, **Save → ECU configuration** saves a fresh
+- During a supported live connection, **Save → ECU configuration** saves a fresh
   complete AEB-compatible `.ml8` backup to the export folder. Charts pause briefly
-  during the read; **Stop recording** cancels it. Finish injector/bank overrides
+  during the read; **Disconnect** cancels it. Finish injector/bank overrides
   first. Demo and replay cannot produce ECU backups. Current support is
   MODELLO_2568D/11.52 with legacy protocol0, timing scale2560 and the verified
   capability/temperature profile. Other profiles report an error rather than
@@ -58,7 +60,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
 - **Diagnostics → Petrol override** places one switch in each injector row (A/B/C and
   A'/B'/C' for the six-channel profile). On runs that channel on petrol; Off
   restores gas without changing other selections. Overrides remain selected
-  until switched off, recording stops or fuel operation changes. There is no
+  until switched off, the connection closes or fuel operation changes. There is no
   channel selector or timed-check button. Fresh mask readback determines switch
   state; foreign masks and conflicting checks are refused. Demo supports the same
   independent selections. JSONL retains action/write/readback evidence, including
@@ -71,7 +73,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   A result is a measurement, not a mechanical verdict or calibration instruction.
 - **Pause view** freezes the charts while recording continues. Drag across a
   chart to zoom into a time interval. **Resume live** returns to the live view.
-- **Stop recording** releases the adapter and leaves the data available to
+- **Disconnect** releases the adapter and leaves the data available to
   inspect. **Save** copies either raw JSONL or CSV to Downloads. JSONL includes
   the original packets, timebase, individual receipt times and calibration
   evidence. CSV includes a `simulated` column.
@@ -232,3 +234,19 @@ override switches stay prominent; operating time and fuel comparison expand on
 demand. The panel scrolls independently and its close button returns keyboard
 focus to the toolbar. Opening/closing it preserves chart pause, selections,
 zoom and diagnostic disclosure/comparison state. It never stops acquisition.
+
+## Optional telemetry recording
+
+Connect starts live polling without creating a telemetry file. Record starts a
+new JSONL file from the current connection; Stop recording flushes/closes it
+without changing live history, diagnostics, fuel selection or injector overrides.
+Multiple recordings can be made during one connection. Save can export the last
+completed recording while live readings continue. Calibration travels with each
+snapshot, so recordings begun mid-connection remain independently replayable.
+
+With recording off, telemetry stays only in bounded chart history. Maintenance
+actions retain separate JSONL audit files under the data directory's `actions/`,
+including diagnosis preserved and synced before a fault clear. Configuration
+backups are explicit saves and also work without telemetry recording. Legacy
+internal `/api/start` keeps its combined connect-and-record behaviour; the UI
+uses `/api/connect` and session-guarded `/api/recording` independently.

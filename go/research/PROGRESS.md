@@ -9,6 +9,25 @@ troubleshooting work is tracked in `docs/troubleshooting.md`, including manual
 sources, ordered milestones, validation gates and an efficiency policy. Online
 changes remain unauthorized. No new branch was needed.
 
+## Independent connection and recording — 2026-11-09
+
+Connect now starts live charts/diagnostics without a telemetry file; Record/Stop
+recording queue optional file lifecycle work on the same acquisition owner.
+Status live and an independent recording flag distinguish connection state.
+Session tokens remain stable across recording boundaries. Stops flush/close only
+the file; disconnect/window close restores overrides and releases the adapter.
+Maintenance actions outside recording retain audit JSONL in actions/, including
+durable pre-clear diagnosis. Configuration saves need no telemetry recording.
+Legacy Start/API remains compatible with existing tests and serial smoke peers.
+
+Full Go tests and GUI race checks pass; Svelte check/7 tests/build and signed
+macOS build pass. New tests cover no live telemetry files, independent intervals
+and replay calibration, selected overrides surviving record stop, disconnect
+restoration audit, pre-clear audit, backup without recording, stale tokens and
+record-file creation failure without disconnect. Native demo confirmed connected
+charts/toggles, Record, Stop recording with continued samples and Disconnect
+restoring mask0. Screenshot /tmp/gasscope-live-without-recording.png. No car tests.
+
 ## Docked diagnostics workspace — 2026-11-09
 
 Moved Diagnostics from the app header to the chart toolbar. Desktop panel docks

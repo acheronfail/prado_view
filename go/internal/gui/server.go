@@ -181,6 +181,36 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		result.Simulated = state.Simulated
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/connect", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Source string `json:"source"`
+			Device string `json:"device"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a source and adapter"))
+			return
+		}
+		if err := c.Connect(body.Source, body.Device); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/recording", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session   string `json:"session"`
+			Recording *bool  `json:"recording"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || body.Recording == nil {
+			fail(w, 400, fmt.Errorf("choose a recording action"))
+			return
+		}
+		if err := c.SetRecording(r.Context(), body.Session, *body.Recording); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
 	mux.HandleFunc("POST /api/start", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Source string `json:"source"`

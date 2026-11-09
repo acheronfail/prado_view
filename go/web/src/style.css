@@ -16,3 +16,5 @@
 @media(min-width:981px){.diagnostics-panel{margin-top:18px}.diagnostics-open .stat{padding:12px}.diagnostics-open .stat>div{font-size:23px}.diagnostics-open .stat .fuel-value{font-size:17px}.diagnostics-open .section-heading{flex-wrap:wrap}.diagnostics-open .chart-controls{gap:4px}.diagnostics-open .window-control{padding:0 4px}.diagnostics-open .window-control select{min-width:110px}}
 
 @media(min-width:600px) and (max-width:980px){.diagnostics-panel{height:360px}}
+
+.connected-status i{background:#1f9b7d;box-shadow:0 0 0 3px #eaf7f1}.record-controls{flex-wrap:wrap;justify-content:flex-end}.record-controls .button.secondary{min-width:92px}@media(max-width:1050px){.record-controls{gap:7px}.record-controls .primary{min-width:110px;padding:0 12px}.record-controls .secondary{padding:0 10px}}

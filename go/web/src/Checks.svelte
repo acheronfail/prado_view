@@ -13,7 +13,7 @@
  const overridden=(id:string)=>!!((mask??0)&maskFor(id));
  const hasOverrides=$derived(mask!==undefined||control?.supported);
  const conflict=$derived(control?.state==='unverified'||control?.state==='active'&&control.kind!=='bank'||(report?.gas_override_mask??0)!==0&&control?.kind!=='bank');
- const canToggle=(c:typeof channels[number])=>sessionState.status==='recording'&&control?.supported&&!busy&&!conflict&&(overridden(c.id)||sample.mode==='gas'&&sample.rpm>0&&(c.petrol??0)>0&&(c.gas??0)>0);
+ const canToggle=(c:typeof channels[number])=>(sessionState.status==='live'||sessionState.status==='recording')&&control?.supported&&!busy&&!conflict&&(overridden(c.id)||sample.mode==='gas'&&sample.rpm>0&&(c.petrol??0)>0&&(c.gas??0)>0);
  async function toggle(id:string){
   if(busy)return;busy=true;error='';
   try{const r=await fetch('api/channel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionState.session,channel:id,petrol:!overridden(id)})});if(!r.ok){const b=await r.json();throw new Error(b.error??'Channel selection failed');}}
@@ -27,7 +27,7 @@
  <div class="checks-heading"><h2>Diagnostics</h2><button class="close-diagnostics" onclick={onClose} aria-label="Close diagnostics"><Icon name="close" size={18}/></button></div>
  <div class="checks-body">
   <div class="fault-report"><h3>Reported faults</h3>
-   {#if !report}<p class="muted">No diagnosis data in this recording</p>
+   {#if !report}<p class="muted">No diagnosis data available</p>
    {:else}
     {#if report.faults.length}<ul>{#each report.faults as fault}<li>{fault.name}</li>{/each}</ul>{:else}<p>No faults reported</p>{/if}
     <p class="muted read-time">Last read {new Date(report.time).toLocaleTimeString()}</p>

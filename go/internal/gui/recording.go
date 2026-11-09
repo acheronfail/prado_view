@@ -1,0 +1,120 @@
+package gui
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"time"
+)
+
+// liveWriter belongs exclusively to the acquisition goroutine. Live telemetry
+// goes to disk only while recording. Maintenance actions retain separate audit
+// evidence even when telemetry recording is off (including before fault clear).
+type liveWriter struct {
+	c           *Controller
+	file, audit *os.File
+}
+
+func (w *liveWriter) Write(p []byte) (int, error) {
+	if w.file != nil {
+		return w.file.Write(p)
+	}
+	var tag struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(p, &tag); err != nil {
+		return 0, err
+	}
+	if tag.Kind == "" {
+		return len(p), nil
+	}
+	if w.audit == nil {
+		dir := filepath.Join(w.c.options.DataDir, "actions")
+		if err := os.MkdirAll(dir, 0700); err != nil {
+			return 0, err
+		}
+		f, err := os.CreateTemp(dir, "actions-*.jsonl")
+		if err != nil {
+			return 0, err
+		}
+		w.audit = f
+	}
+	n, err := w.audit.Write(p)
+	if err == nil {
+		err = w.audit.Sync()
+	}
+	return n, err
+}
+func (w *liveWriter) Sync() error {
+	var err error
+	if w.file != nil {
+		err = w.file.Sync()
+	}
+	if w.audit != nil {
+		err = errors.Join(err, w.audit.Sync())
+	}
+	return err
+}
+func (w *liveWriter) setRecording(enabled bool) error {
+	if (w.file != nil) == enabled {
+		return fmt.Errorf("recording state has already changed")
+	}
+	if enabled {
+		f, err := os.CreateTemp(filepath.Join(w.c.options.DataDir, "sessions"), "session-"+time.Now().Format("20060102-150405")+"-*.jsonl")
+		if err != nil {
+			return err
+		}
+		w.file = f
+		w.c.mu.Lock()
+		w.c.file = f.Name()
+		w.c.state.Recording = true
+		w.c.state.HasRecording = true
+		w.c.state.RecordingStarted = time.Now().UTC()
+		w.c.state.RecordingCount = 0
+		w.c.state.Status = "recording"
+		w.c.sendLocked("state", w.c.state)
+		w.c.mu.Unlock()
+		return nil
+	}
+	err := errors.Join(w.file.Sync(), w.file.Close())
+	w.file = nil
+	w.c.mu.Lock()
+	w.c.state.Recording = false
+	w.c.state.Status = "live"
+	w.c.sendLocked("state", w.c.state)
+	w.c.mu.Unlock()
+	return err
+}
+func (w *liveWriter) Close() error {
+	err := w.Sync()
+	if w.file != nil {
+		err = errors.Join(err, w.file.Close())
+		w.file = nil
+	}
+	if w.audit != nil {
+		err = errors.Join(err, w.audit.Close())
+		w.audit = nil
+	}
+	return err
+}
+func (c *Controller) SetRecording(ctx context.Context, session string, enabled bool) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, recording: &enabled, reply: make(chan error, 1)})
+}
+func (c *Controller) runCommand(ctx context.Context, q injectorRequest, r reader, w *liveWriter, enc *json.Encoder) error {
+	if q.recording != nil {
+		if err := ctx.Err(); err != nil {
+			q.reply <- err
+			return nil
+		}
+		if err := q.ctx.Err(); err != nil {
+			q.reply <- err
+			return nil
+		}
+		q.reply <- w.setRecording(*q.recording)
+		return nil
+	}
+	return c.runInjector(ctx, q, r, enc, w.Sync)
+}

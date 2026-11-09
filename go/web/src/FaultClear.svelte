@@ -11,7 +11,7 @@
   catch(e){error=(e as Error).message;}finally{busy=false;}
  }
 </script>
-{#if sessionState.status==='recording'&&sessionState.can_clear_faults&&sample.diagnosis?.faults.length}
+{#if (sessionState.status==='live'||sessionState.status==='recording')&&sessionState.can_clear_faults&&sample.diagnosis?.faults.length}
  <button class="clear" onclick={clear} disabled={busy||sessionState.injector?.state==='active'}>{busy?'Clearing…':'Clear faults'}</button>
 {/if}
 {#if last?.result==='prepared'}<p>Clearing faults…</p>{/if}

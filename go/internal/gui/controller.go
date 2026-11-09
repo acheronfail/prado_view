@@ -87,6 +87,10 @@ func view(s telemetry.Snapshot) Sample {
 type State struct {
 	Title                string                     `json:"title,omitempty"`
 	Simulated            bool                       `json:"simulated"`
+	Recording            bool                       `json:"recording"`
+	HasRecording         bool                       `json:"has_recording"`
+	RecordingStarted     time.Time                  `json:"recording_started"`
+	RecordingCount       int                        `json:"recording_count"`
 	Status               string                     `json:"status"`
 	Source               string                     `json:"source"`
 	Device               string                     `json:"device,omitempty"`
@@ -151,7 +155,7 @@ func New(options Options) (*Controller, error) {
 	return &Controller{state: State{Status: "ready"}, subscribers: map[chan event]bool{}, options: options}, nil
 }
 func active(status string) bool {
-	return status == "connecting" || status == "recording" || status == "stopping"
+	return status == "live" || status == "connecting" || status == "recording" || status == "stopping"
 }
 func (c *Controller) historyLocked() []Sample {
 	if len(c.history) < maxHistory || c.historyHead == 0 {
@@ -205,7 +209,11 @@ func (c *Controller) addLocked(v Sample) {
 	}
 	c.state.Count++
 }
-func (c *Controller) Start(source, device string) error {
+
+// Start preserves the original combined connect-and-record API.
+func (c *Controller) Start(source, device string) error   { return c.start(source, device, true) }
+func (c *Controller) Connect(source, device string) error { return c.start(source, device, false) }
+func (c *Controller) start(source, device string, record bool) error {
 	if source != "demo" && source != "serial" {
 		return fmt.Errorf("choose a vehicle or demonstration")
 	}
@@ -227,24 +235,35 @@ func (c *Controller) Start(source, device string) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if active(c.state.Status) {
-		return fmt.Errorf("stop the current recording first")
+		return fmt.Errorf("disconnect the current session first")
 	}
-	f, err := os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "session-"+time.Now().Format("20060102-150405")+"-*.jsonl")
-	if err != nil {
-		return err
+	var f *os.File
+	if record {
+		var err error
+		f, err = os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "session-"+time.Now().Format("20060102-150405")+"-*.jsonl")
+		if err != nil {
+			return err
+		}
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	c.cancel = cancel
 	c.done = make(chan struct{})
 	c.commands = make(chan injectorRequest, 1)
-	c.file = f.Name()
+	c.file = ""
+	if f != nil {
+		c.file = f.Name()
+	}
 	c.history = nil
 	c.historyHead = 0
 	started := time.Now().UTC()
 	if source == "demo" {
 		started = started.Add(-c.options.DemoHistory)
 	}
-	c.state = State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: filepath.Base(c.file)}
+	c.state = State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: fmt.Sprintf("live-%d", time.Now().UnixNano()), Recording: record, HasRecording: record}
+	if record {
+		c.state.Session = filepath.Base(c.file)
+		c.state.RecordingStarted = started
+	}
 	c.sendLocked("state", c.state)
 	go c.run(ctx, source, device, started, f, c.done, c.commands)
 	return nil
@@ -252,13 +271,11 @@ func (c *Controller) Start(source, device string) error {
 func (c *Controller) run(ctx context.Context, source, device string, started time.Time, f *os.File, done chan struct{}, commands chan injectorRequest) {
 	var failure error
 	defer func() {
-		if err := f.Close(); err != nil {
-			failure = errors.Join(failure, fmt.Errorf("save recording: %w", err))
-		}
 		c.mu.Lock()
 		c.cancel()
 		c.cancel = nil
 		c.state.Status = "stopped"
+		c.state.Recording = false
 		if failure != nil {
 			c.state.Status = "error"
 			c.state.Error = friendlyError(failure)
@@ -274,18 +291,17 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		r, failure = c.options.Open(device)
 	}
 	if failure != nil {
+		if f != nil {
+			f.Close()
+		}
 		if ctx.Err() != nil {
 			failure = nil
 		}
 		return
 	}
-	enc := json.NewEncoder(f)
-	defer func() {
-		failure = errors.Join(failure, r.Close(), c.saveInjector(r, enc))
-		if err := f.Sync(); err != nil {
-			failure = errors.Join(failure, err)
-		}
-	}()
+	w := &liveWriter{c: c, file: f}
+	enc := json.NewEncoder(w)
+	defer func() { failure = errors.Join(failure, r.Close(), c.saveInjector(r, enc), w.Close()) }()
 	if ctx.Err() != nil {
 		return
 	}
@@ -309,19 +325,25 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 			}
 			c.mu.Lock()
 			c.addLocked(view(s))
+			if c.state.Recording {
+				c.state.RecordingCount++
+			}
 			c.mu.Unlock()
 		}
 	}
 	c.mu.Lock()
 	if c.state.Status != "stopping" {
-		c.state.Status = "recording"
+		c.state.Status = "live"
+		if c.state.Recording {
+			c.state.Status = "recording"
+		}
 		c.sendLocked("state", c.snapshotLocked(c.options.DemoHistory > 0 && source == "demo"))
 	}
 	c.mu.Unlock()
 	for ctx.Err() == nil {
 		select {
 		case q := <-commands:
-			if failure = c.runInjector(ctx, q, r, enc, f.Sync); failure != nil {
+			if failure = c.runCommand(ctx, q, r, w, enc); failure != nil {
 				return
 			}
 		default:
@@ -344,6 +366,9 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		}
 		c.mu.Lock()
 		c.addLocked(view(s))
+		if c.state.Recording {
+			c.state.RecordingCount++
+		}
 		c.sendLocked("sample", view(s))
 		c.mu.Unlock()
 		timer := time.NewTimer(200 * time.Millisecond)
@@ -353,7 +378,7 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 			return
 		case q := <-commands:
 			timer.Stop()
-			if failure = c.runInjector(ctx, q, r, enc, f.Sync); failure != nil {
+			if failure = c.runCommand(ctx, q, r, w, enc); failure != nil {
 				return
 			}
 		case <-timer.C:
@@ -375,12 +400,12 @@ func friendlyError(err error) string {
 		return "The serial adapter could not be opened. Close AEB or any other app using it, then try again."
 	}
 	if strings.Contains(s, "checksum") {
-		return "The ECU sent invalid data. Check the cable and try again. Your recording has been kept."
+		return "The ECU sent invalid data. Check the cable and try again. Any saved recording has been kept."
 	}
 	if strings.Contains(s, "busy") {
 		return "The adapter is in use. Close AEB or any other ECU app, then try again."
 	}
-	return "Recording stopped: " + s
+	return "Connection stopped: " + s
 }
 func (c *Controller) Stop() {
 	c.mu.Lock()
@@ -425,7 +450,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	busy := active(c.state.Status)
 	c.mu.Unlock()
 	if busy {
-		return fmt.Errorf("stop recording before opening a file")
+		return fmt.Errorf("disconnect before opening a file")
 	}
 	f, err := os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "opened-*.jsonl")
 	if err != nil {
@@ -502,7 +527,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if active(c.state.Status) {
-		return fmt.Errorf("stop recording before opening a file")
+		return fmt.Errorf("disconnect before opening a file")
 	}
 	c.history = history
 	c.historyHead = head
@@ -512,7 +537,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	if runes := []rune(name); len(runes) > 200 {
 		name = string(runes[:200])
 	}
-	c.state = State{Status: "replay", Source: "replay", Title: name, Actions: actions, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
+	c.state = State{Status: "replay", Source: "replay", Title: name, HasRecording: true, Actions: actions, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
 	keep = true
 	c.sendLocked("state", c.snapshotLocked(true))
 	return nil
@@ -521,11 +546,18 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 func (c *Controller) Export(format string) (string, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if active(c.state.Status) {
+	if c.state.Recording {
 		return "", fmt.Errorf("stop recording before saving a copy")
 	}
 	if (c.state.Count == 0 && len(c.state.Actions) == 0) || c.file == "" {
 		return "", fmt.Errorf("no recording to save")
+	}
+	info, err := os.Stat(c.file)
+	if err != nil {
+		return "", err
+	}
+	if info.Size() == 0 {
+		return "", fmt.Errorf("no recorded data to save")
 	}
 	if format != "jsonl" && format != "csv" {
 		return "", fmt.Errorf("choose recording or CSV")
@@ -540,7 +572,6 @@ func (c *Controller) Export(format string) (string, error) {
 	base += time.Now().Format("2006-01-02_15-04-05")
 	var path string
 	var out *os.File
-	var err error
 	for n := 0; n < 1000; n++ {
 		name := base
 		if n > 0 {

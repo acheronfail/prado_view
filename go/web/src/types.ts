@@ -5,9 +5,9 @@ export type FuelPeriod={start:string;end:string;count:number;rpm:number;map:numb
 export type FuelComparison={session:string;simulated:boolean;reason?:string;petrol?:FuelPeriod;gas?:FuelPeriod;channels?:{id:string;group:number;name:string;petrol:number;on_gas:number;difference:number;percent:number}[]};
 export type InjectorStatus={supported:boolean;state:string;channel?:string;expires?:string;kind?:string;mask?:number};
 export type InjectorAction={kind:'injector_action'|'diagnosis_action'|'fuel_action'|'bank_action';time:string;operation:string;channel?:string;requested_mask:number;result:string;error?:string;simulated:boolean;before?:Diagnosis;after?:Diagnosis;fuel?:string;observed_mode?:string};
-export type State = {title?:string;simulated?:boolean;status:string;source:string;device?:string;error?:string;count:number;started:string;session:string;history?:Sample[];injector?:InjectorStatus;actions?:InjectorAction[];can_clear_faults?:boolean;can_change_fuel?:boolean;can_save_configuration?:boolean};
+export type State = {title?:string;simulated?:boolean;status:string;recording?:boolean;has_recording?:boolean;recording_started?:string;recording_count?:number;source:string;device?:string;error?:string;count:number;started:string;session:string;history?:Sample[];injector?:InjectorStatus;actions?:InjectorAction[];can_clear_faults?:boolean;can_change_fuel?:boolean;can_save_configuration?:boolean};
 export const colors:Record<string,string>={A:'#12856b',B:'#3976d2',C:'#ad63cc',E:'#d38819',F:'#da546f',G:'#657a92',D:'#48a9ad',H:'#95684e',I:'#595aba',L:'#9a953b'};
 export const channelName=(c:Pick<Channel,'group'|'name'>)=>`${c.name}${c.group===2?"'":""}`;
 export const modeName=(m?:string)=>({gas:'On gas',petrol:'On petrol',waiting:'Switching to gas',inactive:'ECU inactive'}[m??'']??'—');
-export const active=(s:string)=>['connecting','recording','stopping'].includes(s);
+export const active=(s:string)=>['connecting','live','recording','stopping'].includes(s);
 export const duration=(seconds:number)=>`${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.floor(Math.max(0,seconds)%60)).padStart(2,'0')}`;

@@ -10,7 +10,7 @@
   catch(e){error=(e as Error).message;}finally{busy=false;}
  }
 </script>
-{#if sessionState.status==='recording'&&sessionState.can_change_fuel}
+{#if (sessionState.status==='live'||sessionState.status==='recording')&&sessionState.can_change_fuel}
  <button onclick={change} disabled={busy||unavailable}>{busy?'Switching…':target==='gas'?'Use gas':'Use petrol'}</button>
  {#if error}<p role="alert">{error}</p>{/if}
 {/if}

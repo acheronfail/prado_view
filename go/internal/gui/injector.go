@@ -18,6 +18,7 @@ type injectorReader interface {
 }
 type injectorRequest struct {
 	ctx             context.Context
+	recording       *bool
 	channel         string
 	restore         bool
 	clearFaults     bool
@@ -48,9 +49,9 @@ func (c *Controller) SetChannelPetrol(ctx context.Context, session, channel stri
 }
 func (c *Controller) queueAction(ctx context.Context, session string, q injectorRequest) error {
 	c.mu.Lock()
-	if c.state.Status != "recording" || session == "" || c.state.Session != session || c.commands == nil {
+	if (c.state.Status != "recording" && c.state.Status != "live") || session == "" || c.state.Session != session || c.commands == nil {
 		c.mu.Unlock()
-		return fmt.Errorf("start a live recording first")
+		return fmt.Errorf("connect to the ECU first")
 	}
 	queue, done := c.commands, c.done
 	c.mu.Unlock()
@@ -58,7 +59,7 @@ func (c *Controller) queueAction(ctx context.Context, session string, q injector
 	case <-ctx.Done():
 		return ctx.Err()
 	case <-done:
-		return fmt.Errorf("recording has stopped")
+		return fmt.Errorf("connection has closed")
 	case queue <- q:
 	default:
 		return fmt.Errorf("an injector action is already waiting")
@@ -73,7 +74,7 @@ func (c *Controller) queueAction(ctx context.Context, session string, q injector
 		case err := <-q.reply:
 			return err
 		default:
-			return fmt.Errorf("recording has stopped")
+			return fmt.Errorf("connection has closed")
 		}
 	}
 }
