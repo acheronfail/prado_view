@@ -1,6 +1,6 @@
 // Package autocalibration models the legacy AEB calibration workflow.
-// Runtime commands remain unavailable until capability routing and the complete
-// acquisition lifecycle are established. This package performs no ECU I/O.
+// This package performs no ECU I/O. The exclusive acquisition owner implements
+// the guarded basic workflow; physical reply/mode validation remains pending.
 package autocalibration
 
 import "fmt"

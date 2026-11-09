@@ -35,8 +35,9 @@ var genericProblems = [...]Problem{
 }
 
 // Problems follows the native generic message order and retains combined
-// conditions. Bit80 has product-specific nozzle interpretations; until that
-// routing is established it remains numeric, with its original detail byte.
+// conditions. Bit80 nozzle messages require resource selector0x20000, disabled
+// in the verified installed product. Keep it numeric with its original detail;
+// an ECU detail bit alone does not establish a different product interpretation.
 func (s Status) Problems() []Problem {
 	var out []Problem
 	for _, problem := range genericProblems {

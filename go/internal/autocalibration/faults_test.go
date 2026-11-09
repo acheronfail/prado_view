@@ -79,3 +79,77 @@ func TestNativeFaultDispatch(t *testing.T) {
 		}
 	}
 }
+
+// Resource personalization is separate from the ECU reply. The installed AEB
+// product disables the nozzle interpretation; neither detail bit alone licenses
+// GasScope to replace an unclassified fault with a nozzle diagnosis.
+func TestNativeNozzleRoutingKeepsInstalledProfileUnclassified(t *testing.T) {
+	data, err := os.ReadFile("../../research/autocal_nozzle_evidence.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var evidence struct {
+		SHA       string              `json:"exe_sha256"`
+		DLL       string              `json:"dll_sha256"`
+		Selector  int                 `json:"product_selector"`
+		Installed bool                `json:"installed_enabled"`
+		Cases     [][]json.RawMessage `json:"cases"`
+	}
+	if err = json.Unmarshal(data, &evidence); err != nil {
+		t.Fatal(err)
+	}
+	if evidence.SHA != "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433" || evidence.DLL != "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e" || evidence.Selector != 0x20000 || evidence.Installed || len(evidence.Cases) != 1024 {
+		t.Fatal("native nozzle evidence changed")
+	}
+	seen := map[[3]int]bool{}
+	for _, row := range evidence.Cases {
+		if len(row) != 4 {
+			t.Fatal("malformed native case")
+		}
+		var enabled bool
+		var faults, detail int
+		var indexes []int
+		for i, dest := range []any{&enabled, &faults, &detail, &indexes} {
+			if err = json.Unmarshal(row[i], dest); err != nil {
+				t.Fatal(err)
+			}
+		}
+		product := 0
+		if enabled {
+			product = 1
+		}
+		key := [3]int{product, faults, detail}
+		if seen[key] || detail < 0 || detail > 255 || (faults != 0 && faults != 128) {
+			t.Fatal("invalid/duplicate native case", key)
+		}
+		seen[key] = true
+		expected := 0
+		if enabled && faults == 128 {
+			if detail&1 != 0 {
+				expected = 902
+			} else if detail&2 != 0 {
+				expected = 903
+			}
+		}
+		if (expected == 0 && len(indexes) != 0) || (expected != 0 && (len(indexes) != 1 || indexes[0] != expected)) {
+			t.Fatal("native product/detail priority differs", key, indexes)
+		}
+		if enabled != evidence.Installed {
+			continue
+		}
+		status, err := DecodeStatus([]byte{12, byte(faults), byte(detail), 77, 88})
+		if err != nil {
+			t.Fatal(err)
+		}
+		problems := status.Problems()
+		if faults == 0 {
+			if len(problems) != 0 || status.Phase != NeedsFinalising {
+				t.Fatal("detail byte invented a fault", detail)
+			}
+			continue
+		}
+		if status.Phase != Faulted || len(problems) != 1 || problems[0].Code != "unclassified" || problems[0].Mask != 128 || !strings.Contains(problems[0].Message, "0x80") || !strings.Contains(problems[0].Message, "detail") || status.Raw[2] != byte(detail) || status.Raw[3] != 77 || status.Raw[4] != 88 {
+			t.Fatal("installed-profile fault or raw detail lost", detail, problems)
+		}
+	}
+}

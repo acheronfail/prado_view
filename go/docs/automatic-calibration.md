@@ -101,9 +101,8 @@ fault bytes take priority over any stage, including12; fault/detail bytes and
 all raw bytes are retained. Unknown fault-free stages and incomplete buffers are
 rejected. No missing bytes are fabricated from the native initial buffer.
 
-`NeedsFinalising` reports95%, never verified completion. A future owner must
-perform the established completion lifecycle and full readback before reporting
-success. The native generic fault bindings are now recovered. `Status.Problems()` returns
+`NeedsFinalising` reports95%, never verified completion. The acquisition owner performs the established completion lifecycle and full
+readback before reporting success. The native generic fault bindings are now recovered. `Status.Problems()` returns
 all conditions in AEB's display order, separately from stored diagnostic trouble
 codes. The Calibrate panel uses these messages without exposing raw protocol controls.
 
@@ -122,10 +121,30 @@ vehicle faults. Displaying one does not clear diagnostics, reset the ECU or
 retry calibration. The Go messages use clear wording while the artifact retains
 AEB's original English labels and keys.
 
-Bit`80` enters a separately product-gated path: detail byte2 bit`01` can select
-nozzle-too-small and bit`02` nozzle-too-large, using language indexes902/903.
-That product selector remains unresolved here, so Go preserves this condition
-numerically with the detail byte rather than guessing a nozzle diagnosis.
+Bit`80` enters a separately product-gated path. The gate is now established:
+initializer432607..43263a obtains personalization selector`0x20000`, saves its
+string at`c30528`, and getter432e78 supplies it to the fault branch4e09ee..4e0b34.
+The hash-checked Resources.dll factory decoder reports this selector **false**
+for the installed product. This is product personalization, not ECU capability.
+
+When enabled in synthetic inputs, detail byte2 bit`01` selects nozzle-too-small
+(language902); only if that bit is clear can bit`02` select nozzle-too-large
+(903). Both bits set therefore select902, not both messages. With the gate false,
+bit80 absent, or neither detail bit set, this branch adds no nozzle message.
+GasScope retains the unclassified numeric fault and complete detail byte on the
+verified installed profile; an ECU detail bit alone must not imply a nozzle
+diagnosis or a different product profile.
+
+`research/autocal_nozzle_evidence.py` independently executes the restricted pure
+Resources.dll decoder, verifies the initializer/getter bindings and executes the
+bounded native fault branch for1,024 cases: both gate states, bit80 present/absent
+and every detail byte. String allocation, product predicate and message building
+are intercepted; actual GUI, imports, OS, serial and entrypoints do not execute.
+The compact artifact is `autocal_nozzle_evidence.json`. It supersedes the old
+product-routing unknown in `autocal_runtime_evidence.json`, without changing that
+historical artifact. Go tests compare the routing/priority and verify every
+installed-profile detail remains faulted and numeric, with raw bytes preserved.
+No car fault is induced and no nozzle/tuning recommendation is inferred.
 
 Go tests compare every one of the256 native generic error combinations, keeping
 all simultaneous conditions and their native display order. Stage12 with an error
@@ -261,17 +280,18 @@ engineering defaults only, not permission to start that acquisition workflow.
 
 ## Work still required
 
-
 - Establish native capability routing for the fitted ECU, including the advanced
   checkbox branch; do not infer this from file sections or receive capacity.
-- Recover exact successful and failed reply shapes, product-specific bit80 routing, and
-  the remaining poll fields. Establish connection-loss and cancellation cleanup.
+- Recover exact successful and failed reply shapes and the remaining poll fields.
+  Product-specific bit80 routing for the installed release is now established.
+  Recover native connection-loss/cancellation cleanup; the implemented owner
+  already has its separately tested stop and uncertain-transport behavior.
 - Trace the configuration mode2 helper and dependent state changes, including
   any differences between ordinary and advanced calibration. The outer branch
   is recovered, including its ignored finalise error.
 - Validate the basic workflow on the fitted ECU, including runtime-mode
   availability, actual reply payloads, stable saved results and restoration from
   the original backup if required. Advanced acquisition remains separate work.
-- Validate the native workflow offline with simulated replies before adding its
-  vehicle procedure to the existing consolidated checklist. Physical validation
-  remains pending. OBD is outside scope.
+- The implemented basic workflow already has simulated owner, storage and UI
+  coverage and a procedure in the consolidated checklist. Physical validation
+  remains pending. Keep advanced acquisition distinct. OBD is outside scope.
