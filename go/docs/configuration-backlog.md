@@ -1,0 +1,126 @@
+# Configuration parity backlog
+
+This audit replaces the open-ended “other extensions” entries with native control
+names and an investigation order. The review baseline is `fae195f`. It does not
+claim completion of the active goal: vehicle validation remains required, and
+several configuration families still lack a dedicated GasScope editor.
+
+## What was inventoried
+
+`research/configuration_inventory.py` reads the hash-checked installed EXE without
+executing it. It extracts the primary `TFormConfig`, walks every declared input,
+grid, action and additional direct interaction handler, and resolves bound event
+names against published method-table candidates. It retains full paths, bounds,
+steps, units, embedded value bindings, explicitly hidden ancestors and every
+candidate handler address. It never chooses the first matching event name.
+
+The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
+actions, including form/image interactions. There are32 declarations mapped to
+implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
+and306 unreviewed. These are **not feature counts or completion percentages**.
+A feature can use several controls, several controls can edit the same record,
+and many declarations are navigation or product-specific views.
+
+Coverage is a separate, explicit manual review in
+`research/configuration_coverage.json`, backed by referenced implementation/docs
+and their current hashes. Merely finding a source file is not proof of semantic
+parity. “Implemented” here means the mapped offline workflow exists; it does not
+mean vehicle validation has passed. “Partial” includes a stored value that is
+restorable but lacks an editor, or only part of a native control's choices.
+“Unreviewed” means evidence is still required, not that support exists or that
+work has been excluded. Only OBD is explicitly excluded by user instruction.
+
+Design-time visibility, an event address, an available vector and a default file
+value do not individually establish firmware support or safe write semantics.
+Embedded frame internals and the other AEB forms are not recursively expanded;
+those remain separate sources. Basic calibration and diagnostics already have
+focused investigations outside this primary configuration form.
+
+## Declaration ledger
+
+| Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| TabCambio | 14 | 1 | 1 | 1 | 37 |
+| TabLambda | 0 | 1 | 0 | 0 | 11 |
+| TabEmissioni | 4 | 0 | 0 | 0 | 18 |
+| TabSensore | 6 | 1 | 0 | 0 | 52 |
+| TabVariatore | 0 | 0 | 0 | 0 | 2 |
+| TabPressione | 0 | 0 | 0 | 0 | 5 |
+| TabTemp | 0 | 0 | 0 | 0 | 9 |
+| TabKCoefficienti | 1 | 1 | 0 | 0 | 14 |
+| TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
+| TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
+| TabBenzina | 2 | 0 | 0 | 0 | 29 |
+| TabFiltroBenzina | 0 | 0 | 0 | 0 | 3 |
+| TabIniezione | 0 | 0 | 0 | 0 | 19 |
+| TabTaratura | 0 | 0 | 0 | 0 | 11 |
+| TabAutoTar | 2 | 0 | 0 | 11 | 18 |
+| TabTest | 0 | 0 | 0 | 0 | 13 |
+| TabAutocalibrazione | 0 | 6 | 0 | 0 | 28 |
+| TabAutoCalNew | 0 | 0 | 0 | 0 | 10 |
+| TabContrBenz | 0 | 0 | 0 | 0 | 0 |
+
+Twenty additional declarations outside individual tabs are unreviewed; they are
+included in the totals. No missing tab or unmatched coverage entry is silently
+accepted by the generator. The ledger is a research index, not a proposed UI:
+GasScope should continue grouping technician tasks into small existing editors.
+
+## Investigation order
+
+| Family | Exact native entry points to investigate | Required evidence before an editor |
+| --- | --- | --- |
+| Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Complete engineering scale and availability, native twelve-index update, preserve/review any existing nonuniform curve, full backup/readback |
+| Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled toggles/thresholds, units, native defaults and actual fitted records |
+| Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Mode-dependent fields, engineering values, dependent resets and fitted capability; existing cut-off petrol count is already implemented |
+| Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Actual mode routing rather than a zero-RPM guess, stored units, limits, side effects and product gates |
+| Pressure, temperature and level sensors | `ComboSensorePressione`, `ComboSensoreMap`, offset/slope controls, `ComboSensore`, level thresholds, `DrawGridPressColl`, custom temperature controls | Calibration dependencies, units, product/profile migration and measured availability; current pressure/temperature correction editors remain independent |
+| Engine/injector extensions | `ComboFullGroup`, `CheckValvetronik`, `CheckMultiAir`, `CheckRPMFromCamshaft`, `CheckTurbo`, electrical/timing controls | Strategy/preset dependencies and actual capability; individual electrical writes must not be inferred from the existence of preset restoration |
+| Calibration workspace extensions | Map variants/selection actions, calibration RPM/temperature settings, remaining legacy/new calibration declarations | Fitted workflow selection and persistence. Existing physical217/233 unavailability must not be replaced by file defaults; basic command/reply validation still needs the car |
+| Other declared product functions | Lambda/emulation, flex-fuel, timing-advance, test/development and embedded frame controls | Establish applicability to the fitted ECU first, then classify explicitly. A hidden control is not automatically unsupported or outside scope |
+
+OBD panels and the explicitly named OBD changeover-delay control remain excluded.
+Other groups must be classified using native routing and ECU evidence; this list
+is not permission to invent record IDs or expose every raw native control.
+
+## Concrete finding: bank correction updates twelve indices
+
+Both bank-correction inputs bind `EditCorrBancata2KeyPress`, uniquely located at
+`470a90` for this event in the installed binary. Its full body is retained with
+its hash in the report. The Enter path starts index0, passes the input to indexed
+setter50a990, repeats through index11, then reads index0 for display. The native
+simple input submits the same requested value to twelve indices. The indexed
+setter still needs tracing to establish the resulting stored values and scale;
+this handler alone does not establish twelve cylinder trims or a percentage unit.
+Both DFM widgets declare−20..20 with whole-number steps.
+
+GasScope already preserves and restores the signed bank vector, including
+nonuniform values. A future simple bank editor must explicitly review any replacement of that
+curve after the indexed conversion is established. Getter/setter
+conversion and fitted availability are the next bounded trace; no new bank write
+API or UI has been enabled by this audit.
+
+Another important index finding is that `EditPartenzeEmergenzaKeyPress` has two
+published candidates (`47b45c` and `557670`). Several other event names also repeat
+across classes. Taking the first string match would be unreliable; the report
+keeps every candidate for subsequent class/call-site validation.
+
+## Reproduce and validate
+
+From the repository root, using the same original EXE as the other investigations:
+
+```sh
+python3 go/research/configuration_inventory.py /path/to/__out_release_S.exe \
+  --output /tmp/configuration-inventory.json
+```
+
+Only the existing DFM parser and Python standard library are used. No Wine,
+Unicorn, serial device, network, application startup or Go test matrix is needed.
+The executable hash, named coverage entries, reference paths and focused native
+fingerprints must match. A changed reference hash calls for review; it does not
+automatically prove that coverage remains correct.
+
+The remaining work is broader than the earlier1–2 increment estimate. The core
+read/review/backup/load/chart workflows exist, but these feature families still
+need capability classification and implementation where supported, followed by
+the consolidated vehicle checks. A reliable smaller estimate requires resolving
+those product gates; declaration counts cannot provide one.

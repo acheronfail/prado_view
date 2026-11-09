@@ -1,0 +1,316 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "review_baseline": "fae195f24391bf6210be7b89365453e1e50bf0e4",
+  "obd_path_segments": [
+    "PanelObd"
+  ],
+  "features": [
+    {
+      "id": "engine",
+      "status": "implemented",
+      "controls": [
+        "ComboAccensione",
+        "ComboCilindri",
+        "ComboSegnaleGiri"
+      ],
+      "description": "Ordinary cylinder count and RPM input/strength; cylinder changes reset injector sequence.",
+      "references": [
+        "internal/config/engine.go",
+        "web/src/EngineSetup.svelte"
+      ]
+    },
+    {
+      "id": "injector_presets",
+      "status": "implemented",
+      "controls": [
+        "ComboTipoIniettore"
+      ],
+      "description": "Native preset choices with dependent map/electrical resets; capability profile restrictions remain.",
+      "references": [
+        "internal/config/injector_presets.go",
+        "docs/injector-setup.md"
+      ]
+    },
+    {
+      "id": "fuel",
+      "status": "read_only",
+      "controls": [
+        "ComboCarburante"
+      ],
+      "description": "Fuel identity is displayed; changing LPG/CNG is not exposed.",
+      "references": [
+        "internal/gui/configuration_view.go"
+      ]
+    },
+    {
+      "id": "changeover_mode",
+      "status": "partial",
+      "controls": [
+        "ComboCambio"
+      ],
+      "description": "Acceleration/deceleration supported; permanent start-on-gas remains read-only.",
+      "references": [
+        "internal/config/changeover_setup.go",
+        "web/src/Configuration.svelte"
+      ]
+    },
+    {
+      "id": "changeover",
+      "status": "implemented",
+      "controls": [
+        "EditGiriCambio",
+        "EditRitMin",
+        "EditTempRiduttore"
+      ],
+      "description": "Staged speed, delay and selected gas-curve threshold.",
+      "references": [
+        "internal/config/changeover_setup.go",
+        "docs/changeover-setup.md"
+      ]
+    },
+    {
+      "id": "overlap",
+      "status": "implemented",
+      "controls": [
+        "EditSovrapposizione"
+      ],
+      "description": "Native20ms overlap steps and full backup/readback.",
+      "references": [
+        "internal/config/changeover_overlap.go",
+        "docs/changeover-setup.md"
+      ]
+    },
+    {
+      "id": "cylinder_transition",
+      "status": "implemented",
+      "controls": [
+        "EditIstantaneoValue"
+      ],
+      "description": "Count and native control-word reset; other transition modes unresolved.",
+      "references": [
+        "internal/config/cylinder_transition.go",
+        "docs/changeover-setup.md"
+      ]
+    },
+    {
+      "id": "warm_start",
+      "status": "implemented",
+      "controls": [
+        "CheckPartenzaGasCaldo",
+        "EditTempGasCaldo"
+      ],
+      "description": "Warm-start toggle/reset and capability-aware temperature input.",
+      "references": [
+        "internal/config/warm_start.go",
+        "docs/changeover-setup.md"
+      ]
+    },
+    {
+      "id": "start_stop",
+      "status": "implemented",
+      "controls": [
+        "CheckStartAndStop"
+      ],
+      "description": "Capability-aware vehicle adaptation flag; no engine start/stop command.",
+      "references": [
+        "internal/config/start_stop.go",
+        "docs/changeover-setup.md"
+      ]
+    },
+    {
+      "id": "temperature_limits",
+      "status": "implemented",
+      "controls": [
+        "CheckTempGasBassa",
+        "EditTempGasBassa",
+        "EditHighTemp"
+      ],
+      "description": "Low-temperature fallback and high-temperature diagnostic limit.",
+      "references": [
+        "internal/config/temperature.go",
+        "docs/temperature-settings.md"
+      ]
+    },
+    {
+      "id": "temperature_sensors",
+      "status": "implemented",
+      "controls": [
+        "ComboTempMotore",
+        "ComboTempRiduttore"
+      ],
+      "description": "Three gas/seven reducer sensor selections with dependent conversion.",
+      "references": [
+        "internal/config/sensor_draft.go",
+        "docs/sensor-selection.md"
+      ]
+    },
+    {
+      "id": "map_presence",
+      "status": "implemented",
+      "controls": [
+        "CheckMapNotPresent"
+      ],
+      "description": "MAP fitted/absent flag with supported calibration profiles.",
+      "references": [
+        "internal/config/pressure.go",
+        "docs/pressure-settings.md"
+      ]
+    },
+    {
+      "id": "low_pressure",
+      "status": "implemented",
+      "controls": [
+        "EditBassaPressione",
+        "DrawGridRailLowPress"
+      ],
+      "description": "Low-pressure threshold and MAP-absent rail threshold table.",
+      "references": [
+        "internal/config/pressure.go",
+        "docs/pressure-settings.md"
+      ]
+    },
+    {
+      "id": "correction_tables",
+      "status": "implemented",
+      "controls": [
+        "DrawGridTempRid",
+        "DrawGridTempGas",
+        "DrawGridPressDiff"
+      ],
+      "description": "Pressure and both temperature correction tables and axes. Manifold-pressure correction remains separate.",
+      "references": [
+        "internal/config/corrections.go",
+        "docs/correction-tables.md"
+      ]
+    },
+    {
+      "id": "calibration_map",
+      "status": "implemented",
+      "controls": [
+        "DrawGridK"
+      ],
+      "description": "Axes, live cell, comparison and individual staged K-cell edits. Other map variants remain separate.",
+      "references": [
+        "internal/config/map.go",
+        "web/src/CalibrationMap.svelte"
+      ]
+    },
+    {
+      "id": "calibration_map_step",
+      "status": "partial",
+      "controls": [
+        "EditMappaKStep"
+      ],
+      "description": "Cell values are editable; native multiselection/step workflow is not replicated.",
+      "references": [
+        "web/src/CalibrationMap.svelte"
+      ]
+    },
+    {
+      "id": "acceleration",
+      "status": "implemented",
+      "controls": [
+        "TrackBarArricchimento"
+      ],
+      "description": "Signed native acceleration response levels.",
+      "references": [
+        "internal/config/transient.go",
+        "docs/transient-response.md"
+      ]
+    },
+    {
+      "id": "idle_leaning",
+      "status": "implemented",
+      "controls": [
+        "CheckSmagrimentoMin",
+        "EditSmagrimentoMin"
+      ],
+      "description": "Native6% enable default and explicit leaning percentage.",
+      "references": [
+        "internal/config/transient.go",
+        "docs/transient-response.md"
+      ]
+    },
+    {
+      "id": "mazda_leaning",
+      "status": "implemented",
+      "controls": [
+        "EditSmagrimento"
+      ],
+      "description": "Native Mazda leaning level.",
+      "references": [
+        "internal/config/transient.go",
+        "docs/transient-response.md"
+      ]
+    },
+    {
+      "id": "cutoff_leaning",
+      "status": "implemented",
+      "controls": [
+        "EditSmagrRientroCutoff",
+        "EditNumeroIniettateSmagr"
+      ],
+      "description": "Cut-off return correction and injection count.",
+      "references": [
+        "internal/config/transient.go",
+        "docs/transient-response.md"
+      ]
+    },
+    {
+      "id": "cutoff_petrol",
+      "status": "implemented",
+      "controls": [
+        "CheckRientroCutOffBenzina",
+        "EditNumeroInjBenzinaCutoff"
+      ],
+      "description": "Petrol switch-back injection count with native On/Off.",
+      "references": [
+        "internal/config/transient.go",
+        "docs/transient-response.md"
+      ]
+    },
+    {
+      "id": "legacy_advanced_calibration",
+      "status": "partial",
+      "controls": [
+        "EditLL",
+        "EditLH",
+        "EditML",
+        "EditMH",
+        "EditHL",
+        "EditHH"
+      ],
+      "description": "Native233 requirements decoded internally; no advanced owner/UI; fitted217/233 unavailable.",
+      "references": [
+        "internal/autocalibration/parameters.go",
+        "docs/automatic-calibration.md"
+      ]
+    },
+    {
+      "id": "bank_correction",
+      "status": "partial",
+      "controls": [
+        "EditCorrBancata2",
+        "EditCorrBancata2MP32"
+      ],
+      "description": "Signed bank vector is preserved and restorable; no dedicated editor. Native simple control applies the input to all12 indices, not one cylinder.",
+      "references": [
+        "internal/config/sensor_restore.go",
+        "docs/sensor-selection.md"
+      ]
+    }
+  ],
+  "obd_control_names": [
+    "EditRitardoCambioObdBaf"
+  ],
+  "native_findings": [
+    {
+      "id": "bank_correction_uniform_input",
+      "event": "EditCorrBancata2KeyPress",
+      "start": "0x470a90",
+      "end": "0x470b0b",
+      "sha256": "6ac89dd38f6b2ffe116e532e760279d2b1e5ace8c3136c02b67741dadf6a38f9",
+      "interpretation": "Complete published handler: EBX starts at0, is passed as the index to50a990, increments until12, then reads index0 through50905c. Both native controls bind this event. The same input is submitted at all12 indices. Indexed conversion, resulting stored values, per-cylinder mapping and ECU availability are not established by this handler alone."
+    }
+  ]
+}

@@ -100,20 +100,24 @@ and other specialized transformations retain their independent profile gates.
 
 ## Next implementation work
 
-1. Validate pressure/temperature axis editing and reducer1 off-value behaviour
-   during the consolidated vehicle checks; native rounding and representability
-   are covered offline.
-2. Continue remaining pressure/sensor controls and supported starting/changeover/
-   transient settings. MAP presence now has core/component evidence, fresh pressure-
-   calibration guards, complete readback and a simple staged UI. The MAP-absent
-   rail threshold table now has native units, guarded editing and full readback.
-3. Investigate additional supported diagnostic/product controls; keep fault
-   clearing distinct. The installed per-fault editing events are proven return-only
-   stubs, so individual mask editing has no established native workflow. Master
-   resets and diagnosis-disabled complete reads/restores await vehicle validation.
-4. Investigate automatic-calibration runtime paths; implement behaviour established
-   for the ECU's actual capabilities. OBD remains outside scope.
-5. Complete the consolidated vehicle checklist when the car is available.
+The [configuration backlog](configuration-backlog.md) now records the primary
+native form inventory, exact unresolved control names and investigation order.
+Its361 declarations are not feature counts or percentage completion. The earlier
+1–2 increment estimate was too optimistic for broad configuration parity.
+
+1. Recover bank-correction engineering semantics and fitted availability. The
+   native simple input submits the value at all twelve indices; existing complete restore support
+   must not be mistaken for a dedicated editor or per-cylinder trimming.
+2. Investigate extra-injection filtering, petrol fallback/contribution and the
+   remaining starting/changeover modes, including their dependent resets.
+3. Investigate the remaining sensor calibration, level, valve/heating and engine/
+   injector strategy controls using actual product/capability gates.
+4. Classify remaining map/calibration and other declared product functions.
+   Fitted217/233 unavailability is already established; basic command/reply
+   validation remains pending. OBD stays outside scope.
+5. Complete the consolidated vehicle checklist when the car is available,
+   including full restore, pressure/temperature migration, diagnostic resets and
+   the new staged editors. Offline tests do not establish physical behaviour.
 
 Use bounded searches and the focused evidence rather than repeatedly tracing
 already-established routines. Re-run native matrices when their model/harness
