@@ -480,6 +480,8 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			if bv[key] == "0" && av["Accensione-Cambio.Prt00252"] != bv["Accensione-Cambio.Prt00252"] {
 				d.Detail = "AEB clears this control when the injection count changes."
 			}
+		case "Accensione-Cambio.Prt0024":
+			d.Label = "Emergency starts allowed"
 		case "Emulazione.SmagrimentoRientroCutoff":
 			d.Label = "Cut-off return correction"
 			if n, e := strconv.Atoi(av[key]); e == nil {

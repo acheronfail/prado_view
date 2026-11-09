@@ -1,6 +1,6 @@
 {
   "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
-  "review_baseline": "fae1b95b0065d40e0dd11d8de57c7d9fddd2a74d",
+  "review_baseline": "fae1b0b107c60d603480e8e52abaeb3bae18bcb8",
   "obd_path_segments": [
     "PanelObd"
   ],
@@ -44,14 +44,16 @@
     },
     {
       "id": "changeover_mode",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
         "ComboCambio"
       ],
-      "description": "Acceleration/deceleration supported; permanent start-on-gas remains read-only.",
+      "description": "All three ordinary native choices, including backed-up start-on-gas configuration, inactive-setting preservation and verified readback. Special priming/monofuel modes remain separate.",
       "references": [
         "internal/config/changeover_setup.go",
-        "web/src/Configuration.svelte"
+        "web/src/Configuration.svelte",
+        "docs/starting-controls.md",
+        "research/starting_evidence.json"
       ]
     },
     {
@@ -344,6 +346,21 @@
         "docs/petrol-operation.md",
         "research/petrol_controls_evidence.json"
       ]
+    },
+    {
+      "id": "emergency_start_allowance",
+      "status": "implemented",
+      "controls": [
+        "EditPartenzeEmergenza"
+      ],
+      "description": "Primary scalar213 byte allowance with measured native capability, no-op/sibling preservation, named review, original backup and verified restore. No engine-start command; physical validation pending.",
+      "references": [
+        "internal/config/emergency_start.go",
+        "internal/config/changeover_setup.go",
+        "web/src/Configuration.svelte",
+        "docs/starting-controls.md",
+        "research/starting_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [
@@ -373,6 +390,14 @@
       "end": "0x474f48",
       "sha256": "f4f58995d7ed8357991ecd609e24bab3bbe8d402284a0d1d4e08bb5a269190af",
       "interpretation": "Native mode write branches verified with intercepted transport and synthetic inputs, stopping before widget refresh. Complete-file compatibility is verified across48 profiles. The ordinary file-backed editor now uses native defaults, engineering fields, fresh capability gates, named review, original backup and verified restore. Extended Return delay, partial-petrol/product routing and physical validation remain separate; see docs/petrol-operation.md."
+    },
+    {
+      "id": "primary_emergency_start_allowance",
+      "event": "EditPartenzeEmergenzaKeyPress",
+      "start": "0x47b45c",
+      "end": "0x47b4c0",
+      "sha256": "5b10dd511682ab80c80b6af1cead0e2d6d8b3649efabe34eff6b8f0feebd6660",
+      "interpretation": "Primary handler uses form widget10a8 and native scalar213; full Enter path verified over every byte under48 supported flag contexts. Generic published candidate557670 is a separate path. Native capability194 byte8 mask1 governs form editing; complete-file bulk semantics remain independently established. See docs/starting-controls.md."
     }
   ]
 }

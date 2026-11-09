@@ -8,11 +8,14 @@ sensor combinations of the existing ECU0x38/legacy0 profile. The legacy direct
 changeover API remains available with its original default-curve contract; the
 GUI no longer relies on that API to apply these changes.
 
-Requested speed remains400..3000rpm in50rpm steps, with the low mode bit selecting
-acceleration/deceleration. Delay remains0..250seconds. The existing card keeps
-start-on-gas read-only rather than displaying it as acceleration. Existing raw
-settings outside input bounds can still be inspected and repaired by an explicit
-in-range draft. Unknown profiles cannot be used to invent temperature settings.
+Normal changeover RPM remains400..3000 in50rpm steps, with the low bit selecting
+acceleration/deceleration. The card also offers ordinary **Start on gas**, using
+the independently recovered native mode2 path that stores zero. It preserves and
+hides inactive petrol-to-gas delay/temperature values. Changed active delay stays
+0..250seconds. The optional **Emergency starts allowed** input follows the native
+byte213 allowance and capability gate. See [starting controls](starting-controls.md).
+Unchanged custom raw values remain intact when editing independent settings; an
+explicit new active value must satisfy its input bounds. Unknown profiles cannot be used to invent temperature settings.
 
 Temperature inputs remain−40..120°C. Native engineering dispatcher509760/enum15
 uses gas inverse4f65c0 in the established ordinary ECU0x38 branch; getter507eac

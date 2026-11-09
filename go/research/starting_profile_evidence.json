@@ -1,0 +1,27 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Complete isolated native core file load/read/write in three ordinary starting modes. Read transports preserve synthetic seeds. Descriptors/bindings/layouts agree; only record16 values differ. Component defaults agree and do not read the mode or flag words. No GUI/OS/ECU executes; firmware and arbitrary product metadata remain unvalidated.",
+  "profiles": [
+    {
+      "speed": 0,
+      "trace_sha256": "5e97cbd78f0eafc1a980c34aaaea24b4398656b02411d35425eb1d61472599ab"
+    },
+    {
+      "speed": 1500,
+      "trace_sha256": "7dd8713b8808b553fb62b79f97d54af9ce297fb8d3cb14256f368f7aa3706056"
+    },
+    {
+      "speed": 1501,
+      "trace_sha256": "4effcc10f75923d8a698628ef173911823b6212afd27ce0128b83b46dfde95c3"
+    }
+  ],
+  "read_descriptors": 395,
+  "file_bindings": 1784,
+  "write_calls": 774,
+  "component_entries": 553,
+  "read_descriptors_sha256": "cab64661fe3d38bbaa7b2a0996a50da9eff283a09bce10133840495633d80f33",
+  "file_bindings_sha256": "725628cbc3cabfde44323c1e469623ceb7fa593c696671b3290b756de341ecbe",
+  "component_entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214",
+  "trace_tool_sha256": "61f857652fa83cf20da7514b09caf02d49b9292d8e5d0b47f026abd7529fcaa5",
+  "component_tool_sha256": "bef8261712535a3a189ecb112c99d96fef3db6254026108530d9212e127b8b83"
+}

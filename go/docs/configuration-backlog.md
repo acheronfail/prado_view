@@ -1,7 +1,7 @@
 # Configuration parity backlog
 
 This audit replaces the open-ended “other extensions” entries with native control
-names and an investigation order. The base revision for this update is `fae1b95`; the report retains the referenced
+names and an investigation order. The base revision for this update is `fae1b0b`; the report retains the referenced
 source hashes, including bank editing and extra-injection compatibility. It does not
 claim completion of the active goal: vehicle validation remains required, and
 several configuration families still lack a dedicated GasScope editor.
@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are52 declarations mapped to
-implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and288 unreviewed. These are **not feature counts or completion percentages**.
+actions, including form/image interactions. There are54 declarations mapped to
+implemented editors,7 mapped to partial support,1 read-only,12 explicitly OBD
+and287 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -41,7 +41,7 @@ focused investigations outside this primary configuration form.
 
 | Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TabCambio | 14 | 1 | 1 | 1 | 37 |
+| TabCambio | 16 | 0 | 1 | 1 | 36 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
 | TabSensore | 7 | 0 | 0 | 0 | 52 |
@@ -73,7 +73,7 @@ GasScope should continue grouping technician tasks into small existing editors.
 | Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Implemented offline: signed native levels, explicit uniform replacement, grouped review, original backup and verified restore. Physical validation pending |
 | Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled editor implemented offline, including native time steps, inactive/sibling preservation, named review, backup/readback and visual/demo checks. Physical validation remains |
 | Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Idle/high-RPM encodings, native resets, codecs and classification recovered in `petrol-operation.md`. Complete-file compatibility is verified across48 profiles; reads/backups and existing diagnosis edits preserve the new states. The ordinary coupled editor is implemented with fresh native capability gates, named review, original backup and verified restore. Extended delay and partial/product routing remain; physical validation pending |
-| Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Actual mode routing rather than a zero-RPM guess, stored units, limits, side effects and product gates |
+| Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Ordinary three-mode changeover and emergency allowance implemented offline with native routing, capability-aware editing, review/backup/verified restore. Priming is a distinct special flag context; monofuel, heating and valve preactivation remain. See `starting-controls.md` |
 | Pressure, temperature and level sensors | `ComboSensorePressione`, `ComboSensoreMap`, offset/slope controls, `ComboSensore`, level thresholds, `DrawGridPressColl`, custom temperature controls | Calibration dependencies, units, product/profile migration and measured availability; current pressure/temperature correction editors remain independent |
 | Engine/injector extensions | `ComboFullGroup`, `CheckValvetronik`, `CheckMultiAir`, `CheckRPMFromCamshaft`, `CheckTurbo`, electrical/timing controls | Strategy/preset dependencies and actual capability; individual electrical writes must not be inferred from the existence of preset restoration |
 | Calibration workspace extensions | Map variants/selection actions, calibration RPM/temperature settings, remaining legacy/new calibration declarations | Fitted workflow selection and persistence. Existing physical217/233 unavailability must not be replaced by file defaults; basic command/reply validation still needs the car |
@@ -108,10 +108,12 @@ profiles. The ordinary file-backed editor now handles eleven declared controls, 
 capability gates, dependent resets and verified restore. Extended delay and
 partial/product routing remain; physical mode validation is pending.
 
-Another important index finding is that `EditPartenzeEmergenzaKeyPress` has two
-published candidates (`47b45c` and `557670`). Several other event names also repeat
-across classes. Taking the first string match would be unreliable; the report
-keeps every candidate for subsequent class/call-site validation.
+The emergency allowance investigation resolves its two published handler
+candidates (`47b45c` and `557670`): the primary form uses47b45c and widget10a8 to
+write byte213. The complete handler is verified across all256 inputs and48 flag
+contexts. The generic557670 candidate remains a separate path. Other event names
+also repeat across classes; the inventory continues retaining every candidate
+rather than choosing the first string match.
 
 ## Reproduce and validate
 

@@ -28,28 +28,29 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
-	PetrolOperation    *config.PetrolOperation     `json:"petrol_operation,omitempty"`
-	ExtraInjections    *config.ExtraInjectionSetup `json:"extra_injections,omitempty"`
-	BankCorrection     *config.BankCorrection      `json:"bank_correction,omitempty"`
-	StartStop          *config.StartStopSetup      `json:"start_stop,omitempty"`
-	Overlap            *config.ChangeoverOverlap   `json:"changeover_overlap,omitempty"`
-	CylinderTransition *config.CylinderTransition  `json:"cylinder_transition,omitempty"`
-	CalibrationRPM     *uint16                     `json:"calibration_rpm,omitempty"`
-	Transients         *config.TransientSetup      `json:"transients,omitempty"`
-	Diagnostics        *config.DiagnosticSetup     `json:"diagnostics,omitempty"`
-	WarmStart          *config.WarmStartSetup      `json:"warm_start,omitempty"`
-	Sensors            *config.SensorSetup         `json:"sensors,omitempty"`
-	Corrections        []config.CorrectionCurve    `json:"corrections,omitempty"`
-	Temperature        *config.TemperatureSetup    `json:"temperature,omitempty"`
-	TemperatureError   string                      `json:"temperature_error,omitempty"`
-	Pressure           *config.PressureSetup       `json:"pressure,omitempty"`
-	PressureError      string                      `json:"pressure_error,omitempty"`
-	Injector           *config.InjectorSetup       `json:"injector,omitempty"`
-	InjectorError      string                      `json:"injector_error,omitempty"`
-	Engine             *config.EngineSetup         `json:"engine,omitempty"`
-	EngineError        string                      `json:"engine_error,omitempty"`
-	Map                *config.CalibrationMap      `json:"map,omitempty"`
-	MapError           string                      `json:"map_error,omitempty"`
+	EmergencyStarts    *config.EmergencyStartAllowance `json:"emergency_starts,omitempty"`
+	PetrolOperation    *config.PetrolOperation         `json:"petrol_operation,omitempty"`
+	ExtraInjections    *config.ExtraInjectionSetup     `json:"extra_injections,omitempty"`
+	BankCorrection     *config.BankCorrection          `json:"bank_correction,omitempty"`
+	StartStop          *config.StartStopSetup          `json:"start_stop,omitempty"`
+	Overlap            *config.ChangeoverOverlap       `json:"changeover_overlap,omitempty"`
+	CylinderTransition *config.CylinderTransition      `json:"cylinder_transition,omitempty"`
+	CalibrationRPM     *uint16                         `json:"calibration_rpm,omitempty"`
+	Transients         *config.TransientSetup          `json:"transients,omitempty"`
+	Diagnostics        *config.DiagnosticSetup         `json:"diagnostics,omitempty"`
+	WarmStart          *config.WarmStartSetup          `json:"warm_start,omitempty"`
+	Sensors            *config.SensorSetup             `json:"sensors,omitempty"`
+	Corrections        []config.CorrectionCurve        `json:"corrections,omitempty"`
+	Temperature        *config.TemperatureSetup        `json:"temperature,omitempty"`
+	TemperatureError   string                          `json:"temperature_error,omitempty"`
+	Pressure           *config.PressureSetup           `json:"pressure,omitempty"`
+	PressureError      string                          `json:"pressure_error,omitempty"`
+	Injector           *config.InjectorSetup           `json:"injector,omitempty"`
+	InjectorError      string                          `json:"injector_error,omitempty"`
+	Engine             *config.EngineSetup             `json:"engine,omitempty"`
+	EngineError        string                          `json:"engine_error,omitempty"`
+	Map                *config.CalibrationMap          `json:"map,omitempty"`
+	MapError           string                          `json:"map_error,omitempty"`
 	reads              []config.ReadResult
 	TemperatureOptions []temperatureOption  `json:"temperature_options,omitempty"`
 	Name               string               `json:"name"`
@@ -224,7 +225,8 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	if v := strings.TrimSpace(values["Generale.DescrizAuto"]); v != "" {
 		view.Name = v
 	}
-	if settings, e := config.ReadChangeoverSetup(doc, reads); e == nil && settings.Speed != 0 {
+	if settings, e := config.ReadChangeoverSetup(doc, reads); e == nil {
+		view.EmergencyStarts = settings.Emergency
 		view.Changeover = &config.Changeover{Speed: settings.Speed, Delay: settings.Delay}
 		view.CylinderTransition = settings.Transition
 		view.Overlap = settings.Overlap
@@ -356,6 +358,10 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		if !vector {
 			return []byte{50}, nil
 		}
+	case 213:
+		if !vector {
+			return []byte{255}, nil
+		}
 	case 194:
 		if !vector {
 			break
@@ -363,7 +369,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		data := make([]byte, 30)
 		data[6] = 2
 		data[7] = 32 | 64
-		data[8] = 32
+		data[8] = 32 | 1
 		data[10] = 32
 		return data, nil
 	case 81:

@@ -1,0 +1,28 @@
+{
+  "scope": "Minimal retained official November8 read evidence for emergency allowance213, priming110 and capability194. Exact framing, lengths and checksums verified; payloads remain private. Read support and the advertised allowance bit do not prove acceptance or physical starting behaviour of new writes.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "emergency_allowance_advertised": true,
+  "transactions": [
+    {
+      "time": "2026-11-08T21:15:08.935773Z",
+      "request_hex": "28c2ea",
+      "status": 83,
+      "payload_bytes": 30,
+      "payload_sha256": "5f4afea0957e2c4f140c460fd567cfcb2038e9a8e903daca80cada033e04e575"
+    },
+    {
+      "time": "2026-11-08T21:15:11.481247Z",
+      "request_hex": "086e76",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177"
+    },
+    {
+      "time": "2026-11-08T21:15:15.388021Z",
+      "request_hex": "08d5dd",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89"
+    }
+  ]
+}

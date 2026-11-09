@@ -13,6 +13,7 @@ type ChangeoverTemperature struct {
 	Options []GasTemperatureOption `json:"options"`
 }
 type ChangeoverSetup struct {
+	Emergency   *EmergencyStartAllowance
 	StartStop   *StartStopSetup
 	Overlap     *ChangeoverOverlap
 	Transition  *CylinderTransition
@@ -21,6 +22,7 @@ type ChangeoverSetup struct {
 	Temperature *ChangeoverTemperature
 }
 type ChangeoverEdit struct {
+	EmergencyStarts      *int           `json:"emergency_starts,omitempty"`
 	StartStop            *bool          `json:"start_stop,omitempty"`
 	OverlapMilliseconds  *int           `json:"overlap_milliseconds,omitempty"`
 	TransitionInjections *int           `json:"transition_injections,omitempty"`
@@ -61,6 +63,7 @@ func ReadChangeoverSetup(doc Document, reads []ReadResult) (ChangeoverSetup, err
 	out.Transition, _ = readCylinderTransition(doc, reads)
 	out.Overlap, _ = readChangeoverOverlap(doc, reads)
 	out.StartStop, _ = readStartStopSetup(doc, reads)
+	out.Emergency, _ = ReadEmergencyStartAllowance(doc, reads)
 	values := documentValues(doc)
 	n, e := strconv.ParseUint(values["Accensione-Cambio.GiriPerCambio"], 10, 16)
 	if e != nil {
@@ -73,7 +76,8 @@ func ReadChangeoverSetup(doc Document, reads []ReadResult) (ChangeoverSetup, err
 	}
 	out.Delay = uint16(n)
 	// Preserve existing raw settings even outside the widgets' input bounds;
-	// only requested edits are range-checked. The GUI keeps start-on-gas read-only.
+	// only requested edits are range-checked. Native503a10 mode2 stores zero;
+	// its getter5039f8 recognises zero as ordinary start-on-gas.
 	rr := restoreReads(reads)
 	if reads != nil {
 		for q, want := range map[Query][]byte{{16, -1, -1, false}: {byte(out.Speed), byte(out.Speed >> 8)}, {17, -1, -1, false}: {byte(out.Delay)}} {
@@ -132,11 +136,28 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 	if e != nil {
 		return nil, e
 	}
-	if e = (Changeover{Speed: edit.Speed, Delay: edit.Delay}).Validate(); e != nil {
-		return nil, e
+	if edit.Speed != before.Speed && edit.Speed != 0 {
+		if e = (Changeover{Speed: edit.Speed}).Validate(); e != nil {
+			return nil, e
+		}
+	}
+	if edit.Delay != before.Delay && (edit.Speed == 0 || edit.Delay > 250) {
+		return nil, fmt.Errorf("choose a petrol-to-gas delay from 0 to 250 seconds while changeover is active")
 	}
 	values := documentValues(doc)
 	changes := map[string]string{"Accensione-Cambio.GiriPerCambio": strconv.Itoa(int(edit.Speed)), "Accensione-Cambio.RitardoMinimoCambio": strconv.Itoa(int(edit.Delay))}
+	if edit.EmergencyStarts != nil {
+		if before.Emergency == nil {
+			return nil, fmt.Errorf("emergency-start allowance is unavailable")
+		}
+		n := *edit.EmergencyStarts
+		if n < 0 || n > 255 {
+			return nil, fmt.Errorf("choose an emergency-start allowance from 0 to 255")
+		}
+		if n != before.Emergency.Allowed {
+			changes["Accensione-Cambio.Prt0024"] = strconv.Itoa(n)
+		}
+	}
 	if edit.StartStop != nil {
 		if before.StartStop == nil {
 			return nil, fmt.Errorf("Start & Stop flags are unavailable")
@@ -184,6 +205,9 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 			return nil, fmt.Errorf("choose a changeover temperature from −40 to120°C")
 		}
 		if *edit.Temperature != before.Temperature.Celsius {
+			if edit.Speed == 0 {
+				return nil, fmt.Errorf("changeover temperature is inactive in start-on-gas mode")
+			}
 			curve, e := changeoverCurve(values)
 			if e != nil {
 				return nil, e
