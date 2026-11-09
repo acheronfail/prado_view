@@ -121,7 +121,7 @@ runtime licenses. Output is ignored by Git:
 | Windows | MinGW-w64 C/C++ toolchain and windres on PATH; WebView2 runtime | `bin/GasScope.exe` |
 | Linux | C/C++, pkg-config, GTK3 and WebKitGTK development/runtime libraries | `bin/gasscope` |
 
-The green waveform icon is shared by the header, browser favicon and native
+The green injector-rail icon is shared by the header, browser favicon and native
 window. macOS bundles include `GasScope.icns` for Finder and the Dock; Windows
 builds embed a multi-resolution icon in the executable (set `WINDRES` if the
 resource compiler is not on PATH). Linux builds include `gasscope.svg` and a

@@ -45,7 +45,10 @@ def main():
     artwork.set('width', '128')
     artwork.set('height', '128')
     for rect in artwork.findall('{http://www.w3.org/2000/svg}rect'):
-        rect.set('rx', '0')
+        # Only remove the background's corners before applying the macOS mask;
+        # retain rounded details in the actual mark (e.g. the injector rail).
+        if rect.get('width') == '128' and rect.get('height') == '128':
+            rect.set('rx', '0')
     mac_svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
       <defs><clipPath id="mac-shape"><path d="M28 0H100
         C111.2 0 116.8 0 122.4 5.6C128 11.2 128 16.8 128 28V100
