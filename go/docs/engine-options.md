@@ -45,10 +45,17 @@ outside it. Existing ordinary-profile component support is unchanged.
 
 ## Other engine controls remain research work
 
-Camshaft RPM handler489f94 is not a scalar20 bit toggle. It sets a component at
-object234 to4/0, changes the RPM mode through504d28, and conditionally calls
-479ec4 on deselection. Capability507c6c uses194 byte11 bit8. The complete component
-binding and coupled RPM behaviour still need investigation before an editor.
+Camshaft binding is now established by `research/camshaft_evidence.py/.json`:
+object234 is the byte249 `Accensione-Cambio.CamshaftTeeth` component. Checkbox489f94
+sets4/0. Enabling calls504d28(true), clearing scalar20 bit128 on model38 while
+preserving its other bits. Disabling conditionally delegates to signal-type
+handler479ec4, including finalisation; other-model reset branches remain separate.
+Capability507c6c requires194 byte11 bit8. The retained fitted capture does **not**
+advertise it and returns canonical CA10/unavailable for249. This is hash-checked
+static-route plus captured-availability evidence, not execution proof of the
+complete coupled workflow. No camshaft editor is claimed, and default file zero
+must not become a fabricated ECU value. Complete workflow/component mutation and
+other supported hardware contexts remain in scope.
 
 Injection-strategy ComboFullGroup Enter45b89c changes multiple Flag2/Flag3 enums,
 then reloads preset data through product-specific lookups. Turbo48a328 likewise

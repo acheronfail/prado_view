@@ -135,6 +135,7 @@ incremental builds; the clean build script additionally installs dependencies.
 - [Pressure settings](pressure-settings.md)
 - [Temperature limits](temperature-settings.md)
 - [Sensor selection and migration](sensor-selection.md)
+- [Gas-level sensor investigation](level-sensor.md)
 - [Correction tables](correction-tables.md)
 - [Complete configuration restore](configuration-restore.md)
 - [Staged changeover setup](changeover-setup.md)

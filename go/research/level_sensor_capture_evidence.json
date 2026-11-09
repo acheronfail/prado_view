@@ -1,0 +1,20 @@
+{
+  "scope": "Minimal retained official level-sensor selector36 and thresholds37 read evidence. Offline framing/checksums verified. Private payloads excluded. Positive reads are not validation of new writes.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "transactions": [
+    {
+      "time": "2026-11-08T21:15:10.328509Z",
+      "request_hex": "08242c",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+    },
+    {
+      "time": "2026-11-08T21:15:10.344424Z",
+      "request_hex": "28254d",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "f0c4f3ebfd0b0cfccb4e5ae3937fef8cfb129c93f04aa0bfd6a090c53838fed1"
+    }
+  ]
+}

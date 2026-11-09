@@ -1,0 +1,84 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Static native handler/component/getter/setter/capability evidence plus offline retained fitted availability. No native execution proof of the complete coupled workflow; no editor is claimed.",
+  "component": {
+    "record": 249,
+    "section": "Accensione-Cambio",
+    "key": "CamshaftTeeth",
+    "width": 1,
+    "mask": 255,
+    "coeffs": [
+      1.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "coupling": {
+    "enable_teeth": 4,
+    "disable_teeth": 0,
+    "rpm_record": 20,
+    "signal_type_mask": 128,
+    "enable_action": "Native504d28(true) clears bit128 for model38; preserves other20 bits.",
+    "disable_action": "If CheckSegnaleGiri is checked, delegates to479ec4, including504d28 and finalisation. Other models have extra reset branches; not inferred from model38.",
+    "capability": {
+      "record": 194,
+      "byte": 11,
+      "mask": 8,
+      "requires_available": true
+    }
+  },
+  "capture": {
+    "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+    "camshaft_advertised": false,
+    "tooth_count_available": false,
+    "transactions": [
+      {
+        "time": "2026-11-08T21:15:07.830616Z",
+        "request_hex": "08f901",
+        "status": 202,
+        "payload_bytes": 1,
+        "payload_sha256": "c555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3"
+      },
+      {
+        "time": "2026-11-08T21:15:08.935773Z",
+        "request_hex": "28c2ea",
+        "status": 83,
+        "payload_bytes": 30,
+        "payload_sha256": "5f4afea0957e2c4f140c460fd567cfcb2038e9a8e903daca80cada033e04e575"
+      }
+    ]
+  },
+  "routines": {
+    "checkbox": {
+      "start": "0x489f94",
+      "end": "0x48a082",
+      "sha256": "657e0b8636a661535c560c1181dc57c616681e2472f4042ff4e6c6d2137a6928"
+    },
+    "signal_checkbox": {
+      "start": "0x479ec4",
+      "end": "0x47a0c3",
+      "sha256": "8ad172d9abcb76cd0b0d22c0641b8a5db05b684fbe63bf665ce9c19d5027f992"
+    },
+    "signal_getter": {
+      "start": "0x504d18",
+      "end": "0x504d28",
+      "sha256": "37292d97b22777df2db29a3564962670039c173d94f8c319d99663c6fd308d6f"
+    },
+    "signal_setter": {
+      "start": "0x504d28",
+      "end": "0x504d94",
+      "sha256": "47e8df6f51e58340605b3c0947fbbdc3d2c755cba6d81b5b8fc373aff4b9ab2d"
+    },
+    "capability": {
+      "start": "0x507c6c",
+      "end": "0x507c8e",
+      "sha256": "516069ab68ec73f04c56d9dfdde299fd6610c463cf798e10ba3b34ea71ddb368"
+    },
+    "model_predicate": {
+      "start": "0x55080c",
+      "end": "0x55086c",
+      "sha256": "5b20bfe961c7854e348e1c08a66b016a3d178f13002d1458b21f8c4646301d84"
+    }
+  }
+}

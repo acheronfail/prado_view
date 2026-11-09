@@ -144,3 +144,10 @@ advanced/valve capability bits does not exclude other products from the goal.
 The [engine-options investigation](engine-options.md) implements Valvetronik and
 MultiAir with native flags and a measured capability gate. Camshaft RPM and
 injection strategy/turbo remain coupled paths requiring component/preset evidence.
+
+The [level-sensor investigation](level-sensor.md) establishes19 selector codes,
+preset resets (including same-selection resets),2048 native threshold conversions
+and12 Confirm guards. Runtime dropdown construction and product/capability gates
+remain unresolved, followed by the dedicated editor and vehicle validation.
+Camshaft249 binding and fitted unavailability are now retained explicitly in
+`engine-options.md`; the other-hardware coupled workflow remains research work.
