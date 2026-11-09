@@ -22,7 +22,7 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	if tag.Kind == "" {
 		return nil, nil
 	}
-	if tag.Kind != "injector_action" && tag.Kind != "diagnosis_action" && tag.Kind != "fuel_action" && tag.Kind != "bank_action" && tag.Kind != "configuration_action" {
+	if tag.Kind != "injector_action" && tag.Kind != "diagnosis_action" && tag.Kind != "fuel_action" && tag.Kind != "bank_action" && tag.Kind != "configuration_action" && tag.Kind != "calibration_action" {
 		return nil, fmt.Errorf("unknown recording record %q", tag.Kind)
 	}
 	var a InjectorAction
@@ -31,6 +31,12 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	}
 	if a.Time.IsZero() {
 		return nil, fmt.Errorf("injector action has no timestamp")
+	}
+	if tag.Kind == "calibration_action" {
+		if err := validateCalibrationAction(a); err != nil {
+			return nil, err
+		}
+		return &a, nil
 	}
 	if tag.Kind == "configuration_action" {
 		if a.Operation != "changeover" && a.Operation != "restore_configuration" {

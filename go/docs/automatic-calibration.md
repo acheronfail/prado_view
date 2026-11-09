@@ -146,6 +146,48 @@ bounds, short polls, unsupported protocols without I/O, negative status and
 checksum failures. This is offline protocol evidence, not vehicle validation or
 proof that a start reply means the ECU accepted calibration.
 
+## Acquisition owner
+
+`Session.RunBasicCalibration` now implements the internal basic-calibration
+workflow. It has no HTTP/CLI entry yet. Before the first command it requires the
+supported exclusive session, a matching fresh complete baseline, a nonempty
+saved-backup result, repeated baseline/access/override checks, and unchanged ECU
+identity and serial number. The runtime-mode guard requires the native ten-byte
+vector217 and rejects an active advanced calibration (byte0/mask1). Its descriptor,
+cache getter and checkbox routing are checked against the native binary; actual
+availability on the fitted ECU remains a vehicle-validation item.
+
+The owner polls at250ms, reports the observed status without exposing its mutable
+control state to callbacks, and limits operation to ten minutes /2400 polls.
+Cancellation before finalisation takes the stop path. Once finalisation starts,
+verification completes independently of UI-request cancellation. Fault responses
+follow the native exit path without an extra reset, stop or finalise command.
+Unknown but aligned stages take the stop path. An uncertain transport exchange
+ends the session without sending another calibration command or retrying it.
+
+Stop/finalise success is followed by the native three-second delay, disconnect,
+800ms delay, reconnect and bounded readiness polling. Identity and serial must
+match. Two complete readbacks must agree in both assembled file values and every
+raw read/availability result before the owner reports verified completion. It
+refreshes the engineering context and invalidates cached diagnosis afterwards.
+Cancellation has its own outcome and does not claim to restore the old map.
+No blind rollback is performed; the original complete backup is retained.
+
+Recording actions retain command attempts/replies, raw poll buffers, the backup
+reference and final readback SHA256. The recording parser rejects a claimed
+verified outcome without acknowledged start/finalise, a fault-free terminal
+stage, reconnection and a readback digest. Cancellation requires the acknowledged
+stop path and verified readback instead. Calibration conditions remain separate
+from stored diagnostic trouble codes.
+
+Simulated ECU tests cover backup failures, empty backups, stale settings,
+advanced mode, malformed mode/status, overrides, identity/serial changes before
+start and after finalise, cancellation at ordinary/terminal stages, unknown
+stages, faults, lost start/poll/stop/finalise replies, readiness timeout, unstable
+readback, cancellation during finalisation, the operating limit and callback
+isolation. Recording tests reject incomplete or contradictory success evidence.
+These results establish the offline owner behaviour, not physical calibration.
+
 ## Newer workflow distinction
 
 The DFM declarations associate `AutoCalDM.AUTO_CAL_ENABLE` with serial code330,
@@ -165,10 +207,10 @@ engineering defaults only, not permission to start that acquisition workflow.
 - Trace the configuration mode2 helper and dependent state changes, including
   any differences between ordinary and advanced calibration. The outer branch
   is recovered, including its ignored finalise error.
-- Implement the proven workflow under the exclusive acquisition owner, with a
-  durable complete backup, observable progress, cancellation and final full
-  configuration verification. Keep this runtime procedure separate from staged
-  file edits and avoid speculative retries after an uncertain command.
+- Connect the basic acquisition owner to a simple calibration UI and durable
+  backup/result storage, then exercise the complete simulated browser flow.
+  Keep this runtime procedure separate from staged file edits. The internal
+  owner already implements backup, progress, cancellation and verified readback.
 - Validate the native workflow offline with simulated replies before adding its
   vehicle procedure to the existing consolidated checklist. Physical validation
   remains pending. OBD is outside scope.

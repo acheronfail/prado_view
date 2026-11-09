@@ -17,12 +17,12 @@ const (
 // meanings remain available raw; Problems provides the recovered generic messages.
 // NeedsFinalising is an ECU stage, not proof of saved or verified calibration.
 type Status struct {
-	Raw      [5]byte
-	Stage    int8
-	Faults   byte
-	Detail   byte
-	Phase    Phase
-	Progress int
+	Raw      [5]byte `json:"raw"`
+	Stage    int8    `json:"stage"`
+	Faults   byte    `json:"faults"`
+	Detail   byte    `json:"detail"`
+	Phase    Phase   `json:"phase"`
+	Progress int     `json:"progress"`
 }
 
 // DecodeStatus interprets a complete legacy poll buffer using the native

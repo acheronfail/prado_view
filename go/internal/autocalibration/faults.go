@@ -1,14 +1,27 @@
 package autocalibration
 
-import "fmt"
+import (
+	"fmt"
+	"strings"
+)
+
+type FaultError struct{ Status Status }
+
+func (e *FaultError) Error() string {
+	var messages []string
+	for _, p := range e.Status.Problems() {
+		messages = append(messages, p.Message)
+	}
+	return "Calibration stopped: " + strings.Join(messages, "; ")
+}
 
 // Problem describes a calibration condition, not a stored diagnostic trouble
 // code. Reading or displaying one must not clear faults, reset the ECU or retry
 // calibration. Mask refers to the status buffer's second byte.
 type Problem struct {
-	Code    string
-	Message string
-	Mask    byte
+	Code    string `json:"code"`
+	Message string `json:"message"`
+	Mask    byte   `json:"mask"`
 }
 
 var genericProblems = [...]Problem{

@@ -3721,6 +3721,15 @@
       ]
     }
   ],
+  "advanced_runtime_mode": {
+    "record": 217,
+    "vector": true,
+    "count": 10,
+    "index": 0,
+    "mask": 1,
+    "cache_offset": "0x2780",
+    "scope": "Static native read descriptor, cache getter and checkbox routing; physical availability pending"
+  },
   "normal_progress": [
     {
       "stage": 0,

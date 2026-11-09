@@ -336,6 +336,13 @@ for stage in range(12):
 targets = list(struct.unpack('<13I', code(0x4dfa38, 52)))
 assert targets == [0x4dfa6c, 0x4dfa6c, 0x4dfa82, 0x4dfad8,
                    *([0x4dfb8e] * 6), 0x4dfba4, 0x4dfbba, 0x4dfbd0]
+# The eligibility helper refreshes the ten-byte vector217 cache. Native enum
+# 217/row0 reads cache0; FormShow tests its low bit before selecting advanced UI.
+assert (0xc30030 - 0xc2fccc) // 4 == 217
+assert code(0x54e2a9, 6) == bytes.fromhex('8b153000c300')
+assert code(0x54e2af, 6) == bytes.fromhex('81ca00a10000')
+assert code(0x509648, 7) == bytes.fromhex('8b94b380270000')
+assert code(0x4dd8e1, 2) == bytes.fromhex('a801')
 # Check the poll selector, buffer length, error check and finalise selector.
 assert code(0x4df8bd, 2) == b'\x6a\x05'
 assert code(0x4df8cd, 5) == bytes.fromhex('ba14000000')
@@ -426,6 +433,7 @@ result = dict(exe_sha256=sha, protocol_dll_sha256=dsha, scope=__doc__,
               control_cases=controls, completion_cases=completion, capability_cases=capabilities,
               reconnect_cases=reconnect_cases, clear_internal_flag_offset="0x37e0",
               fault_messages=fault_messages, fault_cases=fault_cases,
+              advanced_runtime_mode=dict(record=217,vector=True,count=10,index=0,mask=1,cache_offset="0x2780",scope="Static native read descriptor, cache getter and checkbox routing; physical availability pending"),
               normal_progress=progress,
               status_stage_targets=[hex(v) for v in targets],
               unresolved=['Actual reply lengths and start/stop reply semantics',
