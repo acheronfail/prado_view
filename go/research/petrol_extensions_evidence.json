@@ -1,6 +1,15 @@
 {
   "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
   "scope": "Bounded native petrol-extension handlers and routing, without OS/serial calls.\n\nReal flag setters/getters and capability predicates execute. Checkbox/radio,\nvisibility, access-role and string boundaries are explicit models. Setting the\nGas radio is retained as a requested UI dependency; its event is not fabricated\nas an additional serial write. This is routing evidence, not firmware approval.\n",
+  "form_fields": {
+    "0x588": "RadioGasAltiGiri",
+    "0x888": "EditTempoBenzina0",
+    "0x88c": "EditTempoBenzina2",
+    "0xa40": "CheckModificaSequenza",
+    "0xac0": "CheckParzializza",
+    "0xb24": "CheckGoToPetrolWhenTGasMin"
+  },
+  "form_field_table_sha256": "15e5bdd7403749c9c48345090cba66e6c0d099fa5e2da43a42fa72ab00323e3b",
   "radio_setter_columns": [
     "initial_checked",
     "wanted_checked",
@@ -2404,7 +2413,7 @@
   "minimum_gate_columns": [
     "capability_available",
     "capability_byte8",
-    "control_a40_checked",
+    "advance_sequence_checked",
     "saved_flag",
     "visible",
     "enabled"

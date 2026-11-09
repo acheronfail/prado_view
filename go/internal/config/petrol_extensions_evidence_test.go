@@ -79,11 +79,5 @@ func TestPetrolExtensionsNativeRoutingEvidence(t *testing.T) {
 			t.Fatal("native radio-property callback dependency changed")
 		}
 	}
-	// The existing ordinary profile must not claim new complete-file support
-	// merely because a checkbox handler's individual flag write was recovered.
-	for _, f2 := range []uint64{1, 9, 129, 137, 257, 265, 385, 393} {
-		if ordinaryFlag2(f2 | 0x2000) {
-			t.Fatal("unaudited partial-off profile admitted")
-		}
-	}
+
 }

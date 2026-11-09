@@ -6,7 +6,11 @@ import (
 	"strconv"
 )
 
+const partialPetrolDisabledMask = uint64(0x2000)
+
 type PetrolOperation struct {
+	Partial       bool                 `json:"partial"`
+	CanPartial    bool                 `json:"can_partial"`
 	IdleMode      string               `json:"idle_mode"`
 	IdleRPM       uint16               `json:"idle_rpm"`
 	HighMode      string               `json:"high_mode"`
@@ -19,6 +23,7 @@ type PetrolOperation struct {
 	CanContribute bool                 `json:"can_contribute"`
 }
 type PetrolOperationEdit struct {
+	Partial      *bool    `json:"partial,omitempty"`
 	IdleMode     *string  `json:"idle_mode,omitempty"`
 	IdleRPM      *int     `json:"idle_rpm,omitempty"`
 	HighMode     *string  `json:"high_mode,omitempty"`
@@ -74,11 +79,14 @@ func ReadPetrolOperation(doc Document, reads []ReadResult) (PetrolOperation, err
 		out.CanIdle = modern || caps.Available && caps.Data[16]&1 != 0
 		out.CanHigh = out.CanIdle
 		out.CanContribute = modern || caps.Available && caps.Data[16]&2 != 0
+		out.CanPartial = out.CanIdle || out.CanContribute
 	} else {
 		out.CanIdle = true
 		out.CanHigh = true
 		out.CanContribute = true
+		out.CanPartial = true
 	}
+	out.Partial = f2&partialPetrolDisabledMask == 0
 	out.IdleRPM = words[4]
 	out.HighRPM = words[5]
 	out.UpperRPM = words[6]
@@ -107,7 +115,7 @@ func ReadPetrolOperation(doc Document, reads []ReadResult) (PetrolOperation, err
 }
 
 func EditPetrolOperation(data []byte, edit PetrolOperationEdit) ([]byte, error) {
-	if edit.IdleMode == nil && edit.IdleRPM == nil && edit.HighMode == nil && edit.HighRPM == nil && edit.UpperRPM == nil && edit.Threshold == nil && edit.Contribution == nil {
+	if edit.Partial == nil && edit.IdleMode == nil && edit.IdleRPM == nil && edit.HighMode == nil && edit.HighRPM == nil && edit.UpperRPM == nil && edit.Threshold == nil && edit.Contribution == nil {
 		return nil, fmt.Errorf("choose petrol operation changes")
 	}
 	doc, e := OpenDocument(data)
@@ -139,26 +147,41 @@ func EditPetrolOperation(data []byte, edit PetrolOperationEdit) ([]byte, error) 
 			changes["Sez0004.Prt00000"] = strconv.Itoa(rpm)
 		}
 	}
+	setHigh := func(mode string) {
+		flags &^= 128
+		rpm, threshold, contribution := 4500, 5859, 0
+		if mode == "gas" {
+			rpm = 8500
+			threshold = 11719
+		}
+		if mode == "contribution" {
+			flags |= 128
+			contribution = 781
+		}
+		changes["Sez0004.Prt00001"] = strconv.Itoa(rpm)
+		changes["Sez0004.Prt0003"] = "9000"
+		changes["Sez0004.Prt00011"] = strconv.Itoa(contribution)
+		changes["Sez0004.Prt00013"] = strconv.Itoa(threshold)
+		high = mode
+	}
+	if edit.Partial != nil && *edit.Partial != before.Partial {
+		if *edit.Partial {
+			flags &^= partialPetrolDisabledMask
+		} else {
+			flags |= partialPetrolDisabledMask
+			if high != "gas" {
+				setHigh("gas")
+			}
+		}
+	}
 	if edit.HighMode != nil {
-		high = *edit.HighMode
-		if high != "gas" && high != "petrol" && high != "contribution" {
+		requested := *edit.HighMode
+		if requested != "gas" && requested != "petrol" && requested != "contribution" {
 			return nil, fmt.Errorf("choose a high-RPM fuel mode")
 		}
-		if high != before.HighMode {
-			flags &^= 128
-			rpm, threshold, contribution := 4500, 5859, 0
-			if high == "gas" {
-				rpm = 8500
-				threshold = 11719
-			}
-			if high == "contribution" {
-				flags |= 128
-				contribution = 781
-			}
-			changes["Sez0004.Prt00001"] = strconv.Itoa(rpm)
-			changes["Sez0004.Prt0003"] = "9000"
-			changes["Sez0004.Prt00011"] = strconv.Itoa(contribution)
-			changes["Sez0004.Prt00013"] = strconv.Itoa(threshold)
+		// A later explicit mode selection follows the partial-checkbox callback.
+		if requested != high {
+			setHigh(requested)
 		}
 	}
 	for _, f := range []struct {

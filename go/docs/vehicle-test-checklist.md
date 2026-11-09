@@ -117,9 +117,15 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 
 ## Remaining petrol extensions — research in progress
 
-- Partial petrol: wait for the complete-file profile audit and compound editor.
-  Its inverted flag can also select Gas and reset high-RPM defaults; a flag-only
-  transaction is not the native workflow.
+- Partial petrol is implemented offline. Compare its initial On/Off state and
+  high-RPM fuel mode with AEB. Turn it Off from Petrol/Contribution and confirm
+  review includes Gas defaults (8500/9000rpm, zero contribution,30ms threshold).
+  Load only after review; verify AEB/raw readback and original custom backup return.
+- Repeat from already-selected Gas with custom thresholds: changing only partial
+  petrol must preserve the existing RPM/timing words. Enabling it must preserve
+  the current mode. Check timing siblings160/0 and160/2 and idle settings.
+- Test physical high-RPM behaviour separately under an appropriate vehicle test;
+  successful stored settings/readback alone does not establish fuel operation.
 - The two additional160 timing inputs and minimum-gas-time fallback retain
   unresolved applicability/UI semantics. Their captured reads or enabled flags
   must not be treated as physical validation.

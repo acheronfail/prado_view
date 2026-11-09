@@ -13,6 +13,16 @@ from pathlib import Path
 source=Path(__file__).with_name('monofuel_evidence.py').read_text().split('mode_cases=[]')[0]
 source=source.replace('u.hook_add(UC_HOOK_CODE,hook)','prior=u.hook_add(UC_HOOK_CODE,hook)')
 exec(compile(source,str(Path(__file__).with_name('monofuel_evidence.py')),'exec'))
+# Decode the primary form's native field table independently of widget captions.
+field_table=0xb6bb2c
+field_count=struct.unpack('<H',bytes(u.mem_read(field_table,2)))[0]
+field_ptr=field_table+6;field_names={}
+for _ in range(field_count):
+ offset,type_index=struct.unpack('<IH',bytes(u.mem_read(field_ptr,6)))
+ length=u.mem_read(field_ptr+6,1)[0]
+ name=bytes(u.mem_read(field_ptr+7,length)).decode('ascii');field_ptr+=7+length
+ if offset in [0xa40,0xac0,0xb24,0x588,0x888,0x88c]:field_names[hex(offset)]=name
+assert field_names=={'0x588':'RadioGasAltiGiri','0x888':'EditTempoBenzina0','0x88c':'EditTempoBenzina2','0xa40':'CheckModificaSequenza','0xac0':'CheckParzializza','0xb24':'CheckGoToPetrolWhenTGasMin'}
 u.hook_del(prior)
 pure.add(0x5079c0)
 checked=False;gas_radio=False;role=False;radio=0;ui=[];clicks=[]
@@ -112,5 +122,5 @@ def code(lo,hi):
   if 0x400000+v<=lo<hi<=0x400000+v+n:return b[r0+lo-0x400000-v:r0+hi-0x400000-v]
  raise ValueError(hex(lo))
 lang=json.JSONDecoder().raw_decode(b[b.index(b'{\r\n    "LBL"'):].decode('utf8',errors='replace'))[0]['LBL']
-report=dict(exe_sha256=sha,scope=scope,radio_setter_columns=['initial_checked','wanted_checked','click_suppressed','handler_bound','calls_onclick'],radio_setter=setter,radio_vmt='0x74f1d8',radio_click='0x733fec',minimum_columns=['flag3','flag4','readonly','checked','fuel_bits','result_flag3'],minimum_cases=minimum,partial_columns=['flag2','checked','readonly','gas_radio_checked','model_byte','result_flag2','requests_gas_radio_check'],partial_cases=partial,minimum_gate_columns=['capability_available','capability_byte8','control_a40_checked','saved_flag','visible','enabled'],minimum_gate=gate,timing_routing_columns=['high_mode_tag','modelled_access','time0_enabled','time2_enabled'],timing_routing=routing,labels=[{k:lang[i][k]for k in ['id','eng','ita']}for i in [762]],routines={name:dict(start=hex(lo),end=hex(hi),sha256=hashlib.sha256(code(lo,hi)).hexdigest())for name,lo,hi in [('minimum_handler',0x47b4f4,0x47b524),('minimum_gate',0x45c83c,0x45c89f),('partial_handler',0x475430,0x4754d0),('timing_ui',0x475023,0x4751f4),('radio_checked',0x75d7c0,0x75d882),('radio_click',0x733fec,0x734068)]})
+report=dict(exe_sha256=sha,scope=scope,form_fields=field_names,form_field_table_sha256=hashlib.sha256(bytes(u.mem_read(field_table,field_ptr-field_table))).hexdigest(),radio_setter_columns=['initial_checked','wanted_checked','click_suppressed','handler_bound','calls_onclick'],radio_setter=setter,radio_vmt='0x74f1d8',radio_click='0x733fec',minimum_columns=['flag3','flag4','readonly','checked','fuel_bits','result_flag3'],minimum_cases=minimum,partial_columns=['flag2','checked','readonly','gas_radio_checked','model_byte','result_flag2','requests_gas_radio_check'],partial_cases=partial,minimum_gate_columns=['capability_available','capability_byte8','advance_sequence_checked','saved_flag','visible','enabled'],minimum_gate=gate,timing_routing_columns=['high_mode_tag','modelled_access','time0_enabled','time2_enabled'],timing_routing=routing,labels=[{k:lang[i][k]for k in ['id','eng','ita']}for i in [762]],routines={name:dict(start=hex(lo),end=hex(hi),sha256=hashlib.sha256(code(lo,hi)).hexdigest())for name,lo,hi in [('minimum_handler',0x47b4f4,0x47b524),('minimum_gate',0x45c83c,0x45c89f),('partial_handler',0x475430,0x4754d0),('timing_ui',0x475023,0x4751f4),('radio_checked',0x75d7c0,0x75d882),('radio_click',0x733fec,0x734068)]})
 a.output.write_text(json.dumps(report,indent=2)+'\n');print('Verified',len(minimum),'minimum-time branches,',len(partial),'partial-petrol branches,',len(gate),'capability contexts and',len(routing),'timing-access contexts and',len(setter),'real radio-property dispatch cases')

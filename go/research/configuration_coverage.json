@@ -661,6 +661,24 @@
         "research/emergency_starts_evidence.json",
         "docs/emergency-start-counter.md"
       ]
+    },
+    {
+      "id": "partial_petrol",
+      "status": "implemented",
+      "controls": [
+        "CheckParzializza"
+      ],
+      "description": "Inverted partial-petrol switch with native dependent Gas defaults,384-profile complete core/component compatibility, fresh capability/read gates, named review and original backup/verified restore. Physical validation remains.",
+      "references": [
+        "internal/config/petrol_operation.go",
+        "internal/config/partial_petrol_test.go",
+        "internal/acquisition/partial_petrol_test.go",
+        "internal/gui/configuration_partial_petrol_test.go",
+        "web/src/PetrolOperation.svelte",
+        "research/partial_petrol_profile_evidence.json",
+        "research/partial_petrol_component_evidence.json",
+        "docs/partial-petrol.md"
+      ]
     }
   ],
   "obd_control_names": [

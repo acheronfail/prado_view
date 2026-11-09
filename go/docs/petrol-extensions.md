@@ -1,12 +1,13 @@
 # Petrol extensions: routing and dependent resets
 
-The ordinary petrol editor remains implemented. This increment resolves native
-extension routing without exposing a guessed checkbox or unnamed timing fields.
+The ordinary petrol editor and its [partial-petrol switch](partial-petrol.md) are
+implemented offline. This report retains the native extension-routing evidence;
+additional unnamed timing fields remain under investigation.
 `petrol_extensions_evidence.py/.json` retains192 minimum-time flag branches,
 80 partial-petrol branches,40 capability contexts,6 timing-access contexts and16
 executions of the real VCL radio checked-property/Click dispatch. No application,
-window, OS or serial device executes. These findings determine the next editor
-and compatibility audit; they do not establish physical firmware operation.
+window, OS or serial device executes. The complete partial-petrol compatibility audit and compound editor now follow
+this evidence; physical firmware operation remains unvalidated.
 
 ## Partial petrol is inverted and can reset the high-RPM mode
 
@@ -14,7 +15,7 @@ and compatibility audit; they do not establish physical firmware operation.
 **Flag2 mask0x2000**. Checked clears the bit; unchecked sets it. The write branch
 preserves Flag1 and other Flag2 bits and uses the established official-state
 update. Read-only1190 prevents the write. The branch through4754d0 also disables
-controla40 for identification model-byte35; subsequent control refresh already
+CheckModificaSequenza (advance injection sequence) for identification model-byte35; subsequent control refresh already
 has its separate investigation. This bounded proof does not claim the complete
 475430 event, which continues into further UI refresh.
 
@@ -37,10 +38,10 @@ dispatch and established event binding explain why turning partial petrol off
 can require those Gas defaults. A compound production editor must account for
 the current checked state and avoid inventing a callback when it is unchanged.
 
-The existing audited ordinary Flag2 set excludes0x2000. Next: audit complete core
-and component file compatibility with the bit set, include the dependent Gas
-defaults in staging/review, and verify backup/load/return before exposing it.
-Recovery of the individual handler alone is insufficient to widen that profile.
+The subsequent384-profile complete core/component audit now establishes file
+compatibility with0x2000 set and clear. Dependent defaults, staging/review and
+verified backup/load/return are implemented; see `partial-petrol.md`. Recovery
+of the individual handler alone was not used to widen the file profile.
 
 ## Two additional timings use an access gate
 
@@ -61,10 +62,10 @@ when tgas min**; this is injection-time terminology, not a gas-temperature flag.
 
 Native5079c0 requires available194 plus byte8 mask2. The bounded refresh
 45c83c..45c89f first explicitly hides the checkbox, then sets Enabled according
-to that capability and whether controla40 is unchecked. It still projects the
-saved flag into Checked. Thus Enabled does not prove Visible. No replacement
-visibility rule or new ECU write is added from this evidence. Other product
-refresh paths and the meaning/routing of controla40 remain to be resolved.
+to that capability and whether CheckModificaSequenza (advance injection
+sequence) is unchecked. It still projects the saved flag into Checked. Thus Enabled does not prove Visible. No replacement
+visibility rule or new ECU write is added from this evidence. The primary form
+field table independently identifies a40 as CheckModificaSequenza. Other product visibility/sequence paths remain unresolved.
 
 ## Extended idle delay remains a separate runtime parameter
 

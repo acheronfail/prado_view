@@ -158,8 +158,8 @@ func TestDiagnosisDisabledCompleteReadsAndEditors(t *testing.T) {
 			}
 		}
 	}
-	// The independently recovered petrol-mode bits preserve the same schema.
-	known := map[uint64]bool{1: true, 9: true, 129: true, 137: true, 257: true, 265: true, 385: true, 393: true}
+	// The independently audited partial-petrol states preserve the same schema.
+	known := map[uint64]bool{1: true, 9: true, 129: true, 137: true, 257: true, 265: true, 385: true, 393: true, 8193: true, 8201: true, 8321: true, 8329: true, 8449: true, 8457: true, 8577: true, 8585: true}
 	for n := uint64(0); n < 65536; n++ {
 		if ordinaryFlag2(n) != known[n] {
 			t.Fatal("profile gate differs from recovered diagnosis/petrol states", n)

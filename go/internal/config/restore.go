@@ -298,6 +298,11 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				startingRequired = startingRequired || key == monofuelKey(f)
 			}
 		}
+		if key == "Generale.Flag2" {
+			from, _ := strconv.ParseUint(av[key], 10, 16)
+			to, _ := strconv.ParseUint(bv[key], 10, 16)
+			startingRequired = startingRequired || (from^to)&partialPetrolDisabledMask != 0
+		}
 		d.Supported = false
 		if key == "Accensione-Cambio.NumeroCilindri" && eb == nil && ea == nil {
 			d.Label = "RPM input / signal"
@@ -894,15 +899,20 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		case "Generale.Flag2":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
-			d.Supported = d.Supported && ef == nil && et == nil && ordinaryFlag2(from) && ordinaryFlag2(to) && (from^to)&^uint64(0x188) == 0
+			d.Supported = d.Supported && ef == nil && et == nil && ordinaryFlag2(from) && ordinaryFlag2(to) && (from^to)&^uint64(0x2188) == 0
 			if d.Supported && (from^to)&8 != 0 {
 				settings, err := ReadDiagnosticSetup(a, reads)
 				d.Supported = err == nil && settings.Master != nil
 			}
+			if d.Supported && (from^to)&partialPetrolDisabledMask != 0 {
+				settings, err := ReadPetrolOperation(a, reads)
+				d.Supported = err == nil && settings.CanPartial
+			}
 			if d.Supported && (from^to)&0x180 != 0 {
 				settings, err := ReadPetrolOperation(a, reads)
 				_, targetErr := ReadPetrolOperation(b, nil)
-				d.Supported = err == nil && targetErr == nil && ((from^to)&256 == 0 || settings.CanIdle) && ((from^to)&128 == 0 || (to&128 != 0 && settings.CanContribute) || (to&128 == 0 && settings.CanHigh))
+				dependentGas := err == nil && settings.CanPartial && from&partialPetrolDisabledMask == 0 && to&partialPetrolDisabledMask != 0 && bv["Sez0004.Prt00001"] == "8500" && bv["Sez0004.Prt0003"] == "9000" && bv["Sez0004.Prt00011"] == "0" && bv["Sez0004.Prt00013"] == "11719"
+				d.Supported = err == nil && targetErr == nil && ((from^to)&256 == 0 || settings.CanIdle) && ((from^to)&128 == 0 || (to&128 != 0 && settings.CanContribute) || (to&128 == 0 && (settings.CanHigh || dependentGas)))
 			}
 			if d.Supported {
 				describe := func(flags uint64) string {
@@ -910,10 +920,10 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 					for _, item := range []struct {
 						mask  uint64
 						label string
-					}{{8, "Diagnostics"}, {128, "Petrol contribution"}, {256, "Petrol at idle"}} {
+					}{{8, "Diagnostics"}, {128, "Petrol contribution"}, {256, "Petrol at idle"}, {8192, "Partial petrol at high RPM"}} {
 						if (from^to)&item.mask != 0 {
 							state := "Off"
-							if flags&item.mask != 0 {
+							if (flags&item.mask != 0) != (item.mask == partialPetrolDisabledMask) {
 								state = "On"
 							}
 							if from^to == item.mask {
@@ -932,6 +942,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 					d.Label = "Petrol contribution"
 				case 256:
 					d.Label = "Petrol at idle"
+				case 8192:
+					d.Label = "Partial petrol at high RPM"
 				}
 				d.Before = describe(from)
 				d.After = describe(to)

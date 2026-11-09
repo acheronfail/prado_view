@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are98 declarations mapped to
+actions, including form/image interactions. There are99 declarations mapped to
 implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and242 unreviewed. These are **not feature counts or completion percentages**.
+and241 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -51,7 +51,7 @@ focused investigations outside this primary configuration form.
 | TabKCoefficienti | 1 | 1 | 0 | 0 | 14 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
-| TabBenzina | 13 | 0 | 0 | 0 | 18 |
+| TabBenzina | 14 | 0 | 0 | 0 | 17 |
 | TabFiltroBenzina | 0 | 0 | 0 | 0 | 3 |
 | TabIniezione | 0 | 0 | 0 | 0 | 19 |
 | TabTaratura | 0 | 0 | 0 | 0 | 11 |
@@ -72,7 +72,7 @@ GasScope should continue grouping technician tasks into small existing editors.
 | --- | --- | --- |
 | Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Implemented offline: signed native levels, explicit uniform replacement, grouped review, original backup and verified restore. Physical validation pending |
 | Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled editor implemented offline, including native time steps, inactive/sibling preservation, named review, backup/readback and visual/demo checks. Physical validation remains |
-| Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Idle/high-RPM encodings, native resets, codecs and classification recovered in `petrol-operation.md`. Complete-file compatibility is verified across48 profiles; reads/backups and existing diagnosis edits preserve the new states. The ordinary coupled editor is implemented with fresh native capability gates, named review, original backup and verified restore. Extended delay and partial/product routing remain; physical validation pending |
+| Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Idle/high-RPM encodings, native resets, codecs and classification recovered in `petrol-operation.md`. Complete-file compatibility is verified across48 profiles; reads/backups and existing diagnosis edits preserve the new states. The ordinary coupled editor is implemented with fresh native capability gates, named review, original backup and verified restore. Partial petrol now has its audited compound editor; extended delay and other product routing remain. Physical validation pending |
 | Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Ordinary three-mode changeover and emergency allowance implemented offline with native routing, capability-aware editing, review/backup/verified restore. Monofuel mode, priming and all ten starting/filter parameters are now implemented offline with positive matching reads, named review and verified restore. Legacy/advanced heating and valve preactivation are implemented offline with native evidence and capability gates; alternate product contexts remain. Advanced heating and valve preactivation are not advertised by the retained fitted capture; other product contexts remain research work. See `starting-controls.md` |
 | Pressure, temperature and level sensors | `ComboSensorePressione`, `ComboSensoreMap`, offset/slope controls, `ComboSensore`, level thresholds, `DrawGridPressColl`, custom temperature controls | Calibration dependencies, units, product/profile migration and measured availability; current pressure/temperature correction editors remain independent |
 | Engine/injector extensions | `ComboFullGroup`, `CheckValvetronik`, `CheckMultiAir`, `CheckRPMFromCamshaft`, `CheckTurbo`, electrical/timing controls | Strategy/preset dependencies and actual capability; individual electrical writes must not be inferred from the existence of preset restoration |
@@ -215,6 +215,7 @@ validation remains.
 [Petrol extension routing](petrol-extensions.md) now resolves the inverted
 partial-petrol flag, requested Gas-radio selection and actual native VCL callback
 behaviour. Two additional timings have mode/access gates; minimum-gas-time fallback
-has separate saved, capability and hidden-view state. Complete-file compatibility
-for partial-off profiles remains the next audit. No editor coverage count is
-increased merely from recovering these handlers.
+has separate saved, capability and hidden-view state. The384-profile complete-file/core/component audit and compound partial-petrol
+editor are now implemented, including preserved custom values, named review and
+original backup/verified restore. One declaration joins the implemented ledger.
+Other timing/visibility paths and physical validation remain.

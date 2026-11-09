@@ -163,10 +163,11 @@ The [extension routing audit](petrol-extensions.md) now establishes the inverted
 Flag2 mask0x2000 checkbox and its dependent Gas-radio callback, with real VCL
 SetChecked/Click execution. It also resolves the two timing-input access gates
 and the minimum-gas-time option's Flag3 mask0x8000/capability/hidden refresh.
-Complete-file compatibility for partial-off profiles, input semantics and the
-remaining product paths still need investigation. Their special flag contexts remain outside the
-audited ordinary profile. The current eleven declared controls are implemented
-offline, not the entire TabBenzina. The consolidated checklist retains physical
+Partial-off complete-file compatibility and the compound checkbox editor are now
+implemented; see [Partial petrol](partial-petrol.md). Additional timing-input
+semantics and remaining product paths still need investigation. Their special flag contexts remain outside the
+audited ordinary profile. The original eleven controls and the partial-petrol checkbox are implemented
+offline; the entire TabBenzina is not yet complete. The consolidated checklist retains physical
 validation and these extensions.
 
 ## Reproduce
