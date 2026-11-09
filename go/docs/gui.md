@@ -30,7 +30,11 @@ closing the window, allowing the acquisition owner to finish its cleanup.
 - Gas data is shown only while the ECU reports gas operation. Off/waiting
   intervals and unavailable channels remain gaps; they are not connected or
   replaced with zero.
-- Channel buttons hide/show the same channel on both charts.
+- Channel buttons hide/show the same channel on both charts. Bank1 uses a
+  blue/teal family and Bank2 a complementary copper/amber/gold family, with
+  distinct injector shades shared by the lines, legend and tooltip. Hover
+  tooltips prefer the left of the cursor to keep incoming data unobstructed;
+  they flip right near the left edge and stay inside viewport bounds.
 - Dashed timeline annotations identify observed fuel changes, verified injector
   actions and fault clearing. They follow the selected time window and paused
   view. Action markers show request times, not cycle-level actuator timestamps.

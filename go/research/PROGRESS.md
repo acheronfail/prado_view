@@ -9,6 +9,18 @@ troubleshooting work is tracked in `docs/troubleshooting.md`, including manual
 sources, ordered milestones, validation gates and an efficiency policy. Online
 changes remain unauthorized. No new branch was needed.
 
+## Tooltip and grouped colours — 2026-11-09
+
+Tooltip placement now uses actual uPlot/host offsets, prefers the cursor's left,
+flips right when needed and clamps against chart/viewport bounds. Measured
+content height handles injector versus sensor tooltip sizes. Pure placement
+tests cover preferred side, flip, narrow viewport and bottom edge. Bank1 uses
+blue/teal shades and Bank2 complementary copper/amber/gold; all six main line
+colours exceed3:1 contrast against white. Native demo confirmed tooltip left of
+the hover line with new data unobstructed. Screenshot retained at
+/tmp/gasscope-bank-colours-tooltip-left.png. Svelte check/11tests/build and signed
+macOS build pass. Local preview closed; no car or Windows/Linux tests.
+
 ## Independent connection and recording — 2026-11-09
 
 Connect now starts live charts/diagnostics without a telemetry file; Record/Stop

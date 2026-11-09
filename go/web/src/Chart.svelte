@@ -1,13 +1,15 @@
 <script lang="ts">
  import {onMount} from 'svelte';
  import {chartSeries,elapsedLabel,metricSeries,metricValue,type Metric,type ChartEvent} from './chartData';
+ import {tooltipPosition} from './tooltip';
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
  import {colors,channelName,modeName,type Sample} from './types';
  let {samples,ids,visible,fuel='petrol',metrics,unit='ms',single=false,compact=false,label,events=[],started,bounds,yRange,onZoom}: {samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;single?:boolean;compact?:boolean;label?:string;events?:ChartEvent[];started:number;bounds:[number,number];yRange:[number,number];onZoom:(b:[number,number])=>void}=$props();
  let host:HTMLDivElement;
  let graph:uPlot|undefined;
- let mounted=$state(false),hover=$state<number|null>(null),inside=$state(false),hoverLeft=$state(0);
+ let mounted=$state(false),hover=$state<number|null>(null),inside=$state(false),anchor=$state({x:0,y:0}),hostBounds=$state({left:0,top:0,width:0,height:0}),viewport=$state({width:0,height:0});
+ let tooltip=$state<HTMLDivElement>(),tooltipHeight=$state(180);
  let signature='';let height=$state(160),holding=$state(false);
  let markers:ChartEvent[]=[];
  function drawEvents(u:uPlot){
@@ -24,6 +26,8 @@
   ctx.restore();
  }
  const tooltipWidth=$derived(metrics?270:180);
+ const placement=$derived(tooltipPosition(anchor,hostBounds,viewport,{width:tooltipWidth,height:tooltipHeight}));
+ $effect(()=>{if(!tooltip)return;const measure=()=>tooltipHeight=tooltip!.offsetHeight;const observer=new ResizeObserver(measure);observer.observe(tooltip);measure();return()=>observer.disconnect();});
  onMount(()=>{mounted=true;const down=()=>holding=true,up=()=>holding=false;host.addEventListener('mousedown',down);window.addEventListener('mouseup',up);return()=>{host.removeEventListener('mousedown',down);window.removeEventListener('mouseup',up);graph?.destroy();graph=undefined;};});
  $effect(()=>{
   if(holding||!mounted||!host)return;
@@ -36,7 +40,7 @@
     axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?2:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>v.toFixed(unit==='°C'?0:1))}],
     series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:metrics?.[i]?.color??colors[id]??'#667788',width:1.8,spanGaps:false,points:{show:false}}))],
     cursor:{sync:{key:'injectors'},drag:{x:true,y:false,setScale:false},points:{size:6},focus:{prox:24}},
-    hooks:{draw:[drawEvents],setCursor:[u=>{hover=u.cursor.idx??null;hoverLeft=Math.max(0,Math.min(Math.max((u.cursor.left??0)+50,50),host.clientWidth-tooltipWidth-8));}],setSelect:[u=>{if(u.select.width>6){onZoom([u.posToVal(u.select.left,'x'),u.posToVal(u.select.left+u.select.width,'x')]);u.setSelect({left:0,top:0,width:0,height:0},false);}}]},
+    hooks:{draw:[drawEvents],setCursor:[u=>{hover=u.cursor.idx??null;const box=host.getBoundingClientRect(),plot=u.over.getBoundingClientRect();hostBounds={left:box.left,top:box.top,width:box.width,height:box.height};viewport={width:window.innerWidth,height:window.innerHeight};anchor={x:plot.left-box.left+(u.cursor.left??0),y:plot.top-box.top+(u.cursor.top??0)};}],setSelect:[u=>{if(u.select.width>6){onZoom([u.posToVal(u.select.left,'x'),u.posToVal(u.select.left+u.select.width,'x')]);u.setSelect({left:0,top:0,width:0,height:0},false);}}]},
    },[[],...ids.map(()=>[])],host);
   }
   const data=(metrics?metricSeries(samples,metrics,visible):chartSeries(samples,ids,visible,fuel)) as uPlot.AlignedData;
@@ -50,7 +54,7 @@
 </script>
 <div class="chart-host" style:height={`${height}px`} bind:this={host} onmouseenter={()=>inside=true} onmouseleave={()=>inside=false} role="img" aria-label={label??`${fuel==='gas'?'Gas':'Petrol'} injection timing chart, milliseconds over time`}>
  {#if inside&&hovered&&!holding}
-  <div class="chart-tooltip" style:left={`${hoverLeft}px`} style:width={`${tooltipWidth}px`}>
+  <div class="chart-tooltip" bind:this={tooltip} style:left={`${placement.left}px`} style:top={`${placement.top}px`} style:width={`${placement.width}px`}>
    <strong>{elapsedLabel(Date.parse(hovered.time)/1000-started,3)} · {modeName(hovered.mode)}</strong>
    {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(unit==='°C'?0:2)??'—'}<small> {unit}</small></b></div>{/each}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}

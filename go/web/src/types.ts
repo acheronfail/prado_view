@@ -6,7 +6,8 @@ export type FuelComparison={session:string;simulated:boolean;reason?:string;petr
 export type InjectorStatus={supported:boolean;state:string;channel?:string;expires?:string;kind?:string;mask?:number};
 export type InjectorAction={kind:'injector_action'|'diagnosis_action'|'fuel_action'|'bank_action';time:string;operation:string;channel?:string;requested_mask:number;result:string;error?:string;simulated:boolean;before?:Diagnosis;after?:Diagnosis;fuel?:string;observed_mode?:string};
 export type State = {title?:string;simulated?:boolean;status:string;recording?:boolean;has_recording?:boolean;recording_started?:string;recording_count?:number;source:string;device?:string;error?:string;count:number;started:string;session:string;history?:Sample[];injector?:InjectorStatus;actions?:InjectorAction[];can_clear_faults?:boolean;can_change_fuel?:boolean;can_save_configuration?:boolean};
-export const colors:Record<string,string>={A:'#12856b',B:'#3976d2',C:'#ad63cc',E:'#d38819',F:'#da546f',G:'#657a92',D:'#48a9ad',H:'#95684e',I:'#595aba',L:'#9a953b'};
+// Bank 1: blues/teal. Bank 2: complementary copper/amber/gold.
+export const colors:Record<string,string>={A:'#214d94',B:'#287bc1',C:'#168d9e',D:'#4f66bc',I:'#536e83',E:'#93431d',F:'#c26b19',G:'#aa8b1a',H:'#ae6049',L:'#7c5835'};
 export const channelName=(c:Pick<Channel,'group'|'name'>)=>`${c.name}${c.group===2?"'":""}`;
 export const modeName=(m?:string)=>({gas:'On gas',petrol:'On petrol',waiting:'Switching to gas',inactive:'ECU inactive'}[m??'']??'—');
 export const active=(s:string)=>['connecting','live','recording','stopping'].includes(s);
