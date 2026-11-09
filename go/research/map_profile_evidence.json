@@ -1,0 +1,89 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Synthetic native core modes1(file load),2(read),8(write). Read transports model success while preserving seeded values; metadata width probe unresolved. This proves core descriptors/layouts for these flags only, not component callbacks, GUI workflow, firmware support or vehicle behaviour.",
+  "trace_tool_sha256": "61f857652fa83cf20da7514b09caf02d49b9292d8e5d0b47f026abd7529fcaa5",
+  "profiles": [
+    {
+      "flag1": 9344,
+      "flag2": 137,
+      "trace_sha256": "1b8a10d8c3730ae4aa5c5f8703411a374d0a52af5f7ac0cb1b5dfb9e1cee0408",
+      "changed_writes": []
+    },
+    {
+      "flag1": 1152,
+      "flag2": 137,
+      "trace_sha256": "bc99d65be3fa84971cff42c4be31079f173be8441fd6fbf9e0bac11e23512b67",
+      "changed_writes": [
+        {
+          "record": 3,
+          "values": [
+            1152,
+            137
+          ]
+        }
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 137,
+      "trace_sha256": "6faf4ef76de52d6178882f3a014d74bc7b612b7fb8f70b9d87e642b70b65748e",
+      "changed_writes": [
+        {
+          "record": 3,
+          "values": [
+            1168,
+            137
+          ]
+        }
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 129,
+      "trace_sha256": "e770431a448dd94d3b10bec13aa4de7c16f4ec6827fbe568cd159a11d3a7982c",
+      "changed_writes": [
+        {
+          "record": 3,
+          "values": [
+            9344,
+            129
+          ]
+        }
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 129,
+      "trace_sha256": "11e4cce70ba856e9c548fc09781af0f0400c624357650764e1f1e98baebb443d",
+      "changed_writes": [
+        {
+          "record": 3,
+          "values": [
+            1152,
+            129
+          ]
+        }
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 129,
+      "trace_sha256": "a963f38b096ea91647d49309e5d75c03766d2e69374b8db3bb3dca2c5adbfaab",
+      "changed_writes": [
+        {
+          "record": 3,
+          "values": [
+            1168,
+            129
+          ]
+        }
+      ]
+    }
+  ],
+  "read_descriptors": 395,
+  "read_descriptors_sha256": "cab64661fe3d38bbaa7b2a0996a50da9eff283a09bce10133840495633d80f33",
+  "file_bindings": 1784,
+  "file_bindings_sha256": "725628cbc3cabfde44323c1e469623ceb7fa593c696671b3290b756de341ecbe",
+  "write_calls": 774,
+  "write_layouts_sha256": "45a4c5b1972d2e4095df1dbb85c29a757933be7091512baf59b6be772f7d03c3"
+}

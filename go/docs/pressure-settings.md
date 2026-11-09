@@ -65,3 +65,48 @@ the post-truncation neighbour guard, verify combined-edit ordering and reject
 stale raw capability/curve evidence. HTTP/demo tests exercise review, durable
 backup and complete readback. These establish offline behaviour; vehicle
 validation remains pending in the consolidated checklist.
+
+## MAP-presence investigation
+
+AEB's `CheckMapNotPresentClick`4892ac does not write an independent boolean.
+It calls the real flag setter500058 twice, updating `Generale.Flag1` through
+record3. The two relevant masks are0x2000 (enum13) and0x10 (enum14):
+
+| MAP absent checkbox | Pressure calibration120 elements4/5 | Resulting mode bits |
+| --- | --- | --- |
+| Checked | Any | Both clear |
+| Unchecked | Exactly35 and826 | 0x2000 set,0x10 clear |
+| Unchecked | Any other pair | 0x10 set,0x2000 clear |
+
+The factory-pair check uses native503844 indexed calibration getters, not ECU
+identity bytes or a guessed sensor name. All other Flag1 bits and all of Flag2
+are preserved. The handler itself writes record3 twice and can clear manufacturer
+metadata53; it preserves the complete pressure calibration and other settings.
+An internal bookkeeping byte37e0 also changes. No physical meaning for that byte
+is needed in the client. The following refresh48936c is not executed by this
+audit; its direct-call inventory contains no established ECU setter, while virtual
+UI callbacks remain outside the evidence.
+
+`research/map_presence_evidence.py` hash-checks the installed executable, executes
+the native handler and both setters with only its checkbox getter modelled, and
+intercepts every transport call. The retained96 cases cover both diagnosis states,
+all initial mode-bit combinations, varied sibling flags and factory/near-factory
+calibration pairs. Changes outside flags, manufacturer metadata and byte37e0 fail
+the audit. No native entrypoint, window, imports, OS or serial operation runs.
+
+The current ordinary Flag1 value9344/0x2480 uses the factory-pair mode. Native
+checkbox transitions also produce1152/0x0480 (absent) or1168/0x0490 (other pair).
+`trace_native_restore.py --map-profile-audit` followed by `audit_map_profiles.py`
+compares all three values with Flag2 either137 or129, using otherwise identical
+public synthetic files. Across all six profiles,395 core read descriptors,
+1784 file bindings and774 write layouts match; only record3's flag values differ.
+The retained summary is `research/map_profile_evidence.json`.
+
+This is core-layout evidence, not a claim about component callbacks, firmware or
+vehicle behaviour. Read transport replies are modelled success while preserving
+seeded values; the metadata-width probe remains unresolved. GasScope's current
+profile gates remain unchanged. Before adding the checkbox, extend the complete
+reader and planner deliberately, verify component conversions and selected-sensor
+readback on the new modes, and require fresh exact record3 plus complete pressure
+calibration120 evidence. Review must include the complete resulting mode change;
+a file default or an unchanged calibration-pair label cannot establish live support.

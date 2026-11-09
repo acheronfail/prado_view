@@ -24,6 +24,7 @@ parser.add_argument('decoded_config',type=Path)
 parser.add_argument('--output',required=True,type=Path)
 parser.add_argument('--x87-control',type=lambda s:int(s,0),default=0x1272,help='emulated x87 control word; 53-bit precision reproduces the saved timing default')
 parser.add_argument('--diagnosis-profile-audit',action='store_true',help='include native mode2 after synthetic file load; record read descriptors for diagnosis profile comparison')
+parser.add_argument('--map-profile-audit',action='store_true',help='include native mode2 and both flag words for MAP operating-profile comparison')
 parser.add_argument('--defaults-only',action='store_true',help='native default initialization and save only; ignores saved values except map shape')
 parser.add_argument('--values-output',type=Path,help='private native values for local comparison; never commit')
 parser.add_argument('--transactions',type=Path,help='offline legacy read transactions; starts from native defaults, not saved values')
@@ -32,6 +33,7 @@ parser.add_argument('--injector-resource',type=Path,help='offline injection-only
 parser.add_argument('--injector-code',type=int,help='research selected injector including custom map and native parameter setters; requires --injector-resource')
 parser.add_argument('--sensor-curves',action='store_true',help='model ordinary ECU0x38 curve installation and execute both native inverse helpers')
 args_cli=parser.parse_args()
+profile_audit=args_cli.diagnosis_profile_audit or args_cli.map_profile_audit
 if args_cli.injector_code is not None and not args_cli.injector_resource:parser.error('injector-code requires injector-resource')
 if args_cli.output.exists():parser.error('output already exists')
 if args_cli.defaults_only and args_cli.transactions:parser.error('defaults-only cannot load transactions')
@@ -275,7 +277,7 @@ baseline_cfg=cfg
 preset_before=[]
 if args_cli.injector_resource:
  preset_cfg=configparser.ConfigParser(interpolation=None);preset_cfg.optionxform=str;preset_cfg.read(args_cli.injector_resource)
-for mode in ([1,4,9,4] if args_cli.injector_resource else [1,2,1,8] if args_cli.seed_transactions else [1,2,8] if args_cli.diagnosis_profile_audit else [1,8]):
+for mode in ([1,4,9,4] if args_cli.injector_resource else [1,2,1,8] if args_cli.seed_transactions else [1,2,8] if profile_audit else [1,8]):
  if args_cli.injector_resource:
   if mode==4:cfg=baseline_cfg
   if mode==9:
@@ -292,7 +294,7 @@ for mode in ([1,4,9,4] if args_cli.injector_resource else [1,2,1,8] if args_cli.
  try:
   u.emu_start(0x50c369,0x54c87a,count=2000000)
   if reg(UC_X86_REG_EIP)!=0x54c1cc:raise RuntimeError('instruction budget exhausted')
-  phase_results.append({'mode':mode,'reached_boundary':True,**({'flag2':r(obj+0x2360)}if args_cli.diagnosis_profile_audit else{})})
+  phase_results.append({'mode':mode,'reached_boundary':True,**({'flag2':r(obj+0x2360)}if profile_audit else{}),**({'flag1':r(obj+0x235c)}if args_cli.map_profile_audit else{})})
   if mode==9 and args_cli.injector_code is not None:
    mode='parameters'
    u.mem_write(obj+0x3d2,b'\x01') # Native setters write only into intercepted transport helpers.
@@ -313,5 +315,5 @@ for mode in ([1,4,9,4] if args_cli.injector_resource else [1,2,1,8] if args_cli.
  except Exception as e:
   print('\n'.join(last),file=sys.stderr)
   raise RuntimeError(f'phase {mode} failed: {e}') from e
-with os.fdopen(os.open(args_cli.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as output_file:json.dump(dict(writes=writes,**(dict(reads=reads,phases=phase_results)if args_cli.diagnosis_profile_audit else{}),bindings=[dict(section=k[0],key=k[1],**v)for k,v in bindings.items()],skipped=dict(skipped),**(dict(phases=phase_results,preset_before=preset_before,preset_after=out,resource_sha256=hashlib.sha256(args_cli.injector_resource.read_bytes()).hexdigest(),complete_injector_selection=False,injector_code=args_cli.injector_code,selector_probes=selector_probes,map_lookups=map_lookups,touched_offsets=sorted(touched),scope='Injection-only resource mode9; selected-type path includes modeled map database and native parameter handler when injector_code is set; ordinary profile pressure-curve dependency executes; broader profile/UI callbacks remain outside this trace') if args_cli.injector_resource else {})),output_file,indent=2)
+with os.fdopen(os.open(args_cli.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as output_file:json.dump(dict(writes=writes,**(dict(reads=reads,phases=phase_results)if profile_audit else{}),bindings=[dict(section=k[0],key=k[1],**v)for k,v in bindings.items()],skipped=dict(skipped),**(dict(phases=phase_results,preset_before=preset_before,preset_after=out,resource_sha256=hashlib.sha256(args_cli.injector_resource.read_bytes()).hexdigest(),complete_injector_selection=False,injector_code=args_cli.injector_code,selector_probes=selector_probes,map_lookups=map_lookups,touched_offsets=sorted(touched),scope='Injection-only resource mode9; selected-type path includes modeled map database and native parameter handler when injector_code is set; ordinary profile pressure-curve dependency executes; broader profile/UI callbacks remain outside this trace') if args_cli.injector_resource else {})),output_file,indent=2)
 print('native main writes',len(writes))

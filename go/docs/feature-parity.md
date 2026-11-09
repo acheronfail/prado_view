@@ -16,7 +16,7 @@ progress; vehicle-dependent items remain explicitly pending.
 | Calibration map | Native axes/K values, live operating cell, file comparison, staged edits, complete backup/load/readback | Physical map-write validation |
 | Engine setup | Cylinder count3/4/5/6/8, RPM input/strength, dependent sequence reset | Consolidated vehicle validation |
 | Injector setup | Native30-choice preset model, dependent map/parameter reset, indexed hardware/software IDs | Physical preset validation; additional capability profiles |
-| Pressure | Low/working pressure, native15-point dependent curve, correction coefficients and all15 pressure-axis points | Other sensor/MAP controls |
+| Pressure | Low/working pressure, native15-point dependent curve, correction coefficients and all15 pressure-axis points; MAP handler and six core profiles recovered | MAP profile integration/UI and other sensor controls |
 | Temperature limits | Low-temperature fallback/high diagnosis limits across all21 ordinary sensor combinations, native stored-value previews, representability-aware Off action | Firmware off-sentinel behaviour and physical validation |
 | Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons; pressure and temperature-axis editing | Physical validation |
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
@@ -103,8 +103,10 @@ and other specialized transformations retain their independent profile gates.
 1. Validate pressure/temperature axis editing and reducer1 off-value behaviour
    during the consolidated vehicle checks; native rounding and representability
    are covered offline.
-2. Add the remaining pressure/MAP controls and starting/changeover/transient
-   configuration using native handler, capability and serializer evidence.
+2. Integrate recovered MAP mode transitions: the handler and six native core
+   profiles are verified. Extend component/readback/planner gates with fresh
+   pressure-calibration evidence before adding UI, then continue other supported
+   starting/changeover/transient controls.
 3. Investigate additional supported diagnostic/product controls; keep fault
    clearing distinct. The installed per-fault editing events are proven return-only
    stubs, so individual mask editing has no established native workflow. Master
