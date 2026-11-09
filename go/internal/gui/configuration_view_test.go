@@ -138,3 +138,29 @@ func TestConfigurationWorkspaceEndpointsAndSave(t *testing.T) {
 		t.Fatal("bad copy accepted", w.Code)
 	}
 }
+
+func TestConfigurationProjectsMeasuredStrategyWithoutFabricatedFlags(t *testing.T) {
+	back := configurationFixture(t)
+	view, e := projectConfiguration(back.Data, "demo.ml8", "demo", "session", back.Reads)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if p := fieldValue(view, "Injection strategy"); p == nil || *p != "Sequential" {
+		t.Fatal("strategy missing", p)
+	}
+	if p := fieldValue(view, "Turbo adaptation"); p == nil || *p != "Off" {
+		t.Fatal("turbo flag missing", p)
+	}
+	for i := range back.Reads {
+		if back.Reads[i].Record == 192 {
+			back.Reads[i].Available = false
+		}
+	}
+	view, e = projectConfiguration(back.Data, "demo.ml8", "demo", "session", back.Reads)
+	if e != nil {
+		t.Fatal(e)
+	}
+	if fieldValue(view, "Injection strategy") != nil || fieldValue(view, "Turbo adaptation") != nil {
+		t.Fatal("file defaults presented as measured strategy")
+	}
+}

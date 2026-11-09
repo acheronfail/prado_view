@@ -1,0 +1,22 @@
+{
+  "scope": "Minimal official3/192 read evidence; relevant strategy bits only. Framing/checksums verified; private payloads excluded. Readback does not establish engine hardware or acceptance of a strategy change.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "transactions": [
+    {
+      "record": 3,
+      "time": "2026-11-08T21:15:05.782741Z",
+      "request_hex": "28032b",
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 192,
+      "time": "2026-11-08T21:15:08.150868Z",
+      "request_hex": "28c0e8",
+      "payload_bytes": 4,
+      "payload_sha256": "5e4af92d1b61923dfb73d2bb1f11c68b0be4b47ac2e0ed8390962c74df7aa6c1"
+    }
+  ],
+  "strategy_index": 0,
+  "turbo_adaptation": false
+}

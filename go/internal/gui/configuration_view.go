@@ -166,6 +166,14 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	if err != nil {
 		return configurationView{}, err
 	}
+	if strategy, e := config.ReadInjectionStrategy(doc, reads); e == nil {
+		name := strategy.Name
+		turbo := "Off"
+		if strategy.Turbo {
+			turbo = "On"
+		}
+		vehicle.Fields = append(vehicle.Fields, configurationField{Label: "Injection strategy", Value: &name}, configurationField{Label: "Turbo adaptation", Value: &turbo})
+	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
 	view.reads = reads
 	if !fileSource {

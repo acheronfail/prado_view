@@ -17,8 +17,8 @@ candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
 actions, including form/image interactions. There are68 declarations mapped to
-implemented editors,7 mapped to partial support,4 read-only,12 explicitly OBD
-and270 unreviewed. These are **not feature counts or completion percentages**.
+implemented editors,9 mapped to partial support,4 read-only,12 explicitly OBD
+and268 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -41,7 +41,7 @@ focused investigations outside this primary configuration form.
 
 | Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TabCambio | 18 | 0 | 1 | 1 | 34 |
+| TabCambio | 18 | 2 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
 | TabSensore | 19 | 0 | 3 | 0 | 37 |
@@ -161,3 +161,8 @@ saved in a linked JSON sidecar before mutation. Physical validation and alternat
 Flag5/vector250 mapping,194 byte15 gating, a compact existing-editor checkbox,
 named review and complete backup/readback. The retained fitted ECU does not
 advertise it and250 is unavailable; its UI remains absent on that profile.
+
+[Injection strategy/turbo](injection-strategy.md) now has exact measured readback,
+60 native strategy routes, eight flag combinations and14 factory-mask traces.
+The two controls are explicitly partial: current values are displayed, while
+coupled strategy/turbo editing and post-change readback profiles remain work.

@@ -464,6 +464,25 @@
         "research/full_tank_evidence.py",
         "internal/config/native_model2568d.json"
       ]
+    },
+    {
+      "id": "injection_strategy_and_turbo_readback",
+      "status": "partial",
+      "controls": [
+        "ComboFullGroup",
+        "CheckTurbo"
+      ],
+      "description": "Measured strategy/turbo readback is implemented. Native outer flag/reset routes and factory-mask matrix recovered; coupled preset editing, product choice labels, new readback profiles and runtime effects remain unfinished.",
+      "references": [
+        "internal/config/injection_strategy.go",
+        "internal/gui/configuration_view.go",
+        "docs/injection-strategy.md",
+        "research/injection_strategy_evidence.py",
+        "research/injection_strategy_evidence.json",
+        "research/trace_strategy_presets.py",
+        "research/strategy_presets_evidence.json",
+        "research/strategy_capture_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

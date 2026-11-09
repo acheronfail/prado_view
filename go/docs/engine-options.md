@@ -57,11 +57,12 @@ complete coupled workflow. No camshaft editor is claimed, and default file zero
 must not become a fabricated ECU value. Complete workflow/component mutation and
 other supported hardware contexts remain in scope.
 
-Injection-strategy ComboFullGroup Enter45b89c changes multiple Flag2/Flag3 enums,
-then reloads preset data through product-specific lookups. Turbo48a328 likewise
-changes a Flag2 enum and reloads factory parameters. Valvetronik/MultiAir support
-does not establish these strategies or permit widening ordinaryFlag2. They remain
-in scope and unreviewed in the declaration ledger, with these concrete next paths.
+[Injection-strategy/turbo evidence](injection-strategy.md) now establishes the
+three separate strategy flag words, native readback indices, complete accepted/
+rejected outer handlers and fourteen factory-mask traces. Current measured
+strategy/turbo readouts are implemented. Coupled preset editing, profile readback
+validation and runtime-only turbo effects remain unfinished; ordinary profile
+restrictions are unchanged.
 
 ## Checks and vehicle follow-up
 

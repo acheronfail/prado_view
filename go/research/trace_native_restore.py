@@ -30,11 +30,14 @@ parser.add_argument('--values-output',type=Path,help='private native values for 
 parser.add_argument('--transactions',type=Path,help='offline legacy read transactions; starts from native defaults, not saved values')
 parser.add_argument('--seed-transactions',type=Path,help='seed the native object with captured reads before loading the file; no serial I/O')
 parser.add_argument('--injector-resource',type=Path,help='offline injection-only native mode9 using a decoded factory resource; emits before/after native fields')
+parser.add_argument('--factory-mask',type=lambda s:int(s,0),default=0x40,help='research native mode9 resource mask; requires a factory resource; selected-injector trace remains mask0x40')
 parser.add_argument('--injector-code',type=int,help='research selected injector including custom map and native parameter setters; requires --injector-resource')
 parser.add_argument('--sensor-curves',action='store_true',help='model ordinary ECU0x38 curve installation and execute both native inverse helpers')
 args_cli=parser.parse_args()
 profile_audit=args_cli.diagnosis_profile_audit or args_cli.map_profile_audit
 if args_cli.injector_code is not None and not args_cli.injector_resource:parser.error('injector-code requires injector-resource')
+if args_cli.factory_mask not in [2,0x40,0x80]:parser.error('factory-mask must be an independently established 2,0x40 or0x80')
+if args_cli.factory_mask!=0x40 and (not args_cli.injector_resource or args_cli.injector_code is not None):parser.error('non-injector factory mask requires a resource and no injector-code')
 if args_cli.output.exists():parser.error('output already exists')
 if args_cli.defaults_only and args_cli.transactions:parser.error('defaults-only cannot load transactions')
 if args_cli.injector_resource and (args_cli.seed_transactions or args_cli.transactions or args_cli.defaults_only):parser.error('injector resource trace requires a synthetic file baseline')
@@ -226,17 +229,17 @@ def hook(u,a,size,_):
   w(args[0],alloc(string(args[1])+string(r(args[2]))));u.reg_write(UC_X86_REG_EAX,args[0])
  elif target==0x5a4c74:
   w(edx,alloc(str(eax)));u.reg_write(UC_X86_REG_EAX,edx)
- elif args_cli.injector_code is not None and target==0x420664:
+ elif args_cli.injector_resource and target==0x420664:
   code=args[1];fuel=string(args[2]).lower()
   matches=[m for m in injector_maps.values() if code in m['injector_codes'] and m['fuel'] in [fuel,'all']]
   selected=matches[0] if matches else injector_maps['default_map_all']
   w(args[0],alloc(selected['name']));u.reg_write(UC_X86_REG_EAX,args[0]);map_lookups.append(dict(code=code,fuel=fuel,name=selected['name']))
- elif args_cli.injector_code is not None and target==0x4202f0:
+ elif args_cli.injector_resource and target==0x4202f0:
   selected=injector_maps[string(args[1])]
   for row in range(13):
    for col in range(12):w(args[0]+(row*12+col)*4,selected['rows'][row][col] if row<len(selected['rows']) else 0xffffffff)
   u.reg_write(UC_X86_REG_EAX,1)
- elif args_cli.injector_code is not None and target in [0xadc010,0x5512b0,0x509760,0x50a990,0x504ecc,0x5034a0,0x5033c4,0x503390,0x504d94,0x5052a4,0x4fbfe4,0x503860,0x500058]:
+ elif args_cli.injector_resource and target in [0xadc010,0x5512b0,0x509760,0x50a990,0x504ecc,0x5034a0,0x5033c4,0x503390,0x504d94,0x5052a4,0x4fbfe4,0x503860,0x500058]:
   return
  elif target in [0x5a89cc,0x507d20,0x4ffd10,0x502534,0x50253c,0xad711c,0x4f60f4,0x505134,0x5c5190,0x507108,0x50905c,0x5052f0,0x4fc004,0x5077ac,0x507eac,0x4f65c0]:
   # Execute the original pure capability predicate; no OS calls.
@@ -282,11 +285,13 @@ for mode in ([1,4,9,4] if args_cli.injector_resource else [1,2,1,8] if args_cli.
   if mode==4:cfg=baseline_cfg
   if mode==9:
    preset_before=list(out);out.clear();cfg=preset_cfg
+   if args_cli.factory_mask!=0x40:
+    w(bp+32,obj+0xd000);w(obj+0xd000,1);w(obj+0xd004,int(baseline_cfg['Iniezione']['TipoIniettoreSoftware']));w(obj+0xd008,invoke(0x4ffd10,eax=obj,edx=1))
    if args_cli.injector_code is not None:
     for feature in [1,18,27]:selector_probes[str(feature)]=invoke(0x4ffd10,eax=obj,edx=feature)
     selector_probes['old_curve4']=r(obj+0x1e6c+4*4);selector_probes['old_curve5']=r(obj+0x1e6c+5*4)
     w(bp+32,obj+0xd000);w(obj+0xd000,1);w(obj+0xd004,args_cli.injector_code);w(obj+0xd008,selector_probes['1'])
-  w(bp+24,0x40 if mode==9 else 0xffffffff)
+  w(bp+24,args_cli.factory_mask if mode==9 else 0xffffffff)
  w(obj+0x37dc,obj+0xc000);w(obj+0xc008,0)
  w(bp+12,mode)
  u.reg_write(UC_X86_REG_EBP,bp)
@@ -315,5 +320,5 @@ for mode in ([1,4,9,4] if args_cli.injector_resource else [1,2,1,8] if args_cli.
  except Exception as e:
   print('\n'.join(last),file=sys.stderr)
   raise RuntimeError(f'phase {mode} failed: {e}') from e
-with os.fdopen(os.open(args_cli.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as output_file:json.dump(dict(writes=writes,**(dict(reads=reads,phases=phase_results)if profile_audit else{}),bindings=[dict(section=k[0],key=k[1],**v)for k,v in bindings.items()],skipped=dict(skipped),**(dict(phases=phase_results,preset_before=preset_before,preset_after=out,resource_sha256=hashlib.sha256(args_cli.injector_resource.read_bytes()).hexdigest(),complete_injector_selection=False,injector_code=args_cli.injector_code,selector_probes=selector_probes,map_lookups=map_lookups,touched_offsets=sorted(touched),scope='Injection-only resource mode9; selected-type path includes modeled map database and native parameter handler when injector_code is set; ordinary profile pressure-curve dependency executes; broader profile/UI callbacks remain outside this trace') if args_cli.injector_resource else {})),output_file,indent=2)
+with os.fdopen(os.open(args_cli.output,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w') as output_file:json.dump(dict(writes=writes,**(dict(reads=reads,phases=phase_results)if profile_audit else{}),bindings=[dict(section=k[0],key=k[1],**v)for k,v in bindings.items()],skipped=dict(skipped),**(dict(phases=phase_results,preset_before=preset_before,preset_after=out,resource_sha256=hashlib.sha256(args_cli.injector_resource.read_bytes()).hexdigest(),complete_injector_selection=False,factory_mask=args_cli.factory_mask,injector_code=args_cli.injector_code,selector_probes=selector_probes,map_lookups=map_lookups,touched_offsets=sorted(touched),scope='Factory resource mode9 at the recorded factory_mask; selected-type path includes modeled map database and native parameter handler when injector_code is set; ordinary profile pressure-curve dependency executes; broader profile/UI callbacks remain outside this trace') if args_cli.injector_resource else {})),output_file,indent=2)
 print('native main writes',len(writes))
