@@ -158,10 +158,11 @@ func TestDiagnosisDisabledCompleteReadsAndEditors(t *testing.T) {
 			}
 		}
 	}
-	// All unrelated Flag2 bits remain profile gates.
+	// The independently recovered petrol-mode bits preserve the same schema.
+	known := map[uint64]bool{1: true, 9: true, 129: true, 137: true, 257: true, 265: true, 385: true, 393: true}
 	for n := uint64(0); n < 65536; n++ {
-		if ordinaryFlag2(n) != (n == 129 || n == 137) {
-			t.Fatal("profile gate broadened beyond diagnosis", n)
+		if ordinaryFlag2(n) != known[n] {
+			t.Fatal("profile gate differs from recovered diagnosis/petrol states", n)
 		}
 	}
 }

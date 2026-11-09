@@ -95,10 +95,13 @@ func ReadInjectorSetup(doc Document, reads []ReadResult) (InjectorSetup, error) 
 	}
 	s := InjectorSetup{Code: code, Name: InjectorTypeName(code), Options: []InjectorOption{}}
 	flags, err := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
-	if err != nil || flags & ^uint64(0x1800) != 0x2480 {
+	flag2, e2 := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
+	if err != nil || e2 != nil || flags & ^uint64(0x1800) != 0x2480 || flag2 & ^uint64(8) != 0x81 {
 		// MAP profile reads are established independently of the thirty native
 		// preset reset sequences. Keep the fitted type visible, but do not widen
-		// that write capability without corresponding reset evidence.
+		// that write capability without corresponding reset evidence. This also
+		// retains the original two diagnosis states when petrol-mode read
+		// compatibility is expanded independently of preset execution.
 		return s, nil
 	}
 	for _, p := range m.Presets {

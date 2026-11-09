@@ -72,7 +72,7 @@ GasScope should continue grouping technician tasks into small existing editors.
 | --- | --- | --- |
 | Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Implemented offline: signed native levels, explicit uniform replacement, grouped review, original backup and verified restore. Physical validation pending |
 | Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled editor implemented offline, including native time steps, inactive/sibling preservation, named review, backup/readback and visual/demo checks. Physical validation remains |
-| Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Idle/high-RPM flag encodings, native dependent resets, RPM/time codecs and existing-mode classification recovered in `petrol-operation.md`. Additional profile compatibility and capability/delay/partial-contribution routing remain before an editor; existing cut-off petrol count is implemented |
+| Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Idle/high-RPM encodings, native resets, codecs and classification recovered in `petrol-operation.md`. Complete-file compatibility is verified across48 profiles; reads/backups and existing diagnosis edits preserve the new states. Capability/delay/partial-contribution routing and the coupled editor remain; existing cut-off petrol count is implemented |
 | Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Actual mode routing rather than a zero-RPM guess, stored units, limits, side effects and product gates |
 | Pressure, temperature and level sensors | `ComboSensorePressione`, `ComboSensoreMap`, offset/slope controls, `ComboSensore`, level thresholds, `DrawGridPressColl`, custom temperature controls | Calibration dependencies, units, product/profile migration and measured availability; current pressure/temperature correction editors remain independent |
 | Engine/injector extensions | `ComboFullGroup`, `CheckValvetronik`, `CheckMultiAir`, `CheckRPMFromCamshaft`, `CheckTurbo`, electrical/timing controls | Strategy/preset dependencies and actual capability; individual electrical writes must not be inferred from the existence of preset restoration |
@@ -103,8 +103,9 @@ Physical validation remains pending. Extra-injection flags, timing conversion an
 recovered in the [focused investigation](extra-injection-filtering.md). The coupled editor is now implemented offline. Petrol fallback/contribution is
 the next unresolved family in this investigation order. Its [focused investigation](petrol-operation.md)
 now verifies1152 native mode write branches,800 classification cases and12004
-timing conversions. It intentionally leaves new Flag2 profiles rejected until
-complete-file compatibility has been audited.
+timing conversions. Complete core/component audits now establish48 compatible
+profiles. Reading/backing up those states is supported; mode-bit changes remain
+blocked pending the coupled editor and its validations.
 
 Another important index finding is that `EditPartenzeEmergenzaKeyPress` has two
 published candidates (`47b45c` and `557670`). Several other event names also repeat

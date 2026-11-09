@@ -8,7 +8,7 @@ from pathlib import Path
 from unicorn import Uc,UC_ARCH_X86,UC_MODE_32,UC_HOOK_CODE
 from unicorn.x86_const import *
 from capstone import Cs,CS_ARCH_X86,CS_MODE_32,CS_OP_IMM
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('dll',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('dll',type=Path);p.add_argument('--output',type=Path,required=True);p.add_argument('--petrol-profile-audit',action='store_true',help='verify diagnosis resets preserve all four petrol-mode flag combinations');a=p.parse_args()
 exe=a.exe.read_bytes();dll=a.dll.read_bytes()
 assert hashlib.sha256(exe).hexdigest()=='714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433'
 assert hashlib.sha256(dll).hexdigest()=='eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e'
@@ -89,25 +89,26 @@ def hook(u,addr,size,_):
  u.reg_write(UC_X86_REG_EIP,addr+size)
 u.hook_add(UC_HOOK_CODE,hook)
 cases=[]
-for enabled in [False,True]:
- for variant in range(4):
-  selected={'enabled':enabled,0x80000:bool(variant&1),0x10000:bool(variant&2),0x800000:False}
-  for i in range(5):w(obj+0x159c+i*4,0xa0+i)
-  for i in range(25):w(obj+0x15b0+i*4,(i*7+3)&255)
-  w(obj+0x2360,0x89 if not enabled else 0x81);w(obj+0x1418,128)
-  writes.clear();stopped=False;custom=False;w(sp,stop);u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_EAX,obj);u.reg_write(UC_X86_REG_EDX,11);u.reg_write(UC_X86_REG_ECX,int(enabled))
-  u.emu_start(0x500058,stop+1,count=100000);assert stopped
-  stopped=False;w(sp,stop);u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_EBP,sp+0x100);u.reg_write(UC_X86_REG_EBX,form);u.reg_write(UC_X86_REG_EDI,0xc2ee28)
-  u.emu_start(0x4ab04c,stop+1,count=100000);assert stopped and not custom
-  flags2=r(obj+0x2360);masks=[r(obj+0x159c+4*i)for i in range(5)];actions=[[r(obj+0x15b0+4*(row*5+col))for col in range(5)]for row in range(5)]
-  assert flags2==(0x89 if enabled else 0x81)
-  assert all(wr['record']in[3,28,31,53]for wr in writes)
-  expected=[249,25 if variant&2 else 9,1 if variant&1 else 0,0,0]if enabled else[0]*5
-  assert masks==expected
-  expected_actions=[[0]*3 for _ in range(3)]
-  if enabled:expected_actions[0]=[255,16 if variant&2 else 0,1 if variant&1 else 0]
-  assert [row[:3]for row in actions[:3]]==expected_actions
-  assert all(actions[row][col]==((row*5+col)*7+3)&255 for row in range(5)for col in range(5)if row>=3 or col>=3)
-  cases.append({'enabled':enabled,'selector_0x80000':selected[0x80000],'selector_0x10000':selected[0x10000],'flag2':flags2,'detection_masks':masks,'actions':actions,'writes':list(writes)})
+for petrol_flags in ([1,129,257,385]if a.petrol_profile_audit else [129]):
+ for enabled in [False,True]:
+  for variant in range(4):
+   selected={'enabled':enabled,0x80000:bool(variant&1),0x10000:bool(variant&2),0x800000:False}
+   for i in range(5):w(obj+0x159c+i*4,0xa0+i)
+   for i in range(25):w(obj+0x15b0+i*4,(i*7+3)&255)
+   w(obj+0x2360,petrol_flags|8 if not enabled else petrol_flags);w(obj+0x1418,128)
+   writes.clear();stopped=False;custom=False;w(sp,stop);u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_EAX,obj);u.reg_write(UC_X86_REG_EDX,11);u.reg_write(UC_X86_REG_ECX,int(enabled))
+   u.emu_start(0x500058,stop+1,count=100000);assert stopped
+   stopped=False;w(sp,stop);u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_EBP,sp+0x100);u.reg_write(UC_X86_REG_EBX,form);u.reg_write(UC_X86_REG_EDI,0xc2ee28)
+   u.emu_start(0x4ab04c,stop+1,count=100000);assert stopped and not custom
+   flags2=r(obj+0x2360);masks=[r(obj+0x159c+4*i)for i in range(5)];actions=[[r(obj+0x15b0+4*(row*5+col))for col in range(5)]for row in range(5)]
+   assert flags2==(petrol_flags|8 if enabled else petrol_flags)
+   assert all(wr['record']in[3,28,31,53]for wr in writes)
+   expected=[249,25 if variant&2 else 9,1 if variant&1 else 0,0,0]if enabled else[0]*5
+   assert masks==expected
+   expected_actions=[[0]*3 for _ in range(3)]
+   if enabled:expected_actions[0]=[255,16 if variant&2 else 0,1 if variant&1 else 0]
+   assert [row[:3]for row in actions[:3]]==expected_actions
+   assert all(actions[row][col]==((row*5+col)*7+3)&255 for row in range(5)for col in range(5)if row>=3 or col>=3)
+   cases.append({'enabled':enabled,'selector_0x80000':selected[0x80000],'selector_0x10000':selected[0x10000],'flag2':flags2,'detection_masks':masks,'actions':actions,'writes':list(writes)})
 a.output.write_text(json.dumps({'exe_sha256':hashlib.sha256(exe).hexdigest(),'dll_sha256':hashlib.sha256(dll).hexdigest(),'scope':'Isolated ordinary master flag setter plus GUI body through known string/checkbox boundaries; four legacy default variants. Custom-resource0x23 branch not executed. No OS/serial/entrypoint. Vehicle validation pending.','installed_selectors':selectors,'cases':cases},indent=2)+'\n')
 print('Verified',len(cases),'master diagnosis transitions',flush=True)

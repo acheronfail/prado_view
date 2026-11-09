@@ -340,7 +340,7 @@
       "start": "0x474c38",
       "end": "0x474d34",
       "sha256": "931424d84ebedb214a62157b88f565f3bed65d8d59be1ea3caad043f479733c2",
-      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility of the additional Flag2 profiles and remaining capability gates are still required before a dedicated editor."
+      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility is now verified across48 profiles; reads/backups and diagnosis changes preserve petrol modes. Remaining capability/delay/partial-contribution routing and the coupled editor are still required before mode-bit changes are exposed."
     },
     {
       "id": "petrol_high_write_branch",
@@ -348,7 +348,7 @@
       "start": "0x474d98",
       "end": "0x474f48",
       "sha256": "f4f58995d7ed8357991ecd609e24bab3bbe8d402284a0d1d4e08bb5a269190af",
-      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility of the additional Flag2 profiles and remaining capability gates are still required before a dedicated editor."
+      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility is now verified across48 profiles; reads/backups and diagnosis changes preserve petrol modes. Remaining capability/delay/partial-contribution routing and the coupled editor are still required before mode-bit changes are exposed."
     }
   ]
 }

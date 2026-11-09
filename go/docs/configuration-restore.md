@@ -6,6 +6,12 @@ recovered MODELLO_2568D / firmware 11.52 profile (identification 0038340b,
 legacy protocol 0, timebase 2560 and the established capability/temperature
 profile). Opening or comparing a file performs no configuration writes.
 
+The same file schema is verified across all eight recovered diagnosis/petrol-mode
+Flag2 states and three MAP modes with either extra-injection sensitivity state.
+Those configurations can be read and backed up. Changing the petrol-mode bits
+is still blocked pending the coupled editor; diagnosis changes preserve them.
+See [petrol operation](petrol-operation.md) for the native compatibility evidence.
+
 The restore planner covers native scalar, indexed, vector and table layouts,
 packed notes and vehicle metadata. It patches file-backed elements into fresh
 read payloads. It does not copy fault history, operating counters or injector

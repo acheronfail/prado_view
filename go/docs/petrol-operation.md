@@ -1,7 +1,9 @@
 # Petrol operation at idle and high RPM
 
-This investigation recovers AEB's mode selection and dependent resets. It does
-not yet add a GasScope editor or widen production configuration compatibility.
+This investigation recovers AEB's mode selection and dependent resets. GasScope
+now reads and backs up all eight recovered Flag2 states with the same complete
+file schema. It does not yet add a petrol-mode editor or permit mode-bit changes
+when loading a configuration.
 OBD remains outside scope. No vehicle operation was performed.
 
 ## Recovered records
@@ -82,17 +84,44 @@ values. Contribution takes precedence over those limits. The investigation
 models integer display getters; it does not claim to establish their conversion
 of arbitrary fractional widget values.
 
+## Complete-file compatibility
+
+`audit_petrol_mode_profiles.py` compares complete native core load/read/write
+traces for48 combinations: three MAP modes, both extra-injection sensitivity
+states and all eight diagnosis/contribution/idle Flag2 states. All395 read
+descriptors,1784 bindings and774 write-call layouts agree. Only record3's flag
+values differ. Read transports preserve seeded data; this proves serializer
+compatibility, not firmware acceptance of mode changes.
+
+`component_defaults.py --petrol-profile-audit` independently executes the553
+component encode/decode entries in all48 contexts. Every result matches the
+previously established MAP baseline, with no observed flag-word reads. The
+complete core and component evidence is retained in compact profile reports;
+the much larger synthetic traces remain temporary research artifacts.
+
+The production profile gate therefore now accepts exactly1/9/129/137/257/265/385/393.
+Bit0 remains required, and every unrelated bit is rejected. Complete Go reads
+are compared across all48 profiles and all four live fuel-state combinations:
+only the two saved flag words change. A same-file comparison stays empty.
+
+The native diagnosis handler and setter were also checked across all four
+petrol-mode combinations and four legacy product variants (32 transitions).
+Go tests compare ordinary detection/response resets with that native evidence,
+apply the planned payloads, and verify complete readback with mode bits intact.
+Injector preset execution retains its original two Flag2 states; reading a new
+profile does not establish preset reset behaviour there.
+
+Changing either petrol-mode flag remains blocked in restore comparison until
+the coupled editor and its validations are implemented. Existing diagnosis-only
+changes continue to work without altering petrol operation.
+
 ## Remaining work before the editor
 
-1. Audit complete native file load/read/write and component conversion under
-   the additional Flag2 profiles. Production `ordinaryFlag2` currently accepts
-   only129/137; mode selection can legitimately produce1/9/257/265/385/393.
-   Keep those profiles rejected until schema compatibility is established.
-2. Recover remaining capability/visibility gates, the Return delay binding,
+1. Recover remaining capability/visibility gates, the Return delay binding,
    partial-contribution behaviour and the exact purpose of each time input.
-3. Add the coupled typed draft editor, named comparison, existing owner backup
+2. Add the coupled typed draft editor, named comparison, existing owner backup
    and verified restore, simulated transport tests and a simple visual pass.
-4. Add mode transitions and dependent-value readback to the consolidated car
+3. Add mode transitions and dependent-value readback to the consolidated car
    checklist. Physical validation remains pending.
 
 ## Reproduce
@@ -102,6 +131,14 @@ Using the same hash-checked EXE as the other research tools:
 ```sh
 python research/petrol_modes_evidence.py /path/to/__out_release_S.exe \
   --output /tmp/petrol_modes_evidence.json
+
+python research/component_defaults.py /path/to/__out_release_S.exe \
+  research/autocal_defaults_evidence.json --petrol-profile-audit \
+  --output /tmp/petrol_components.json
+
+python research/master_diagnosis_evidence.py /path/to/__out_release_S.exe \
+  /path/to/Resources.dll --petrol-profile-audit \
+  --output /tmp/petrol_diagnosis.json
 ```
 
 Requires Unicorn2.1.4 and Capstone5.0.9. All external and transport calls are
@@ -110,3 +147,13 @@ operations execute. The compact report retains native byte fingerprints,
 representative branch results, complete classification cases, one shared timing
 table and matching fingerprints for every timing index. All1152 branch assertions
 are rerun rather than inferred from the representative report rows.
+
+For the complete core audit, generate a synthetic baseline with
+`make_restore_fixture.py`, then create48 INI copies differing only in
+`Generale.Flag1` (9344,1152,1168,9856,1664,1680) and `Generale.Flag2`
+(1,9,129,137,257,265,385,393). Execute `trace_native_restore.py EXE INI
+--map-profile-audit --output TRACE` for each. Pass all48 trace paths to
+`audit_petrol_mode_profiles.py --output REPORT`; it checks every trace, including
+exact profile coverage, and independently compares the retained component audit
+with the earlier component baseline. Use synthetic inputs rather than a saved
+vehicle file.

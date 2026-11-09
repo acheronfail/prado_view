@@ -2,10 +2,11 @@ package config
 
 import "strconv"
 
-// Flag2 bit3 is the independently mutable master diagnosis switch. Native core
-// read/write descriptors and file bindings match in both states (137 and129).
-// All other bits remain strict profile requirements.
-func ordinaryFlag2(n uint64) bool { return n & ^uint64(8) == 0x81 }
+// Native core load/read/write and component conversion agree across all eight
+// diagnosis/contribution/idle-petrol states. Bit0 remains required; unrelated
+// bits remain strict profile gates. Read compatibility does not authorize a
+// mode change: restore comparison separately validates each changed flag.
+func ordinaryFlag2(n uint64) bool { return n & ^uint64(0x188) == 1 }
 func ordinaryFlag2Text(value string) bool {
 	n, err := strconv.ParseUint(value, 10, 16)
 	return err == nil && ordinaryFlag2(n)

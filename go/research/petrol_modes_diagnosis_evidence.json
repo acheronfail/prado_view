@@ -1,0 +1,5957 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "scope": "Isolated ordinary master flag setter plus GUI body through known string/checkbox boundaries; four legacy default variants. Custom-resource0x23 branch not executed. No OS/serial/entrypoint. Vehicle validation pending.",
+  "installed_selectors": [
+    {
+      "mask": 524288,
+      "enabled": false
+    },
+    {
+      "mask": 65536,
+      "enabled": false
+    },
+    {
+      "mask": 8388608,
+      "enabled": false
+    }
+  ],
+  "cases": [
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 1,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            1
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 1,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            1
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 1,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            1
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 1,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            1
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 9,
+      "detection_masks": [
+        249,
+        9,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            9
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 9,
+      "detection_masks": [
+        249,
+        9,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            9
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 9,
+      "detection_masks": [
+        249,
+        25,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            9
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 9,
+      "detection_masks": [
+        249,
+        25,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            9
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 129,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            129
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 129,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            129
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 129,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            129
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 129,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            129
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 137,
+      "detection_masks": [
+        249,
+        9,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            137
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 137,
+      "detection_masks": [
+        249,
+        9,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            137
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 137,
+      "detection_masks": [
+        249,
+        25,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            137
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 137,
+      "detection_masks": [
+        249,
+        25,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            137
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 257,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            257
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 257,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            257
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 257,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            257
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 257,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            257
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 265,
+      "detection_masks": [
+        249,
+        9,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            265
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 265,
+      "detection_masks": [
+        249,
+        9,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            265
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 265,
+      "detection_masks": [
+        249,
+        25,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            265
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 265,
+      "detection_masks": [
+        249,
+        25,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            265
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 385,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            385
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 385,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            385
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 385,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            385
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": false,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 385,
+      "detection_masks": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          0,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            385
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": false,
+      "flag2": 393,
+      "detection_masks": [
+        249,
+        9,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            393
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": false,
+      "flag2": 393,
+      "detection_masks": [
+        249,
+        9,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          0,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            393
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": false,
+      "selector_0x10000": true,
+      "flag2": 393,
+      "detection_masks": [
+        249,
+        25,
+        0,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          0,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            393
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    },
+    {
+      "enabled": true,
+      "selector_0x80000": true,
+      "selector_0x10000": true,
+      "flag2": 393,
+      "detection_masks": [
+        249,
+        25,
+        1,
+        0,
+        0
+      ],
+      "actions": [
+        [
+          255,
+          16,
+          1,
+          24,
+          31
+        ],
+        [
+          0,
+          0,
+          0,
+          59,
+          66
+        ],
+        [
+          0,
+          0,
+          0,
+          94,
+          101
+        ],
+        [
+          108,
+          115,
+          122,
+          129,
+          136
+        ],
+        [
+          143,
+          150,
+          157,
+          164,
+          171
+        ]
+      ],
+      "writes": [
+        {
+          "record": 3,
+          "index": null,
+          "values": [
+            9344,
+            393
+          ]
+        },
+        {
+          "record": 53,
+          "index": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 0,
+          "values": [
+            249
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            9
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 3,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 28,
+          "index": 4,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 1,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 0,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 1,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 2,
+          "column": 2,
+          "values": [
+            0
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 0,
+          "values": [
+            255
+          ]
+        },
+        {
+          "record": 28,
+          "index": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 2,
+          "values": [
+            1
+          ]
+        },
+        {
+          "record": 28,
+          "index": 1,
+          "values": [
+            25
+          ]
+        },
+        {
+          "record": 31,
+          "index": 0,
+          "column": 1,
+          "values": [
+            16
+          ]
+        }
+      ]
+    }
+  ]
+}
