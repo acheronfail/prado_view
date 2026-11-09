@@ -158,3 +158,38 @@ cases, unrelated fields, custom no-ops and independent availability. HTTP/demo
 checks combine overlap with the other changeover edits, review without writes,
 load with an original backup and return to baseline. Physical validation remains
 on the consolidated checklist; no engine-stop software gate is introduced.
+
+## Start & Stop vehicle adaptation
+
+The Gas changeover editor adds one Start & Stop checkbox, following AEB's native
+CheckStartAndStop control. This is a vehicle adaptation setting; it does not start
+or stop the engine. Native handler479ae8 calls flag setter500f08/enum12, which
+sets or clears Flag3 mask0x1000 in four-byte vector192. Flag4 and every other
+Flag3 bit are preserved. No temperature reset or dependent parameter write is
+performed. Manufacturer configuration is cleared on an actual staged mutation.
+Unchanged explicit values preserve the file byte-for-byte.
+
+On live reads, the field additionally follows native visibility predicate507978:
+complete available capability194, byte7/mask0x40. The actual four-byte192 reply
+must match the file's Flag3 and Flag4 words. Missing, malformed or stale evidence
+withholds only this optional field. Saved ordinary-profile files support offline
+editing without presenting file defaults as ECU capability evidence. Native
+complete-file restoration remains independently defined; a visibility predicate
+is not treated as a prohibition on AEB's bulk flag serialization.
+
+`research/start_stop_evidence.py` verifies192 native setter/getter transitions on
+six ordinary MAP/diagnosis profiles, varied neighbouring flags and both toggle
+states, plus512 native capability cases. All transport is intercepted. The
+published handler and refresh/capability call are linked statically; no actual UI,
+OS, serial operation or engine behaviour executes. The retained fitted194 capture
+has this capability bit set; this establishes ECU capability, not whether the
+vehicle itself has an engine stop/start system.
+
+A single flag change reviews as Start & Stop: Off → On (or On → Off). Combined
+warm-start/startup-diagnosis edits show their changed named options together,
+rather than an unexplained Flag3 number. Unknown flag changes retain raw review.
+The existing complete owner backs up, checks freshness, writes the full192 vector
+and verifies file/raw readback. Tests cover backup-time flag changes, corrupted
+readback, preserved neighbour bits, combined drafts, no writes during review,
+original backup and restoration. The visual pass checks the checkbox, named
+review and successful simulated load. Physical validation remains pending.

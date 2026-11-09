@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -553,6 +554,39 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				if to&0x2000 != 0 {
 					d.After = "On"
 				}
+			}
+
+			if ef == nil && et == nil && from^to == 4096 {
+				d.Label = "Start & Stop"
+				d.Before = "Off"
+				d.After = "Off"
+				if from&4096 != 0 {
+					d.Before = "On"
+				}
+				if to&4096 != 0 {
+					d.After = "On"
+				}
+			}
+			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(2|4096|8192)) == 0 && (from^to)&((from^to)-1) != 0 {
+				d.Label = "Vehicle options"
+				describe := func(flags uint64) string {
+					var parts []string
+					for _, option := range []struct {
+						mask uint64
+						name string
+					}{{2, "Warm start"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}} {
+						if (from^to)&option.mask != 0 {
+							state := "Off"
+							if flags&option.mask != 0 {
+								state = "On"
+							}
+							parts = append(parts, option.name+": "+state)
+						}
+					}
+					return strings.Join(parts, " · ")
+				}
+				d.Before = describe(from)
+				d.After = describe(to)
 			}
 
 		case "Accensione-Cambio.TemperaturaGasCaldo":

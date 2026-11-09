@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	StartStop          *config.StartStopSetup     `json:"start_stop,omitempty"`
 	Overlap            *config.ChangeoverOverlap  `json:"changeover_overlap,omitempty"`
 	CylinderTransition *config.CylinderTransition `json:"cylinder_transition,omitempty"`
 	CalibrationRPM     *uint16                    `json:"calibration_rpm,omitempty"`
@@ -215,6 +216,7 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 		view.Changeover = &config.Changeover{Speed: settings.Speed, Delay: settings.Delay}
 		view.CylinderTransition = settings.Transition
 		view.Overlap = settings.Overlap
+		view.StartStop = settings.StartStop
 		if settings.Temperature != nil {
 			raw := settings.Temperature.Raw
 			view.Changeover.Temperature = &raw
@@ -324,7 +326,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		}
 		data := make([]byte, 30)
 		data[6] = 2
-		data[7] = 32
+		data[7] = 32 | 64
 		data[8] = 32
 		data[10] = 32
 		return data, nil

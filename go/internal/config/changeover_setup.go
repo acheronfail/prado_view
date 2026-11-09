@@ -13,6 +13,7 @@ type ChangeoverTemperature struct {
 	Options []GasTemperatureOption `json:"options"`
 }
 type ChangeoverSetup struct {
+	StartStop   *StartStopSetup
 	Overlap     *ChangeoverOverlap
 	Transition  *CylinderTransition
 	Speed       uint16
@@ -20,6 +21,7 @@ type ChangeoverSetup struct {
 	Temperature *ChangeoverTemperature
 }
 type ChangeoverEdit struct {
+	StartStop            *bool          `json:"start_stop,omitempty"`
 	OverlapMilliseconds  *int           `json:"overlap_milliseconds,omitempty"`
 	TransitionInjections *int           `json:"transition_injections,omitempty"`
 	WarmStart            *WarmStartEdit `json:"warm_start,omitempty"`
@@ -58,6 +60,7 @@ func ReadChangeoverSetup(doc Document, reads []ReadResult) (ChangeoverSetup, err
 	}
 	out.Transition, _ = readCylinderTransition(doc, reads)
 	out.Overlap, _ = readChangeoverOverlap(doc, reads)
+	out.StartStop, _ = readStartStopSetup(doc, reads)
 	values := documentValues(doc)
 	n, e := strconv.ParseUint(values["Accensione-Cambio.GiriPerCambio"], 10, 16)
 	if e != nil {
@@ -134,6 +137,20 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 	}
 	values := documentValues(doc)
 	changes := map[string]string{"Accensione-Cambio.GiriPerCambio": strconv.Itoa(int(edit.Speed)), "Accensione-Cambio.RitardoMinimoCambio": strconv.Itoa(int(edit.Delay))}
+	if edit.StartStop != nil {
+		if before.StartStop == nil {
+			return nil, fmt.Errorf("Start & Stop flags are unavailable")
+		}
+		if *edit.StartStop != before.StartStop.Enabled {
+			flags, _ := strconv.Atoi(values["Generale.Flag3"])
+			if *edit.StartStop {
+				flags |= 4096
+			} else {
+				flags &^= 4096
+			}
+			changes["Generale.Flag3"] = strconv.Itoa(flags)
+		}
+	}
 	if edit.OverlapMilliseconds != nil {
 		n := *edit.OverlapMilliseconds
 		if before.Overlap == nil {
