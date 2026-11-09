@@ -25,6 +25,7 @@ type changeoverPeer struct {
 	mismatch          bool
 	mismatchRecord    uint16
 	sensor            byte
+	cylinders         byte
 	customTemperature bool
 	beforeWrite       func()
 }
@@ -66,7 +67,7 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 				payload[2] |= 4
 			}
 		case 52:
-			payload = []byte{5}
+			payload = []byte{p.cylinders}
 		case 134:
 			payload = []byte{p.sensor}
 		case 15:
@@ -109,7 +110,7 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 	return len(b), nil
 }
 func changeoverSession() (*Session, *changeoverPeer) {
-	p := &changeoverPeer{settings: config.Changeover{Speed: 1600, Delay: 30}}
+	p := &changeoverPeer{cylinders: 5, settings: config.Changeover{Speed: 1600, Delay: 30}}
 	s := &Session{port: p, client: &protocol.Client{Transport: p, Echo: protocol.EchoNone}, timebase: 2560, identification: "0038340b", streamUsable: true, now: func() time.Time { return time.Now().UTC() }}
 	return s, p
 }

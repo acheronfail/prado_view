@@ -66,3 +66,8 @@ test('verified changeover edits appear on the timeline without marking preparati
  const base={time,kind:'configuration_action',operation:'changeover'};
  assert.deepEqual(chartEvents([],[{...base,result:'prepared'},{...base,result:'verified'},{...base,result:'unverified'}],[start,start+1]).map(e=>e.label),['Changeover settings']);
 });
+
+test('verified file loads have a distinct configuration marker',()=>{
+ const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
+ assert.deepEqual(chartEvents([],[{time,kind:'configuration_action',operation:'restore_configuration',result:'verified'}],[start,start+1]).map(e=>e.label),['Configuration loaded']);
+});

@@ -237,6 +237,54 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, map[string]bool{"ok": true})
 	})
+	mux.HandleFunc("POST /api/configuration/compare", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+			Current []byte `json:"current"`
+			Target  []byte `json:"target"`
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&body); err != nil || len(body.Target) == 0 {
+			fail(w, 400, fmt.Errorf("choose configurations to compare"))
+			return
+		}
+		var result configurationComparison
+		var err error
+		if body.Session != "" {
+			if len(body.Current) != 0 {
+				fail(w, 400, fmt.Errorf("choose either an ECU or a file to compare"))
+				return
+			}
+			result, err = c.CompareConfiguration(r.Context(), body.Session, body.Target)
+		} else {
+			result, err = compareConfigurationFiles(body.Current, body.Target)
+		}
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/restore", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session  string `json:"session"`
+			Expected []byte `json:"expected"`
+			Target   []byte `json:"target"`
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&body); err != nil || len(body.Expected) == 0 || len(body.Target) == 0 {
+			fail(w, 400, fmt.Errorf("compare the file with the ECU before loading"))
+			return
+		}
+		result, err := c.RestoreConfiguration(r.Context(), body.Session, body.Expected, body.Target)
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/apply", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Session  string             `json:"session"`

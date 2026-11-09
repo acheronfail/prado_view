@@ -151,30 +151,45 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		var finish func()
 		ctx, finish = c.configurationProgress(ctx)
 		defer finish()
-		if q.configuration.desired != nil {
+		preserve := func(before config.Readback, event telemetry.ECUAction) (string, error) {
+			prefix := "GasScope-before-changeover-"
+			if q.configuration.restore != nil {
+				prefix = "GasScope-before-restore-"
+			}
+			if event.Simulated {
+				prefix = "GasScope-demo-" + prefix[len("GasScope-"):]
+			}
+			path, e := c.saveConfigurationBytes(prefix+time.Now().Format("2006-01-02_15-04-05.000000000")+".ml8", before.Data)
+			if e != nil {
+				return "", e
+			}
+			q.configuration.backup = path
+			event.Backup = path
+			if recordingErr = enc.Encode(event); recordingErr != nil {
+				return path, recordingErr
+			}
+			if recordingErr = sync(); recordingErr != nil {
+				return path, recordingErr
+			}
+			return path, nil
+		}
+		if q.configuration.restore != nil {
+			if cr, ok := r.(interface {
+				RestoreConfiguration(context.Context, []byte, []byte, func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error)
+			}); ok {
+				data, e := cr.RestoreConfiguration(ctx, q.configuration.restore.Expected, q.configuration.restore.Target, preserve)
+				err = e
+				q.configuration.data = data.Data
+				q.configuration.reads = data.Reads
+			} else {
+				err = fmt.Errorf("configuration loading is unavailable for this source")
+			}
+		} else if q.configuration.desired != nil {
 			if cr, ok := r.(interface {
 				ApplyChangeover(context.Context, config.Changeover, config.Changeover, func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error)
 			}); ok {
-				var data config.Readback
-				data, err = cr.ApplyChangeover(ctx, *q.configuration.expected, *q.configuration.desired, func(before config.Readback, event telemetry.ECUAction) (string, error) {
-					prefix := "GasScope-before-changeover-"
-					if event.Simulated {
-						prefix = "GasScope-demo-before-changeover-"
-					}
-					path, e := c.saveConfigurationBytes(prefix+time.Now().Format("2006-01-02_15-04-05.000000000")+".ml8", before.Data)
-					if e != nil {
-						return "", e
-					}
-					q.configuration.backup = path
-					event.Backup = path
-					if recordingErr = enc.Encode(event); recordingErr != nil {
-						return path, recordingErr
-					}
-					if recordingErr = sync(); recordingErr != nil {
-						return path, recordingErr
-					}
-					return path, nil
-				})
+				data, e := cr.ApplyChangeover(ctx, *q.configuration.expected, *q.configuration.desired, preserve)
+				err = e
 				q.configuration.data = data.Data
 				q.configuration.reads = data.Reads
 			} else {

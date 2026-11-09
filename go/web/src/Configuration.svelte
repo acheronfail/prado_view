@@ -2,6 +2,8 @@
  import {onDestroy} from 'svelte';
  import Icon from './Icon.svelte';
  import type {State} from './types';
+ type Difference={section:string;key:string;label:string;before:string;after:string;supported:boolean;detail?:string};
+ type Comparison={current:Configuration;target:Configuration;source:'ecu'|'file';session?:string;comparison:{differences:Difference[];blocked:number;can_restore:boolean;reason?:string}};
  type Changeover={speed:number;delay:number;temperature?:number};
  type TemperatureOption={celsius:number;raw:number;actual:number};
  type Configuration={temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
@@ -31,20 +33,47 @@
   catch(e){if(id===request&&(e as Error).name!=='AbortError'){error=`${(e as Error).message.replace(/[.]+$/,'')}. Read ECU again before making further changes.`;invalidated=true;cancelEdit();}}
   finally{if(id===request)busy=false;}
  }
+ let comparison=$state.raw<Comparison|null>(null),comparisonInvalidated=$state(false),openedFileName=$state(''),leftFileName=$state(''),workingLabel=$state('Reading…');
+ let compareInput:HTMLInputElement;
+ const fileLoaded=$derived(!!configuration&&!configuration.session);
+ const supportedDifferences=$derived(comparison?.comparison.differences.filter(d=>d.supported||d.label!==d.key)??[]);
+ const otherDifferences=$derived(comparison?.comparison.differences.filter(d=>!d.supported&&d.label===d.key)??[]);
+ $effect(()=>{if(comparison?.session&&comparison.session!==session.session){request++;abort?.abort();comparison=null;busy=false;error='';}});
+ async function compareFile(event:Event){
+  const file=(event.target as HTMLInputElement).files?.[0];if(!file||!configuration)return;
+  const current=configuration,oldName=openedFileName||current.name,id=++request;abort?.abort();abort=new AbortController();busy=true;error='';notice='';comparisonInvalidated=true;workingLabel='Comparing…';
+  try{
+   if(file.size>1024*1024)throw new Error('Choose a configuration smaller than 1 MB.');
+   const target=await response(await fetch('api/configuration/open',{method:'POST',headers:{'X-Configuration-Name':encodeURIComponent(file.name)},body:file,signal:abort.signal}));
+   const result=await response(await fetch('api/configuration/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({current:current.data,target:target.data}),signal:abort.signal}));
+   if(id===request){comparison=result;configuration=result.target;leftFileName=oldName;openedFileName=file.name;comparisonInvalidated=false;}
+  }catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;}finally{if(id===request)busy=false;compareInput.value='';}
+ }
+ async function loadConfiguration(){
+  if(!comparison||comparison.source!=='ecu'||!comparison.comparison.can_restore||comparisonInvalidated||busy)return;
+  const candidate=comparison,id=++request,sessionId=session.session;abort?.abort();abort=new AbortController();busy=true;error='';notice='';workingLabel='Loading…';
+  try{const result=await response(await fetch('api/configuration/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionId,expected:candidate.current.data,target:candidate.target.data}),signal:abort.signal}));
+   if(id===request&&sessionId===session.session){configuration=result.configuration;comparison=null;openedFileName='';notice=`${configuration?.source==='demo'?'Demo configuration loaded.':'Configuration loaded and verified.'} Backup saved to ${result.folder.split(/[\\/]/).filter(Boolean).pop()}.`;}
+  }catch(e){if(id===request&&(e as Error).name!=='AbortError'){comparisonInvalidated=true;error=`${(e as Error).message.replace(/[.]+$/,'')}. Compare with the ECU again before loading.`;}}
+  finally{if(id===request)busy=false;}
+ }
  let input:HTMLInputElement;let request=0;let abort:AbortController|undefined;
  $effect(()=>{if(configuration?.session&&configuration.session!==session.session){request++;abort?.abort();configuration=null;error='';busy=false;invalidated=false;cancelEdit();}});
  $effect(()=>{if(editing&&!editable)cancelEdit();});
  onDestroy(()=>abort?.abort());
  async function response(r:Response){if(!r.ok){const b=await r.json().catch(()=>({error:'The configuration could not be loaded.'}));throw new Error(b.error);}return r.json();}
  async function read(){
-  if(busy)return;const id=++request,sessionId=session.session;abort?.abort();abort=new AbortController();busy=true;error='';notice='';
-  try{const data=await response(await fetch('api/configuration/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionId}),signal:abort.signal}));if(id===request&&sessionId===session.session){configuration=data;invalidated=false;cancelEdit();}}
-  catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;}finally{if(id===request)busy=false;}
+  if(busy)return;const candidate=fileLoaded?configuration:null,id=++request,sessionId=session.session;abort?.abort();abort=new AbortController();busy=true;error='';notice='';comparisonInvalidated=!!candidate;workingLabel=candidate?'Comparing…':'Reading…';
+  try{
+   const data=await response(await fetch(candidate?'api/configuration/compare':'api/configuration/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(candidate?{session:sessionId,target:candidate.data}:{session:sessionId}),signal:abort.signal}));
+   if(id===request&&sessionId===session.session){if(candidate){comparison=data;comparisonInvalidated=false;leftFileName=session.source==='demo'?'Demo ECU':'ECU';}else{configuration=data;comparison=null;}invalidated=false;cancelEdit();}
+  }catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;}finally{if(id===request)busy=false;}
  }
+
  async function open(event:Event){
   const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;
-  const id=++request;abort?.abort();abort=new AbortController();busy=true;error='';notice='';
-  try{if(file.size>1024*1024)throw new Error('Choose a configuration smaller than 1 MB.');const data=await response(await fetch('api/configuration/open',{method:'POST',headers:{'X-Configuration-Name':encodeURIComponent(file.name)},body:file,signal:abort.signal}));if(id===request){configuration=data;invalidated=false;cancelEdit();}}
+  const id=++request;abort?.abort();abort=new AbortController();busy=true;error='';notice='';comparison=null;
+  try{if(file.size>1024*1024)throw new Error('Choose a configuration smaller than 1 MB.');const data=await response(await fetch('api/configuration/open',{method:'POST',headers:{'X-Configuration-Name':encodeURIComponent(file.name)},body:file,signal:abort.signal}));if(id===request){configuration=data;openedFileName=file.name;comparison=null;invalidated=false;cancelEdit();}}
   catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;}finally{if(id===request)busy=false;input.value='';}
  }
  async function save(){
@@ -54,8 +83,9 @@
  }
 </script>
 <section class="configuration-workspace" aria-label="Vehicle configuration">
- <header class="configuration-heading"><div><h1>Vehicle configuration</h1>{#if !editable}<span class="readonly">Read-only</span>{/if}</div><div class="configuration-actions">
-  <button class="button secondary" onclick={read} disabled={!canRead||busy||saving||editing||!!progress}><Icon name="refresh" size={16}/>{busy?(editing?'Applying…':'Reading…'):session.source==='demo'?'Load demo':'Read ECU'}</button>
+ <header class="configuration-heading"><div><h1>Vehicle configuration</h1>{#if !editable&&!comparison}<span class="readonly">Read-only</span>{/if}</div><div class="configuration-actions">
+  <button class="button secondary" onclick={read} disabled={!canRead||busy||saving||editing||!!progress}><Icon name="refresh" size={16}/>{busy?(editing?'Applying…':workingLabel):fileLoaded?'Compare with ECU':session.source==='demo'?'Load demo':'Read ECU'}</button>
+  {#if fileLoaded}<button class="button secondary" onclick={()=>compareInput.click()} disabled={busy||saving||editing||!!progress}><Icon name="folder" size={17}/>Compare file</button>{/if}
   <button class="button secondary" onclick={()=>input.click()} disabled={busy||saving||editing||!!progress}><Icon name="folder" size={17}/>Open file</button>
   <button class="button secondary" onclick={save} disabled={!configuration||busy||saving||editing||!!progress}><Icon name="save" size={17}/>{saving?'Saving…':'Save copy'}</button>
  </div></header>
@@ -64,7 +94,14 @@
  {#if notice}<div class="message success" role="status"><Icon name="check" size={17}/><span>{notice}</span></div>{/if}
  {#if configuration}
   <div class="configuration-source"><strong>{configuration.name}</strong><span class:demo={configuration.source==='demo'}>{configuration.source==='file'?'Configuration file':configuration.source==='demo'?'Demo settings':'ECU snapshot'}</span><time>{new Date(configuration.time).toLocaleTimeString()}</time></div>
-  <div class="configuration-groups" aria-busy={busy}>{#each configuration.groups as group}<section class="configuration-card"><div class="card-heading"><h2>{group.title}</h2>{#if group.title==='Gas changeover'&&editable&&!editing}<button class="edit-button" onclick={edit} disabled={busy||saving||!!progress}>Edit</button>{/if}</div>
+  {#if comparison}<section class="configuration-comparison" aria-label="Configuration comparison">
+   <div class="comparison-heading"><h2>{comparison.comparison.differences.length?`${comparison.comparison.differences.length} ${comparison.comparison.differences.length===1?'setting differs':'settings differ'}`:'Configurations match'}</h2><button class="edit-button" onclick={()=>comparison=null} disabled={busy}>Close comparison</button></div>
+   {#if comparison.comparison.reason}<div class="comparison-warning" role="status">{comparison.comparison.reason}</div>{/if}
+   {#if comparison.comparison.differences.length}<table><thead><tr><th>Setting</th><th>{leftFileName||'Current'}</th><th>{openedFileName||'Saved file'}</th></tr></thead><tbody>{#each supportedDifferences as d}<tr><th>{d.label}{#if !d.supported}<small>Cannot load yet</small>{/if}{#if d.detail}<small>{d.detail}</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table>{/if}
+   {#if otherDifferences.length}<details class="other-differences"><summary>Other settings ({otherDifferences.length})</summary><table><tbody>{#each otherDifferences as d}<tr><th><small>{d.section}</small>{d.label}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
+   {#if comparison.source==='ecu'&&comparison.comparison.differences.length}<div class="edit-actions"><button class="button primary" onclick={loadConfiguration} disabled={busy||saving||!!progress||!canRead||!comparison.comparison.can_restore||comparisonInvalidated||comparison.session!==session.session}>{busy?'Loading…':session.source==='demo'?'Load into demo ECU':'Load into ECU'}</button></div>{/if}
+  </section>{/if}
+  <div class="configuration-groups" aria-busy={busy} hidden={!!comparison}>{#each configuration.groups as group}<section class="configuration-card"><div class="card-heading"><h2>{group.title}</h2>{#if group.title==='Gas changeover'&&editable&&!editing}<button class="edit-button" onclick={edit} disabled={busy||saving||!!progress}>Edit</button>{/if}</div>
    {#if group.title==='Gas changeover'&&editing&&reviewing}
     <h3>Review changes</h3><dl class="change-review">{#each changes as change}<div><dt>{change.label}</dt><dd><del>{change.before}</del><span aria-hidden="true"> → </span>{change.after}</dd></div>{/each}</dl>
     {#if configuration.source!=='demo'}<p class="apply-note">A backup is saved before applying.</p>{/if}
@@ -79,13 +116,15 @@
     {#if group.title==='Gas changeover'&&editing}<div class="edit-actions"><button class="button secondary" onclick={cancelEdit}>Cancel</button><button class="button primary" onclick={()=>reviewing=true} disabled={!valid||!changes.length}>Review changes</button></div>{/if}
    {/if}
   </section>{/each}</div>
-  {#if configuration.notes}<section class="configuration-notes"><h2>Notes</h2><p>{configuration.notes}</p></section>{/if}
+  {#if configuration.notes&&!comparison}<section class="configuration-notes"><h2>Notes</h2><p>{configuration.notes}</p></section>{/if}
  {:else}
   <div class="configuration-empty"><Icon name="settings" size={36}/><h2>{busy?'Reading configuration…':'Load a configuration'}</h2><p>{busy?'':'Read the ECU or open an AEB configuration file.'}</p></div>
  {/if}
+ <input class="sr-only" type="file" bind:this={compareInput} onchange={compareFile} accept=".ml8,.ini" aria-label="Choose another configuration to compare" tabindex="-1"/>
  <input class="sr-only" type="file" bind:this={input} onchange={open} accept=".ml8,.ini" aria-label="Open an AEB configuration" tabindex="-1"/>
 </section>
 <style>
+ .configuration-comparison{background:white;border:1px solid #dbe6e0;border-radius:9px;padding:20px;margin-bottom:20px}.comparison-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.comparison-heading h2{margin:0}.comparison-warning{background:#fff7e8;color:#8c6529;border-radius:5px;font-size:12px;line-height:1.6;padding:10px 12px;margin:12px 0}.configuration-comparison table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px}.configuration-comparison th,.configuration-comparison td{padding:12px 8px;border-bottom:1px solid #edf0f3;text-align:left;overflow-wrap:anywhere;vertical-align:top}.configuration-comparison thead th{font-size:11px;font-weight:400;color:#7c8993}.configuration-comparison th:first-child{width:42%;padding-left:0}.configuration-comparison tbody th{font-weight:500}.configuration-comparison td{font-variant-numeric:tabular-nums}.configuration-comparison td:last-child{font-weight:600}.other-differences{font-size:12px;color:#61717e;margin-top:16px}.other-differences summary{cursor:pointer}.configuration-comparison small{display:block;font-size:10px;color:#8b969f;font-weight:400;margin-bottom:4px}
  .read-progress{background:#fff;border:1px solid #e0e6eb;border-radius:8px;padding:14px 16px;margin-bottom:18px}.read-progress>div{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#61717e;margin-bottom:9px;font-variant-numeric:tabular-nums}.read-progress progress{appearance:none;display:block;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;background:#e9efed;accent-color:#287b65}.read-progress progress::-webkit-progress-bar{background:#e9efed;border-radius:4px}.read-progress progress::-webkit-progress-value{background:#287b65;border-radius:4px;transition:width .12s linear}.read-progress progress::-moz-progress-bar{background:#287b65;border-radius:4px}
  .temperature-rounding{display:block;color:#71808d;font-weight:400;font-size:11px;margin-top:5px}
  .message span{overflow-wrap:anywhere}

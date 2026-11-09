@@ -13,7 +13,7 @@ export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[nu
   if(a.result!=='verified')continue;
   const time=Date.parse(a.time)/1000;
   if(a.kind==='diagnosis_action'&&a.operation==='clear_faults'){events.push({time,label:'Fault clear'});continue;}
-  if(a.kind==='configuration_action'&&a.operation==='changeover'){events.push({time,label:'Changeover settings'});continue;}
+  if(a.kind==='configuration_action'){events.push({time,label:a.operation==='restore_configuration'?'Configuration loaded':'Changeover settings'});continue;}
   const slot=['A','B','C','D','E','F','G','H','I','L'].indexOf(a.channel??'');
   if(slot<0||a.kind!=='injector_action')continue;
   const channel=channelName({group:[1,1,1,1,2,2,2,2,1,2][slot],name:['A','B','C','D','A','B','C','D','E','E'][slot]});

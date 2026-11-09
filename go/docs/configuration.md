@@ -11,6 +11,11 @@ marker when saved and reopened. Imported files describe saved settings, not a li
 ECU. Saving a copy does not apply anything to the ECU. File snapshots remain
 read-only; edits require a fresh read in the current ECU or demo session.
 
+Saved files can be compared against another file or the live ECU. Loading is
+available only if every changed setting has a verified write path; unsupported
+differences block the entire load. Full AEB bulk restore remains pending a
+separate capture. See [configuration-restore.md](configuration-restore.md).
+
 Gas changeover now supports staged editing of acceleration/deceleration mode,
 400–3000 rpm in 50 rpm steps, a 0–250 second delay, and a −40–120°C reducer
 threshold for the verified default temperature profile. Edit, review the changed
@@ -134,4 +139,6 @@ and displayed results. Existing native forward-conversion comparisons still
 cover all sensor curves and ADC bytes. Stateful tests cover temperature-only
 frames, preserved raw values, stale thresholds, changed sensor/custom profiles,
 lost ACKs and mismatched readbacks. The isolated browser demo verified bounds,
-quantisation review and applying 31°C. Scalar15 has not yet been vehicle-tested.
+quantisation review and applying 31°C. The user subsequently confirmed the
+temperature extension verified; no additional serial capture accompanied that
+confirmation.

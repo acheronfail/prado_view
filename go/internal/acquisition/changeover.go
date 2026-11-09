@@ -13,7 +13,10 @@ import (
 // ApplyChangeover runs on the acquisition owner. The callback must durably save
 // the complete fresh backup and prepared action before allowing any write.
 func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.Changeover, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (result config.Readback, err error) {
-	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "changeover", Time: s.clock(), Result: "rejected"}
+	return s.applyChangeover(ctx, expected, desired, preserve, "changeover", nil, nil)
+}
+func (s *Session) applyChangeover(ctx context.Context, expected, desired config.Changeover, preserve func(config.Readback, telemetry.ECUAction) (string, error), operation string, beforeCheck, afterCheck func(config.Readback) error) (result config.Readback, err error) {
+	event := telemetry.ECUAction{Kind: "configuration_action", Operation: operation, Time: s.clock(), Result: "rejected"}
 	defer func() {
 		if err != nil {
 			event.Error = err.Error()
@@ -40,6 +43,11 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 	if e != nil {
 		err = e
 		return
+	}
+	if beforeCheck != nil {
+		if err = beforeCheck(before); err != nil {
+			return
+		}
 	}
 	baseline, e := config.ReadChangeover(before.Reads)
 	if e != nil {
@@ -163,6 +171,12 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 	if e != nil || !desired.Matches(*after) {
 		err = s.failControl(fmt.Errorf("final configuration verification failed; reload the ECU configuration"))
 		return
+	}
+	if afterCheck != nil {
+		if e = afterCheck(result); e != nil {
+			err = s.failControl(e)
+			return
+		}
 	}
 	event.Result = "verified"
 	return

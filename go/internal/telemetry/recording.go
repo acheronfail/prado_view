@@ -32,7 +32,7 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 		return nil, fmt.Errorf("injector action has no timestamp")
 	}
 	if tag.Kind == "configuration_action" {
-		if a.Operation != "changeover" {
+		if a.Operation != "changeover" && a.Operation != "restore_configuration" {
 			return nil, fmt.Errorf("unknown configuration operation")
 		}
 		switch a.Result {

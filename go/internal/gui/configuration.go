@@ -14,6 +14,7 @@ type configurationReader interface {
 	ExportConfiguration(context.Context, string) ([]byte, error)
 }
 type configurationResult struct {
+	restore  *configurationRestore
 	name     string
 	data     []byte
 	inspect  bool

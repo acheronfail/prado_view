@@ -1,0 +1,52 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "file_open_handler": "0x4ae1f3",
+  "file_load_mode": 1,
+  "load_to_ecu_call": "0x4ae46b",
+  "load_to_ecu_mode": "0x18",
+  "serializer": "0x50c138",
+  "core_write_calls": 774,
+  "core_helpers": {
+    "0x550a9c": 73,
+    "0x550a1c": 82,
+    "0x550c4c": 119,
+    "0x550b1c": 68,
+    "0x550bb0": 432
+  },
+  "records_with_unresolved_file_bindings": [
+    18,
+    23,
+    24,
+    25,
+    29,
+    30,
+    53,
+    59,
+    60,
+    85,
+    88,
+    153,
+    154,
+    172,
+    181,
+    182,
+    203,
+    205,
+    217,
+    218,
+    227,
+    233,
+    234,
+    237,
+    238,
+    239
+  ],
+  "limitations": [
+    "Only mode1 then core mode8 at 50c369..54c1cc executed",
+    "Dynamic component list intentionally empty",
+    "Core prefix/0x10 mode and finalisation/reconnect remain unverified",
+    "Synthetic clock=0; runtime-only state is not populated from a live ECU",
+    "Native map padding and callback transformations need independent restore fixtures"
+  ],
+  "production_status": "Full bulk restore is not exposed; comparison blocks unverified changes"
+}
