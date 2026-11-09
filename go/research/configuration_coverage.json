@@ -406,6 +406,26 @@
         "docs/engine-options.md",
         "research/engine_options_evidence.json"
       ]
+    },
+    {
+      "id": "level_sensor",
+      "status": "implemented",
+      "controls": [
+        "ComboSensore",
+        "EditLivello1",
+        "EditLivello2",
+        "EditLivello3",
+        "EditLivello4",
+        "ButtonAccetta"
+      ],
+      "description": "Installed model38 choices, measured CARTESIO gate, native display conversion and preset/reset dependencies, custom Confirm guards, named review/backup/verified restore. MIN/MAX/FIND, full-tank and alternate products remain separate; physical validation pending.",
+      "references": [
+        "internal/config/level_sensor.go",
+        "web/src/LevelSensor.svelte",
+        "docs/level-sensor.md",
+        "research/level_sensor_choices_evidence.json",
+        "research/level_sensor_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

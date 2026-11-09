@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	LevelSensor        *config.LevelSensor             `json:"level_sensor,omitempty"`
 	EngineOptions      *config.EngineOptions           `json:"engine_options,omitempty"`
 	Heating            *config.InjectorHeating         `json:"heating,omitempty"`
 	EmergencyStarts    *config.EmergencyStartAllowance `json:"emergency_starts,omitempty"`
@@ -205,6 +206,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	} else {
 		view.InjectorError = e.Error()
 	}
+	if level, e := config.ReadLevelSensor(doc, reads); e == nil {
+		view.LevelSensor = &level
+	}
 	if options, e := config.ReadEngineOptions(doc, reads); e == nil {
 		view.EngineOptions = &options
 	}
@@ -342,6 +346,15 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		if !vector {
 			return []byte{40, 35}, nil
 		}
+	case 36:
+		if !vector {
+			return []byte{129}, nil
+		}
+	case 37:
+		if vector {
+			return []byte{56, 115, 162, 216}, nil
+		}
+
 	case 219:
 		if vector {
 			return []byte{120, 5, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0}, nil
@@ -385,7 +398,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		data := make([]byte, 30)
 		data[6] = 2 | 1 | 128
 		data[7] = 32 | 64
-		data[8] = 32 | 1
+		data[8] = 32 | 1 | 4
 		data[10] = 32
 		return data, nil
 	case 81:

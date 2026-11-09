@@ -1,0 +1,257 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "scope": "Guarded pure installed Resources.dll InitPers/GetPersData/GetSubCliCode; complete native level dropdown construction441343..441a89 on model38. DLL entrypoint/import/OS/serial never executes. String/UI/translation boundaries modelled. Alternate personalisations and model32 choices remain separate.",
+  "installed_personalisation": {
+    "empty_program_after_init": true,
+    "get_pers_data_results": [
+      {
+        "query": "",
+        "result": false
+      },
+      {
+        "query": "AEB",
+        "result": false
+      },
+      {
+        "query": "4ZL0CAY7",
+        "result": false
+      },
+      {
+        "query": "8BWA40P3",
+        "result": false
+      },
+      {
+        "query": "V90DS758",
+        "result": false
+      },
+      {
+        "query": "800000",
+        "result": false
+      },
+      {
+        "query": "1",
+        "result": false
+      }
+    ],
+    "subclient_code": 0
+  },
+  "cases": [
+    {
+      "available194": false,
+      "byte8": 0,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": false,
+      "byte8": 1,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": false,
+      "byte8": 4,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": false,
+      "byte8": 255,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": true,
+      "byte8": 0,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": true,
+      "byte8": 1,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": true,
+      "byte8": 4,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 5,
+          "name": "CARTESIO"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    },
+    {
+      "available194": true,
+      "byte8": 255,
+      "items": [
+        {
+          "index": 0,
+          "name": "AEB"
+        },
+        {
+          "index": 5,
+          "name": "CARTESIO"
+        },
+        {
+          "index": 1,
+          "name": "0 - 90 ohm"
+        },
+        {
+          "index": 14,
+          "name": "Non-standard"
+        },
+        {
+          "index": 15,
+          "name": "Non-standard inverted"
+        }
+      ]
+    }
+  ],
+  "routines": {
+    "dropdown": {
+      "start": "0x441343",
+      "end": "0x441a89",
+      "sha256": "54946e9813a56f7c53f5fbf9aa770e9e0c0fbf111b18696198e62bfd033b60cd"
+    },
+    "cartesio_capability": {
+      "start": "0x5079e4",
+      "end": "0x507a06",
+      "sha256": "a79f0907a677d010890218018ca3f6eb0e225c2cb490709445bb5f3f893685e1"
+    },
+    "dll_init": {
+      "start": "0x40169c",
+      "end": "0x4017e2",
+      "sha256": "6faaf0fa547f8000d619099a97cd6ba49b0f61720a992ed201af6e41c0fd2f6c"
+    },
+    "dll_pers_data": {
+      "start": "0x4017e4",
+      "end": "0x4017fe",
+      "sha256": "1a1c97a8afac4cd7818f10339e5193fcee54dc43a68af02ba91b0cc80a9e1df8"
+    },
+    "dll_subclient": {
+      "start": "0x401814",
+      "end": "0x401817",
+      "sha256": "4bc724f3b1d0caf4fe369c18cba3102e6c4ea057f63fe1587e3973134a7f755e"
+    },
+    "dll_substring": {
+      "start": "0x422944",
+      "end": "0x422995",
+      "sha256": "20e754784e006945882b0a6c108bb1c0c9b9f486c041553c07d328a8f953c492"
+    }
+  }
+}

@@ -562,6 +562,49 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			if d.Before == d.After {
 				d.Detail = "Stored timing changes from " + av[key] + " to " + bv[key] + " ticks."
 			}
+		case "SensoreDiLivello.TipoSensore", "SensoreDiLivello.RifSensore0", "SensoreDiLivello.RifSensore1", "SensoreDiLivello.RifSensore2", "SensoreDiLivello.RifSensore3":
+			current, ce := ReadLevelSensor(a, reads)
+			desired, de := ReadLevelSensor(b, nil)
+			// Native complete-file loads already preserve other level profiles as
+			// raw36/37 data. Apply editor gates to the installed supported choices;
+			// do not reinterpret unknown bulk values as a known sensor/reset.
+			fromCode, fromError := strconv.ParseUint(av["SensoreDiLivello.TipoSensore"], 10, 8)
+			toCode, toError := strconv.ParseUint(bv["SensoreDiLivello.TipoSensore"], 10, 8)
+			_, fromKnown := levelSensorOption(byte(fromCode))
+			_, toKnown := levelSensorOption(byte(toCode))
+			fromKnown = fromKnown && fromError == nil
+			toKnown = toKnown && toError == nil
+			if fromKnown && toKnown {
+				d.Supported = d.Supported && ce == nil && de == nil && current.CanEdit && desired.CanEdit
+			}
+			if toError == nil && toCode == 7 && reads != nil {
+				caps := restoreReads(reads)[Query{194, -1, -1, true}]
+				d.Supported = d.Supported && caps.Available && len(caps.Data) == 30 && caps.Data[8]&4 != 0
+			}
+			if key == "SensoreDiLivello.TipoSensore" {
+				d.Label = "Gas-level sensor"
+				if ce == nil && de == nil {
+					d.Before = current.Name
+					d.After = desired.Name
+				}
+				if !fromKnown && fromError == nil {
+					d.Before = fmt.Sprintf("Sensor type %d", fromCode)
+				}
+				if !toKnown && toError == nil {
+					d.After = fmt.Sprintf("Sensor type %d", toCode)
+				}
+			} else {
+				index := int(key[len(key)-1] - '0')
+				d.Label = "Level: " + []string{"Reserve", "1/4", "2/4", "3/4"}[index]
+				if ce == nil && de == nil {
+					d.Before = strconv.Itoa(current.Thresholds[index])
+					d.After = strconv.Itoa(desired.Thresholds[index])
+					if d.Before == d.After {
+						d.Detail = "Stored sensor counts change from " + av[key] + " to " + bv[key] + "."
+					}
+				}
+			}
+
 		case "Generale.Flag3":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)

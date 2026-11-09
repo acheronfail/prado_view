@@ -1,0 +1,32 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Complete isolated native core file load/read/write across five installed ordinary level-sensor states. Read descriptors and bindings agree; only36 values differ. Synthetic seeds and intercepted transport. Component metadata, other profiles, firmware and physical behaviour remain outside this core audit.",
+  "profiles": [
+    {
+      "selector": 129,
+      "trace_sha256": "1b8a10d8c3730ae4aa5c5f8703411a374d0a52af5f7ac0cb1b5dfb9e1cee0408"
+    },
+    {
+      "selector": 7,
+      "trace_sha256": "518b097864ce0dee4ca06635e6c5e0ca73db9197474258108f143486842bc052"
+    },
+    {
+      "selector": 2,
+      "trace_sha256": "274b19efce400e40fa9929c5e6ff61e6a20ebbf72099e5fb9e1428a5489aefb8"
+    },
+    {
+      "selector": 4,
+      "trace_sha256": "4fd35bbf9915a931b550ed19b4f4b4031ee5872ec14aaa318d38ef9819f783b7"
+    },
+    {
+      "selector": 131,
+      "trace_sha256": "600cc6c1d18b3098d384f2b0c2891acfde68f767f0a476e11bf76522a22bf7de"
+    }
+  ],
+  "read_descriptors": 395,
+  "file_bindings": 1784,
+  "write_calls": 774,
+  "read_descriptors_sha256": "cab64661fe3d38bbaa7b2a0996a50da9eff283a09bce10133840495633d80f33",
+  "file_bindings_sha256": "725628cbc3cabfde44323c1e469623ceb7fa593c696671b3290b756de341ecbe",
+  "trace_tool_sha256": "61f857652fa83cf20da7514b09caf02d49b9292d8e5d0b47f026abd7529fcaa5"
+}

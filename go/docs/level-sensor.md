@@ -3,9 +3,10 @@
 The ordinary complete configuration already reads and preserves selector36 and
 four-byte threshold vector37 (`SensoreDiLivello.TipoSensore`, `RifSensore0`…`3`).
 Positive official reads of both are retained as hashes/lengths in
-`research/level_sensor_capture_evidence.json`. A dedicated level-sensor editor is
-not implemented yet. These findings establish its codec and reset dependencies;
-choice visibility/product routing and the UI/verified edit flow remain work.
+`research/level_sensor_capture_evidence.json`. The dedicated level-sensor editor is
+implemented offline in Setup, with native preset resets, custom counts, named
+review, original backup and complete verified load. Vehicle validation remains.
+MIN/MAX/FIND and full-tank recognition remain separate work.
 
 ## Native encodings, reset and scale
 
@@ -24,9 +25,9 @@ these selector bytes:
 
 The combo450ae0 gets the choice ID from the item-associated object. Its DFM's four
 original strings are insufficient to recover the runtime dropdown. Runtime code
-44133f–441ab9 conditionally builds the items using product and capability data;
-several displayed names are aliases under different IDs. Do not use row number
-as selector code or expose an unverified list of19 hardware options.
+441343–441a89 conditionally builds the items using product and capability data;
+several displayed names are aliases under different IDs. The installed list is
+now verified independently below. Row number is never used as the selector code.
 
 Selecting IDs0–13 resets all four thresholds using tableb8f588 and the native
 setter. IDs14–18 preserve them. The same explicit selection resets a preset even
@@ -50,19 +51,71 @@ native labels, in index order, are **Reserve, 1/4, 2/4, 3/4**. The numeric contr
 use whole sensor counts0–255, not percentages, volts or ohms. No additional
 engineering conversion is inferred from the sensor's name.
 
-## Remaining work
+## Installed choice list and editor
 
-1. Resolve runtime item construction and its product/capability gates. In
-   particular, ID5 has an additional confirmation under a fuel flag. Native
-   literals include AEB, CARTESIO,0–90ohm, Sensata/WPG-4 aliases and resistance
-   presets, but the full selected-product list is not established yet.
-2. Implement the staged selector/preset and custom threshold editor with the
-   distinction between displayed and saved values, dependent resets, named
-   comparison, original backup and verified complete readback. Preserve inactive
-   custom values and every unrelated setting.
-3. Investigate MIN/MAX/FIND and full-tank recognition separately; their controls
-   are not implied by the threshold codec. Full-tank checkbox48a9fc uses5015cc
-   enum6, a different flag family from the new engine options.
-4. Compare the resulting UI/readings with AEB and validate reversible edits during
-   the consolidated car session. Positive36/37 reads alone do not validate writes
-   or the accuracy of a physical tank gauge.
+`level_sensor_choices_evidence.py/.json` maps the EXE loader's imports to
+Resources.dll's `_GetPersData` and `_GetSubCliCode`. Guarded pure `_InitPers` plus
+lookup execution verifies that the installed program string remains empty,
+GetPersData returns false and SubCliCode returns0. The DLL entrypoint and imports
+never execute. Native441343–441a89 then executes under eight available/capability
+contexts with synthetic strings/UI. The installed model38 list is:
+
+| Name | Native choice ID | Selector byte | Behaviour |
+| --- | ---: | ---: | --- |
+| AEB |0|129| Native preset |
+| CARTESIO |5|7| Native preset plus custom editing; only with available194 byte8 mask4 |
+|0–90ohm|1|2| Native preset |
+| Non-standard |14|4| Preserve stored points; custom editing |
+| Non-standard inverted |15|131| Preserve stored points; inverse display/custom editing |
+
+The new editor implements this installed list under the established ordinary
+MODELLO_2568D profiles. The additional ID5 confirmation checks Flag1 mask0x0002,
+which is clear in every supported ordinary profile; it is not inferred to be a
+fuel-type bit. Other personalisations and model32 aliases remain separate contexts.
+No raw-code dropdown or unverified hardware choices are exposed.
+
+Changing a preset previews its four native default values. **Reset thresholds**
+explicitly reapplies the current preset; selecting the same type without Reset
+preserves current data. A reset that changes no stored settings needs no load.
+Custom types show only the sensor and four whole-count inputs, with directional
+validation. A custom-to-custom change preserves raw counts; changing direction
+changes their displayed scale. Existing inactive/custom values are preserved
+unless a preset or explicit Confirm replaces them. Thresholds unchanged by a
+draft are preserved even if their existing order is nonstandard.
+
+Live projection requires exact available36/37 data and fresh ordinary profile
+context. CARTESIO choices/loads additionally require the native capability. A
+file-only draft may include it, but connected comparison checks the actual ECU.
+Other raw level profiles remain handled by the established complete-file loader;
+they are not reinterpreted as an installed named choice or preset. The dedicated
+editor does not fabricate values or offer editing for those unknown profiles.
+Known-choice reviews show sensor names and displayed threshold counts; changing
+a standard preset is distinct from arbitrary standard-threshold editing. The
+latter remains unavailable in the typed editor, while native complete-file raw
+restoration retains its separate semantics.
+
+`level_sensor_profile_evidence.json`, reproduced by
+`audit_level_sensor_profiles.py`, compares complete native core file-load/read/
+write traces under all five selector states.395 descriptors,1784 bindings and774
+writes retain identical layouts; only the36 value changes when raw thresholds
+are held fixed. This is a core schema check; component metadata is unchanged and
+arbitrary product/firmware behaviour is not claimed.
+
+Config tests compare all2048 native scale cases, the installed dropdown and
+Confirm guards, exact raw preservation, presets/reset/no-op behaviour, malformed
+inputs/capabilities, complete restore plans and readback. Owner tests cover an
+original backup before writes, a raced threshold after backup preventing writes,
+and an unrelated pulse corrupted after finalisation invalidating the session.
+HTTP/demo tests cover strict drafts, named comparison, backup/load and baseline
+restore. The visual pass checks the compact editor, inverted values, invalid-order
+feedback, cancellation, review and successful demo loading.
+
+## Remaining work and vehicle validation
+
+MIN/MAX/FIND and full-tank recognition are separate workflows; their controls are
+not implied by the threshold codec. Full-tank checkbox48a9fc uses5015cc enum6, a
+different flag family from the engine options. Alternate product lists remain
+research work. Compare current sensor and displayed counts with AEB; then use a
+complete original backup for a reversible supported edit/load/readback/restore
+and restore the fitted sensor before running. Positive36/37 reads and protocol
+readback do not establish the accuracy of the physical tank gauge.
