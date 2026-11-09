@@ -271,6 +271,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	cmp.Unavailable = 0
 	cmp.CanRestore = false
 	cmp.Reason = ""
+	manualBefore, manualBeforeError := ReadManualCorrections(a, reads)
+	manualAfter, manualAfterError := ReadManualCorrections(b, nil)
 	calibrationBefore, calibrationBeforeError := ReadCalibrationSettings(a, reads)
 	calibrationAfter, calibrationAfterError := ReadCalibrationSettings(b, nil)
 	filterBefore, filterBeforeError := ReadInjectionFilter(a, reads)
@@ -463,6 +465,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			if n, _ := fmt.Sscanf(d.Key, "MappaK%d_%d", &row, &column); n == 2 {
 				if mapError == nil && row >= 0 && row < len(mapGrid.PetrolMS) && column >= 0 && column < len(mapGrid.RPM) {
 					d.Label = fmt.Sprintf("K · %d rpm · %.2f ms", mapGrid.RPM[column], mapGrid.PetrolMS[row])
+				} else if row == 12 && column >= 0 && column < 12 {
+					d.Label = fmt.Sprintf("K · stored row 13 · column %d", column+1)
 				}
 			}
 		}
@@ -475,7 +479,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			continue
 		}
 		if f, ok := m.Fields[key]; ok {
-			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) {
+			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) && !manualCorrectionKey(key) {
 				d.Unavailable = true
 				cmp.Unavailable++
 				continue
@@ -1111,6 +1115,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		}
 		describeInjectionFilter(d, key, filterBefore, filterAfter, filterBeforeError == nil && filterAfterError == nil)
 		describeCalibrationSetting(d, key, calibrationBefore, calibrationAfter, calibrationBeforeError == nil && calibrationAfterError == nil, av, bv)
+		describeManualCorrection(d, key, manualBefore, manualAfter, manualBeforeError == nil && manualAfterError == nil)
 		if _, ok := av[key]; !ok {
 			d.Supported = false
 		}

@@ -16,8 +16,8 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are114 declarations mapped to
-implemented editors,19 mapped to partial support,1 read-only,12 explicitly OBD
+actions, including form/image interactions. There are123 declarations mapped to
+implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
 and215 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
@@ -55,7 +55,7 @@ focused investigations outside this primary configuration form.
 | TabFiltroBenzina | 3 | 0 | 0 | 0 | 0 |
 | TabIniezione | 0 | 0 | 0 | 0 | 19 |
 | TabTaratura | 9 | 2 | 0 | 0 | 0 |
-| TabAutoTar | 11 | 9 | 0 | 11 | 0 |
+| TabAutoTar | 20 | 0 | 0 | 11 | 0 |
 | TabTest | 0 | 0 | 0 | 0 | 13 |
 | TabAutocalibrazione | 0 | 6 | 0 | 0 | 28 |
 | TabAutoCalNew | 0 | 0 | 0 | 0 | 10 |
@@ -245,11 +245,10 @@ Two nozzle-limit declarations are classified partial: their219 slots/codecs are
 known, but the installed product gate is false and alternate workflow routing
 remains. This does not claim automatic calibration itself is vehicle-validated.
 
-[Manual calibration corrections](manual-corrections.md) now have complete native
-event/delta proofs and fitted read support. The eight numeric controls and
-whole-table arrow update both149 levels and84 K cells, including stored row13.
-Skipped saturation, arrow overshoot and a noninvertible sequential example are
-verified. Nine declarations are partial: underlying tables are already readable/
-restorable; the coupled editor and owner/UI checks remain. The two separate
-acceleration plus/minus declarations map to the existing116 stepper, adding two
-implemented coverage entries without duplicating an existing feature.
+[Manual calibration corrections](manual-corrections.md) now have the coupled
+4×2 load/idle editor, separate native whole-table steps, actual K/level review
+including stored row13, original backup and full verified restore. Native-state
+parity, sequential saturation, owner failure/race checks, HTTP/demo integration
+and visual checks pass offline. Nine declarations move from partial to implemented;
+physical validation remains. The separate acceleration plus/minus declarations
+continue to map to the existing116 stepper.

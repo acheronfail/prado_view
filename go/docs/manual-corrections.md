@@ -1,9 +1,10 @@
 # Manual calibration corrections: native effects
 
-Research is complete for the ordinary12×12 map effects described here. GasScope
-already reads/restores the underlying complete84/149 tables, but a coupled manual
-correction editor is not exposed yet. This increment does not add ECU writes or
-claim the manual workflow is implemented or vehicle-validated.
+GasScope provides the ordinary12×12 coupled editor under Calibration map →
+Adjust by load. Four load rows have Idle / Off idle levels, with separate −5 all
+and +5 all actions. Every action stages a complete candidate file and opens the
+existing comparison; it does not immediately write the ECU. Vehicle validation
+remains pending.
 
 ## The eight controls are load adjustments, not cylinders
 
@@ -60,8 +61,8 @@ same coupled helper separately to each eligible region, then refreshes all eight
 numeric displays. There is no final clamp to the widget's−50..50 range.
 
 Consequently48 plus5 becomes53, and−48 minus5 becomes−53. Existing raw levels
-outside the widget range are retained and follow those native guards. A future
-editor must preserve these semantics rather than silently normalising the level.
+outside the widget range are retained and follow those native guards. The
+editor preserves these semantics rather than silently normalising the level.
 
 Opposite adjustments are not an undo. The retained sequential example starts
 with K254 and level0. Requesting level5 skips K259, leaving K254. Requesting
@@ -94,8 +95,7 @@ The13×12 region table is read from the hash-checked EXE data and compared with
 all native effects. The investigated helpers read that table; this proof does
 not assume dynamically regrouped maps or different model dimensions. Native
 transport acknowledgement is modelled successful. Failed/uncertain hardware
-transactions still require the existing owner failure tests when the editor is
-implemented. No application entrypoint, import, OS, Wine session or serial device
+transactions are covered separately by the simulated owner tests described below. No application entrypoint, import, OS, Wine session or serial device
 executes in the harness.
 
 `manual_corrections_capture_evidence.py/.json` verifies21 positive fitted reads:
@@ -105,26 +105,35 @@ payload hashes are published; calibration payloads remain private. Read support
 does not establish product visibility or physical/write behaviour. The native
 panel is design-time hidden; its wider role/product routing remains separate.
 
-## Required implementation and validation
+## Implemented workflow and validation
 
-The coupled editor must stage both84 and149, preserve unselected slots and the
-additional stored row, and show actual K changes in review. Numeric edits and
-whole-table arrows need distinct operations. Saturation means successive actions
-must retain their order; reducing them to final149 levels can lose K changes.
-Backups and complete readback must cover both tables. Original backup return,
-not inverse arithmetic, is the restoration path.
+`internal/config/manual_corrections.go` stages both84 and149 while preserving
+opaque slots and all13 K rows. Numeric edits and whole-table steps are distinct
+operations. Each successive action edits the current full candidate file, so
+saturation effects survive even when levels return to their starting values.
+No-op drafts preserve the original bytes. Direct entries accept whole levels
+−50..50; unchanged custom raw levels are retained. Step guards retain native
+overshoot, including48→53.
 
-Live admission requires matching actual complete tables, axes, ordinary flags,
-software dimensions and timer profile. A missing or stale149 slot or stored84
-row must not be replaced with exporter defaults. Requested coupled operations
-must not partially apply when one table is unavailable. A restore of a legitimate
-original backup must not be constrained to look like the inverse native delta.
-The native helper itself is not a substitute for the acquisition owner's durable
-backup, both preflights, status checking and complete verification.
+Review names each changed level and includes all actual K differences. The extra
+stored row is labeled “stored row13” without invented physical units. Live
+level changes require matching complete84/149 tables,55/61 axes, ordinary flags,
+software dimensions and clock121. Missing data blocks the operation. Existing
+complete-file restore owns the durable original backup, fresh baseline and
+capability checks, programming sequence, acknowledgements and full readback.
+Original backup restoration is permitted independently of native delta shape.
 
-Next work is the typed staged editor, named review including the additional
-stored row, owner failure/race checks and a small load-based UI in the map
-workspace. The broader goal remains active; OBD remains excluded.
+The Go native-state tests match all1128 numeric and26 step cases. Additional
+staging tests exercise noninvertible sequential actions and incomplete live
+reads. Simulated owner tests load both level/map changes and sequential K-only
+changes, restore the original backup, and reject races in clock, extra map row
+and opaque149 siblings. Rejected acknowledgements and unrelated readback
+corruption invalidate the uncertain connection. HTTP/demo tests cover strict
+requests, inert staging, comparison, backup, load and original return. The UI
+was visually checked in demo mode, including review of the extra stored row.
+
+Physical validation remains on the consolidated vehicle checklist. The broader
+goal remains active; OBD remains excluded.
 
 ```sh
 python go/research/manual_corrections_evidence.py /path/to/__out_release_S.exe \

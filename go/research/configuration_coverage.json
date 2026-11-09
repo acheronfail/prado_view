@@ -759,7 +759,7 @@
     },
     {
       "id": "manual_calibration_corrections",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
         "EditCorrCarbMinimoM",
         "EditCorrCarbBassoM",
@@ -771,13 +771,19 @@
         "EditCorrCarbBassoFM",
         "UpDownMap"
       ],
-      "description": "Complete native numeric/step events recovered: coupled84/149 effects,13th stored row, skipped K saturation, arrow overshoot and noninvertibility. Underlying tables are read/restorable; typed editor, review, owner integration and UI remain.",
+      "description": "Ordinary-profile coupled load/idle editor and native whole-table steps; staged84/149 effects including stored row13, named review, fresh complete reads, original backup and verified restore. Native parity, owner failures/races and HTTP/demo workflow tested offline; physical validation pending.",
       "references": [
         "docs/manual-corrections.md",
         "research/manual_corrections_evidence.py",
         "research/manual_corrections_evidence.json",
         "research/manual_corrections_capture_evidence.json",
-        "internal/config/native_model2568d.json"
+        "internal/config/native_model2568d.json",
+        "internal/config/manual_corrections.go",
+        "internal/config/manual_corrections_test.go",
+        "internal/acquisition/manual_corrections_test.go",
+        "internal/gui/configuration_manual_corrections_test.go",
+        "web/src/ManualCorrections.svelte",
+        "web/src/manual-corrections.ts"
       ]
     }
   ],

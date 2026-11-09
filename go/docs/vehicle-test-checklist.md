@@ -171,9 +171,9 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Nozzle limits219/2 and219/3 remain preserved; no nozzle workflow is offered
   from their read availability or the installed false product gate.
 
-## Manual calibration corrections — editor implementation pending
+## Manual calibration corrections
 
-- Once the coupled editor is exposed, compare its4×2 load/idle levels with AEB.
+- Open Calibration map → Adjust by load and compare its4×2 load/idle levels with AEB.
   Preserve all13 stored84 rows and all16 signed149 slots in the original backup.
 - Stage a small adjustment, review the actual K changes and matching149 level,
   verify complete readback, and return to the original backup. Check extra stored

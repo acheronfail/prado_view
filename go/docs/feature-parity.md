@@ -13,7 +13,7 @@ progress; vehicle-dependent items remain explicitly pending.
 
 | Area | Implemented | Remaining |
 | --- | --- | --- |
-| Calibration map | Native axes/K values, live operating cell, file comparison, staged edits, complete backup/load/readback | Physical map-write validation |
+| Calibration map | Native axes/K values, live operating cell, file comparison, staged cell edits and coupled4×2 load/idle corrections with whole-table steps, complete backup/load/readback including extra stored row | Physical map/correction-write validation |
 | Engine setup | Cylinder count3/4/5/6/8, RPM input/strength, dependent sequence reset; signed Bank2 correction with explicit12-point replacement | Vehicle validation; injection strategy and other adaptation controls |
 | Injector setup | Native30-choice preset model, dependent map/parameter reset, indexed hardware/software IDs | Physical preset validation; additional capability profiles |
 | Pressure | Low/working pressure, native15-point dependent curve, correction coefficients and all15 pressure-axis points; MAP presence control with six verified core/component profiles; MAP-absent twelve-point low rail-pressure chart/editor | Physical pressure validation and other sensor controls |
