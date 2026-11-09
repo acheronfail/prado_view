@@ -89,3 +89,38 @@ func TestAdvancedCalibrationExactReplyShapeOpaqueValuesAndNoRetries(t *testing.T
 		}
 	}
 }
+
+func TestAdvancedCalibrationParameterReadExactShapeAndNoWrites(t *testing.T) {
+	frame := []byte{0x28, 233, 0x11}
+	payload := []byte{201, 202, 203, 204, 205, 206, 207, 208, 209, 210}
+	for _, echo := range []Echo{EchoNone, EchoByte, EchoFrame} {
+		rx := []byte{}
+		if echo != EchoNone {
+			rx = append(rx, frame...)
+		}
+		rx = append(rx, response(payload...)...)
+		wire := &fragmented{rx: bytes.NewReader(rx)}
+		got, err := (&Client{Transport: wire, Echo: echo}).ReadAdvancedCalibrationParameters()
+		if err != nil || !bytes.Equal(got, payload) || !bytes.Equal(wire.tx.Bytes(), frame) {
+			t.Fatal("read-only parameter snapshot", echo, err)
+		}
+	}
+	for _, length := range []int{0, 1, 9, 11, 20} {
+		wire := &fragmented{rx: bytes.NewReader(response(make([]byte, length)...))}
+		if _, err := (&Client{Transport: wire, Echo: EchoNone}).ReadAdvancedCalibrationParameters(); err == nil || !bytes.Equal(wire.tx.Bytes(), frame) {
+			t.Fatal("malformed reply accepted or additional request", length, err)
+		}
+	}
+	for _, version := range []byte{1, 2} {
+		wire := &fragmented{rx: bytes.NewReader(nil)}
+		if _, err := (&Client{Transport: wire, Version: version}).ReadAdvancedCalibrationParameters(); err == nil || wire.tx.Len() != 0 {
+			t.Fatal("unverified protocol performed I/O")
+		}
+	}
+	wire := &fragmented{rx: bytes.NewReader([]byte{0xca, 1, 0x10, 0xdb})}
+	_, err := (&Client{Transport: wire, Echo: EchoNone}).ReadAdvancedCalibrationParameters()
+	var status *StatusError
+	if !errors.As(err, &status) || status.Status != 0xca || !bytes.Equal(status.Payload, []byte{0x10}) || !bytes.Equal(wire.tx.Bytes(), frame) {
+		t.Fatal("missing parameter invented data or retried", err)
+	}
+}

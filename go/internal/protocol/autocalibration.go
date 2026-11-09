@@ -87,3 +87,21 @@ func (c *Client) requestAdvancedCalibration(subcommand byte) ([]byte, error) {
 	}
 	return reply, nil
 }
+
+// ReadAdvancedCalibrationParameters reads the complete native record233 block.
+// This is a read, not AEB's refresh54e120, which also writes233. An owner must
+// establish the supported ECU profile; defaults/file contents cannot replace a
+// missing reply. Unknown values and all ten raw bytes remain unclassified here.
+func (c *Client) ReadAdvancedCalibrationParameters() ([]byte, error) {
+	if c.Version != 0 {
+		return nil, fmt.Errorf("advanced calibration parameters require the researched legacy protocol")
+	}
+	data, err := c.ReadParameter(233, -1, -1, true)
+	if err != nil {
+		return nil, fmt.Errorf("advanced calibration parameters: %w", err)
+	}
+	if len(data) != 10 {
+		return nil, fmt.Errorf("advanced calibration parameters require ten bytes; received %d", len(data))
+	}
+	return data, nil
+}

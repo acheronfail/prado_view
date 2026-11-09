@@ -329,8 +329,9 @@ The decoder does not authorize advanced control writes or infer capability.
 Advanced Start/Stop remains unexposed while its collection, persistence,
 cancellation, error and post-command readback lifecycle are unresolved. A complete
 configuration backup must not be assumed to preserve all runtime217 state. The
-next investigation should resolve the refresh's233 write and collection
-completion/cancellation before selecting an owner sequence. Vehicle validation
+next investigation should establish the command effects and collection
+completion/cancellation, including preservation/readback of233, before selecting
+an owner sequence. Vehicle validation
 must establish actual217 availability and command replies independently of this
 synthetic evidence.
 
@@ -375,12 +376,10 @@ meanings from their layout.
 
 The caller continues toward233 even after the nested204/205 reader aborts. The
 routine has no complete verification result. Calling it as a generic refresh
-would therefore introduce a state write and potentially use stale map data. A static follow-up locates cached233 defaults at5483bd..548446 and its optional
-read at548468. These are investigation entry points, outside the executed
-lifecycle artifact;233 has no binding in the current ordinary complete-file
-model. The
-meaning and persistence of233, the runtime state affected by Reset/Restart/Force
-finish and the automatic collection loop still require investigation. Neither
+would therefore introduce a state write and potentially use stale map data. The follow-up parameter artifact below establishes the233 defaults, six region
+requirements and core file exclusion. The remaining four bytes, ECU persistence,
+the runtime state affected by Reset/Restart/Force finish and the automatic
+collection loop still require investigation. Neither
 a complete file backup nor a message box proves those runtime states are saved
 or restored.
 
@@ -400,6 +399,60 @@ negative statuses, checksums and truncated exchanges without retries, and reject
 unsupported protocol versions before I/O. Physical command/reply behaviour and
 advanced persistence remain unverified. No vehicle operation is performed by the
 research harness or tests.
+
+## Record233 parameters and core file persistence
+
+`research/autocal_parameters_evidence.py` now executes the bounded233 core
+section5483a9..54869e in modes0/1/2/4/8/64/128, with the section mask clear/set and
+simulated transport statuses0/4:28 cases. Only the read, write and callback
+boundaries are permitted; any INI getter/writer call would fail the harness.
+It separately executes the native six-field display bindings through50905c and
+native integer conversion for256 varied vectors, retaining1,536 displayed values.
+The compact artifact is `autocal_parameters_evidence.json`.
+
+The ten-byte block has six native region acquisition requirements:
+
+| Index | AEB region | Native initialized value |
+| --- | --- | --- |
+|0 |LL |8 |
+|1 |LH |5 |
+|2 |ML |5 |
+|3 |MH |3 |
+|4 |HL |3 |
+|5 |HH |2 |
+|6..9 |Not assigned a meaning |0 |
+
+Display47c4da..47c5be binds these indices to EditLL/LH/ML/MH/HL/HH. Their widgets
+use whole values1..15 and EditStandardAKeyPress. Native getter233/index preserves
+the unsigned value directly. The abbreviations are retained without inventing a
+physical bank/cylinder or RPM/load-axis mapping. Existing out-of-range/custom
+bytes remain actual data; widget bounds do not authorize read-time normalization.
+
+Mode1 (core file load) and64 (initialization) install the ten defaults, including
+zero tail bytes. Mode4 (core file save) neither serializes nor transports233.
+Mode2 reads the complete233 block; an unavailable response leaves cached values
+unchanged in the native code. Mode8 writes the complete cached block. Mode128
+publishes a callback descriptor. This explains why a displayed default is not
+evidence of ECU support and why the established core `.ml8` bindings do not
+preserve this state. It does not prove ECU nonvolatile persistence or every
+possible component callback in other products.
+
+The previous refresh54e120 writes the cached233 block following its map reads.
+An advanced owner must capture an actual fresh233 reply separately, retain all
+ten bytes alongside the ordinary file backup, establish what Reset/Restart/Force
+finish change, and verify the post-command state. Restoring an ordinary file
+alone must not claim to restore these runtime parameters. Missing233 must not be
+replaced with the initialized defaults.
+
+GasScope now provides an internal exact-length legacy `ReadAdvancedCalibrationParameters`
+primitive that reads233 only, validates transport/status and retains all ten
+bytes without a refresh, retry or state write. The I/O-free `DecodeAdvancedParameters`
+model copies the raw block and projects the six region requirements, preserving
+the opaque tail and all custom values. Tests compare every native display value,
+check file/default evidence, reject malformed lengths and mutable-buffer aliasing,
+and cover fragmented echo variants, unavailable replies and unverified versions
+without additional I/O. These APIs are internal building blocks; the GUI still
+requires the complete advanced owner lifecycle and fitted-ECU validation.
 
 ## Newer workflow distinction
 
