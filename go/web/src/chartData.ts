@@ -14,7 +14,7 @@ export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[nu
   const time=Date.parse(a.kind==='calibration_action'&&a.completed_at?a.completed_at:a.time)/1000;
   if(a.kind==='diagnosis_action'&&a.operation==='clear_faults'){events.push({time,label:'Fault clear'});continue;}
   if(a.kind==='calibration_action'){if(!a.completed_at)continue;events.push({time,label:'Calibration completed'});continue;}
-  if(a.kind==='configuration_action'){events.push({time,label:a.operation==='restore_configuration'?'Configuration loaded':'Changeover settings'});continue;}
+  if(a.kind==='configuration_action'){events.push({time,label:({restore_configuration:'Configuration loaded',capture_level_empty:'Empty level captured',capture_level_full:'Full level captured',calibrate_level:'Gas level calibrated'} as Record<string,string>)[a.operation]??'Changeover settings'});continue;}
   const slot=['A','B','C','D','E','F','G','H','I','L'].indexOf(a.channel??'');
   if(slot<0||a.kind!=='injector_action')continue;
   const channel=channelName({group:[1,1,1,1,2,2,2,2,1,2][slot],name:['A','B','C','D','A','B','C','D','E','E'][slot]});

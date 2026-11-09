@@ -426,6 +426,25 @@
         "research/level_sensor_choices_evidence.json",
         "research/level_sensor_evidence.json"
       ]
+    },
+    {
+      "id": "level_endpoint_calibration",
+      "status": "implemented",
+      "controls": [
+        "ButtonMinLevel",
+        "ButtonMaxLevel",
+        "ButtonFindLevel"
+      ],
+      "description": "Known custom sensor native18 endpoint capture, linked runtime backup, fifth-span calculation, explicit review and verified load/finalisation/reconnect/clear. Physical validation pending; full-tank recognition separate.",
+      "references": [
+        "internal/config/level_range.go",
+        "internal/acquisition/level_range.go",
+        "internal/acquisition/restore.go",
+        "internal/gui/level_range.go",
+        "web/src/LevelSensor.svelte",
+        "docs/level-range.md",
+        "research/level_range_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

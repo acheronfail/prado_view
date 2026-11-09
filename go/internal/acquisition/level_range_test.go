@@ -176,7 +176,7 @@ func TestLevelRangeOwnerUnavailableNoOpAndNativeGuards(t *testing.T) {
 			case "unavailable":
 				p.unavailable = true
 			case "malformed":
-				p.references = []byte{1}
+				// Corrupt the reply after obtaining the reviewed baseline.
 			case "stopped":
 				p.rpm = 0
 			case "status":
@@ -191,6 +191,9 @@ func TestLevelRangeOwnerUnavailableNoOpAndNativeGuards(t *testing.T) {
 			before, e := s.InspectConfiguration(context.Background(), "before.ml8")
 			if e != nil {
 				t.Fatal(e)
+			}
+			if kind == "malformed" {
+				p.references = []byte{1}
 			}
 			refs := config.LevelRange{Empty: 30, Full: 210}
 			if kind == "stale" {

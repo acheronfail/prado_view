@@ -346,6 +346,10 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		if !vector {
 			return []byte{40, 35}, nil
 		}
+	case 18:
+		if !vector {
+			return []byte{20, 230}, nil
+		}
 	case 36:
 		if !vector {
 			return []byte{129}, nil
@@ -482,6 +486,12 @@ func (d *demo) InspectConfiguration(ctx context.Context, name string) (config.Re
 	if err != nil {
 		return config.Readback{}, err
 	}
+	if level, e := config.ReadLevelSensor(doc, nil); e == nil && level.CanEdit && level.Custom {
+		if _, e = reader.Read(ctx, config.Query{Record: 18, Row: -1, Column: -1}); e != nil {
+			return config.Readback{}, e
+		}
+	}
+
 	for i := range doc {
 		if doc[i].Name == "Sez0000" {
 			for j := range doc[i].Entries {

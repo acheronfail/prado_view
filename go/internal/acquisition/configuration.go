@@ -30,6 +30,23 @@ func (s *Session) InspectConfiguration(ctx context.Context, name string) (config
 	if err != nil {
 		return config.Readback{}, err
 	}
+	// Runtime endpoint references are measured separately: AEB omits18 from .ml8.
+	// Only the supported custom-level workspace needs this optional read.
+	if level, e := config.ReadLevelSensor(doc, nil); e == nil && level.CanEdit && level.Custom {
+		reference, e := reads.Read(ctx, config.Query{Record: 18, Row: -1, Column: -1})
+		if e != nil {
+			if reads.Err() != nil {
+				return config.Readback{}, s.failControl(e)
+			}
+			return config.Readback{}, e
+		}
+		if reference.Available {
+			if _, e = config.DecodeLevelRange(reference.Data); e != nil {
+				return config.Readback{}, s.failControl(e)
+			}
+		}
+	}
+
 	data, err := config.EncodeDocument(doc)
 	return config.Readback{Data: data, Reads: reads.Results()}, err
 }

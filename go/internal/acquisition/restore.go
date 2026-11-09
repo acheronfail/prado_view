@@ -17,8 +17,20 @@ import (
 // settings are planned from fresh reads; runtime-only state is never sourced
 // from a file or a factory default. No operation is sent until the full plan
 // passes and the complete backup/prepared audit are durable.
-func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (result config.Readback, err error) {
+func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
+	return s.restoreConfiguration(ctx, expected, target, preserve, nil)
+}
+func (s *Session) RestoreLevelRange(ctx context.Context, expected, target []byte, refs config.LevelRange, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
+	if e := config.ValidateLevelRangeTarget(expected, target, refs); e != nil {
+		return config.Readback{}, e
+	}
+	return s.restoreConfiguration(ctx, expected, target, preserve, &refs)
+}
+func (s *Session) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), levelRange *config.LevelRange) (result config.Readback, err error) {
 	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "restore_configuration", Time: s.clock(), Result: "rejected", CompleteConfiguration: true}
+	if levelRange != nil {
+		event.Operation = "calibrate_level"
+	}
 	defer func() {
 		if err != nil {
 			if event.WriteAttempted {
@@ -53,7 +65,18 @@ func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []b
 	if err = unchangedConfiguration(expected, before.Data); err != nil {
 		return
 	}
-	plan, e := config.PlanRestore(before, target)
+	if levelRange != nil {
+		if e = s.checkLevelRange(before, *levelRange); e != nil {
+			return result, e
+		}
+		event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 18, Time: s.clock(), Hex: hex.EncodeToString(mustLevelBytes(*levelRange))})
+	}
+	var plan config.RestorePlan
+	if levelRange != nil {
+		plan, e = config.PlanLevelRangeRestore(before, target, *levelRange)
+	} else {
+		plan, e = config.PlanRestore(before, target)
+	}
 	if e != nil {
 		return result, e
 	}
@@ -67,6 +90,7 @@ func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []b
 	if len(serial) == 0 {
 		return result, fmt.Errorf("cannot verify ECU serial number")
 	}
+	event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 0, Vector: true, Hex: hex.EncodeToString(serial), Time: s.clock()})
 	dateBefore, e := s.controlRead(ctx, 30, false, 2, &event)
 	if e != nil {
 		return result, e
@@ -81,6 +105,10 @@ func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []b
 	for _, w := range plan.Writes {
 		prepared.Writes = append(prepared.Writes, restoreWriteEvent(w, s.clock()))
 	}
+	if levelRange != nil {
+		prepared.Writes = append(prepared.Writes, telemetry.ActionWrite{Record: 18, Hex: "0000", Time: s.clock()})
+	}
+
 	event.Backup, err = preserve(before, prepared)
 	if err != nil {
 		return result, fmt.Errorf("save configuration backup: %w", err)
@@ -93,6 +121,11 @@ func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []b
 	}
 	if err = unchangedConfiguration(before.Data, fresh.Data); err != nil {
 		return
+	}
+	if levelRange != nil {
+		if err = s.checkLevelRange(fresh, *levelRange); err != nil {
+			return
+		}
 	}
 	if err = s.configurationPreflight(ctx, &event, true); err != nil {
 		return
@@ -109,6 +142,15 @@ func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []b
 	}
 	event.Started = true
 	for i, w := range plan.Writes {
+		if i == 0 && levelRange != nil {
+			reference, e := s.ReadLevelReferences(ctx)
+			if e != nil {
+				return result, e
+			}
+			if !bytes.Equal(reference.Data, mustLevelBytes(*levelRange)) {
+				return result, fmt.Errorf("level references changed before loading")
+			}
+		}
 		if err = ctx.Err(); err != nil {
 			return
 		}
@@ -213,6 +255,35 @@ func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []b
 		}
 		event.Parameters = append(event.Parameters, restoreParameter(w, r.Data, s.clock()))
 	}
+	if levelRange != nil {
+		if err = s.checkLevelRange(result, *levelRange); err != nil {
+			return
+		}
+		event.Writes = append(event.Writes, telemetry.ActionWrite{Record: 18, Hex: "0000", Time: s.clock()})
+		if err = s.client.WriteConfiguration(protocol.ConfigurationWrite{Record: 18, Row: -1, Column: -1, Data: []byte{0, 0}}); err != nil {
+			return
+		}
+		event.Writes[len(event.Writes)-1].Acknowledged = true
+		reference, e := s.ReadLevelReferences(verify)
+		if e != nil {
+			return result, e
+		}
+		if !bytes.Equal(reference.Data, []byte{0, 0}) {
+			return result, fmt.Errorf("level references did not clear")
+		}
+		event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 18, Time: reference.Time, Hex: "0000"})
+		result, err = s.InspectConfiguration(config.WithProgressStage(verify, "Verifying level calibration"), "GasScope-configuration.ml8")
+		if err != nil {
+			return
+		}
+		if err = unchangedConfiguration(target, result.Data); err != nil {
+			return
+		}
+		if err = s.checkLevelRange(result, config.LevelRange{}); err != nil {
+			return
+		}
+	}
+
 	if s.calibration != nil {
 		for i, p := range s.calibration.Parameters {
 			data, e := s.client.ReadParameter(p.Record, -1, -1, p.Vector)

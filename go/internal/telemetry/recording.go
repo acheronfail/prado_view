@@ -39,7 +39,9 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 		return &a, nil
 	}
 	if tag.Kind == "configuration_action" {
-		if a.Operation != "changeover" && a.Operation != "restore_configuration" {
+		levelCapture := a.Operation == "capture_level_empty" || a.Operation == "capture_level_full"
+		levelFind := a.Operation == "calibrate_level"
+		if a.Operation != "changeover" && a.Operation != "restore_configuration" && !levelCapture && !levelFind {
 			return nil, fmt.Errorf("unknown configuration operation")
 		}
 		switch a.Result {
@@ -50,12 +52,31 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 		if (a.Result == "prepared" || a.Result == "verified") && a.Backup == "" {
 			return nil, fmt.Errorf("configuration action has no backup")
 		}
+		if levelFind && !a.CompleteConfiguration {
+			return nil, fmt.Errorf("level calculation requires complete configuration verification")
+		}
+		if levelCapture {
+			if a.CompleteConfiguration || len(a.Writes) > 1 || ((a.Result == "prepared" || a.Result == "verified") && len(a.Writes) != 1) {
+				return nil, fmt.Errorf("invalid level capture sequence")
+			}
+			for _, w := range a.Writes {
+				raw, e := hex.DecodeString(w.Hex)
+				if e != nil || w.Record != 18 || w.Vector || w.Index != nil || w.Column != nil || len(raw) != 2 {
+					return nil, fmt.Errorf("invalid level capture word")
+				}
+			}
+		}
 		if a.CompleteConfiguration {
-			if a.Operation != "restore_configuration" {
+			if a.Operation != "restore_configuration" && !levelFind {
 				return nil, fmt.Errorf("invalid complete configuration action")
 			}
 			if a.Result == "verified" && (!a.Started || !a.Finalized || !a.Reconnected) {
 				return nil, fmt.Errorf("restore did not complete finalisation/reconnect")
+			}
+			if levelFind && (a.Result == "prepared" || a.Result == "verified") {
+				if len(a.Writes) == 0 || a.Writes[len(a.Writes)-1].Record != 18 {
+					return nil, fmt.Errorf("level calculation has no final reference clear")
+				}
 			}
 			seen := map[string]bool{}
 			for _, w := range a.Writes {
@@ -72,7 +93,11 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 					return nil, fmt.Errorf("invalid restore write evidence")
 				}
 				seen[key] = true
-				if e = config.ValidateRestoreWrite(protocol.ConfigurationWrite{Record: w.Record, Row: row, Column: column, Vector: w.Vector, Data: data}); e != nil {
+				if levelFind && w.Record == 18 {
+					if row != -1 || column != -1 || w.Vector || !bytes.Equal(data, []byte{0, 0}) {
+						return nil, fmt.Errorf("invalid level clear evidence")
+					}
+				} else if e = config.ValidateRestoreWrite(protocol.ConfigurationWrite{Record: w.Record, Row: row, Column: column, Vector: w.Vector, Data: data}); e != nil {
 					return nil, e
 				}
 				if a.Result == "verified" && !a.Simulated {
@@ -111,6 +136,10 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 			}
 			seen[w.Record] = true
 			switch w.Record {
+			case 18:
+				if !levelCapture || w.Vector || w.Index != nil || w.Column != nil || len(data) != 2 {
+					return nil, fmt.Errorf("invalid level capture evidence")
+				}
 			case 16:
 				if len(data) != 2 {
 					return nil, fmt.Errorf("invalid configuration speed payload")

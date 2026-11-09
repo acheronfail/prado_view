@@ -63,7 +63,7 @@ func (s *Session) levelCaptureMain(ctx context.Context, event *telemetry.ECUActi
 		return main, e
 	}
 	if main.RPM == 0 || main.StatusRaw&16 != 0 {
-		return main, fmt.Errorf("level capture requires a running engine and active ECU readings")
+		return main, fmt.Errorf("level capture requires the engine running with gas off")
 	}
 	return main, nil
 }
@@ -221,4 +221,23 @@ func (s *Session) CaptureLevelRange(ctx context.Context, expectedData []byte, ex
 	at := s.clock()
 	event.CompletedAt = &at
 	return result, nil
+}
+
+func mustLevelBytes(refs config.LevelRange) []byte { raw, _ := refs.Bytes(); return raw }
+func (s *Session) checkLevelRange(readback config.Readback, expected config.LevelRange) error {
+	doc, e := config.OpenDocument(readback.Data)
+	if e != nil {
+		return e
+	}
+	settings, e := config.ReadLevelSensor(doc, readback.Reads)
+	if e != nil {
+		return e
+	}
+	if !settings.CanEdit || !settings.Custom || settings.References == nil {
+		return fmt.Errorf("level reference data is unavailable for this sensor")
+	}
+	if *settings.References != expected {
+		return fmt.Errorf("level references changed; calculate again")
+	}
+	return nil
 }

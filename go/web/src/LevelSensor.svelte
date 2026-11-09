@@ -1,8 +1,19 @@
 <script lang="ts">
+ import {onMount} from 'svelte';
+ import type {Sample} from './types';
+ export type LevelRange={empty:number;full:number};
  export type LevelOption={code:number;name:string;custom:boolean;defaults?:number[]};
- export type LevelSettings={code:number;name:string;thresholds:number[];custom:boolean;can_edit:boolean;options:LevelOption[]};
+ export type LevelSettings={references?:LevelRange;code:number;name:string;thresholds:number[];custom:boolean;can_edit:boolean;options:LevelOption[]};
  export type LevelChanges={sensor?:number;reset?:boolean;thresholds?:number[]};
- let {settings,disabled=false,onreview,onediting}:{settings:LevelSettings;disabled?:boolean;onreview:(desired:LevelChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
+ let {settings,disabled=false,sample,connected=false,oncapture,oncalculate,onreview,onediting}:{settings:LevelSettings;disabled?:boolean;sample?:Sample;connected?:boolean;oncapture:(operation:string,refs:LevelRange)=>Promise<boolean>;oncalculate:(refs:LevelRange)=>Promise<boolean>;onreview:(desired:LevelChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
+ let calibrating=$state(false),now=$state(Date.now());
+ onMount(()=>{const timer=setInterval(()=>now=Date.now(),1000);return ()=>clearInterval(timer);});
+ const fresh=$derived(!!sample&&now-Date.parse(sample.time)<2000);
+ const canCapture=$derived(connected&&fresh&&sample?.level!==undefined&&!!sample.level_capture);
+ const rangeValid=$derived(!!settings.references&&(settings.code&128?settings.references.empty>settings.references.full:settings.references.empty<settings.references.full)&&Math.abs(settings.references.empty-settings.references.full)>=5);
+ function calibrate(){calibrating=true;onediting(true);}
+ function closeCalibration(){calibrating=false;onediting(false);}
+ async function calculate(){if(settings.references&&rangeValid&&await oncalculate(settings.references))closeCalibration();}
  let editing=$state(false),code=$state(129),points=$state<number[]>([]),reset=$state(false);
  const labels=['Reserve','1/4','2/4','3/4'];
  const display=(sensor:number,n:number)=>sensor&128?255-n:n;
@@ -25,7 +36,18 @@
 </dl>
 {#if editing&&reset&&rawChanged}<p>Restores this sensor’s preset thresholds.</p>{/if}
 {#if editing&&option?.custom&&rawChanged&&!ordered}<p>Thresholds must {code&128?'decrease':'increase'} from Reserve to 3/4.</p>{/if}
-{#if settings.can_edit}<div class="actions">{#if editing}{#if option?.defaults}<button class="edit-button reset" onclick={resetPoints} disabled={disabled}>Reset thresholds</button>{/if}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit level sensor</button>{/if}</div>{/if}
+{#if settings.can_edit&&!calibrating}<div class="actions">{#if editing}{#if option?.defaults}<button class="edit-button reset" onclick={resetPoints} disabled={disabled}>Reset thresholds</button>{/if}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else if !calibrating}{#if connected&&settings.custom&&settings.references}<button class="edit-button reset" onclick={calibrate} disabled={disabled}>Calibrate level</button>{/if}<button class="edit-button" onclick={edit} disabled={disabled}>Edit level sensor</button>{/if}</div>{/if}
+{#if calibrating&&settings.references}
+ <div class="calibration">
+  <p>Capture readings with the tank empty and full.</p>
+  <div class="current"><span>Current reading</span><strong>{fresh&&sample?.level!==undefined?sample.level:'—'}</strong></div>
+  {#each ['empty','full'] as endpoint}
+   <div class="endpoint"><span>{endpoint==='empty'?'Empty':'Full'}</span><strong>{settings.references.empty===0&&settings.references.full===0?'—':endpoint==='empty'?settings.references.empty:settings.references.full}</strong><button class="button secondary" disabled={disabled||!canCapture} onclick={()=>settings.references&&oncapture(endpoint,settings.references)}>Capture {endpoint}</button></div>
+  {/each}
+  {#if !canCapture}<p>Run on petrol to capture readings.</p>{/if}
+  <div class="actions"><button class="button secondary" onclick={closeCalibration} disabled={disabled}>Close</button><button class="button primary" onclick={calculate} disabled={disabled||!connected||!rangeValid}>Calculate thresholds</button></div>
+ </div>
+{/if}
 <style>
- dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{margin:0;font-size:13px;color:#334553;font-variant-numeric:tabular-nums}select,input{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;max-width:220px}input{width:80px;text-align:right}.actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}.reset{margin-right:auto}p{font-size:12px;color:#866328;line-height:1.5;margin-bottom:0}button:disabled{opacity:.5;cursor:default}
+ .calibration{border-top:1px solid #edf0f3;padding-top:4px}.calibration p{color:#788690}.current,.endpoint{display:flex;align-items:center;gap:12px;min-height:56px;font-size:13px;color:#788690}.current strong{margin-left:auto}.endpoint strong{margin-left:auto;color:#334553;font-variant-numeric:tabular-nums}.endpoint button{font-size:12px;min-width:112px}.current strong{font-size:22px;color:#334553}dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{margin:0;font-size:13px;color:#334553;font-variant-numeric:tabular-nums}select,input{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;max-width:220px}input{width:80px;text-align:right}.actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}.reset{margin-right:auto}p{font-size:12px;color:#866328;line-height:1.5;margin-bottom:0}button:disabled{opacity:.5;cursor:default}
 </style>

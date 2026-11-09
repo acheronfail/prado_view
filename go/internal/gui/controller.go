@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"context"
 	"encoding/csv"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -30,17 +31,19 @@ type Channel struct {
 	Gas    *float64 `json:"gas"`
 }
 type Sample struct {
-	PetrolMS  *float64   `json:"petrol_ms,omitempty"`
-	Time      time.Time  `json:"time"`
-	RPM       uint16     `json:"rpm"`
-	Mode      string     `json:"mode"`
-	Pressure  float64    `json:"pressure"`
-	MAP       float64    `json:"map"`
-	Channels  []Channel  `json:"channels"`
-	Reducer   *float64   `json:"reducer,omitempty"`
-	GasTemp   *float64   `json:"gas_temp,omitempty"`
-	Battery   *float64   `json:"battery,omitempty"`
-	Diagnosis *CheckData `json:"diagnosis,omitempty"`
+	Level        *byte      `json:"level,omitempty"`
+	LevelCapture bool       `json:"level_capture"`
+	PetrolMS     *float64   `json:"petrol_ms,omitempty"`
+	Time         time.Time  `json:"time"`
+	RPM          uint16     `json:"rpm"`
+	Mode         string     `json:"mode"`
+	Pressure     float64    `json:"pressure"`
+	MAP          float64    `json:"map"`
+	Channels     []Channel  `json:"channels"`
+	Reducer      *float64   `json:"reducer,omitempty"`
+	GasTemp      *float64   `json:"gas_temp,omitempty"`
+	Battery      *float64   `json:"battery,omitempty"`
+	Diagnosis    *CheckData `json:"diagnosis,omitempty"`
 }
 
 type CheckData struct {
@@ -55,6 +58,18 @@ type CheckData struct {
 
 func view(s telemetry.Snapshot) Sample {
 	v := Sample{Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, MAP: s.Main.ManifoldPressureBar, Battery: s.Main.BatteryV}
+	for _, packet := range s.Packets {
+		if packet.Record == 1 {
+			raw, e := hex.DecodeString(packet.Hex)
+			if e == nil && len(raw) >= 20 {
+				level := s.Main.LevelRaw
+				v.Level = &level
+				v.LevelCapture = s.Main.RPM > 0 && s.Main.StatusRaw&16 == 0
+			}
+			break
+		}
+	}
+
 	if s.Timebase > 0 && s.Main.PetrolMS > 0 && s.Main.PetrolMS < telemetry.Timing(0xffff, s.Timebase) {
 		value := s.Main.PetrolMS
 		v.PetrolMS = &value

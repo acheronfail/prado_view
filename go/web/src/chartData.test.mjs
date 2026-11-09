@@ -78,3 +78,9 @@ test('verified file loads have a distinct configuration marker',()=>{
  const events=chartEvents([],[{...base,result:'prepared'},{...base,result:'verified'},{...base,result:'cancelled'},{...base,result:'unverified'},{...base,result:'verified',completed_at:undefined}],[start,start+180]);
  assert.deepEqual(events,[{time:start+120,label:'Calibration completed'}]);
  });
+
+test('level capture and applied calibration have distinct verified markers',()=>{
+ const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
+ const actions=['capture_level_empty','capture_level_full','calibrate_level'].flatMap(operation=>['prepared','verified','unverified'].map(result=>({time,kind:'configuration_action',operation,result})));
+ assert.deepEqual(chartEvents([],actions,[start,start+1]).map(e=>e.label),['Empty level captured','Full level captured','Gas level calibrated']);
+});

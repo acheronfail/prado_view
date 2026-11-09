@@ -80,6 +80,7 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 	main[3] = 95
 	main[11] = mode
 	main[12] = 38
+	main[13] = 120
 	main[16] = 82
 	main[19] = 234
 	binary.LittleEndian.PutUint16(main[14:], uint16(1180+35*math.Sin(t/9)))

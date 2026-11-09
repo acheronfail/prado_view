@@ -172,12 +172,20 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 			if q.configuration.restore != nil {
 				prefix = "GasScope-before-restore-"
 			}
+			if q.configuration.levelCapture != nil || (q.configuration.restore != nil && q.configuration.restore.LevelRange != nil) {
+				prefix = "GasScope-before-level-"
+			}
 			if event.Simulated {
 				prefix = "GasScope-demo-" + prefix[len("GasScope-"):]
 			}
 			path, e := c.saveConfigurationBytes(prefix+time.Now().Format("2006-01-02_15-04-05.000000000")+".ml8", before.Data)
 			if e != nil {
 				return "", e
+			}
+			if q.configuration.levelCapture != nil || (q.configuration.restore != nil && q.configuration.restore.LevelRange != nil) {
+				if e = c.saveLevelReferences(path, before, event); e != nil {
+					return path, e
+				}
 			}
 			q.configuration.backup = path
 			event.Backup = path
@@ -189,7 +197,32 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 			}
 			return path, nil
 		}
-		if q.configuration.restore != nil {
+
+		if q.configuration.levelCapture != nil {
+			request := q.configuration.levelCapture
+			if cr, ok := r.(interface {
+				CaptureLevelRange(context.Context, []byte, config.LevelRange, string, func(config.Readback, telemetry.ECUAction) (string, error)) (acquisition.LevelRangeCapture, error)
+			}); ok {
+				result, e := cr.CaptureLevelRange(ctx, request.Expected, request.References, request.Operation, preserve)
+				err = e
+				q.configuration.data = result.Configuration.Data
+				q.configuration.reads = result.Configuration.Reads
+			} else {
+				err = fmt.Errorf("level capture is unavailable for this source")
+			}
+		} else if q.configuration.restore != nil && q.configuration.restore.LevelRange != nil {
+			request := q.configuration.restore
+			if cr, ok := r.(interface {
+				RestoreLevelRange(context.Context, []byte, []byte, config.LevelRange, func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error)
+			}); ok {
+				result, e := cr.RestoreLevelRange(ctx, request.Expected, request.Target, *request.LevelRange, preserve)
+				err = e
+				q.configuration.data = result.Data
+				q.configuration.reads = result.Reads
+			} else {
+				err = fmt.Errorf("level calibration is unavailable for this source")
+			}
+		} else if q.configuration.restore != nil {
 			if cr, ok := r.(interface {
 				RestoreConfiguration(context.Context, []byte, []byte, func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error)
 			}); ok {

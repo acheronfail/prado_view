@@ -14,14 +14,15 @@ type configurationReader interface {
 	ExportConfiguration(context.Context, string) ([]byte, error)
 }
 type configurationResult struct {
-	restore  *configurationRestore
-	name     string
-	data     []byte
-	inspect  bool
-	reads    []config.ReadResult
-	expected *config.Changeover
-	desired  *config.Changeover
-	backup   string
+	levelCapture *levelCaptureRequest
+	restore      *configurationRestore
+	name         string
+	data         []byte
+	inspect      bool
+	reads        []config.ReadResult
+	expected     *config.Changeover
+	desired      *config.Changeover
+	backup       string
 }
 
 // SaveConfiguration queues ECU reads on the recording owner and saves only a

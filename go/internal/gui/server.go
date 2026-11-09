@@ -240,9 +240,10 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/compare", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Session string `json:"session"`
-			Current []byte `json:"current"`
-			Target  []byte `json:"target"`
+			LevelRange *config.LevelRange `json:"level_range,omitempty"`
+			Session    string             `json:"session"`
+			Current    []byte             `json:"current"`
+			Target     []byte             `json:"target"`
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
 		dec.DisallowUnknownFields()
@@ -257,8 +258,16 @@ func (s *Server) handler(prefix, host string) http.Handler {
 				fail(w, 400, fmt.Errorf("choose either an ECU or a file to compare"))
 				return
 			}
-			result, err = c.CompareConfiguration(r.Context(), body.Session, body.Target)
+			if body.LevelRange != nil {
+				result, err = c.CompareLevelRange(r.Context(), body.Session, body.Target, *body.LevelRange)
+			} else {
+				result, err = c.CompareConfiguration(r.Context(), body.Session, body.Target)
+			}
 		} else {
+			if body.LevelRange != nil {
+				fail(w, 400, fmt.Errorf("connect to the ECU to calibrate levels"))
+				return
+			}
 			result, err = compareConfigurationFiles(body.Current, body.Target)
 		}
 		if err != nil {
@@ -269,9 +278,10 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/restore", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Session  string `json:"session"`
-			Expected []byte `json:"expected"`
-			Target   []byte `json:"target"`
+			LevelRange *config.LevelRange `json:"level_range,omitempty"`
+			Session    string             `json:"session"`
+			Expected   []byte             `json:"expected"`
+			Target     []byte             `json:"target"`
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
 		dec.DisallowUnknownFields()
@@ -279,7 +289,13 @@ func (s *Server) handler(prefix, host string) http.Handler {
 			fail(w, 400, fmt.Errorf("compare the file with the ECU before loading"))
 			return
 		}
-		result, err := c.RestoreConfiguration(r.Context(), body.Session, body.Expected, body.Target)
+		var result changeoverApplied
+		var err error
+		if body.LevelRange != nil {
+			result, err = c.RestoreLevelRange(r.Context(), body.Session, body.Expected, body.Target, *body.LevelRange)
+		} else {
+			result, err = c.RestoreConfiguration(r.Context(), body.Session, body.Expected, body.Target)
+		}
 		if err != nil {
 			fail(w, 409, err)
 			return
@@ -517,6 +533,26 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		result, err := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
 		if err != nil {
 			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/level-capture", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session    string             `json:"session"`
+			Expected   []byte             `json:"expected"`
+			References *config.LevelRange `json:"references"`
+			Operation  string             `json:"operation"`
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
+		dec.DisallowUnknownFields()
+		if e := dec.Decode(&body); e != nil || body.References == nil || len(body.Expected) == 0 {
+			fail(w, 400, fmt.Errorf("read the ECU before capturing a level"))
+			return
+		}
+		result, e := c.CaptureLevelRange(r.Context(), body.Session, body.Expected, *body.References, body.Operation)
+		if e != nil {
+			fail(w, 409, e)
 			return
 		}
 		jsonOut(w, result)

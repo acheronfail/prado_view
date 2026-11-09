@@ -80,3 +80,37 @@ func CalculateLevelThresholds(code byte, refs LevelRange) (points [4]int, err er
 	}
 	return points, nil
 }
+
+// ValidateLevelRangeTarget prevents a calculated-level operation being used to
+// load unrelated settings. The references are runtime state supplied separately.
+func ValidateLevelRangeTarget(before, target []byte, refs LevelRange) error {
+	calculated, e := EditLevelSensor(before, LevelSensorEdit{Range: &refs})
+	if e != nil {
+		return e
+	}
+	cmp, e := CompareConfigurations(calculated, target)
+	if e != nil {
+		return e
+	}
+	if len(cmp.Differences) != 0 {
+		return fmt.Errorf("calculated level target contains other changes")
+	}
+	return nil
+}
+
+// PlanLevelRangeRestore allows unchanged file thresholds only for a verified
+// calculated-level transaction: clearing the nonzero runtime references remains
+// an actual operation. Ordinary file restores still reject no-op plans.
+func PlanLevelRangeRestore(before Readback, target []byte, refs LevelRange) (RestorePlan, error) {
+	if e := ValidateLevelRangeTarget(before.Data, target, refs); e != nil {
+		return RestorePlan{}, e
+	}
+	cmp, e := CompareRestoreConfigurations(before.Data, target, before.Reads)
+	if e != nil {
+		return RestorePlan{}, e
+	}
+	if len(cmp.Differences) == 0 {
+		return RestorePlan{Comparison: cmp}, nil
+	}
+	return PlanRestore(before, target)
+}
