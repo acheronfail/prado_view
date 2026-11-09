@@ -29,7 +29,7 @@ func ReadDiagnosticSetup(doc Document, reads []ReadResult) (DiagnosticSetup, err
 	v := documentValues(doc)
 	flags, e := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
 	flag2, e2 := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
-	if e != nil || e2 != nil || flags & ^uint64(0x1800) != 0x2480 || !ordinaryFlag2(flag2) || v["Generale.Centralina"] != "MODELLO_2568D" {
+	if e != nil || e2 != nil || !ordinaryFlag1(uint64(flags)) || !ordinaryFlag2(flag2) || v["Generale.Centralina"] != "MODELLO_2568D" {
 		return out, fmt.Errorf("diagnostic configuration profile is not supported")
 	}
 	rr := restoreReads(reads)

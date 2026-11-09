@@ -10,18 +10,19 @@ import (
 // PressureSetup is the ordinary legacy differential-pressure table. Axis entries
 // are millibar; signed correction words are hundredths of a percent.
 type PressureSetup struct {
-	Low         int   `json:"low_mbar"`
-	Working     int   `json:"working_mbar"`
-	WorkingMin  int   `json:"working_min_mbar"`
-	WorkingMax  int   `json:"working_max_mbar"`
-	Axis        []int `json:"axis_mbar"`
-	Corrections []int `json:"corrections_raw"`
+	MAP         *MAPPresence `json:"map_sensor,omitempty"`
+	Low         int          `json:"low_mbar"`
+	Working     int          `json:"working_mbar"`
+	WorkingMin  int          `json:"working_min_mbar"`
+	WorkingMax  int          `json:"working_max_mbar"`
+	Axis        []int        `json:"axis_mbar"`
+	Corrections []int        `json:"corrections_raw"`
 }
 
 func ReadPressureSetup(doc Document, reads []ReadResult) (PressureSetup, error) {
 	v := documentValues(doc)
 	flags, e := strconv.Atoi(v["Generale.Flag1"])
-	if e != nil || flags & ^0x1800 != 0x2480 || !ordinaryFlag2Text(v["Generale.Flag2"]) || v["Generale.Centralina"] != "MODELLO_2568D" || v["PressioneDifferenziale.CoeffPressDiffByte"] != "0" {
+	if e != nil || !ordinaryFlag1(uint64(flags)) || !ordinaryFlag2Text(v["Generale.Flag2"]) || v["Generale.Centralina"] != "MODELLO_2568D" || v["PressioneDifferenziale.CoeffPressDiffByte"] != "0" {
 		return PressureSetup{}, fmt.Errorf("pressure correction profile is not supported")
 	}
 	s := PressureSetup{Axis: make([]int, 15), Corrections: make([]int, 15)}
@@ -58,6 +59,9 @@ func ReadPressureSetup(doc Document, reads []ReadResult) (PressureSetup, error) 
 				return PressureSetup{}, fmt.Errorf("pressure curve evidence changed")
 			}
 		}
+	}
+	if mapSensor, err := ReadMAPPresence(doc, reads); err == nil {
+		s.MAP = &mapSensor
 	}
 	return s, nil
 }
@@ -155,13 +159,14 @@ func nativePressureAxisValue(mbar int) int {
 type PressureEdit struct {
 	Low     *int
 	Working *int
+	MAP     *bool
 }
 
 // EditPressureSettings follows the native axis edit for working pressure before
 // applying an optional low-threshold handler. Working-only edits preserve every
 // correction; a changed low threshold regenerates the native curve afterwards.
 func EditPressureSettings(data []byte, edit PressureEdit) ([]byte, error) {
-	if edit.Low == nil && edit.Working == nil {
+	if edit.Low == nil && edit.Working == nil && edit.MAP == nil {
 		return nil, fmt.Errorf("choose a pressure change")
 	}
 	doc, e := OpenDocument(data)
@@ -209,7 +214,13 @@ func EditPressureSettings(data []byte, edit PressureEdit) ([]byte, error) {
 		}
 	}
 	if edit.Low != nil {
-		return EditPressureSetup(result, *edit.Low)
+		result, e = EditPressureSetup(result, *edit.Low)
+		if e != nil {
+			return nil, e
+		}
+	}
+	if edit.MAP != nil {
+		return EditMAPPresence(result, *edit.MAP)
 	}
 	return result, nil
 }

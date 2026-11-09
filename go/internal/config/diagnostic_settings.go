@@ -18,7 +18,7 @@ func readStartupDiagnosticSetup(doc Document, reads []ReadResult) (DiagnosticSet
 	var out DiagnosticSetup
 	v := documentValues(doc)
 	flags, err := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
-	if err != nil || flags & ^uint64(0x1800) != 0x2480 || !ordinaryFlag2Text(v["Generale.Flag2"]) || v["Generale.Centralina"] != "MODELLO_2568D" {
+	if err != nil || !ordinaryFlag1(uint64(flags)) || !ordinaryFlag2Text(v["Generale.Flag2"]) || v["Generale.Centralina"] != "MODELLO_2568D" {
 		return out, fmt.Errorf("diagnostic configuration profile is not supported")
 	}
 	f3, err := strconv.ParseUint(v["Generale.Flag3"], 10, 16)
@@ -32,7 +32,7 @@ func readStartupDiagnosticSetup(doc Document, reads []ReadResult) (DiagnosticSet
 	if reads != nil {
 		rr := restoreReads(reads)
 		profile, f, caps := rr[Query{3, -1, -1, true}], rr[Query{192, -1, -1, true}], rr[Query{194, -1, -1, true}]
-		if !profile.Available || len(profile.Data) != 4 || binary.LittleEndian.Uint16(profile.Data)&^uint16(0x1800) != 0x2480 || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(profile.Data[2:]))) {
+		if !profile.Available || len(profile.Data) != 4 || binary.LittleEndian.Uint16(profile.Data)&^uint16(0x1800) != uint16(flags)&^uint16(0x1800) || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(profile.Data[2:]))) {
 			return out, fmt.Errorf("diagnostic capability profile changed")
 		}
 		if !caps.Available || len(caps.Data) != 30 || caps.Data[7]&32 == 0 {

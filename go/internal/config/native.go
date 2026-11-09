@@ -61,7 +61,7 @@ func ReadNativeFields(ctx context.Context, reader *Reader, identification string
 	if err != nil {
 		return nil, err
 	}
-	if !flags.Available || len(flags.Data) != 4 || binary.LittleEndian.Uint16(flags.Data)&^uint16(0x1800) != 0x2480 || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(flags.Data[2:]))) {
+	if !flags.Available || len(flags.Data) != 4 || !ordinaryFlag1(uint64(binary.LittleEndian.Uint16(flags.Data))) || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(flags.Data[2:]))) {
 		return nil, fmt.Errorf("unsupported configuration capability profile")
 	}
 	sensor, err := reader.Read(ctx, Query{134, -1, -1, false})

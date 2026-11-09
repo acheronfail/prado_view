@@ -38,7 +38,7 @@ func ReadEngineSetup(doc Document, reads []ReadResult) (EngineSetup, error) {
 	if e != nil {
 		return EngineSetup{}, e
 	}
-	if flags & ^0x1800 != 0x2480 || !ordinaryFlag2(uint64(flags2)) {
+	if !ordinaryFlag1(uint64(flags)) || !ordinaryFlag2(uint64(flags2)) {
 		return EngineSetup{}, fmt.Errorf("engine setup profile is not supported")
 	}
 	count, e := integer("Arricchimento.TipoIniezione", 255)

@@ -105,8 +105,48 @@ The retained summary is `research/map_profile_evidence.json`.
 This is core-layout evidence, not a claim about component callbacks, firmware or
 vehicle behaviour. Read transport replies are modelled success while preserving
 seeded values; the metadata-width probe remains unresolved. GasScope's current
-profile gates remain unchanged. Before adding the checkbox, extend the complete
-reader and planner deliberately, verify component conversions and selected-sensor
-readback on the new modes, and require fresh exact record3 plus complete pressure
-calibration120 evidence. Review must include the complete resulting mode change;
-a file default or an unchanged calibration-pair label cannot establish live support.
+profile support is now integrated as described below. Firmware and vehicle
+behaviour remain separate validation requirements.
+
+## MAP control and complete profile support
+
+Configuration → Gas pressure → Edit pressures includes “MAP sensor fitted” when
+both record3 and the entire six-word pressure calibration120 are available and
+match the assembled file exactly. An unavailable calibration hides only this
+control. File editing can use stored values, but review still requires fresh ECU
+evidence. Enabling chooses the native mode using the actual calibration pair;
+disabling clears both mode bits. An unchanged input preserves the complete file,
+including an existing custom mode. Unknown flags and the dual-bit combination
+remain unsupported.
+
+`component_defaults.py --map-profile-audit` executes the native module0 component
+encode/decode wrappers in all six MAP/diagnosis contexts with fixed DFM/factory
+metadata and the default sensor curve. All553 entries match, and memory hooks
+observe no reads of the flag words. The summary is `map_component_evidence.json`.
+Together with the core audit, this establishes the three known MAP modes for the
+ordinary complete reader. Go tests additionally compare complete files on all21
+known temperature selectors in every mode and diagnosis state (126 combinations),
+including selected-curve headings and component temperatures.
+
+The shared review shows MAP sensor as Fitted/Not fitted, then uses the existing
+exclusive owner, complete backup, post-backup comparison, ordered writes,
+finalisation/reconnect and whole-file plus raw-payload verification. Pressure
+calibration is never rewritten by this control. Missing or changed calibration
+blocks loading, including a calibration change after the automatic backup. A
+post-restart calibration mismatch fails the complete verification even though120
+was not a planned write. Restore plans preserve the ECU's current observed fuel
+bits0x1800 when writing record3; file-saved petrol/gas state is never applied.
+
+Engine setup, maps, correction tables, diagnostics and transient settings retain
+support on these read profiles. Injector preset resets retain their independently
+proven original MAP mode: other modes keep the fitted injector name visible but
+have no preset choices. This prevents broader read support from silently widening
+an unrelated write capability. Temperature selectors/custom sensors and other
+ECU/protocol checks remain independent.
+
+HTTP/demo tests cover combined MAP/pressure drafts, named review, no write during
+staging, complete load/readback, original backup and return to baseline. Exclusive
+owner tests cover the successful native-shaped sequence, post-backup calibration
+races and unrelated final calibration corruption. Visual review confirmed the
+single checkbox and Fitted/Not fitted comparison, then both simulated loads.
+Physical validation is pending in the consolidated vehicle checklist.

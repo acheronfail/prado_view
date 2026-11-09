@@ -7,7 +7,7 @@
  async function review(){if(await onreview(code))cancel();}
 </script>
 <div class="injector-settings">
- <div class="setting"><label for="gas-injector-type">Gas injectors</label><div class="value">{#if editing}<select id="gas-injector-type" bind:value={code} disabled={disabled}>{#if !injector.options.some(o=>o.code===injector.code)}<option value={injector.code}>{injector.name}</option>{/if}{#each injector.options as option}<option value={option.code}>{option.name}</option>{/each}</select>{:else}<span>{injector.name}</span><button class="edit-button" onclick={edit} disabled={disabled}>Edit</button>{/if}</div></div>
+ <div class="setting"><label for="gas-injector-type">Gas injectors</label><div class="value">{#if editing}<select id="gas-injector-type" bind:value={code} disabled={disabled}>{#if !injector.options.some(o=>o.code===injector.code)}<option value={injector.code}>{injector.name}</option>{/if}{#each injector.options as option}<option value={option.code}>{option.name}</option>{/each}</select>{:else}<span>{injector.name}</span><button class="edit-button" onclick={edit} disabled={disabled||!injector.options.length} title={injector.options.length?undefined:'Presets unavailable for this configuration'}>Edit</button>{/if}</div></div>
  {#if editing}<p>Changing injectors resets the calibration map and injector settings.</p><div class="actions"><button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||code===injector.code}>Review changes</button></div>{/if}
 </div>
 <style>

@@ -165,7 +165,7 @@ func TestTemperatureLiveCapabilitiesAndAvailability(t *testing.T) {
 
 func TestTemperatureHighVisibilityAndProfiles(t *testing.T) {
 	before := temperatureFixture(t)
-	for _, change := range [][3]string{{"Diagnosi", "Abilitazione2", "0"}, {"Generale", "Flag1", "1168"}, {"Temperatura", "TipoSensoreTemperaturaGas", "255"}} {
+	for _, change := range [][3]string{{"Diagnosi", "Abilitazione2", "0"}, {"Generale", "Flag1", "9360"}, {"Temperatura", "TipoSensoreTemperaturaGas", "255"}} {
 		doc, _ := OpenDocument(before.Data)
 		for i := range doc {
 			for j := range doc[i].Entries {

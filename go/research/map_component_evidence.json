@@ -1,0 +1,39 @@
+{
+  "binary_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Native module0 component default encode/decode wrappers under six synthetic MAP/diagnosis flag contexts. DFM/factory metadata and default temperature curve are held fixed. All external calls whitelisted, no native UI/import/OS/serial. This does not establish arbitrary metadata, firmware or vehicle behaviour.",
+  "component_entries": 553,
+  "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214",
+  "observed_flag_word_reads": [],
+  "profiles": [
+    {
+      "flag1": 9344,
+      "flag2": 137,
+      "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214"
+    },
+    {
+      "flag1": 9344,
+      "flag2": 129,
+      "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214"
+    },
+    {
+      "flag1": 1152,
+      "flag2": 137,
+      "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214"
+    },
+    {
+      "flag1": 1152,
+      "flag2": 129,
+      "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214"
+    },
+    {
+      "flag1": 1168,
+      "flag2": 137,
+      "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214"
+    },
+    {
+      "flag1": 1168,
+      "flag2": 129,
+      "entries_sha256": "0c8f3928629484a874c1a58ffa1d9b78d8de83e156e9e70807050e38ef13f214"
+    }
+  ]
+}

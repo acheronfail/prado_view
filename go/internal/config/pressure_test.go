@@ -107,7 +107,7 @@ func TestPressureDraftPreservesOtherSettingsAndPlansBothVectors(t *testing.T) {
 			t.Fatal("unavailable record accepted", record)
 		}
 	}
-	for _, change := range [][3]string{{"Generale", "Flag1", "1168"}, {"PressioneDifferenziale", "CoeffPressDiffByte", "1"}, {"PressioneDifferenziale", "RifPressDiff4", "500"}} {
+	for _, change := range [][3]string{{"Generale", "Flag1", "9360"}, {"PressioneDifferenziale", "CoeffPressDiffByte", "1"}, {"PressioneDifferenziale", "RifPressDiff4", "500"}} {
 		invalid, _ := OpenDocument(before.Data)
 		for i := range invalid {
 			for j := range invalid[i].Entries {

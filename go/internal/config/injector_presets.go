@@ -93,7 +93,14 @@ func ReadInjectorSetup(doc Document, reads []ReadResult) (InjectorSetup, error) 
 	if e != nil {
 		return InjectorSetup{}, e
 	}
-	s := InjectorSetup{Code: code, Name: InjectorTypeName(code)}
+	s := InjectorSetup{Code: code, Name: InjectorTypeName(code), Options: []InjectorOption{}}
+	flags, err := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
+	if err != nil || flags & ^uint64(0x1800) != 0x2480 {
+		// MAP profile reads are established independently of the thirty native
+		// preset reset sequences. Keep the fitted type visible, but do not widen
+		// that write capability without corresponding reset evidence.
+		return s, nil
+	}
 	for _, p := range m.Presets {
 		s.Options = append(s.Options, p.InjectorOption)
 	}
@@ -128,6 +135,9 @@ func EditInjectorPreset(data []byte, code int) ([]byte, error) {
 	}
 	if before.Code == code {
 		return EncodeDocument(doc)
+	}
+	if len(before.Options) == 0 {
+		return nil, fmt.Errorf("injector preset changes are unavailable for this pressure mode")
 	}
 	changes := map[string]string{}
 	for k, v := range m.Common {

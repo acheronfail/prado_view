@@ -42,7 +42,7 @@ func ReadCalibrationMap(doc Document, reads []ReadResult) (CalibrationMap, error
 	if e != nil {
 		return CalibrationMap{}, e
 	}
-	if flag & ^0x1800 != 0x2480 || !ordinaryFlag2(uint64(flag2)) {
+	if !ordinaryFlag1(uint64(flag)) || !ordinaryFlag2(uint64(flag2)) {
 		return CalibrationMap{}, fmt.Errorf("calibration map timing profile is not supported")
 	}
 	rows, e := integer("MappaCoefficientiK", "NumeroRighe", 2, 12)

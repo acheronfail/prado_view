@@ -24,7 +24,7 @@ func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error
 	v := documentValues(doc)
 	flags, err := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
 	flag2, e2 := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
-	if err != nil || e2 != nil || flags & ^uint64(0x1800) != 0x2480 || !ordinaryFlag2(flag2) || v["Generale.Centralina"] != "MODELLO_2568D" {
+	if err != nil || e2 != nil || !ordinaryFlag1(uint64(flags)) || !ordinaryFlag2(flag2) || v["Generale.Centralina"] != "MODELLO_2568D" {
 		return out, fmt.Errorf("transient configuration profile is not supported")
 	}
 	rr := restoreReads(reads)

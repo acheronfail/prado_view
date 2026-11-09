@@ -528,7 +528,26 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				d.Detail = sensorError.Error()
 			}
 		case "Generale.Flag1":
-			d.Supported = false
+			d.Label = "MAP sensor"
+			err := mapRestoreChange(a, b, reads)
+			d.Supported = d.Supported && err == nil
+			if err != nil {
+				d.Detail = err.Error()
+			}
+			describe := func(values map[string]string) string {
+				n, e := strconv.ParseUint(values["Generale.Flag1"], 10, 16)
+				if e != nil {
+					return "Unknown"
+				}
+				if n&mapModeMask != 0 {
+					return "Fitted"
+				}
+				return "Not fitted"
+			}
+			d.Before, d.After = describe(av), describe(bv)
+			if d.Before == d.After && err == nil {
+				d.Detail = "Pressure mode changes to match the saved sensor calibration."
+			}
 		case "Generale.Flag2":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
@@ -680,6 +699,10 @@ func PlanRestore(current Readback, target []byte) (RestorePlan, error) {
 			desired, e := restoreInteger(f, s, bv[key])
 			if e != nil {
 				return RestorePlan{}, e
+			}
+			if key == "Generale.Flag1" {
+				// Fuel-state bits are observed state, never restored from a file.
+				desired = desired & ^int64(0x1800) | raw&0x1800
 			}
 			if previous, ok := assigned[s.Element]; ok && previous != desired {
 				return RestorePlan{}, fmt.Errorf("conflicting values for record %d element %d", s.Record, s.Element)

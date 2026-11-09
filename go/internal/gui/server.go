@@ -527,14 +527,15 @@ func (s *Server) handler(prefix, host string) http.Handler {
 			Data    []byte `json:"data"`
 			Low     *int   `json:"low_mbar"`
 			Working *int   `json:"working_mbar"`
+			MAP     *bool  `json:"map_present"`
 		}
 		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
 		decoder.DisallowUnknownFields()
-		if e := decoder.Decode(&body); e != nil || body.Low == nil && body.Working == nil {
+		if e := decoder.Decode(&body); e != nil || body.Low == nil && body.Working == nil && body.MAP == nil {
 			fail(w, 400, fmt.Errorf("choose valid pressure settings"))
 			return
 		}
-		data, e := config.EditPressureSettings(body.Data, config.PressureEdit{Low: body.Low, Working: body.Working})
+		data, e := config.EditPressureSettings(body.Data, config.PressureEdit{Low: body.Low, Working: body.Working, MAP: body.MAP})
 		if e != nil {
 			fail(w, 400, e)
 			return

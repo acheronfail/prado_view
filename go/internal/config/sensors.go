@@ -37,7 +37,7 @@ func ordinarySensorSelector(data []byte) (uint16, error) {
 func ReadSensorSetup(doc Document, reads []ReadResult) (SensorSetup, error) {
 	v := documentValues(doc)
 	f, e := strconv.Atoi(v["Generale.Flag1"])
-	if e != nil || f & ^0x1800 != 0x2480 || !ordinaryFlag2Text(v["Generale.Flag2"]) || v["Generale.Centralina"] != "MODELLO_2568D" {
+	if e != nil || !ordinaryFlag1(uint64(f)) || !ordinaryFlag2Text(v["Generale.Flag2"]) || v["Generale.Centralina"] != "MODELLO_2568D" {
 		return SensorSetup{}, fmt.Errorf("sensor setup profile is not supported")
 	}
 	n, e := strconv.ParseUint(v["Temperatura.TipoSensoreTemperaturaGas"], 10, 16)
@@ -51,7 +51,7 @@ func ReadSensorSetup(doc Document, reads []ReadResult) (SensorSetup, error) {
 		if !flags.Available || len(flags.Data) != 4 || !sensor.Available || (len(sensor.Data) != 1 && len(sensor.Data) != 2) {
 			return SensorSetup{}, fmt.Errorf("sensor selection is unavailable from this ECU")
 		}
-		if binary.LittleEndian.Uint16(flags.Data)&^uint16(0x1800) != 0x2480 || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(flags.Data[2:]))) {
+		if binary.LittleEndian.Uint16(flags.Data)&^uint16(0x1800) != uint16(f)&^uint16(0x1800) || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(flags.Data[2:]))) {
 			return SensorSetup{}, fmt.Errorf("sensor capability profile changed")
 		}
 		if sensor.Data[0] != byte(n) || (len(sensor.Data) == 2 && sensor.Data[1] != byte(n>>8)) {
