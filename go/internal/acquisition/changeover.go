@@ -183,6 +183,9 @@ func (s *Session) applyChangeover(ctx context.Context, expected, desired config.
 }
 
 func (s *Session) changeoverPreflight(ctx context.Context, event *telemetry.ECUAction) error {
+	return s.configurationPreflight(ctx, event, false)
+}
+func (s *Session) configurationPreflight(ctx context.Context, event *telemetry.ECUAction, loading bool) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -206,7 +209,7 @@ func (s *Session) changeoverPreflight(ctx context.Context, event *telemetry.ECUA
 	if err != nil {
 		return err
 	}
-	if flags[0]&0x80 != 0 {
+	if !loading && flags[0]&0x80 != 0 {
 		return fmt.Errorf("use AEB for this configuration; its dependent setting update is not yet supported")
 	}
 	b, err := s.client.ReadPacket(1)

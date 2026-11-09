@@ -1,0 +1,48 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "draw_handler": "0x455d78",
+  "rpm_getter": "0x501bdc",
+  "time_getter": "0x501c64",
+  "coefficient_getter": "0x5019d4",
+  "coefficient_format": "%u",
+  "rpm_record": 61,
+  "time_record": 55,
+  "k_row_record": 84,
+  "time_scale": "stored value * timebase / 4000 * 0.004 milliseconds",
+  "grid_resize_calls": [
+    "0x43c0ed",
+    "0x43c104"
+  ],
+  "grid_headers": "native count + 1; displayed cells use count, indexed from zero",
+  "profile_display_rows": 12,
+  "profile_display_columns": 12,
+  "serialized_row_indexes": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+  ],
+  "hidden_stored_row": 12,
+  "orientation": "rows=petrol injection time, columns=RPM",
+  "operating_boundaries": {
+    "builder": "0x4484e8",
+    "selector": "0x4487e6",
+    "rpm": "floor adjacent centre midpoint; equality selects higher cell",
+    "time": "adjacent centre midpoint; equality selects higher cell"
+  },
+  "example": {
+    "timebase": 2560,
+    "stored_time": 781,
+    "milliseconds": 1.99936
+  },
+  "scope": "This is the native display grid and cursor, not an independent ECU interpolation model."
+}

@@ -1,0 +1,33 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Synthetic native core modes1(file load),2(read) and8(write). Read transport replies model success while preserving seeded object values; metadata width probe remains unresolved. Identical core descriptors do not validate component callbacks, firmware support or vehicle behaviour.",
+  "trace_tool_sha256": "72c0728784a77d1240bf140d5613474ef84c92dfc2b92358a897f44cfde05fab",
+  "profiles": [
+    {
+      "flag2": 137,
+      "trace_sha256": "c65bf75f085b3e5210d892994585b9867bf371ed3b1cb22ca377dbd7507734b0"
+    },
+    {
+      "flag2": 129,
+      "trace_sha256": "8f1add1a0cc669c110c5aed3db07431f30314f602aa82f0f9c7bf473b9a16518"
+    }
+  ],
+  "read_descriptors": 395,
+  "read_descriptors_sha256": "cab64661fe3d38bbaa7b2a0996a50da9eff283a09bce10133840495633d80f33",
+  "file_bindings": 1784,
+  "file_bindings_sha256": "725628cbc3cabfde44323c1e469623ceb7fa593c696671b3290b756de341ecbe",
+  "write_calls": 774,
+  "changed_writes": [
+    {
+      "record": 3,
+      "before": [
+        9344,
+        137
+      ],
+      "after": [
+        9344,
+        129
+      ]
+    }
+  ]
+}

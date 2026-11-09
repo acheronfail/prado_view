@@ -1,0 +1,57 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "reducer": [
+    {
+      "code": 1,
+      "name": "1k Landi",
+      "curve": "reducer1"
+    },
+    {
+      "code": 6,
+      "name": "2k Atiker",
+      "curve": "reducer6"
+    },
+    {
+      "code": 2,
+      "name": "2k2 Bosch",
+      "curve": "reducer2_38"
+    },
+    {
+      "code": 0,
+      "name": "4k7 Aeb",
+      "curve": "default"
+    },
+    {
+      "code": 3,
+      "name": "8k5 Tartarini",
+      "curve": "reducer3"
+    },
+    {
+      "code": 4,
+      "name": "10k Fujicura",
+      "curve": "reducer4"
+    },
+    {
+      "code": 5,
+      "name": "10k Sensata",
+      "curve": "reducer5"
+    }
+  ],
+  "gas": [
+    {
+      "code": 1,
+      "name": "2k2",
+      "curve": "gas1"
+    },
+    {
+      "code": 0,
+      "name": "4k7",
+      "curve": "default"
+    },
+    {
+      "code": 2,
+      "name": "10k",
+      "curve": "gas2"
+    }
+  ]
+}

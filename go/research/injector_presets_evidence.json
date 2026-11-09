@@ -1,0 +1,1619 @@
+{
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "brand": "",
+  "lookup_scope": "pure lookups only; not preset application or vehicle validation",
+  "native_functions": {
+    "choices": "0x4020cc",
+    "names": "0x402234",
+    "resource": "0x402b44",
+    "parameter_table": "0x5073d8"
+  },
+  "choices": [
+    {
+      "code": 27,
+      "name": "I-PLUS"
+    },
+    {
+      "code": 0,
+      "name": "Matrix"
+    },
+    {
+      "code": 31,
+      "name": "Matrix HD"
+    },
+    {
+      "code": 46,
+      "name": "Matrix XS15"
+    },
+    {
+      "code": 47,
+      "name": "Matrix XS20"
+    },
+    {
+      "code": 52,
+      "name": "Matrix HD 544 2ohm"
+    },
+    {
+      "code": 51,
+      "name": "Matrix HS"
+    },
+    {
+      "code": 22,
+      "name": "Valtek"
+    },
+    {
+      "code": 42,
+      "name": "Valtek 30 3ohm"
+    },
+    {
+      "code": 41,
+      "name": "Valtek 30 2ohm"
+    },
+    {
+      "code": 24,
+      "name": "Valtek 34"
+    },
+    {
+      "code": 38,
+      "name": "IG1 3ohm"
+    },
+    {
+      "code": 37,
+      "name": "IG1 2ohm"
+    },
+    {
+      "code": 39,
+      "name": "IG3 2ohm"
+    },
+    {
+      "code": 40,
+      "name": "IG3 2.8ohm"
+    },
+    {
+      "code": 48,
+      "name": "IG5 3ohm"
+    },
+    {
+      "code": 50,
+      "name": "IG5 2ohm"
+    },
+    {
+      "code": 58,
+      "name": "IG7 3ohm"
+    },
+    {
+      "code": 64,
+      "name": "IG7 2ohm LP"
+    },
+    {
+      "code": 65,
+      "name": "IG7 2ohm HP"
+    },
+    {
+      "code": 1,
+      "name": "Keihin"
+    },
+    {
+      "code": 53,
+      "name": "HANA 1.9ohm"
+    },
+    {
+      "code": 56,
+      "name": "HANA 1.3ohm"
+    },
+    {
+      "code": 68,
+      "name": "HANA 3 ohm"
+    },
+    {
+      "code": 63,
+      "name": "Barracuda"
+    },
+    {
+      "code": 67,
+      "name": "Napoleon"
+    },
+    {
+      "code": 57,
+      "name": "Tomasetto IT01"
+    },
+    {
+      "code": 84,
+      "name": "Pelmag RPG4"
+    },
+    {
+      "code": 25,
+      "name": "NDR-114JP"
+    },
+    {
+      "code": 54,
+      "name": "Girs12"
+    }
+  ],
+  "resource_selection_model_0x38": {
+    "27": {
+      "lpg": 261,
+      "cng": 262
+    },
+    "0": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "31": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "46": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "47": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "52": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "51": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "22": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "42": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "41": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "24": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "38": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "37": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "39": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "40": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "48": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "50": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "58": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "64": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "65": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "1": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "53": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "56": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "68": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "63": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "67": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "57": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "84": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "25": {
+      "lpg": 259,
+      "cng": 260
+    },
+    "54": {
+      "lpg": 259,
+      "cng": 260
+    }
+  },
+  "parameters": [
+    {
+      "code": 167,
+      "name": "UNKNOWN",
+      "parameters": [
+        300,
+        340,
+        0,
+        60,
+        160,
+        190,
+        240,
+        10,
+        100,
+        300,
+        100
+      ]
+    },
+    {
+      "code": 0,
+      "name": "Matrix",
+      "parameters": [
+        300,
+        650,
+        0,
+        0,
+        100,
+        500,
+        100,
+        10,
+        100,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 31,
+      "name": "Matrix HD",
+      "parameters": [
+        300,
+        650,
+        0,
+        0,
+        100,
+        300,
+        100,
+        10,
+        100,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 52,
+      "name": "Matrix HD 544 2ohm",
+      "parameters": [
+        220,
+        650,
+        0,
+        0,
+        110,
+        220,
+        100,
+        10,
+        100,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 46,
+      "name": "Matrix XS15",
+      "parameters": [
+        280,
+        400,
+        0,
+        0,
+        100,
+        340,
+        220,
+        10,
+        200,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 47,
+      "name": "Matrix XS20",
+      "parameters": [
+        250,
+        400,
+        0,
+        0,
+        100,
+        220,
+        180,
+        10,
+        200,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 51,
+      "name": "Matrix HS",
+      "parameters": [
+        300,
+        400,
+        0,
+        0,
+        100,
+        200,
+        180,
+        10,
+        150,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 71,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        500,
+        0,
+        200,
+        160,
+        210,
+        220,
+        10,
+        120,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 1,
+      "name": "Keihin",
+      "parameters": [
+        270,
+        270,
+        26,
+        0,
+        150,
+        130,
+        250,
+        80,
+        100,
+        300,
+        50
+      ]
+    },
+    {
+      "code": 2,
+      "name": "UNKNOWN",
+      "parameters": [
+        230,
+        230,
+        14,
+        0,
+        150,
+        110,
+        200,
+        80,
+        100,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 16,
+      "name": "UNKNOWN",
+      "parameters": [
+        600,
+        650,
+        0,
+        0,
+        100,
+        550,
+        220,
+        10,
+        200,
+        500,
+        200
+      ]
+    },
+    {
+      "code": 80,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        800,
+        0,
+        80,
+        100,
+        320,
+        220,
+        10,
+        200,
+        450,
+        100
+      ]
+    },
+    {
+      "code": 17,
+      "name": "UNKNOWN",
+      "parameters": [
+        600,
+        650,
+        0,
+        0,
+        100,
+        600,
+        300,
+        10,
+        100,
+        400,
+        200
+      ]
+    },
+    {
+      "code": 81,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        650,
+        0,
+        0,
+        140,
+        320,
+        280,
+        10,
+        100,
+        400,
+        150
+      ]
+    },
+    {
+      "code": 18,
+      "name": "UNKNOWN",
+      "parameters": [
+        600,
+        650,
+        0,
+        0,
+        100,
+        720,
+        320,
+        10,
+        100,
+        480,
+        180
+      ]
+    },
+    {
+      "code": 82,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        650,
+        0,
+        130,
+        140,
+        320,
+        250,
+        10,
+        200,
+        350,
+        80
+      ]
+    },
+    {
+      "code": 73,
+      "name": "UNKNOWN",
+      "parameters": [
+        300,
+        350,
+        0,
+        100,
+        200,
+        220,
+        200,
+        10,
+        130,
+        350,
+        120
+      ]
+    },
+    {
+      "code": 19,
+      "name": "UNKNOWN",
+      "parameters": [
+        600,
+        650,
+        0,
+        0,
+        100,
+        600,
+        300,
+        10,
+        200,
+        500,
+        180
+      ]
+    },
+    {
+      "code": 20,
+      "name": "UNKNOWN",
+      "parameters": [
+        600,
+        650,
+        0,
+        0,
+        100,
+        570,
+        320,
+        10,
+        200,
+        450,
+        150
+      ]
+    },
+    {
+      "code": 21,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        650,
+        0,
+        50,
+        100,
+        300,
+        300,
+        10,
+        200,
+        450,
+        150
+      ]
+    },
+    {
+      "code": 62,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        450,
+        0,
+        90,
+        190,
+        210,
+        350,
+        10,
+        300,
+        450,
+        6
+      ]
+    },
+    {
+      "code": 22,
+      "name": "Valtek",
+      "parameters": [
+        450,
+        650,
+        0,
+        50,
+        120,
+        300,
+        320,
+        10,
+        200,
+        480,
+        150
+      ]
+    },
+    {
+      "code": 42,
+      "name": "Valtek 30 3ohm",
+      "parameters": [
+        500,
+        650,
+        0,
+        0,
+        120,
+        300,
+        340,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 41,
+      "name": "Valtek 30 2ohm",
+      "parameters": [
+        500,
+        550,
+        0,
+        0,
+        120,
+        200,
+        320,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 24,
+      "name": "Valtek 34",
+      "parameters": [
+        360,
+        450,
+        0,
+        0,
+        120,
+        250,
+        250,
+        10,
+        100,
+        450,
+        120
+      ]
+    },
+    {
+      "code": 75,
+      "name": "UNKNOWN",
+      "parameters": [
+        280,
+        320,
+        0,
+        40,
+        120,
+        260,
+        220,
+        10,
+        180,
+        400,
+        40
+      ]
+    },
+    {
+      "code": 23,
+      "name": "UNKNOWN",
+      "parameters": [
+        600,
+        600,
+        0,
+        250,
+        100,
+        320,
+        380,
+        10,
+        100,
+        550,
+        200
+      ]
+    },
+    {
+      "code": 43,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        500,
+        0,
+        0,
+        100,
+        220,
+        280,
+        10,
+        200,
+        400,
+        200
+      ]
+    },
+    {
+      "code": 55,
+      "name": "UNKNOWN",
+      "parameters": [
+        370,
+        400,
+        0,
+        50,
+        150,
+        170,
+        250,
+        10,
+        180,
+        400,
+        0
+      ]
+    },
+    {
+      "code": 25,
+      "name": "NDR-114JP",
+      "parameters": [
+        400,
+        400,
+        0,
+        80,
+        150,
+        260,
+        300,
+        10,
+        250,
+        550,
+        50
+      ]
+    },
+    {
+      "code": 35,
+      "name": "UNKNOWN",
+      "parameters": [
+        320,
+        400,
+        0,
+        50,
+        150,
+        210,
+        200,
+        10,
+        150,
+        430,
+        0
+      ]
+    },
+    {
+      "code": 146,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        500,
+        0,
+        50,
+        190,
+        260,
+        350,
+        10,
+        250,
+        550,
+        0
+      ]
+    },
+    {
+      "code": 28,
+      "name": "UNKNOWN",
+      "parameters": [
+        160,
+        120,
+        0,
+        100,
+        200,
+        120,
+        200,
+        10,
+        200,
+        550,
+        50
+      ]
+    },
+    {
+      "code": 32,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        500,
+        0,
+        0,
+        120,
+        300,
+        320,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 26,
+      "name": "UNKNOWN",
+      "parameters": [
+        350,
+        500,
+        0,
+        0,
+        120,
+        420,
+        194,
+        10,
+        150,
+        400,
+        60
+      ]
+    },
+    {
+      "code": 29,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        500,
+        0,
+        0,
+        140,
+        300,
+        240,
+        10,
+        100,
+        400,
+        150
+      ]
+    },
+    {
+      "code": 44,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        500,
+        0,
+        0,
+        120,
+        300,
+        320,
+        10,
+        200,
+        400,
+        150
+      ]
+    },
+    {
+      "code": 27,
+      "name": "I-PLUS",
+      "parameters": [
+        450,
+        500,
+        0,
+        0,
+        260,
+        200,
+        320,
+        10,
+        200,
+        420,
+        120
+      ]
+    },
+    {
+      "code": 30,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        650,
+        0,
+        50,
+        140,
+        200,
+        300,
+        10,
+        300,
+        480,
+        150
+      ]
+    },
+    {
+      "code": 37,
+      "name": "IG1 2ohm",
+      "parameters": [
+        500,
+        550,
+        0,
+        0,
+        120,
+        200,
+        320,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 38,
+      "name": "IG1 3ohm",
+      "parameters": [
+        500,
+        650,
+        0,
+        0,
+        120,
+        300,
+        340,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 39,
+      "name": "IG3 2ohm",
+      "parameters": [
+        350,
+        400,
+        0,
+        50,
+        100,
+        200,
+        220,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 40,
+      "name": "IG3 2.8ohm",
+      "parameters": [
+        500,
+        550,
+        0,
+        0,
+        120,
+        280,
+        260,
+        10,
+        150,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 48,
+      "name": "IG5 3ohm",
+      "parameters": [
+        450,
+        650,
+        0,
+        0,
+        150,
+        300,
+        320,
+        10,
+        200,
+        400,
+        150
+      ]
+    },
+    {
+      "code": 50,
+      "name": "IG5 2ohm",
+      "parameters": [
+        380,
+        430,
+        0,
+        50,
+        130,
+        210,
+        300,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 58,
+      "name": "IG7 3ohm",
+      "parameters": [
+        300,
+        360,
+        0,
+        0,
+        256,
+        200,
+        260,
+        10,
+        200,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 64,
+      "name": "IG7 2ohm LP",
+      "parameters": [
+        350,
+        360,
+        0,
+        100,
+        240,
+        200,
+        260,
+        10,
+        170,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 65,
+      "name": "IG7 2ohm HP",
+      "parameters": [
+        300,
+        320,
+        0,
+        100,
+        256,
+        200,
+        260,
+        10,
+        150,
+        400,
+        100
+      ]
+    },
+    {
+      "code": 33,
+      "name": "UNKNOWN",
+      "parameters": [
+        360,
+        450,
+        0,
+        0,
+        120,
+        260,
+        200,
+        10,
+        100,
+        300,
+        120
+      ]
+    },
+    {
+      "code": 34,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        500,
+        0,
+        50,
+        120,
+        450,
+        230,
+        10,
+        200,
+        300,
+        0
+      ]
+    },
+    {
+      "code": 36,
+      "name": "UNKNOWN",
+      "parameters": [
+        450,
+        650,
+        0,
+        50,
+        160,
+        160,
+        320,
+        10,
+        280,
+        480,
+        150
+      ]
+    },
+    {
+      "code": 45,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        600,
+        0,
+        0,
+        140,
+        200,
+        380,
+        10,
+        300,
+        300,
+        100
+      ]
+    },
+    {
+      "code": 53,
+      "name": "HANA 1.9ohm",
+      "parameters": [
+        300,
+        330,
+        0,
+        60,
+        120,
+        190,
+        250,
+        10,
+        130,
+        380,
+        100
+      ]
+    },
+    {
+      "code": 56,
+      "name": "HANA 1.3ohm",
+      "parameters": [
+        300,
+        330,
+        0,
+        60,
+        200,
+        130,
+        250,
+        10,
+        140,
+        380,
+        100
+      ]
+    },
+    {
+      "code": 66,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        430,
+        0,
+        80,
+        220,
+        190,
+        230,
+        10,
+        110,
+        380,
+        100
+      ]
+    },
+    {
+      "code": 68,
+      "name": "HANA 3 ohm",
+      "parameters": [
+        530,
+        580,
+        0,
+        50,
+        190,
+        300,
+        380,
+        10,
+        150,
+        380,
+        100
+      ]
+    },
+    {
+      "code": 57,
+      "name": "Tomasetto IT01",
+      "parameters": [
+        450,
+        480,
+        0,
+        60,
+        160,
+        200,
+        400,
+        10,
+        310,
+        310,
+        0
+      ]
+    },
+    {
+      "code": 74,
+      "name": "UNKNOWN",
+      "parameters": [
+        380,
+        430,
+        0,
+        100,
+        140,
+        230,
+        310,
+        10,
+        250,
+        310,
+        80
+      ]
+    },
+    {
+      "code": 59,
+      "name": "UNKNOWN",
+      "parameters": [
+        500,
+        530,
+        0,
+        70,
+        150,
+        300,
+        400,
+        10,
+        200,
+        500,
+        0
+      ]
+    },
+    {
+      "code": 60,
+      "name": "UNKNOWN",
+      "parameters": [
+        350,
+        370,
+        0,
+        70,
+        160,
+        200,
+        300,
+        10,
+        200,
+        500,
+        100
+      ]
+    },
+    {
+      "code": 63,
+      "name": "Barracuda",
+      "parameters": [
+        400,
+        450,
+        0,
+        120,
+        140,
+        200,
+        280,
+        10,
+        150,
+        380,
+        100
+      ]
+    },
+    {
+      "code": 54,
+      "name": "Girs12",
+      "parameters": [
+        280,
+        320,
+        10,
+        0,
+        180,
+        130,
+        260,
+        10,
+        150,
+        220,
+        30
+      ]
+    },
+    {
+      "code": 69,
+      "name": "UNKNOWN",
+      "parameters": [
+        350,
+        450,
+        50,
+        0,
+        200,
+        200,
+        290,
+        10,
+        130,
+        300,
+        100
+      ]
+    },
+    {
+      "code": 70,
+      "name": "UNKNOWN",
+      "parameters": [
+        160,
+        200,
+        50,
+        0,
+        140,
+        180,
+        100,
+        10,
+        80,
+        300,
+        100
+      ]
+    },
+    {
+      "code": 72,
+      "name": "UNKNOWN",
+      "parameters": [
+        380,
+        350,
+        0,
+        140,
+        130,
+        250,
+        120,
+        10,
+        250,
+        300,
+        100
+      ]
+    },
+    {
+      "code": 67,
+      "name": "Napoleon",
+      "parameters": [
+        260,
+        350,
+        0,
+        100,
+        140,
+        125,
+        320,
+        10,
+        210,
+        350,
+        0
+      ]
+    },
+    {
+      "code": 76,
+      "name": "UNKNOWN",
+      "parameters": [
+        330,
+        360,
+        0,
+        70,
+        160,
+        210,
+        200,
+        10,
+        250,
+        330,
+        150
+      ]
+    },
+    {
+      "code": 145,
+      "name": "UNKNOWN",
+      "parameters": [
+        400,
+        440,
+        0,
+        100,
+        190,
+        190,
+        200,
+        10,
+        310,
+        400,
+        150
+      ]
+    },
+    {
+      "code": 77,
+      "name": "UNKNOWN",
+      "parameters": [
+        280,
+        350,
+        0,
+        40,
+        190,
+        160,
+        240,
+        10,
+        130,
+        300,
+        110
+      ]
+    },
+    {
+      "code": 78,
+      "name": "UNKNOWN",
+      "parameters": [
+        380,
+        500,
+        0,
+        100,
+        50,
+        160,
+        300,
+        10,
+        170,
+        400,
+        55
+      ]
+    },
+    {
+      "code": 79,
+      "name": "UNKNOWN",
+      "parameters": [
+        500,
+        500,
+        0,
+        90,
+        110,
+        300,
+        400,
+        10,
+        180,
+        500,
+        0
+      ]
+    },
+    {
+      "code": 83,
+      "name": "UNKNOWN",
+      "parameters": [
+        180,
+        200,
+        0,
+        70,
+        70,
+        300,
+        200,
+        10,
+        110,
+        200,
+        10
+      ]
+    },
+    {
+      "code": 84,
+      "name": "Pelmag RPG4",
+      "parameters": [
+        550,
+        550,
+        0,
+        80,
+        150,
+        307,
+        450,
+        10,
+        194,
+        550,
+        0
+      ]
+    },
+    {
+      "code": 85,
+      "name": "UNKNOWN",
+      "parameters": [
+        360,
+        400,
+        0,
+        10,
+        160,
+        200,
+        300,
+        10,
+        220,
+        360,
+        0
+      ]
+    },
+    {
+      "code": 86,
+      "name": "UNKNOWN",
+      "parameters": [
+        260,
+        270,
+        0,
+        10,
+        150,
+        200,
+        200,
+        10,
+        180,
+        300,
+        15
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": 257,
+      "language": 1040,
+      "bytes": 18841,
+      "sha256": "f0345ba9139ab9d96defec7b7092833ec4f28cb8617e0495dab957093b7e03b3",
+      "decoded_sha256": "935d60feea91c21c361464ed54e82c70f2a934da3612feacc87e1da9405d37ef"
+    },
+    {
+      "id": 258,
+      "language": 1040,
+      "bytes": 18851,
+      "sha256": "66e712301651c98e65aff244d35a3b56bc2c0db791eab249b810f75583673e80",
+      "decoded_sha256": "9497fdd7be6f9c0f3fce6d693a411109971fb368aa94e1951546c6c2938bcf1d"
+    },
+    {
+      "id": 259,
+      "language": 1040,
+      "bytes": 18856,
+      "sha256": "66c70c934a7ddb3d2af5f835fe7d48c228060085e94112f5125d4a9a7a5145b1",
+      "decoded_sha256": "42289c046c8dbfb2439862258b6dfa10e38289e560c651e988b71f0bf103ca5d"
+    },
+    {
+      "id": 260,
+      "language": 1040,
+      "bytes": 18864,
+      "sha256": "5504297f1f46dd58259c13e74b86fcfe3d3bc530fed1a092fd8c99f10b479b34",
+      "decoded_sha256": "fe22d2beac9cbd8a83b88b8076a65227fc60acea9f12154c9ff4881aca1b0418"
+    },
+    {
+      "id": 261,
+      "language": 1040,
+      "bytes": 45091,
+      "sha256": "f493fb487e3ca141959711418e405246d269f3d6793ba9e319090e117b5f9872",
+      "decoded_sha256": "f2ead24d58b1de7a9468b4356eae28a77b45bf6ca6697569dc248fdafeb55300"
+    },
+    {
+      "id": 262,
+      "language": 1040,
+      "bytes": 45106,
+      "sha256": "022b6b547dfe0e13404b9d660f4801ec4405f52624ac9b3f01ab881054873e51",
+      "decoded_sha256": "2da58595cdb6faa2bfa970974383d3bbd424d7439beeff118eeb8783cce5530f"
+    },
+    {
+      "id": 263,
+      "language": 1040,
+      "bytes": 18853,
+      "sha256": "094a3b7ed0770240101d917afb37dbbde0925c108753aa14c1e19769ce19cf2e",
+      "decoded_sha256": "f98bf13cd08069c1a69b929539ed0e08ff58521b721e89463f421398a130f6ee"
+    },
+    {
+      "id": 264,
+      "language": 1040,
+      "bytes": 18861,
+      "sha256": "45d0a6ff7019164f6fa4c1ad8fa90f6cdf2943b4dbcc5430913d760bce125617",
+      "decoded_sha256": "732ac0a9b889ba7235395aaa7d936fd6d3db4c9a3baae6cdac46df210cdbc606"
+    },
+    {
+      "id": 265,
+      "language": 1040,
+      "bytes": 18849,
+      "sha256": "953d78803f30f7f56557740155cdfc06682091693cd20c0c648d09cb8e54b266",
+      "decoded_sha256": "616e2f6dc29c4a5768311b9f9f9fda9d557b99345a66fdbe76ac8c8764301f4c"
+    },
+    {
+      "id": 266,
+      "language": 1040,
+      "bytes": 18857,
+      "sha256": "3e31a338406430b9cd1129497ac59d3e4283d83751557bb33f42c11648ab0ba1",
+      "decoded_sha256": "a170a231e2e5e5ab7f35214d132e04bdbd542a23e257dd4ef8aad666a3a1403d"
+    },
+    {
+      "id": 268,
+      "language": 1040,
+      "bytes": 12892,
+      "sha256": "cd8415581ad0d3d374db37ab045ee74152e92655d649defcb8ebb295e07e574f",
+      "decoded_sha256": "f83986d7cfed20e832904592f7c86a41848301cdf52350d7513423f03b194556"
+    },
+    {
+      "id": 269,
+      "language": 1040,
+      "bytes": 12904,
+      "sha256": "b17b37880e5f59c133493b354396dd37de7b94e6cefe2be12c56eea82534e7f3",
+      "decoded_sha256": "40ba0ce3ba256b9395567ebcb93760910b98ceb4a04f2f6f80297c3e2a931095"
+    }
+  ],
+  "application": "AEB handler 45e314 sets software type, calls native configuration mode9 with mask0x40 and custom injection parameters, then applies the GetInjParam block and additional dependent settings. Lookup extraction alone is not sufficient to implement the selector."
+}

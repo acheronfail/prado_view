@@ -1,0 +1,2904 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Native engineering setter509760 and getter507eac for enum15, ordinary ECU0x38 branch and all three known gas curves. 53-bit x87 control is explicit. Serial calls intercepted; not vehicle validation.",
+  "cases": [
+    {
+      "gas_code": 0,
+      "requested_c": -40,
+      "raw": 247,
+      "actual_c": -40
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -39,
+      "raw": 246,
+      "actual_c": -38
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -38,
+      "raw": 245,
+      "actual_c": -36
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -37,
+      "raw": 245,
+      "actual_c": -36
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -36,
+      "raw": 244,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -35,
+      "raw": 244,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -34,
+      "raw": 243,
+      "actual_c": -33
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -33,
+      "raw": 242,
+      "actual_c": -31
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -32,
+      "raw": 242,
+      "actual_c": -31
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -31,
+      "raw": 241,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -30,
+      "raw": 241,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -29,
+      "raw": 240,
+      "actual_c": -29
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -28,
+      "raw": 238,
+      "actual_c": -27
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -27,
+      "raw": 238,
+      "actual_c": -27
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -26,
+      "raw": 236,
+      "actual_c": -25
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -25,
+      "raw": 236,
+      "actual_c": -25
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -24,
+      "raw": 235,
+      "actual_c": -24
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -23,
+      "raw": 233,
+      "actual_c": -22
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -22,
+      "raw": 233,
+      "actual_c": -22
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -21,
+      "raw": 231,
+      "actual_c": -20
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -20,
+      "raw": 231,
+      "actual_c": -20
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -19,
+      "raw": 229,
+      "actual_c": -18
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -18,
+      "raw": 228,
+      "actual_c": -17
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -17,
+      "raw": 226,
+      "actual_c": -16
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -16,
+      "raw": 225,
+      "actual_c": -15
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -15,
+      "raw": 224,
+      "actual_c": -15
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -14,
+      "raw": 222,
+      "actual_c": -13
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -13,
+      "raw": 220,
+      "actual_c": -12
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -12,
+      "raw": 218,
+      "actual_c": -11
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -11,
+      "raw": 216,
+      "actual_c": -10
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -10,
+      "raw": 215,
+      "actual_c": -10
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -9,
+      "raw": 213,
+      "actual_c": -8
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -8,
+      "raw": 211,
+      "actual_c": -7
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -7,
+      "raw": 209,
+      "actual_c": -6
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -6,
+      "raw": 207,
+      "actual_c": -5
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -5,
+      "raw": 206,
+      "actual_c": -5
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -4,
+      "raw": 203,
+      "actual_c": -3
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -3,
+      "raw": 201,
+      "actual_c": -2
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -2,
+      "raw": 199,
+      "actual_c": -1
+    },
+    {
+      "gas_code": 0,
+      "requested_c": -1,
+      "raw": 197,
+      "actual_c": 0
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 0,
+      "raw": 195,
+      "actual_c": 0
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 1,
+      "raw": 192,
+      "actual_c": 1
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 2,
+      "raw": 189,
+      "actual_c": 2
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 3,
+      "raw": 187,
+      "actual_c": 3
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 4,
+      "raw": 184,
+      "actual_c": 4
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 5,
+      "raw": 182,
+      "actual_c": 5
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 6,
+      "raw": 179,
+      "actual_c": 6
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 7,
+      "raw": 176,
+      "actual_c": 7
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 8,
+      "raw": 174,
+      "actual_c": 8
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 9,
+      "raw": 171,
+      "actual_c": 9
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 10,
+      "raw": 169,
+      "actual_c": 10
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 11,
+      "raw": 166,
+      "actual_c": 11
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 12,
+      "raw": 163,
+      "actual_c": 12
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 13,
+      "raw": 160,
+      "actual_c": 13
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 14,
+      "raw": 157,
+      "actual_c": 14
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 15,
+      "raw": 155,
+      "actual_c": 15
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 16,
+      "raw": 152,
+      "actual_c": 16
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 17,
+      "raw": 149,
+      "actual_c": 17
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 18,
+      "raw": 146,
+      "actual_c": 18
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 19,
+      "raw": 143,
+      "actual_c": 19
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 20,
+      "raw": 141,
+      "actual_c": 20
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 21,
+      "raw": 138,
+      "actual_c": 21
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 22,
+      "raw": 135,
+      "actual_c": 22
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 23,
+      "raw": 132,
+      "actual_c": 23
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 24,
+      "raw": 129,
+      "actual_c": 24
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 25,
+      "raw": 127,
+      "actual_c": 25
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 26,
+      "raw": 124,
+      "actual_c": 26
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 27,
+      "raw": 121,
+      "actual_c": 27
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 28,
+      "raw": 118,
+      "actual_c": 28
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 29,
+      "raw": 115,
+      "actual_c": 29
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 30,
+      "raw": 113,
+      "actual_c": 30
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 31,
+      "raw": 110,
+      "actual_c": 31
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 32,
+      "raw": 107,
+      "actual_c": 32
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 33,
+      "raw": 105,
+      "actual_c": 33
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 34,
+      "raw": 102,
+      "actual_c": 34
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 35,
+      "raw": 100,
+      "actual_c": 35
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 36,
+      "raw": 97,
+      "actual_c": 36
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 37,
+      "raw": 95,
+      "actual_c": 37
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 38,
+      "raw": 92,
+      "actual_c": 38
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 39,
+      "raw": 90,
+      "actual_c": 39
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 40,
+      "raw": 88,
+      "actual_c": 40
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 41,
+      "raw": 85,
+      "actual_c": 41
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 42,
+      "raw": 83,
+      "actual_c": 42
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 43,
+      "raw": 81,
+      "actual_c": 43
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 44,
+      "raw": 79,
+      "actual_c": 44
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 45,
+      "raw": 77,
+      "actual_c": 45
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 46,
+      "raw": 74,
+      "actual_c": 46
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 47,
+      "raw": 73,
+      "actual_c": 47
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 48,
+      "raw": 70,
+      "actual_c": 48
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 49,
+      "raw": 69,
+      "actual_c": 49
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 50,
+      "raw": 67,
+      "actual_c": 50
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 51,
+      "raw": 65,
+      "actual_c": 51
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 52,
+      "raw": 63,
+      "actual_c": 52
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 53,
+      "raw": 61,
+      "actual_c": 53
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 54,
+      "raw": 59,
+      "actual_c": 54
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 55,
+      "raw": 58,
+      "actual_c": 55
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 56,
+      "raw": 56,
+      "actual_c": 56
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 57,
+      "raw": 54,
+      "actual_c": 57
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 58,
+      "raw": 53,
+      "actual_c": 58
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 59,
+      "raw": 51,
+      "actual_c": 59
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 60,
+      "raw": 50,
+      "actual_c": 60
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 61,
+      "raw": 48,
+      "actual_c": 61
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 62,
+      "raw": 47,
+      "actual_c": 62
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 63,
+      "raw": 46,
+      "actual_c": 63
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 64,
+      "raw": 45,
+      "actual_c": 64
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 65,
+      "raw": 44,
+      "actual_c": 65
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 66,
+      "raw": 42,
+      "actual_c": 66
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 67,
+      "raw": 41,
+      "actual_c": 67
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 68,
+      "raw": 40,
+      "actual_c": 68
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 69,
+      "raw": 39,
+      "actual_c": 69
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 70,
+      "raw": 38,
+      "actual_c": 70
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 71,
+      "raw": 36,
+      "actual_c": 71
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 72,
+      "raw": 35,
+      "actual_c": 72
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 73,
+      "raw": 34,
+      "actual_c": 73
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 74,
+      "raw": 33,
+      "actual_c": 74
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 75,
+      "raw": 32,
+      "actual_c": 75
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 76,
+      "raw": 31,
+      "actual_c": 76
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 77,
+      "raw": 30,
+      "actual_c": 77
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 78,
+      "raw": 29,
+      "actual_c": 78
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 79,
+      "raw": 28,
+      "actual_c": 80
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 80,
+      "raw": 28,
+      "actual_c": 80
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 81,
+      "raw": 27,
+      "actual_c": 81
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 82,
+      "raw": 26,
+      "actual_c": 82
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 83,
+      "raw": 25,
+      "actual_c": 83
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 84,
+      "raw": 24,
+      "actual_c": 85
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 85,
+      "raw": 24,
+      "actual_c": 85
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 86,
+      "raw": 23,
+      "actual_c": 86
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 87,
+      "raw": 22,
+      "actual_c": 88
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 88,
+      "raw": 22,
+      "actual_c": 88
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 89,
+      "raw": 21,
+      "actual_c": 90
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 90,
+      "raw": 21,
+      "actual_c": 90
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 91,
+      "raw": 20,
+      "actual_c": 91
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 92,
+      "raw": 19,
+      "actual_c": 93
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 93,
+      "raw": 19,
+      "actual_c": 93
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 94,
+      "raw": 18,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 95,
+      "raw": 18,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 96,
+      "raw": 17,
+      "actual_c": 97
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 97,
+      "raw": 17,
+      "actual_c": 97
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 98,
+      "raw": 16,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 99,
+      "raw": 16,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 100,
+      "raw": 16,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 101,
+      "raw": 15,
+      "actual_c": 102
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 102,
+      "raw": 15,
+      "actual_c": 102
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 103,
+      "raw": 14,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 104,
+      "raw": 14,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 105,
+      "raw": 14,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 106,
+      "raw": 13,
+      "actual_c": 107
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 107,
+      "raw": 13,
+      "actual_c": 107
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 108,
+      "raw": 12,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 109,
+      "raw": 12,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 110,
+      "raw": 12,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 111,
+      "raw": 11,
+      "actual_c": 112
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 112,
+      "raw": 11,
+      "actual_c": 112
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 113,
+      "raw": 10,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 114,
+      "raw": 10,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 115,
+      "raw": 10,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 116,
+      "raw": 9,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 117,
+      "raw": 9,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 118,
+      "raw": 9,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 119,
+      "raw": 9,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 0,
+      "requested_c": 120,
+      "raw": 9,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -40,
+      "raw": 231,
+      "actual_c": -40
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -39,
+      "raw": 229,
+      "actual_c": -38
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -38,
+      "raw": 228,
+      "actual_c": -37
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -37,
+      "raw": 227,
+      "actual_c": -36
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -36,
+      "raw": 226,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -35,
+      "raw": 225,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -34,
+      "raw": 223,
+      "actual_c": -33
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -33,
+      "raw": 221,
+      "actual_c": -32
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -32,
+      "raw": 219,
+      "actual_c": -31
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -31,
+      "raw": 217,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -30,
+      "raw": 216,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -29,
+      "raw": 214,
+      "actual_c": -28
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -28,
+      "raw": 212,
+      "actual_c": -27
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -27,
+      "raw": 210,
+      "actual_c": -26
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -26,
+      "raw": 208,
+      "actual_c": -25
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -25,
+      "raw": 207,
+      "actual_c": -25
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -24,
+      "raw": 204,
+      "actual_c": -23
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -23,
+      "raw": 202,
+      "actual_c": -22
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -22,
+      "raw": 199,
+      "actual_c": -21
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -21,
+      "raw": 197,
+      "actual_c": -20
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -20,
+      "raw": 195,
+      "actual_c": -20
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -19,
+      "raw": 193,
+      "actual_c": -19
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -18,
+      "raw": 190,
+      "actual_c": -17
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -17,
+      "raw": 189,
+      "actual_c": -17
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -16,
+      "raw": 186,
+      "actual_c": -15
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -15,
+      "raw": 185,
+      "actual_c": -15
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -14,
+      "raw": 181,
+      "actual_c": -13
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -13,
+      "raw": 178,
+      "actual_c": -12
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -12,
+      "raw": 175,
+      "actual_c": -11
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -11,
+      "raw": 172,
+      "actual_c": -10
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -10,
+      "raw": 169,
+      "actual_c": -10
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -9,
+      "raw": 166,
+      "actual_c": -8
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -8,
+      "raw": 164,
+      "actual_c": -7
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -7,
+      "raw": 161,
+      "actual_c": -6
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -6,
+      "raw": 159,
+      "actual_c": -5
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -5,
+      "raw": 157,
+      "actual_c": -5
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -4,
+      "raw": 153,
+      "actual_c": -3
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -3,
+      "raw": 150,
+      "actual_c": -2
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -2,
+      "raw": 147,
+      "actual_c": -1
+    },
+    {
+      "gas_code": 1,
+      "requested_c": -1,
+      "raw": 144,
+      "actual_c": 0
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 0,
+      "raw": 141,
+      "actual_c": 0
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 1,
+      "raw": 138,
+      "actual_c": 1
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 2,
+      "raw": 136,
+      "actual_c": 2
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 3,
+      "raw": 133,
+      "actual_c": 3
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 4,
+      "raw": 131,
+      "actual_c": 4
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 5,
+      "raw": 129,
+      "actual_c": 5
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 6,
+      "raw": 125,
+      "actual_c": 6
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 7,
+      "raw": 122,
+      "actual_c": 7
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 8,
+      "raw": 119,
+      "actual_c": 8
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 9,
+      "raw": 116,
+      "actual_c": 9
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 10,
+      "raw": 113,
+      "actual_c": 10
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 11,
+      "raw": 110,
+      "actual_c": 11
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 12,
+      "raw": 108,
+      "actual_c": 12
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 13,
+      "raw": 106,
+      "actual_c": 13
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 14,
+      "raw": 104,
+      "actual_c": 14
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 15,
+      "raw": 102,
+      "actual_c": 15
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 16,
+      "raw": 99,
+      "actual_c": 16
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 17,
+      "raw": 96,
+      "actual_c": 17
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 18,
+      "raw": 93,
+      "actual_c": 18
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 19,
+      "raw": 90,
+      "actual_c": 19
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 20,
+      "raw": 88,
+      "actual_c": 20
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 21,
+      "raw": 86,
+      "actual_c": 21
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 22,
+      "raw": 85,
+      "actual_c": 22
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 23,
+      "raw": 83,
+      "actual_c": 23
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 24,
+      "raw": 82,
+      "actual_c": 24
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 25,
+      "raw": 81,
+      "actual_c": 25
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 26,
+      "raw": 80,
+      "actual_c": 26
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 27,
+      "raw": 79,
+      "actual_c": 27
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 28,
+      "raw": 78,
+      "actual_c": 28
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 29,
+      "raw": 77,
+      "actual_c": 30
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 30,
+      "raw": 77,
+      "actual_c": 30
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 31,
+      "raw": 74,
+      "actual_c": 31
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 32,
+      "raw": 72,
+      "actual_c": 32
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 33,
+      "raw": 69,
+      "actual_c": 33
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 34,
+      "raw": 67,
+      "actual_c": 34
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 35,
+      "raw": 65,
+      "actual_c": 35
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 36,
+      "raw": 62,
+      "actual_c": 36
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 37,
+      "raw": 59,
+      "actual_c": 37
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 38,
+      "raw": 55,
+      "actual_c": 38
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 39,
+      "raw": 52,
+      "actual_c": 39
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 40,
+      "raw": 50,
+      "actual_c": 40
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 41,
+      "raw": 48,
+      "actual_c": 41
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 42,
+      "raw": 47,
+      "actual_c": 42
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 43,
+      "raw": 46,
+      "actual_c": 43
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 44,
+      "raw": 45,
+      "actual_c": 44
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 45,
+      "raw": 44,
+      "actual_c": 45
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 46,
+      "raw": 42,
+      "actual_c": 46
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 47,
+      "raw": 41,
+      "actual_c": 47
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 48,
+      "raw": 40,
+      "actual_c": 48
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 49,
+      "raw": 39,
+      "actual_c": 49
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 50,
+      "raw": 38,
+      "actual_c": 50
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 51,
+      "raw": 36,
+      "actual_c": 52
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 52,
+      "raw": 36,
+      "actual_c": 52
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 53,
+      "raw": 34,
+      "actual_c": 54
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 54,
+      "raw": 34,
+      "actual_c": 54
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 55,
+      "raw": 33,
+      "actual_c": 55
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 56,
+      "raw": 31,
+      "actual_c": 57
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 57,
+      "raw": 31,
+      "actual_c": 57
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 58,
+      "raw": 29,
+      "actual_c": 59
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 59,
+      "raw": 29,
+      "actual_c": 59
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 60,
+      "raw": 28,
+      "actual_c": 60
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 61,
+      "raw": 27,
+      "actual_c": 61
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 62,
+      "raw": 26,
+      "actual_c": 63
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 63,
+      "raw": 26,
+      "actual_c": 63
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 64,
+      "raw": 25,
+      "actual_c": 65
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 65,
+      "raw": 25,
+      "actual_c": 65
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 66,
+      "raw": 24,
+      "actual_c": 66
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 67,
+      "raw": 23,
+      "actual_c": 67
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 68,
+      "raw": 22,
+      "actual_c": 68
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 69,
+      "raw": 21,
+      "actual_c": 70
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 70,
+      "raw": 21,
+      "actual_c": 70
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 71,
+      "raw": 20,
+      "actual_c": 72
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 72,
+      "raw": 20,
+      "actual_c": 72
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 73,
+      "raw": 19,
+      "actual_c": 75
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 74,
+      "raw": 19,
+      "actual_c": 75
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 75,
+      "raw": 19,
+      "actual_c": 75
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 76,
+      "raw": 18,
+      "actual_c": 76
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 77,
+      "raw": 17,
+      "actual_c": 78
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 78,
+      "raw": 17,
+      "actual_c": 78
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 79,
+      "raw": 16,
+      "actual_c": 80
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 80,
+      "raw": 16,
+      "actual_c": 80
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 81,
+      "raw": 15,
+      "actual_c": 82
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 82,
+      "raw": 15,
+      "actual_c": 82
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 83,
+      "raw": 14,
+      "actual_c": 85
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 84,
+      "raw": 14,
+      "actual_c": 85
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 85,
+      "raw": 14,
+      "actual_c": 85
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 86,
+      "raw": 13,
+      "actual_c": 87
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 87,
+      "raw": 13,
+      "actual_c": 87
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 88,
+      "raw": 12,
+      "actual_c": 90
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 89,
+      "raw": 12,
+      "actual_c": 90
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 90,
+      "raw": 12,
+      "actual_c": 90
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 91,
+      "raw": 11,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 92,
+      "raw": 11,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 93,
+      "raw": 11,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 94,
+      "raw": 11,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 95,
+      "raw": 11,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 96,
+      "raw": 10,
+      "actual_c": 97
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 97,
+      "raw": 10,
+      "actual_c": 97
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 98,
+      "raw": 9,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 99,
+      "raw": 9,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 100,
+      "raw": 9,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 101,
+      "raw": 8,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 102,
+      "raw": 8,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 103,
+      "raw": 8,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 104,
+      "raw": 8,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 105,
+      "raw": 8,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 106,
+      "raw": 7,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 107,
+      "raw": 7,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 108,
+      "raw": 7,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 109,
+      "raw": 7,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 110,
+      "raw": 7,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 111,
+      "raw": 6,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 112,
+      "raw": 6,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 113,
+      "raw": 6,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 114,
+      "raw": 6,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 115,
+      "raw": 6,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 116,
+      "raw": 5,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 117,
+      "raw": 5,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 118,
+      "raw": 5,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 119,
+      "raw": 5,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 1,
+      "requested_c": 120,
+      "raw": 5,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -40,
+      "raw": 251,
+      "actual_c": -40
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -39,
+      "raw": 250,
+      "actual_c": -37
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -38,
+      "raw": 250,
+      "actual_c": -37
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -37,
+      "raw": 249,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -36,
+      "raw": 249,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -35,
+      "raw": 249,
+      "actual_c": -35
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -34,
+      "raw": 248,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -33,
+      "raw": 248,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -32,
+      "raw": 248,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -31,
+      "raw": 248,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -30,
+      "raw": 248,
+      "actual_c": -30
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -29,
+      "raw": 247,
+      "actual_c": -28
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -28,
+      "raw": 246,
+      "actual_c": -26
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -27,
+      "raw": 246,
+      "actual_c": -26
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -26,
+      "raw": 245,
+      "actual_c": -25
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -25,
+      "raw": 245,
+      "actual_c": -25
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -24,
+      "raw": 244,
+      "actual_c": -23
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -23,
+      "raw": 243,
+      "actual_c": -21
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -22,
+      "raw": 243,
+      "actual_c": -21
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -21,
+      "raw": 242,
+      "actual_c": -20
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -20,
+      "raw": 242,
+      "actual_c": -20
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -19,
+      "raw": 241,
+      "actual_c": -18
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -18,
+      "raw": 240,
+      "actual_c": -16
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -17,
+      "raw": 240,
+      "actual_c": -16
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -16,
+      "raw": 239,
+      "actual_c": -15
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -15,
+      "raw": 239,
+      "actual_c": -15
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -14,
+      "raw": 238,
+      "actual_c": -14
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -13,
+      "raw": 236,
+      "actual_c": -12
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -12,
+      "raw": 236,
+      "actual_c": -12
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -11,
+      "raw": 234,
+      "actual_c": -10
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -10,
+      "raw": 234,
+      "actual_c": -10
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -9,
+      "raw": 233,
+      "actual_c": -9
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -8,
+      "raw": 231,
+      "actual_c": -7
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -7,
+      "raw": 231,
+      "actual_c": -7
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -6,
+      "raw": 229,
+      "actual_c": -5
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -5,
+      "raw": 229,
+      "actual_c": -5
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -4,
+      "raw": 227,
+      "actual_c": -3
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -3,
+      "raw": 226,
+      "actual_c": -2
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -2,
+      "raw": 224,
+      "actual_c": -1
+    },
+    {
+      "gas_code": 2,
+      "requested_c": -1,
+      "raw": 223,
+      "actual_c": 0
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 0,
+      "raw": 222,
+      "actual_c": 0
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 1,
+      "raw": 220,
+      "actual_c": 1
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 2,
+      "raw": 218,
+      "actual_c": 2
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 3,
+      "raw": 217,
+      "actual_c": 3
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 4,
+      "raw": 215,
+      "actual_c": 4
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 5,
+      "raw": 214,
+      "actual_c": 5
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 6,
+      "raw": 212,
+      "actual_c": 6
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 7,
+      "raw": 210,
+      "actual_c": 7
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 8,
+      "raw": 208,
+      "actual_c": 8
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 9,
+      "raw": 206,
+      "actual_c": 9
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 10,
+      "raw": 205,
+      "actual_c": 10
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 11,
+      "raw": 203,
+      "actual_c": 11
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 12,
+      "raw": 201,
+      "actual_c": 12
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 13,
+      "raw": 199,
+      "actual_c": 13
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 14,
+      "raw": 197,
+      "actual_c": 14
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 15,
+      "raw": 196,
+      "actual_c": 15
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 16,
+      "raw": 193,
+      "actual_c": 16
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 17,
+      "raw": 191,
+      "actual_c": 17
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 18,
+      "raw": 189,
+      "actual_c": 18
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 19,
+      "raw": 187,
+      "actual_c": 19
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 20,
+      "raw": 185,
+      "actual_c": 20
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 21,
+      "raw": 182,
+      "actual_c": 21
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 22,
+      "raw": 180,
+      "actual_c": 22
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 23,
+      "raw": 177,
+      "actual_c": 23
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 24,
+      "raw": 175,
+      "actual_c": 24
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 25,
+      "raw": 173,
+      "actual_c": 25
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 26,
+      "raw": 170,
+      "actual_c": 26
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 27,
+      "raw": 168,
+      "actual_c": 27
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 28,
+      "raw": 165,
+      "actual_c": 28
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 29,
+      "raw": 163,
+      "actual_c": 29
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 30,
+      "raw": 161,
+      "actual_c": 30
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 31,
+      "raw": 158,
+      "actual_c": 31
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 32,
+      "raw": 155,
+      "actual_c": 32
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 33,
+      "raw": 153,
+      "actual_c": 33
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 34,
+      "raw": 150,
+      "actual_c": 34
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 35,
+      "raw": 148,
+      "actual_c": 35
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 36,
+      "raw": 145,
+      "actual_c": 36
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 37,
+      "raw": 143,
+      "actual_c": 37
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 38,
+      "raw": 140,
+      "actual_c": 38
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 39,
+      "raw": 138,
+      "actual_c": 39
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 40,
+      "raw": 136,
+      "actual_c": 40
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 41,
+      "raw": 133,
+      "actual_c": 41
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 42,
+      "raw": 130,
+      "actual_c": 42
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 43,
+      "raw": 128,
+      "actual_c": 43
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 44,
+      "raw": 125,
+      "actual_c": 44
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 45,
+      "raw": 123,
+      "actual_c": 45
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 46,
+      "raw": 120,
+      "actual_c": 46
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 47,
+      "raw": 118,
+      "actual_c": 47
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 48,
+      "raw": 115,
+      "actual_c": 48
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 49,
+      "raw": 113,
+      "actual_c": 49
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 50,
+      "raw": 111,
+      "actual_c": 50
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 51,
+      "raw": 108,
+      "actual_c": 51
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 52,
+      "raw": 106,
+      "actual_c": 52
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 53,
+      "raw": 104,
+      "actual_c": 53
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 54,
+      "raw": 102,
+      "actual_c": 54
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 55,
+      "raw": 100,
+      "actual_c": 55
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 56,
+      "raw": 97,
+      "actual_c": 56
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 57,
+      "raw": 95,
+      "actual_c": 57
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 58,
+      "raw": 93,
+      "actual_c": 58
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 59,
+      "raw": 91,
+      "actual_c": 59
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 60,
+      "raw": 89,
+      "actual_c": 60
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 61,
+      "raw": 86,
+      "actual_c": 61
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 62,
+      "raw": 85,
+      "actual_c": 62
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 63,
+      "raw": 82,
+      "actual_c": 63
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 64,
+      "raw": 81,
+      "actual_c": 64
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 65,
+      "raw": 79,
+      "actual_c": 65
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 66,
+      "raw": 77,
+      "actual_c": 66
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 67,
+      "raw": 75,
+      "actual_c": 67
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 68,
+      "raw": 73,
+      "actual_c": 68
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 69,
+      "raw": 71,
+      "actual_c": 69
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 70,
+      "raw": 70,
+      "actual_c": 70
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 71,
+      "raw": 68,
+      "actual_c": 71
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 72,
+      "raw": 66,
+      "actual_c": 72
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 73,
+      "raw": 65,
+      "actual_c": 73
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 74,
+      "raw": 63,
+      "actual_c": 74
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 75,
+      "raw": 62,
+      "actual_c": 75
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 76,
+      "raw": 60,
+      "actual_c": 76
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 77,
+      "raw": 58,
+      "actual_c": 77
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 78,
+      "raw": 57,
+      "actual_c": 78
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 79,
+      "raw": 55,
+      "actual_c": 79
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 80,
+      "raw": 54,
+      "actual_c": 80
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 81,
+      "raw": 52,
+      "actual_c": 81
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 82,
+      "raw": 51,
+      "actual_c": 82
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 83,
+      "raw": 50,
+      "actual_c": 83
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 84,
+      "raw": 49,
+      "actual_c": 84
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 85,
+      "raw": 48,
+      "actual_c": 85
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 86,
+      "raw": 46,
+      "actual_c": 86
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 87,
+      "raw": 45,
+      "actual_c": 87
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 88,
+      "raw": 44,
+      "actual_c": 88
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 89,
+      "raw": 43,
+      "actual_c": 89
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 90,
+      "raw": 42,
+      "actual_c": 90
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 91,
+      "raw": 40,
+      "actual_c": 92
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 92,
+      "raw": 40,
+      "actual_c": 92
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 93,
+      "raw": 38,
+      "actual_c": 94
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 94,
+      "raw": 38,
+      "actual_c": 94
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 95,
+      "raw": 37,
+      "actual_c": 95
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 96,
+      "raw": 35,
+      "actual_c": 97
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 97,
+      "raw": 35,
+      "actual_c": 97
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 98,
+      "raw": 33,
+      "actual_c": 99
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 99,
+      "raw": 33,
+      "actual_c": 99
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 100,
+      "raw": 32,
+      "actual_c": 100
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 101,
+      "raw": 31,
+      "actual_c": 101
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 102,
+      "raw": 30,
+      "actual_c": 103
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 103,
+      "raw": 30,
+      "actual_c": 103
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 104,
+      "raw": 29,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 105,
+      "raw": 29,
+      "actual_c": 105
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 106,
+      "raw": 28,
+      "actual_c": 106
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 107,
+      "raw": 27,
+      "actual_c": 107
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 108,
+      "raw": 26,
+      "actual_c": 108
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 109,
+      "raw": 25,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 110,
+      "raw": 25,
+      "actual_c": 110
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 111,
+      "raw": 24,
+      "actual_c": 111
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 112,
+      "raw": 23,
+      "actual_c": 113
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 113,
+      "raw": 23,
+      "actual_c": 113
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 114,
+      "raw": 22,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 115,
+      "raw": 22,
+      "actual_c": 115
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 116,
+      "raw": 21,
+      "actual_c": 116
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 117,
+      "raw": 20,
+      "actual_c": 118
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 118,
+      "raw": 20,
+      "actual_c": 118
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 119,
+      "raw": 19,
+      "actual_c": 120
+    },
+    {
+      "gas_code": 2,
+      "requested_c": 120,
+      "raw": 19,
+      "actual_c": 120
+    }
+  ]
+}

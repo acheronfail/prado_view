@@ -10,8 +10,6 @@ import (
 
 	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/protocol"
-	"aeb.local/client/internal/telemetry"
-	"aeb.local/client/internal/temperature"
 )
 
 type configurationField struct {
@@ -29,6 +27,22 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	Transients         *config.TransientSetup   `json:"transients,omitempty"`
+	Diagnostics        *config.DiagnosticSetup  `json:"diagnostics,omitempty"`
+	WarmStart          *config.WarmStartSetup   `json:"warm_start,omitempty"`
+	Sensors            *config.SensorSetup      `json:"sensors,omitempty"`
+	Corrections        []config.CorrectionCurve `json:"corrections,omitempty"`
+	Temperature        *config.TemperatureSetup `json:"temperature,omitempty"`
+	TemperatureError   string                   `json:"temperature_error,omitempty"`
+	Pressure           *config.PressureSetup    `json:"pressure,omitempty"`
+	PressureError      string                   `json:"pressure_error,omitempty"`
+	Injector           *config.InjectorSetup    `json:"injector,omitempty"`
+	InjectorError      string                   `json:"injector_error,omitempty"`
+	Engine             *config.EngineSetup      `json:"engine,omitempty"`
+	EngineError        string                   `json:"engine_error,omitempty"`
+	Map                *config.CalibrationMap   `json:"map,omitempty"`
+	MapError           string                   `json:"map_error,omitempty"`
+	reads              []config.ReadResult
 	TemperatureOptions []temperatureOption  `json:"temperature_options,omitempty"`
 	Name               string               `json:"name"`
 	Source             string               `json:"source"`
@@ -94,6 +108,7 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 			}
 			return "LPG"
 		}),
+		number("Gas injectors", "Iniezione.TipoIniettoreSoftware", "", 148, 255, config.InjectorTypeName),
 		number("Cylinders", "Arricchimento.TipoIniezione", "", 52, 255, func(n int) string {
 			switch n + 1 {
 			case 3, 4, 5, 6, 8:
@@ -122,20 +137,17 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 		number("Petrol-to-gas delay", "Accensione-Cambio.RitardoMinimoCambio", "s", 17, 255, integer),
 	}}
 	temp := number("Reducer temperature", "Accensione-Cambio.TemperaturaCambio", "°C", 15, 255, func(n int) string {
-		// The recovered profile uses the default curve. Other sensor/custom curves
-		// remain unavailable rather than applying this curve to a different system.
-		if values["Temperatura.TipoSensoreTemperaturaGas"] != "0" || !available(134) || !available(3) {
+		if !available(134) || !available(3) {
 			return ""
 		}
-		flags, e := strconv.Atoi(values["Generale.Flag2"])
-		if e != nil || flags&4 != 0 {
+		if _, e := config.ReadSensorSetup(doc, reads); e != nil {
 			return ""
 		}
-		v, outside, e := telemetry.DefaultTemperature(byte(n))
-		if e != nil || outside {
+		c, e := config.ChangeoverTemperatureCelsius(values)
+		if e != nil || c < -40 || c > 120 {
 			return ""
 		}
-		return strconv.FormatFloat(v, 'f', 0, 64)
+		return strconv.Itoa(c)
 	})
 	changeover.Fields = append(changeover.Fields, temp)
 	encoded, err := config.EncodeDocument(doc)
@@ -143,23 +155,59 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 		return configurationView{}, err
 	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
+	view.reads = reads
+	if settings, e := config.ReadTransientSetup(doc, reads); e == nil {
+		view.Transients = &settings
+	}
+	if diagnostics, e := config.ReadDiagnosticSetup(doc, reads); e == nil {
+		view.Diagnostics = &diagnostics
+	}
+	if warm, e := config.ReadWarmStartSetup(doc, reads); e == nil {
+		view.WarmStart = &warm
+	}
+	if sensors, e := config.ReadSensorSetup(doc, reads); e == nil {
+		view.Sensors = &sensors
+	}
+	view.Corrections = config.ReadCorrectionCurves(doc, reads)
+	if settings, e := config.ReadTemperatureSetup(doc, reads); e == nil {
+		view.Temperature = &settings
+	} else {
+		view.TemperatureError = e.Error()
+	}
+	if pressure, e := config.ReadPressureSetup(doc, reads); e == nil {
+		view.Pressure = &pressure
+	} else {
+		view.PressureError = e.Error()
+	}
+	if injector, e := config.ReadInjectorSetup(doc, reads); e == nil {
+		view.Injector = &injector
+	} else {
+		view.InjectorError = e.Error()
+	}
+	if engine, e := config.ReadEngineSetup(doc, reads); e == nil {
+		view.Engine = &engine
+	} else {
+		view.EngineError = e.Error()
+	}
+	if grid, e := config.ReadCalibrationMap(doc, reads); e == nil {
+		view.Map = &grid
+	} else {
+		view.MapError = e.Error()
+	}
 	if v := strings.TrimSpace(values["Generale.DescrizAuto"]); v != "" {
 		view.Name = v
 	}
-	if !fileSource {
-		if changeover, e := config.ReadChangeover(reads); e == nil && changeover.Speed != 0 {
-			view.Changeover = changeover
-			if changeover.Temperature != nil {
-				for c := -40; c <= 120; c++ {
-					raw, actual, e := temperature.EncodeDefault(c)
-					if e != nil {
-						return configurationView{}, e
-					}
-					view.TemperatureOptions = append(view.TemperatureOptions, temperatureOption{Celsius: c, Raw: uint16(raw), Actual: actual})
-				}
+	if settings, e := config.ReadChangeoverSetup(doc, reads); e == nil && settings.Speed != 0 {
+		view.Changeover = &config.Changeover{Speed: settings.Speed, Delay: settings.Delay}
+		if settings.Temperature != nil {
+			raw := settings.Temperature.Raw
+			view.Changeover.Temperature = &raw
+			for _, option := range settings.Temperature.Options {
+				view.TemperatureOptions = append(view.TemperatureOptions, temperatureOption{Celsius: option.Celsius, Raw: uint16(option.Raw), Actual: option.Actual})
 			}
 		}
 	}
+
 	return view, nil
 }
 func (c *Controller) InspectConfiguration(ctx context.Context, session string) (configurationView, error) {
@@ -177,19 +225,125 @@ func (c *Controller) InspectConfiguration(ctx context.Context, session string) (
 }
 
 // Demo settings are explicit synthetic replies; no previous vehicle file is used.
-type configurationDemoSource struct{ settings *config.Changeover }
+type configurationDemoSource struct {
+	settings  *config.Changeover
+	overrides map[config.Query][]byte
+}
 
 func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vector bool) ([]byte, error) {
+	if b, ok := d.overrides[config.Query{Record: code, Row: row, Column: column, Vector: vector}]; ok {
+		return append([]byte(nil), b...), nil
+	}
+	if code == 31 && vector && row >= 0 && row < 3 && column == -1 {
+		return []byte{255, 0, 0, 17, 34}, nil
+	}
+	if code == 13 && vector && row >= 0 && row < 2 && column == -1 {
+		if row == 0 {
+			return []byte{0, 1, 2, 182, 4, 5, 6, 182}, nil
+		}
+		return []byte{1, 2, 12, 0, 16, 32, 192, 0}, nil
+	}
+	if code == 84 && vector && row >= 0 && row <= 12 && column == -1 {
+		data := make([]byte, 12)
+		for c := range data {
+			data[c] = byte(105 + row*3 + c*2)
+		}
+		return data, nil
+	}
 	if row != -1 || column != -1 {
 		return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
 	}
 	switch code {
+	case 55, 61:
+		if !vector {
+			break
+		}
+		data := make([]byte, 24)
+		times := []uint16{781, 977, 1172, 1367, 1758, 2344, 3125, 3906, 4687, 5469, 6250, 7031}
+		for i := 0; i < 12; i++ {
+			value := uint16((i + 1) * 500)
+			if code == 55 {
+				value = times[i]
+			}
+			data[i*2] = byte(value)
+			data[i*2+1] = byte(value >> 8)
+		}
+		return data, nil
+	case 42, 92:
+		if !vector {
+			break
+		}
+		return []byte{0, 38, 50, 67, 88, 100, 113, 127, 141, 255}, nil
+	case 43, 93:
+		if !vector {
+			break
+		}
+		if code == 43 {
+			return []byte{100, 99, 99, 100, 101, 103, 105, 108, 112}, nil
+		}
+		return []byte{100, 100, 101, 102, 103, 104, 105, 107, 110}, nil
+	case 116, 180:
+		if !vector {
+			return []byte{0}, nil
+		}
+	case 192:
+		if vector {
+			return []byte{0, 0, 0, 0}, nil
+		}
+	case 195:
+		if !vector {
+			return []byte{50}, nil
+		}
+	case 194:
+		if !vector {
+			break
+		}
+		data := make([]byte, 30)
+		data[6] = 2
+		data[7] = 32
+		data[8] = 32
+		data[10] = 32
+		return data, nil
+	case 81:
+		if !vector {
+			break
+		}
+		return []byte{247, 5, 247, 0}, nil
+	case 28:
+		if !vector {
+			break
+		}
+		return []byte{0, 0, 1, 0, 0}, nil
+	case 123, 124:
+		if !vector {
+			break
+		}
+		values := []int{500, 550, 590, 630, 670, 710, 750, 790, 830, 870, 910, 950, 1000, 1050, 1100}
+		if code == 124 {
+			values = []int{3420, 2970, 2640, 2310, 1980, 1680, 1380, 1080, 810, 510, 240, 0, -300, -630, -930}
+		}
+		data := make([]byte, 30)
+		for i, v := range values {
+			data[2*i] = byte(v)
+			data[2*i+1] = byte(v >> 8)
+		}
+		return data, nil
 	case 121:
 		return []byte{0, 10}, nil
 	case 3:
 		return []byte{0x80, 0x24, 0x89, 0}, nil
 	case 134:
-		return []byte{0}, nil
+		return []byte{0, 0}, nil
+	case 158:
+		if vector {
+			return []byte{250, 251, 252, 253, 254, 255, 0, 1, 2, 3, 4, 5}, nil
+		}
+	case 120:
+		return []byte{100, 0, 244, 1, 100, 0, 244, 1, 35, 0, 58, 3}, nil // explicit synthetic factory pressure coefficients
+	case 148:
+		return []byte{22, 22}, nil
+	case 20:
+		return []byte{193}, nil
 	case 52:
 		return []byte{5}, nil
 	case 16:
@@ -215,7 +369,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 	return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
 }
 func (d *demo) InspectConfiguration(ctx context.Context, name string) (config.Readback, error) {
-	reader := config.NewReader(configurationDemoSource{settings: d.changeover}, 0)
+	reader := config.NewReader(configurationDemoSource{settings: d.changeover, overrides: d.configuration}, 0)
 	doc, err := config.ReadDocument(ctx, reader, "0038340b", name)
 	if err != nil {
 		return config.Readback{}, err

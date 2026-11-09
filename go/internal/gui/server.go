@@ -323,6 +323,254 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/configuration/injector", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data []byte `json:"data"`
+			Code *int   `json:"code"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Code == nil {
+			fail(w, 400, fmt.Errorf("choose a valid injector type"))
+			return
+		}
+		data, e := config.EditInjectorPreset(body.Data, *body.Code)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/corrections", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data  []byte `json:"data"`
+			Kind  string `json:"kind"`
+			Edits []struct {
+				Index *int     `json:"index"`
+				Value *float64 `json:"value"`
+			} `json:"edits"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil {
+			fail(w, 400, fmt.Errorf("choose valid correction changes"))
+			return
+		}
+		edits := make([]config.CorrectionEdit, 0, len(body.Edits))
+		for _, edit := range body.Edits {
+			if edit.Index == nil || edit.Value == nil {
+				fail(w, 400, fmt.Errorf("choose a correction point and value"))
+				return
+			}
+			edits = append(edits, config.CorrectionEdit{Index: *edit.Index, Value: *edit.Value})
+		}
+		data, e := config.EditCorrections(body.Data, body.Kind, edits)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/sensors", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte             `json:"data"`
+			Desired *config.SensorEdit `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose valid sensor settings"))
+			return
+		}
+		data, e := config.EditSensors(body.Data, *body.Desired)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/changeover", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte                 `json:"data"`
+			Desired *config.ChangeoverEdit `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose valid changeover settings"))
+			return
+		}
+		data, e := config.EditChangeoverSetup(body.Data, *body.Desired)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/temperature", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte                  `json:"data"`
+			Desired *config.TemperatureEdit `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose valid temperature settings"))
+			return
+		}
+		data, e := config.EditTemperatureSetup(body.Data, *body.Desired)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/transients", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte                `json:"data"`
+			Desired *config.TransientEdit `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose valid transient settings"))
+			return
+		}
+		data, e := config.EditTransientSetup(body.Data, *body.Desired)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/diagnostics", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte `json:"data"`
+			Startup *bool  `json:"startup"`
+			Enabled *bool  `json:"enabled"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Startup == nil && body.Enabled == nil {
+			fail(w, 400, fmt.Errorf("choose valid diagnostic settings"))
+			return
+		}
+		data, e := config.EditDiagnosticSettings(body.Data, config.DiagnosticEdit{Startup: body.Startup, Enabled: body.Enabled})
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/pressure", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte `json:"data"`
+			Low     *int   `json:"low_mbar"`
+			Working *int   `json:"working_mbar"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Low == nil && body.Working == nil {
+			fail(w, 400, fmt.Errorf("choose valid pressure settings"))
+			return
+		}
+		data, e := config.EditPressureSettings(body.Data, config.PressureEdit{Low: body.Low, Working: body.Working})
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/engine", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte `json:"data"`
+			Desired *struct {
+				Cylinders *int    `json:"cylinders"`
+				RPMInput  *string `json:"rpm_input"`
+				Weak      *bool   `json:"weak"`
+			} `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&body); err != nil || body.Desired == nil || body.Desired.Cylinders == nil || body.Desired.RPMInput == nil || body.Desired.Weak == nil {
+			fail(w, 400, fmt.Errorf("choose valid engine settings"))
+			return
+		}
+		data, err := config.EditEngineSetup(body.Data, config.EngineSetup{Cylinders: *body.Desired.Cylinders, RPMInput: *body.Desired.RPMInput, Weak: *body.Desired.Weak})
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		result, err := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/map", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data  []byte               `json:"data"`
+			Cells []config.MapCellEdit `json:"cells"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose valid calibration map changes"))
+			return
+		}
+		data, err := config.EditCalibrationMap(body.Data, body.Cells)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		result, err := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/open", func(w http.ResponseWriter, r *http.Request) {
 		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
 		if err != nil {

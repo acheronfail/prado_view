@@ -4,8 +4,10 @@ import (
 	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/telemetry"
 	"context"
+	"encoding/hex"
 	"fmt"
 	"path/filepath"
+	"time"
 )
 
 type configurationRestore struct {
@@ -21,7 +23,7 @@ type configurationComparison struct {
 }
 
 func compareConfigurationFiles(current, target []byte) (configurationComparison, error) {
-	cmp, err := config.CompareConfigurations(current, target)
+	cmp, err := config.CompareRestoreConfigurations(current, target, nil)
 	if err != nil {
 		return configurationComparison{}, err
 	}
@@ -40,7 +42,7 @@ func (c *Controller) CompareConfiguration(ctx context.Context, session string, t
 	if err != nil {
 		return configurationComparison{}, err
 	}
-	cmp, err := config.CompareConfigurations(current.Data, target)
+	cmp, err := config.CompareRestoreConfigurations(current.Data, target, current.reads)
 	if err != nil {
 		return configurationComparison{}, err
 	}
@@ -52,19 +54,11 @@ func (c *Controller) CompareConfiguration(ctx context.Context, session string, t
 		cmp.CanRestore = false
 		cmp.Reason = "Demo settings cannot be loaded into a vehicle ECU."
 	}
-	for i := range cmp.Differences {
-		d := &cmp.Differences[i]
-		if d.Supported && (current.Changeover == nil || (d.Key == "TemperaturaCambio" && current.Changeover.Temperature == nil)) {
-			d.Supported = false
-			cmp.Blocked++
-			cmp.CanRestore = false
-			cmp.Reason = "Some saved settings are unavailable from this ECU and cannot be loaded."
-		}
-	}
+
 	return configurationComparison{Current: current, Target: file, Comparison: cmp, Source: "ecu", Session: session}, nil
 }
 func (c *Controller) RestoreConfiguration(ctx context.Context, session string, expected, target []byte) (changeoverApplied, error) {
-	if _, _, err := config.RestoreSettings(expected, target); err != nil {
+	if _, err := config.OpenDocument(expected); err != nil {
 		return changeoverApplied{}, err
 	}
 	result := &configurationResult{name: "GasScope-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target}}
@@ -80,32 +74,112 @@ func (c *Controller) RestoreConfiguration(ctx context.Context, session string, e
 	view, err := projectConfiguration(result.data, result.name, source, session, result.reads)
 	return changeoverApplied{Configuration: view, Backup: filepath.Base(result.backup), Folder: c.options.ExportDir}, err
 }
-func (d *demo) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
+func (d *demo) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (result config.Readback, err error) {
+	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "restore_configuration", Time: time.Now().UTC(), Result: "rejected", Simulated: true, CompleteConfiguration: true}
+	defer func() {
+		if err != nil {
+			event.Error = err.Error()
+		}
+		d.actions = append(d.actions, event)
+	}()
 	if preserve == nil {
-		return config.Readback{}, fmt.Errorf("configuration loading requires a saved backup")
+		return result, fmt.Errorf("configuration loading requires a saved backup")
 	}
-	old, desired, err := config.RestoreSettings(expected, target)
-	if err != nil {
-		return config.Readback{}, err
+	if err = ctx.Err(); err != nil {
+		return
 	}
-	current, err := d.InspectConfiguration(ctx, "demo.ml8")
-	if err != nil {
-		return config.Readback{}, err
+	if d.check.Mask != 0 {
+		return result, fmt.Errorf("restore injector overrides before loading")
 	}
-	cmp, err := config.CompareConfigurations(expected, current.Data)
-	if err != nil {
-		return config.Readback{}, err
+	current, e := d.InspectConfiguration(ctx, "demo.ml8")
+	if e != nil {
+		return result, e
+	}
+	cmp, e := config.CompareConfigurations(expected, current.Data)
+	if e != nil {
+		return result, e
 	}
 	if len(cmp.Differences) > 0 {
-		return config.Readback{}, fmt.Errorf("ECU configuration changed; compare the file again before loading")
+		return result, fmt.Errorf("ECU configuration changed; compare the file again before loading")
 	}
-	first := len(d.actions)
-	result, err := d.ApplyChangeover(ctx, old, desired, func(before config.Readback, event telemetry.ECUAction) (string, error) {
-		event.Operation = "restore_configuration"
-		return preserve(before, event)
-	})
-	for i := first; i < len(d.actions); i++ {
-		d.actions[i].Operation = "restore_configuration"
+	plan, e := config.PlanRestore(current, target)
+	if e != nil {
+		return result, e
 	}
-	return result, err
+	prepared := event
+	prepared.Result = "prepared"
+	for _, w := range plan.Writes {
+		a := telemetry.ActionWrite{Record: w.Record, Vector: w.Vector, Hex: hex.EncodeToString(w.Data), Time: time.Now().UTC()}
+		if w.Row >= 0 {
+			row := uint16(w.Row)
+			a.Index = &row
+		}
+		if w.Column >= 0 {
+			col := uint16(w.Column)
+			a.Column = &col
+		}
+		prepared.Writes = append(prepared.Writes, a)
+	}
+	event.Backup, err = preserve(current, prepared)
+	if err != nil {
+		return
+	}
+	if err = ctx.Err(); err != nil {
+		return
+	}
+	if d.configuration == nil {
+		d.configuration = map[config.Query][]byte{}
+	}
+	event.Result = "unverified"
+	event.WriteAttempted = true
+	for i, w := range plan.Writes {
+		back := d.configuration[w.Query]
+		if back == nil {
+			for _, r := range current.Reads {
+				if r.Query == w.Query {
+					back = r.Data
+					break
+				}
+			}
+		}
+		data, e := w.ApplyToRead(back)
+		if e != nil {
+			return result, e
+		}
+		d.configuration[w.Query] = data
+		a := prepared.Writes[i]
+		a.Acknowledged = true
+		event.Writes = append(event.Writes, a)
+	}
+	event.Acknowledged = true
+	event.Finalized = true
+	event.Started = true
+	event.Reconnected = true
+	result, err = d.InspectConfiguration(context.WithoutCancel(ctx), "demo.ml8")
+	if err != nil {
+		return
+	}
+	cmp, err = config.CompareRestoreConfigurations(result.Data, target, result.Reads)
+	if err != nil {
+		return
+	}
+	for _, diff := range cmp.Differences {
+		if !diff.Unavailable {
+			return result, fmt.Errorf("demo readback did not match target")
+		}
+	}
+	if d.profile != nil {
+		profile := *d.profile
+		profile.Parameters = append([]telemetry.Parameter(nil), d.profile.Parameters...)
+		for i, parameter := range profile.Parameters {
+			for _, read := range result.Reads {
+				if read.Available && read.Record == parameter.Record && read.Vector == parameter.Vector && read.Row == -1 && read.Column == -1 {
+					profile.Parameters[i].Hex = hex.EncodeToString(read.Data)
+				}
+			}
+		}
+		d.profile = &profile
+	}
+	event.Result = "verified"
+	return
 }

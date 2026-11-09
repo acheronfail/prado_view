@@ -3,25 +3,29 @@ package config
 import (
 	"aeb.local/client/internal/temperature"
 	"fmt"
+	"math"
 	"sort"
 	"strconv"
 	"strings"
 )
 
 type Difference struct {
-	Section   string `json:"section"`
-	Key       string `json:"key"`
-	Label     string `json:"label"`
-	Before    string `json:"before"`
-	After     string `json:"after"`
-	Supported bool   `json:"supported"`
-	Detail    string `json:"detail,omitempty"`
+	Section     string `json:"section"`
+	Key         string `json:"key"`
+	Label       string `json:"label"`
+	Before      string `json:"before"`
+	After       string `json:"after"`
+	Supported   bool   `json:"supported"`
+	Detail      string `json:"detail,omitempty"`
+	Unavailable bool   `json:"unavailable,omitempty"`
+	Dependent   bool   `json:"dependent,omitempty"`
 }
 type Comparison struct {
 	Differences []Difference `json:"differences"`
 	Blocked     int          `json:"blocked"`
 	CanRestore  bool         `json:"can_restore"`
 	Reason      string       `json:"reason,omitempty"`
+	Unavailable int          `json:"unavailable,omitempty"`
 }
 
 func documentValues(doc Document) map[string]string {
@@ -35,12 +39,20 @@ func documentValues(doc Document) map[string]string {
 }
 func metadataKey(key string) bool {
 	switch key {
-	case "Generale.NomeConfigurazione", "Sez0000.Prt0001", "Sez0000.Prt0002":
+	case "Generale.NomeConfigurazione", "Sez0000.Prt0001", "Sez0000.Prt0002", "Iniezione.NomeIniettore":
 		return true
 	}
 	return false
 }
 func comparableValue(key, value string) string {
+	if key == preInjectionTemperatureKey {
+		if n, err := strconv.ParseFloat(value, 64); err == nil && !math.IsNaN(n) && !math.IsInf(n, 0) {
+			return strconv.FormatFloat(n, 'g', 6, 64)
+		}
+	}
+	if key == "Generale.NoteConfig" {
+		return strings.TrimRight(value, " ")
+	}
 	if _, known := changeoverKeys[key]; known {
 		if n, err := strconv.ParseUint(value, 10, 16); err == nil {
 			return strconv.FormatUint(n, 10)

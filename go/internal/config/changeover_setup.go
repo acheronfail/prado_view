@@ -1,0 +1,183 @@
+package config
+
+import (
+	"fmt"
+	"strconv"
+
+	"aeb.local/client/internal/temperature"
+)
+
+type ChangeoverTemperature struct {
+	Raw     uint16                 `json:"raw"`
+	Celsius int                    `json:"celsius"`
+	Options []GasTemperatureOption `json:"options"`
+}
+type ChangeoverSetup struct {
+	Speed       uint16
+	Delay       uint16
+	Temperature *ChangeoverTemperature
+}
+type ChangeoverEdit struct {
+	WarmStart   *WarmStartEdit `json:"warm_start,omitempty"`
+	Speed       uint16         `json:"speed"`
+	Delay       uint16         `json:"delay"`
+	Temperature *int           `json:"temperature_celsius,omitempty"`
+}
+
+func changeoverCurve(values map[string]string) (temperature.Curve, error) {
+	selector, e := strconv.ParseUint(values["Temperatura.TipoSensoreTemperaturaGas"], 10, 16)
+	if e != nil {
+		return temperature.Curve{}, e
+	}
+	profile, e := temperature.SensorSelection(uint16(selector))
+	if e != nil {
+		return temperature.Curve{}, e
+	}
+	return componentTemperatureCurves[profile.Gas.Curve], nil
+}
+func ChangeoverTemperatureCelsius(values map[string]string) (int, error) {
+	curve, e := changeoverCurve(values)
+	if e != nil {
+		return 0, e
+	}
+	raw, e := strconv.ParseUint(values["Accensione-Cambio.TemperaturaCambio"], 10, 8)
+	if e != nil {
+		return 0, e
+	}
+	c, _, e := curve.Convert(byte(raw))
+	return int(c), e
+}
+func ReadChangeoverSetup(doc Document, reads []ReadResult) (ChangeoverSetup, error) {
+	var out ChangeoverSetup
+	if _, e := ReadSensorSetup(doc, reads); e != nil {
+		return out, e
+	}
+	values := documentValues(doc)
+	n, e := strconv.ParseUint(values["Accensione-Cambio.GiriPerCambio"], 10, 16)
+	if e != nil {
+		return out, e
+	}
+	out.Speed = uint16(n)
+	n, e = strconv.ParseUint(values["Accensione-Cambio.RitardoMinimoCambio"], 10, 8)
+	if e != nil {
+		return out, e
+	}
+	out.Delay = uint16(n)
+	// Preserve existing raw settings even outside the widgets' input bounds;
+	// only requested edits are range-checked. The GUI keeps start-on-gas read-only.
+	rr := restoreReads(reads)
+	if reads != nil {
+		for q, want := range map[Query][]byte{{16, -1, -1, false}: {byte(out.Speed), byte(out.Speed >> 8)}, {17, -1, -1, false}: {byte(out.Delay)}} {
+			r := rr[q]
+			if !r.Available || len(r.Data) != len(want) {
+				return out, fmt.Errorf("changeover setting is unavailable")
+			}
+			for i, b := range want {
+				if r.Data[i] != b {
+					return out, fmt.Errorf("changeover evidence changed")
+				}
+			}
+		}
+	}
+	curve, e := changeoverCurve(values)
+	if e != nil {
+		return out, e
+	}
+	raw, e := strconv.ParseUint(values["Accensione-Cambio.TemperaturaCambio"], 10, 8)
+	if e != nil {
+		return out, nil
+	}
+	if reads != nil {
+		r := rr[Query{15, -1, -1, false}]
+		if !r.Available || len(r.Data) != 1 || r.Data[0] != byte(raw) {
+			return out, nil
+		}
+	}
+	c, outside, e := curve.Convert(byte(raw))
+	if e != nil || outside || c < -40 || c > 120 {
+		return out, nil
+	}
+	out.Temperature = &ChangeoverTemperature{Raw: uint16(raw), Celsius: int(c)}
+	for t := -40; t <= 120; t++ {
+		encoded, e := curve.EncodeCelsius(float64(t))
+		if e != nil {
+			return out, e
+		}
+		actual, _, e := curve.Convert(encoded)
+		if e != nil {
+			return out, e
+		}
+		out.Temperature.Options = append(out.Temperature.Options, GasTemperatureOption{Celsius: t, Raw: encoded, Actual: int(actual)})
+	}
+	return out, nil
+}
+
+// EditChangeoverSetup creates a complete candidate. Live availability, stale
+// sensor changes, durable backup and raw verification remain owner-side gates.
+func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
+	doc, e := OpenDocument(data)
+	if e != nil {
+		return nil, e
+	}
+	before, e := ReadChangeoverSetup(doc, nil)
+	if e != nil {
+		return nil, e
+	}
+	if e = (Changeover{Speed: edit.Speed, Delay: edit.Delay}).Validate(); e != nil {
+		return nil, e
+	}
+	values := documentValues(doc)
+	changes := map[string]string{"Accensione-Cambio.GiriPerCambio": strconv.Itoa(int(edit.Speed)), "Accensione-Cambio.RitardoMinimoCambio": strconv.Itoa(int(edit.Delay))}
+	if edit.Temperature != nil {
+		if before.Temperature == nil {
+			return nil, fmt.Errorf("changeover temperature profile is unavailable")
+		}
+		if *edit.Temperature < -40 || *edit.Temperature > 120 {
+			return nil, fmt.Errorf("choose a changeover temperature from −40 to120°C")
+		}
+		if *edit.Temperature != before.Temperature.Celsius {
+			curve, e := changeoverCurve(values)
+			if e != nil {
+				return nil, e
+			}
+			raw, e := curve.EncodeCelsius(float64(*edit.Temperature))
+			if e != nil {
+				return nil, e
+			}
+			changes["Accensione-Cambio.TemperaturaCambio"] = strconv.Itoa(int(raw))
+		}
+	}
+	changed := false
+	for key, value := range changes {
+		if values[key] != value {
+			changed = true
+		}
+	}
+	if !changed {
+		if edit.WarmStart != nil {
+			return EditWarmStartSetup(data, *edit.WarmStart)
+		}
+		return append([]byte(nil), data...), nil
+	}
+	changes["Generale.Ufficiale"] = "0"
+	for i := range doc {
+		for j := range doc[i].Entries {
+			entry := &doc[i].Entries[j]
+			if value, ok := changes[doc[i].Name+"."+entry.Key]; ok {
+				entry.Value = value
+				delete(changes, doc[i].Name+"."+entry.Key)
+			}
+		}
+	}
+	if len(changes) != 0 {
+		return nil, fmt.Errorf("changeover fields are missing")
+	}
+	result, e := EncodeDocument(doc)
+	if e != nil {
+		return nil, e
+	}
+	if edit.WarmStart != nil {
+		return EditWarmStartSetup(result, *edit.WarmStart)
+	}
+	return result, nil
+}

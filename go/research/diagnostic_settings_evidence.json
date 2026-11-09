@@ -1,0 +1,108 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Isolated native Flag3 enum13 setter and capability predicate. Checkbox statically linked. All serial calls intercepted; no entrypoint, GUI or OS code executes. No vehicle validation.",
+  "routines": {
+    "checkbox": {
+      "start": "0x4ab29c",
+      "end": "0x4ab2c3",
+      "sha256": "9855fa48b3568d020df86535f4eab801874ec103eb9a0ffcafb3379f7a348c34"
+    },
+    "flag_setter": {
+      "start": "0x500f08",
+      "end": "0x5014fb",
+      "sha256": "fe16a59391ec75948813244549454762418c422951ad42b1f2eafdb35cd287f8"
+    },
+    "capability": {
+      "start": "0x507954",
+      "end": "0x507976",
+      "sha256": "3f4a7cfbee5b5d9694f7f6c06e59c1aacd983af1d630704ed1bdea023bc43337"
+    }
+  },
+  "record": 192,
+  "mask": 8192,
+  "capability": {
+    "record": 194,
+    "byte": 7,
+    "mask": 32
+  },
+  "toggles": [
+    {
+      "flag3": 0,
+      "flag4": 0,
+      "enabled": false,
+      "after3": 0,
+      "after4": 0
+    },
+    {
+      "flag3": 0,
+      "flag4": 0,
+      "enabled": true,
+      "after3": 8192,
+      "after4": 0
+    },
+    {
+      "flag3": 65535,
+      "flag4": 65535,
+      "enabled": false,
+      "after3": 57343,
+      "after4": 65535
+    },
+    {
+      "flag3": 65535,
+      "flag4": 65535,
+      "enabled": true,
+      "after3": 65535,
+      "after4": 65535
+    },
+    {
+      "flag3": 42405,
+      "flag4": 23130,
+      "enabled": false,
+      "after3": 34213,
+      "after4": 23130
+    },
+    {
+      "flag3": 42405,
+      "flag4": 23130,
+      "enabled": true,
+      "after3": 42405,
+      "after4": 23130
+    },
+    {
+      "flag3": 4660,
+      "flag4": 43981,
+      "enabled": false,
+      "after3": 4660,
+      "after4": 43981
+    },
+    {
+      "flag3": 4660,
+      "flag4": 43981,
+      "enabled": true,
+      "after3": 12852,
+      "after4": 43981
+    }
+  ],
+  "capabilities": [
+    {
+      "available": false,
+      "bit": false,
+      "offered": false
+    },
+    {
+      "available": false,
+      "bit": true,
+      "offered": false
+    },
+    {
+      "available": true,
+      "bit": false,
+      "offered": false
+    },
+    {
+      "available": true,
+      "bit": true,
+      "offered": true
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "matrix_sha256": "ad41ff9a17aa8936559f6e66ba45bb130dd74f2fc1cf22c1510ac10e0f2a06a2",
+  "cases": 210,
+  "core_records": {
+    "reducer": [
+      47,
+      53,
+      81,
+      92,
+      117,
+      134
+    ],
+    "gas": [
+      15,
+      42,
+      53,
+      81,
+      102,
+      104,
+      134,
+      144,
+      158,
+      195
+    ]
+  },
+  "components": {
+    "reducer": {
+      "name": "PreInj_temperaturaGas",
+      "record": 241,
+      "index": 11,
+      "field_offset": "0x228",
+      "file_key": "PRERISCALDAMENTO_ADVANCED.TemperaturaGas11",
+      "modeled_native_callbacks": [
+        "0x551170",
+        "0x551144"
+      ],
+      "serial_orchestration_verified": false
+    },
+    "gas": {
+      "name": "RifTempRitardoCambio",
+      "record": 261,
+      "count": 6,
+      "field_offset": "0xd8",
+      "serial_orchestration_verified": false
+    }
+  },
+  "unresolved_legacy_write": {
+    "record": 158,
+    "native_axis_helper": "0x5069d0",
+    "native_axis_buffer": "0x1ae4",
+    "native_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "native_signed": false,
+    "serialized_buffer": "0x2684",
+    "serialized_field": "Iniezione.CorrSecondaBancata0..11",
+    "serialized_count": 12,
+    "serialized_signed": true,
+    "observed_bulk_load_acknowledged": 1,
+    "conclusion": "The gas sensor parent emits nine unsigned axis-shaped writes to a record also used for twelve signed bank corrections in the established serializer. No matching serialized field for the legacy axis buffer is established. Do not map these writes onto bank correction values by record ID alone; resolve the active native path or use an independently verified configuration-based migration that preserves bank corrections."
+  },
+  "production_status": "Sensor writes remain disabled. Core transition arithmetic is recorded, component orchestration and legacy-record conflict require resolution before extending profile/restore gates."
+}

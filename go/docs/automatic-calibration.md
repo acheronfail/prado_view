@@ -1,0 +1,174 @@
+# Automatic calibration investigation
+
+The installed AEB binary contains two separate workflows: the legacy
+`FormVisualizza` calibration routine and the newer `AutoCalUI` acquisition and
+automatch workspace. GasScope does not yet expose a calibration action. A saved
+AutoCal section alone does not establish that the connected ECU supports the
+newer workflow.
+
+## Reproducible legacy evidence
+
+[autocal_runtime_evidence.py](../research/autocal_runtime_evidence.py) isolates
+bounded native handler slices in the hash-checked EXE and protocol DLL. Every
+call is intercepted; no entrypoint, UI, OS, wait, reconnection or serial code is
+allowed to execute. Results are retained in
+[autocal_runtime_evidence.json](../research/autocal_runtime_evidence.json).
+
+```sh
+/path/to/research-venv/bin/python research/autocal_runtime_evidence.py \
+  /path/to/__out_release_S.exe --dll /path/to/ProtoAeb.dll \
+  --output /tmp/autocal-runtime.json
+```
+
+The harness verifies six control cases, two completion cases, eight capability
+predicate cases, five nested reconnect/readiness cases, three internal-flag
+resets, twelve normal progress stages, four serializer inputs and256 generic
+fault-mask cases. The native language-assignment slice is independently executed
+with integer tokens replacing allocated strings, then all generic error-mask
+branches are executed against those bindings.
+EXE addresses and code-range hashes are included in the
+artifact. The DLL class VMT at `0x7e2e40`, slot `0x90`, selects `0x418368`;
+its serializer slice is independently executed with synthetic buffers.
+
+| Legacy action | Body before checksum | Complete request |
+| --- | --- | --- |
+| Start | `00 13` | `00 13 13` |
+| Poll | `00 14` | `00 14 14` |
+| Stop | `00 15` | `00 15 15` |
+| Finalise | `01 12 00` | `01 12 00 13` |
+
+These requests are established by isolated native serialization, not an actual
+calibration capture. They must not be confused with scalar writes whose first
+byte can also be `13`. The stack length pointer is an IN/OUT payload length;
+the other stack argument is the receive-buffer capacity. Start/stop have zero
+outgoing bytes and capacity two; poll has zero outgoing bytes and capacity five.
+The ASCII `3030` / `3030303030` initial buffer contents are therefore not sent.
+Receive capacity does not establish the ECU's actual reply length or semantics.
+
+`ButtonAvviaClick` (`0x4e2440`) selects the basic handler or advanced branch
+using its checkbox. In the basic handler, native local states zero and two
+attempt start; accepted start changes state to one. A failed start retains the
+previous state. State one attempts stop, then invokes a three-second wait,
+the reconnect helper with argument20000, and an internal-flag reset, returning
+to local state zero. The native stop path does this even when the intercepted
+transport reports failure; that is evidence of AEB behaviour, not a reason to
+claim successful cancellation in GasScope.
+
+The poll parser at `0x4dfa14` first checks response byte1 for an error. For the
+normal path it treats byte0 as signed, dispatches stages0 through12, and normally
+computes progress as integer `stage * 100 / 13`. Stage12 has a separate completion
+branch:95%, finalisation with one zero byte, reconnect and configuration work, then100%.
+Thus neither reaching a high percentage nor a successful start ACK proves that
+calibration has completed or its settings have been saved.
+
+The complete outer completion branch is now executed in isolation, intercepting
+all nested helpers. It invokes finalise, waits3000ms, calls reconnect with20000,
+clears an internal flag, invokes configuration helper mode2, shows100%, waits1000ms and sets
+local state two. It reaches100% even when the finalise transport call reports
+failure. These are native UI transitions, not a successful-write guarantee.
+The configuration helper's effects still need to be verified in this workflow.
+
+The nested reconnect helpers (`0x50b7e8` / `0x50b8d0`) are now independently
+executed with synthetic time and intercepted I/O. The first invokes protocol
+slot8c, temporarily pauses an enabled timer, waits800ms and attempts connection.
+It retries failed connection attempts every500ms within its caller-supplied
+20000ms window, then invokes a separate readiness loop with30000ms timeout.
+That loop requires the native read value172 (`ac`), polling every500ms.
+Immediate success, delayed connection, delayed readiness, connection timeout
+and readiness timeout are covered; the original timer state is restored.
+Connection and readiness failure both return false. The outer completion branch
+ignores this return value too, reinforcing why GasScope must verify success.
+
+An earlier interpretation of `0x4fc004` as a configuration refresh was incorrect:
+the whole routine only writes zero to object byte `0x37e0`. Three isolated
+inputs verify that reset. It does not read any settings. The subsequent mode2
+configuration helper is a separate operation; the flag reset must never be
+treated as evidence of configuration readback.
+
+Two capability predicates (`0x507abc` and `0x507b04`) are independently verified
+across available/unavailable and bit-set/clear inputs. Both require the native
+capability-availability flag; their masks are8 and64 in the word at object
+offset `0x23ec`. This establishes those predicates, not the entire UI routing
+or a supported calibration mode for the fitted ECU.
+
+## Go status model
+
+[internal/autocalibration/status.go](../internal/autocalibration/status.go)
+decodes a complete five-byte legacy poll buffer without ECU I/O. Tests compare
+normal progress and the stage12 boundary with the native artifact. All nonzero
+fault bytes take priority over any stage, including12; fault/detail bytes and
+all raw bytes are retained. Unknown fault-free stages and incomplete buffers are
+rejected. No missing bytes are fabricated from the native initial buffer.
+
+`NeedsFinalising` reports95%, never verified completion. A future owner must
+perform the established completion lifecycle and full readback before reporting
+success. The native generic fault bindings are now recovered. `Status.Problems()` returns
+all conditions in AEB's display order, separately from stored diagnostic trouble
+codes. No runtime endpoint or calibration button is exposed by this increment.
+
+| Status byte1 mask | Recovered condition | Native language index |
+| --- | --- | --- |
+| `04` | Ignition signal missing |407 |
+| `08` | RPM signal missing |408 |
+| `02` | Reducer/water temperature too low |409 |
+| `01` | Gas temperature too low |410 |
+| `10` | ECU reset instruction |411 |
+| `20` | ECU configured for monofuel |469 |
+| `40` | Check MAP sensor |470 |
+
+These are calibration conditions reported by AEB, not independently confirmed
+vehicle faults. Displaying one does not clear diagnostics, reset the ECU or
+retry calibration. The Go messages use clear wording while the artifact retains
+AEB's original English labels and keys.
+
+Bit`80` enters a separately product-gated path: detail byte2 bit`01` can select
+nozzle-too-small and bit`02` nozzle-too-large, using language indexes902/903.
+That product selector remains unresolved here, so Go preserves this condition
+numerically with the detail byte rather than guessing a nozzle diagnosis.
+
+Go tests compare every one of the256 native generic error combinations, keeping
+all simultaneous conditions and their native display order. Stage12 with an error
+remains faulted and cannot trigger finalisation.
+
+## Internal Go protocol calls
+
+[internal/protocol/autocalibration.go](../internal/protocol/autocalibration.go)
+now implements the four independently recovered wire operations for protocol0.
+These internal methods are not registered with a CLI command or HTTP endpoint.
+Start/stop/finalise preserve the raw transport reply without assigning meanings
+to its bytes; replies exceeding native capacity are rejected. Poll requires a
+complete five-byte buffer. No operation retries on failure. Calibration finalise
+does not add the separate disconnect used by complete configuration restore.
+
+Tests compare the emitted frames against the native serializer artifact over
+fragmented transports with no echo, byte echo and frame echo. They cover reply
+bounds, short polls, unsupported protocols without I/O, negative status and
+checksum failures. This is offline protocol evidence, not vehicle validation or
+proof that a start reply means the ECU accepted calibration.
+
+## Newer workflow distinction
+
+The DFM declarations associate `AutoCalDM.AUTO_CAL_ENABLE` with serial code330,
+`MODULE_VERSION` with371, and `NUM_ATUOMATCH_EXECUTED` with372.
+`ActionFinishAutocalExecute` (`0x41d77c`) copies the `MaxAutomatch` component
+(357/row2) to the executed-count component before its completion helper.
+It is a different path from legacy operation12. The previously recovered
+[default-value evidence](../research/autocal_defaults_evidence.json) establishes
+engineering defaults only, not permission to start that acquisition workflow.
+
+## Work still required
+
+- Establish native capability routing for the fitted ECU, including the advanced
+  checkbox branch; do not infer this from file sections or receive capacity.
+- Recover exact successful and failed reply shapes, product-specific bit80 routing, and
+  the remaining poll fields. Establish connection-loss and cancellation cleanup.
+- Trace the configuration mode2 helper and dependent state changes, including
+  any differences between ordinary and advanced calibration. The outer branch
+  is recovered, including its ignored finalise error.
+- Implement the proven workflow under the exclusive acquisition owner, with a
+  durable complete backup, observable progress, cancellation and final full
+  configuration verification. Keep this runtime procedure separate from staged
+  file edits and avoid speculative retries after an uncertain command.
+- Validate the native workflow offline with simulated replies before adding its
+  vehicle procedure to the existing consolidated checklist. Physical validation
+  remains pending. OBD is outside scope.

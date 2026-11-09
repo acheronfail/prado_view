@@ -1,0 +1,129 @@
+package config
+
+import (
+	"encoding/binary"
+	"fmt"
+	"strconv"
+)
+
+type TransientSetup struct {
+	Acceleration *int `json:"acceleration_response,omitempty"`
+	IdleLeaning  *int `json:"idle_leaning_percent,omitempty"`
+}
+type TransientEdit struct {
+	Acceleration *int  `json:"acceleration_response,omitempty"`
+	IdleEnabled  *bool `json:"idle_leaning_enabled,omitempty"`
+	IdlePercent  *int  `json:"idle_leaning_percent,omitempty"`
+}
+
+func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error) {
+	var out TransientSetup
+	v := documentValues(doc)
+	flags, err := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
+	flag2, e2 := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
+	if err != nil || e2 != nil || flags & ^uint64(0x1800) != 0x2480 || !ordinaryFlag2(flag2) || v["Generale.Centralina"] != "MODELLO_2568D" {
+		return out, fmt.Errorf("transient configuration profile is not supported")
+	}
+	rr := restoreReads(reads)
+	if reads != nil {
+		r := rr[Query{3, -1, -1, true}]
+		if !r.Available || len(r.Data) != 4 || binary.LittleEndian.Uint16(r.Data)&^uint16(0x1800) != uint16(flags)&^uint16(0x1800) || binary.LittleEndian.Uint16(r.Data[2:]) != uint16(flag2) {
+			return out, fmt.Errorf("transient profile evidence changed")
+		}
+	}
+	for _, f := range []struct {
+		key      string
+		record   uint16
+		min, max int
+		target   **int
+	}{{"Sez0003.Prt0003", 116, -128, 127, &out.Acceleration}, {"Emulazione.SmagrimentoMin", 180, 0, 255, &out.IdleLeaning}} {
+		n, e := strconv.Atoi(v[f.key])
+		if e != nil || n < f.min || n > f.max {
+			continue
+		}
+		if reads != nil {
+			r := rr[Query{f.record, -1, -1, false}]
+			if !r.Available {
+				continue
+			}
+			if len(r.Data) != 1 || r.Data[0] != byte(n) {
+				return out, fmt.Errorf("transient setting evidence changed")
+			}
+		}
+		value := n
+		*f.target = &value
+	}
+	if out.Acceleration == nil && out.IdleLeaning == nil {
+		return out, fmt.Errorf("transient settings are unavailable")
+	}
+	return out, nil
+}
+func EditTransientSetup(data []byte, edit TransientEdit) ([]byte, error) {
+	if edit.Acceleration == nil && edit.IdleEnabled == nil && edit.IdlePercent == nil {
+		return nil, fmt.Errorf("choose transient changes")
+	}
+	doc, err := OpenDocument(data)
+	if err != nil {
+		return nil, err
+	}
+	before, err := ReadTransientSetup(doc, nil)
+	if err != nil {
+		return nil, err
+	}
+	changes := map[string]string{}
+	if edit.Acceleration != nil {
+		if before.Acceleration == nil {
+			return nil, fmt.Errorf("acceleration response is unavailable")
+		}
+		if *edit.Acceleration < -50 || *edit.Acceleration > 50 {
+			return nil, fmt.Errorf("choose acceleration response from−50 to50")
+		}
+		if *edit.Acceleration != *before.Acceleration {
+			changes["Sez0003.Prt0003"] = strconv.Itoa(*edit.Acceleration)
+		}
+	}
+	if edit.IdleEnabled != nil || edit.IdlePercent != nil {
+		if before.IdleLeaning == nil {
+			return nil, fmt.Errorf("idle-entry leaning is unavailable")
+		}
+		enabled := *before.IdleLeaning != 0
+		if edit.IdleEnabled != nil {
+			enabled = *edit.IdleEnabled
+		}
+		value := *before.IdleLeaning
+		if !enabled {
+			if edit.IdlePercent != nil {
+				return nil, fmt.Errorf("enable idle-entry leaning before choosing its percentage")
+			}
+			value = 0
+		} else if edit.IdlePercent != nil {
+			if *edit.IdlePercent < 1 || *edit.IdlePercent > 99 {
+				return nil, fmt.Errorf("choose idle-entry leaning from1 to99 percent")
+			}
+			value = *edit.IdlePercent
+		} else if value == 0 {
+			value = 6
+		}
+		if value != *before.IdleLeaning {
+			changes["Emulazione.SmagrimentoMin"] = strconv.Itoa(value)
+		}
+	}
+	if len(changes) == 0 {
+		return append([]byte(nil), data...), nil
+	}
+	changes["Generale.Ufficiale"] = "0"
+	for i := range doc {
+		for j := range doc[i].Entries {
+			entry := &doc[i].Entries[j]
+			key := doc[i].Name + "." + entry.Key
+			if value, ok := changes[key]; ok {
+				entry.Value = value
+				delete(changes, key)
+			}
+		}
+	}
+	if len(changes) > 0 {
+		return nil, fmt.Errorf("transient configuration fields missing")
+	}
+	return EncodeDocument(doc)
+}

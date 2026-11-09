@@ -14,6 +14,7 @@ type Parameter struct {
 	Time   time.Time `json:"time"`
 	Hex    string    `json:"payload_hex"`
 	Index  *uint16   `json:"index,omitempty"`
+	Column *uint16   `json:"column,omitempty"`
 }
 
 // Context retains calibration replies separately from diagnostic packets.
@@ -100,19 +101,13 @@ func (c Context) Apply(m *Main) error {
 		m.ConversionNotes = append(m.ConversionNotes, "Temperature profile selection is verified only for ECU type 0x38")
 		return nil
 	}
-	reducerName := "default"
-	if sensor[0]&31 > 6 {
+	reducerSensor, reducerError := temperature.ReducerSensor(sensor[0] & 31)
+	if reducerError != nil {
 		m.ConversionNotes = append(m.ConversionNotes, "Reducer sensor type has no established temperature curve")
 	} else {
-		if sensor[0]&31 != 0 {
-			reducerName = fmt.Sprintf("reducer%d", sensor[0]&31)
-			if sensor[0]&31 == 2 {
-				reducerName = "reducer2_38"
-			}
-		}
-		v, outside, err := curves[reducerName].Convert(m.ReducerTemperatureRaw)
-		if err != nil {
-			return err
+		v, outside, e := curves[reducerSensor.Curve].Convert(m.ReducerTemperatureRaw)
+		if e != nil {
+			return e
 		}
 		m.ReducerTemperatureC = &v
 		m.ReducerTemperatureExtrapolated = outside
@@ -136,12 +131,12 @@ func (c Context) Apply(m *Main) error {
 			gasCurve.ADC = append(gasCurve.ADC, int(v))
 		}
 	} else {
-		switch (sensor[0] >> 5) & 7 {
-		case 1:
-			gasCurve = curves["gas1"]
-		case 2:
-			gasCurve = curves["gas2"]
+		gasSensor, e := temperature.GasSensor((sensor[0] >> 5) & 7)
+		if e != nil {
+			m.ConversionNotes = append(m.ConversionNotes, "Gas sensor type has no established temperature curve")
+			return nil
 		}
+		gasCurve = curves[gasSensor.Curve]
 	}
 	v, outside, err := gasCurve.Convert(m.GasTemperatureRaw)
 	if err != nil {

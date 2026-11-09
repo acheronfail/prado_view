@@ -1,0 +1,286 @@
+{
+  "scope": "Ordinary LPG MODELLO_2568D preset reset; factory native defaults/map and electrical setters, plus pressure compatibility dependency. Database/INI/transport are modeled. Host-only vehicle metadata preserved. Vehicle validation pending.",
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "canonical_bindings_sha256": "c1de0c1542645be58ecf7d7045c9b8c8ec57485dd79e4f2b2deb1c7c20ea3b71",
+  "common_fields": 566,
+  "presets": [
+    {
+      "code": 27,
+      "name": "I-PLUS",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "ad2b099c6b5aae3581518f5d5dc414986da7369b78a464444b6198abe8f8f1da",
+        "0a31285422f282e94a65dff93468973db853538244cd65101074ce236bc52d5f"
+      ]
+    },
+    {
+      "code": 0,
+      "name": "Matrix",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "8e45d0b57f63af80768af8056e12c3dc2780ea304cc85848cf7d67472df92595",
+        "72392db2fcf3f1cb5c83f06bc934d940e9f9e963d3598248ff9b53d1a26e8034"
+      ]
+    },
+    {
+      "code": 31,
+      "name": "Matrix HD",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "eea7a036dadc2f1c8134bdcba8749df56172f0067186bea171a583630bf4d8ec",
+        "500d88a97ace3ba3e24280d27f8b0f531fb3e5e7d1746e7b29e8b6ac47916ce5"
+      ]
+    },
+    {
+      "code": 46,
+      "name": "Matrix XS15",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "8263989a5ebd6fc06444325af45ba92f2d04a4d52179cbdcac8ff461cfe75326",
+        "b71ad3615a99baaaa3f5fde7668e703400ca585ce8b5e83987141925720cd1f9"
+      ]
+    },
+    {
+      "code": 47,
+      "name": "Matrix XS20",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "5711ed0a1a61c707cc37b2659935b4711651e62ddc717263962e974dd20136cf",
+        "bc54d70b84b36506221bc128bcca0c63664ca196b7c1ad6244fb77bd96319f15"
+      ]
+    },
+    {
+      "code": 52,
+      "name": "Matrix HD 544 2ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "4f3d24062d71784c81234cf349063d2db004d97b308a303b4cd7d17606e86e98",
+        "39a86c4b9e06d30c640a851a26874766d657e3658dbc6330d84776503cf6ec07"
+      ]
+    },
+    {
+      "code": 51,
+      "name": "Matrix HS",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "eccde1140d38de34a2da94ff3eedf326fc03e2b9c6833ed56e449f5c09589a66",
+        "398c311e3f68c4866a4926abc574f6eee26922a559e35c1f9a7adffc32f11301"
+      ]
+    },
+    {
+      "code": 22,
+      "name": "Valtek",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "66504e4aa148cebcb4d4571c79d267b48b38be2a490bd5f6d0e12a976951aea2",
+        "7c21ccc5563abedb0b454372e0519aef888444e72b0f4ab1018a24b2c0212f8d"
+      ]
+    },
+    {
+      "code": 42,
+      "name": "Valtek 30 3ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "d9762ff728e27b9839382d9b987a815d60840f7ef4dec311f0788fe4555a93e0",
+        "33a4a81321840be7fc2616f8489a03a55e75a7421c2a3064bd3c01a02c1c3df4"
+      ]
+    },
+    {
+      "code": 41,
+      "name": "Valtek 30 2ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "e8158407030585986235ef09cffeea491b041e65d8e8a2044a7f3259fddc3761",
+        "42d200068d4df5ca56e475e8e8d1090b46b09281d3af7493bf9dc8ec75a2bcb1"
+      ]
+    },
+    {
+      "code": 24,
+      "name": "Valtek 34",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "18978385f720799b6e7b145f2b45f0ca6110f9f84f4b95126c43508d5900b623",
+        "1d7a32f03f0b33ff725b98466c335ed97e4053e600885d9df5077b22754be247"
+      ]
+    },
+    {
+      "code": 38,
+      "name": "IG1 3ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "161fb311b77b452a663abd76be3767e7dc7b380d21765e62c0ef79db9598ad0f",
+        "132e7272fa5fc5d688057b39423857fe3076ea4d2b84734d712952ee0178343d"
+      ]
+    },
+    {
+      "code": 37,
+      "name": "IG1 2ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "be4e58c47152c041b94f5a2c9216e13a3c32e8bc3cba79ea963f93fccd8cc281",
+        "1622e34afa897a56600557929a908f3f5153b20922b5de9418b0a6877f48145a"
+      ]
+    },
+    {
+      "code": 39,
+      "name": "IG3 2ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "474e73499cae7c65528136aa9c90f9383acb01a4b15fb8f42fcee3e42a37c58a",
+        "77fc2cca150236e6ab4a42a5638dc3393bcdf6cf7cf738482a7a1f1fc73ced8c"
+      ]
+    },
+    {
+      "code": 40,
+      "name": "IG3 2.8ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "cdbc3486224242ca9e2c9b52da441d584bab6457528ad4eabb29d7c2ceec8a2a",
+        "f641a9d4751024dbabdd98d486b9ed67d9cc2ef2908513413d36a457de1a36dd"
+      ]
+    },
+    {
+      "code": 48,
+      "name": "IG5 3ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "96c593611cabd4bcd3710c5972610889648899dd784648bebf54f20442402699",
+        "b6ef1724b96e73730214d05f570b14e6ab991e262d1aaf400857e015569f4469"
+      ]
+    },
+    {
+      "code": 50,
+      "name": "IG5 2ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "49fe42b115ade729673e08e343020721943c8480d98c7079bc6fe4af19e25306",
+        "32446e9373183f303d28b544af08bed93253492e36800deb9f5fa30a79e58766"
+      ]
+    },
+    {
+      "code": 58,
+      "name": "IG7 3ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "1f261fde015b36347ec0ae2fc57208db915a998cde7949b6dadcf104166a1c01",
+        "eae531cc7bad7d4d004654112e1057be1103332a1df5b24a1e5ed9003a113142"
+      ]
+    },
+    {
+      "code": 64,
+      "name": "IG7 2ohm LP",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "e7a5b49fcdd235d322d267a238991eeb7610a7660f1a0266f607dc32e4edf8b7",
+        "3640455a2b51e64d7170903b7a439cf082c7ac91b8f2bd92b4f244183920b509"
+      ]
+    },
+    {
+      "code": 65,
+      "name": "IG7 2ohm HP",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "892c2443212b14e1e993ccef3925dff0963ea6bfd608c857a82d71e12b8b6ecb",
+        "70f36d2a80562d74e8bf75d045b3a29de43f97ad0e6affc81266aa49d5a39dcc"
+      ]
+    },
+    {
+      "code": 1,
+      "name": "Keihin",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "ff40795a7c2cd1705da611ea1d23552d37ffc690f306a5e0d046fe5190e6bd4b",
+        "1c01e7da1b4e4e7efa922b8a22acf3d3a870d2f12df59d463cec0b7ffd5cb71c"
+      ]
+    },
+    {
+      "code": 53,
+      "name": "HANA 1.9ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "d832763d503df0ee5f285850d9b30e908de661012280dde316fa00cdd5af8a32",
+        "9cd4dd1e969eff4615c1d5fd90ef305d796ec8d7c8c64f8cc4939ac9d626f59e"
+      ]
+    },
+    {
+      "code": 56,
+      "name": "HANA 1.3ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "3b6d918edf3cbaef09690ab4c4fd1fd53a0204f13e2291eab778a3654731e652",
+        "e6dbd0a5e8f1c3ab40be9d09a9e4178aa9b5ea2c8311dc1961459ce3d115db8d"
+      ]
+    },
+    {
+      "code": 68,
+      "name": "HANA 3 ohm",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "9b7b32fec1e0f3f3a7e184f9de55b403a7687de43a27b2b5f5a663010d32d353",
+        "a885ec4f7848d78392bc36b1912bbfed67b37a1f598846c7a58ec3726db5df10"
+      ]
+    },
+    {
+      "code": 63,
+      "name": "Barracuda",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "04e78b36b58a4c18c2db28a703f8bfc7332b7b1b0209af0455ca58435f19d9b0",
+        "3c5d74e02e4446fb2041f67eada55ea2c9a5222fa1ed9aae84d24aeff40b046b"
+      ]
+    },
+    {
+      "code": 67,
+      "name": "Napoleon",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "6725c0bf9e1e254aa99649df09fbd1db6925ec9501575b9567b88696c5f1f497",
+        "e1b09f6c89a88c4fd5e46756f95320e909d9982f894b6cd7237d920af4a1c16b"
+      ]
+    },
+    {
+      "code": 57,
+      "name": "Tomasetto IT01",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "4dd27d0546999470dac95d21ece8e709002910c213d21498feb8c8f2d6c166c4",
+        "af9957dfb14946e8a8adde9fe1ab28aa991c2e0b8f745ff5877d2fcc6cc34fb9"
+      ]
+    },
+    {
+      "code": 84,
+      "name": "Pelmag RPG4",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "19701f60a8cb48e91ef36047904f1444232d2149ba6d0cb4e7bc49f2ec84cae2",
+        "55c02db38acc1942e2394da30a66d6682778dbc780ebd30e0af70a226b1c43bf"
+      ]
+    },
+    {
+      "code": 25,
+      "name": "NDR-114JP",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "bbbb90e8505ca97be5e9fe2ec52e662687f03c0f4cfa87d9d9eb5d44bcd0c9bb",
+        "fc5de8b4d6b5bb9f38f71013ab6b11279fd58515e9a92cef74c47f45e3a5b95f"
+      ]
+    },
+    {
+      "code": 54,
+      "name": "Girs12",
+      "reset_fields": 765,
+      "trace_sha256": [
+        "948e7d0826a8bc204bd582806cf6301fb54b82874c4b5f0c230ab14417e119b6",
+        "cb9f52f40f3436df9aca7a2f5d77fd05051d2977fce75044db68528d4efb37b7"
+      ]
+    }
+  ],
+  "pressure_compatibility": {
+    "before_offset": -108,
+    "before_slope": 542,
+    "result_flag1": 1168,
+    "supported_by_editor": false
+  },
+  "model_sha256": "1da5b659830775d2e2e73ea433b09d675d02e7e00962f0b5f7a7a478236a432c"
+}

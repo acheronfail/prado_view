@@ -1,0 +1,23 @@
+<script lang="ts">
+ export type TransientSettings={acceleration_response?:number;idle_leaning_percent?:number};
+ export type TransientChanges={acceleration_response?:number;idle_leaning_enabled?:boolean;idle_leaning_percent?:number};
+ let {transients,disabled=false,onreview,onediting}:{transients:TransientSettings;disabled?:boolean;onreview:(changes:TransientChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
+ let editing=$state(false),acceleration=$state(0),idleEnabled=$state(false),idlePercent=$state<number|undefined>(6);
+ const accelerationChanged=$derived(transients.acceleration_response!==undefined&&acceleration!==transients.acceleration_response);
+ const idleChanged=$derived(transients.idle_leaning_percent!==undefined&&(idleEnabled!==(transients.idle_leaning_percent!==0)||(idleEnabled&&idlePercent!==transients.idle_leaning_percent)));
+ const changed=$derived(accelerationChanged||idleChanged);
+ const valid=$derived((!accelerationChanged||(Number.isInteger(acceleration)&&acceleration>=-50&&acceleration<=50))&&(!idleChanged||!idleEnabled||(idlePercent!==undefined&&Number.isInteger(idlePercent)&&idlePercent>=1&&idlePercent<=99)));
+ const signed=(n:number)=>n>0?`+${n}`:String(n);
+ function edit(){acceleration=transients.acceleration_response??0;idleEnabled=(transients.idle_leaning_percent??0)!==0;idlePercent=transients.idle_leaning_percent||6;editing=true;onediting(true);}
+ function cancel(){editing=false;onediting(false);}
+ function adjust(delta:number){acceleration=Math.max(-50,Math.min(50,acceleration+delta));}
+ async function review(){const changes:TransientChanges={};if(accelerationChanged)changes.acceleration_response=acceleration;if(idleChanged){changes.idle_leaning_enabled=idleEnabled;if(idleEnabled)changes.idle_leaning_percent=idlePercent;}if(valid&&changed&&await onreview(changes))cancel();}
+</script>
+<dl>
+ {#if transients.acceleration_response!==undefined}<div><dt>Acceleration response</dt><dd>{#if editing}<div class="response-control"><button class="step" aria-label="More acceleration filtering" onclick={()=>adjust(-5)} disabled={disabled||acceleration<=-50}>−</button><output aria-label="Acceleration response value">{signed(acceleration)}</output><button class="step" aria-label="Faster acceleration response" onclick={()=>adjust(5)} disabled={disabled||acceleration>=50}>+</button></div><div class="response-direction"><span>More filtering</span><span>Faster response</span></div>{:else}{signed(transients.acceleration_response)}{/if}</dd></div>{/if}
+ {#if transients.idle_leaning_percent!==undefined}<div><dt><label for="idle-leaning">Idle-entry leaning</label></dt><dd>{#if editing}<div class="idle-control">{#if idleEnabled}<input class="amount" type="number" aria-label="Idle-entry leaning percentage" min="1" max="99" step="1" bind:value={idlePercent} disabled={disabled}/><small>%</small>{/if}<input id="idle-leaning" type="checkbox" bind:checked={idleEnabled} onchange={()=>{if(idleEnabled)idlePercent=6}} disabled={disabled}/></div>{:else}{transients.idle_leaning_percent===0?'Off':`${transients.idle_leaning_percent} %`}{/if}</dd></div>{/if}
+</dl>
+<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!valid||!changed}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit transient response</button>{/if}</div>
+<style>
+ dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{margin:0;font-size:13px;color:#334553;text-align:right;font-variant-numeric:tabular-nums}.response-control{display:flex;justify-content:space-between;align-items:center;gap:10px}.step{font:inherit;font-size:20px;width:32px;height:30px;border:1px solid #d6e0e5;border-radius:5px;background:white;color:#287b65;cursor:pointer}output{min-width:40px;text-align:center}.response-direction{display:flex;justify-content:space-between;gap:20px;color:#788690;font-size:10px;margin:5px 0}.idle-control{display:flex;align-items:center;justify-content:flex-end;gap:8px}input[type="checkbox"]{width:18px;height:18px;accent-color:#287b65;cursor:pointer}.amount{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;width:72px;text-align:right}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}button:disabled{opacity:.5;cursor:default}
+</style>

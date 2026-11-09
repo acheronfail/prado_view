@@ -61,15 +61,27 @@ func ReadNativeFields(ctx context.Context, reader *Reader, identification string
 	if err != nil {
 		return nil, err
 	}
-	if !flags.Available || len(flags.Data) != 4 || binary.LittleEndian.Uint16(flags.Data)&^uint16(0x1800) != 0x2480 || binary.LittleEndian.Uint16(flags.Data[2:]) != 0x89 {
+	if !flags.Available || len(flags.Data) != 4 || binary.LittleEndian.Uint16(flags.Data)&^uint16(0x1800) != 0x2480 || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(flags.Data[2:]))) {
 		return nil, fmt.Errorf("unsupported configuration capability profile")
 	}
 	sensor, err := reader.Read(ctx, Query{134, -1, -1, false})
 	if err != nil {
 		return nil, err
 	}
-	if !sensor.Available || (len(sensor.Data) != 1 && len(sensor.Data) != 2) || sensor.Data[0] != 0 || (len(sensor.Data) == 2 && sensor.Data[1] != 0) {
+	if !sensor.Available {
 		return nil, fmt.Errorf("unsupported configuration temperature profile")
+	}
+	if _, err := ordinarySensorSelector(sensor.Data); err != nil {
+		return nil, fmt.Errorf("unsupported configuration temperature profile: %w", err)
+	}
+	// Native550eec/5108c5 reads30 capability bytes separately from saved fields.
+	// Keep unavailable capability evidence; do not serialize fabricated support.
+	capabilities, e := reader.Read(ctx, Query{194, -1, -1, true})
+	if e != nil {
+		return nil, e
+	}
+	if capabilities.Available && len(capabilities.Data) != 30 {
+		return nil, fmt.Errorf("invalid ECU feature capability length")
 	}
 	metadata, err := readNativeMetadata(ctx, reader)
 	if err != nil {

@@ -30,6 +30,7 @@ type Channel struct {
 	Gas    *float64 `json:"gas"`
 }
 type Sample struct {
+	PetrolMS  *float64   `json:"petrol_ms,omitempty"`
 	Time      time.Time  `json:"time"`
 	RPM       uint16     `json:"rpm"`
 	Mode      string     `json:"mode"`
@@ -54,6 +55,10 @@ type CheckData struct {
 
 func view(s telemetry.Snapshot) Sample {
 	v := Sample{Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, MAP: s.Main.ManifoldPressureBar, Battery: s.Main.BatteryV}
+	if s.Timebase > 0 && s.Main.PetrolMS > 0 && s.Main.PetrolMS < telemetry.Timing(0xffff, s.Timebase) {
+		value := s.Main.PetrolMS
+		v.PetrolMS = &value
+	}
 	if s.Diagnosis != nil {
 		v.Diagnosis = &CheckData{Time: s.Diagnosis.Time, Faults: s.Diagnosis.Faults, GasOverrideMask: s.Diagnosis.GasOverrideMask, GasFaultMask: s.Diagnosis.GasFaultMask, PetrolFaultMask: s.Diagnosis.PetrolFaultMask, GasMinutes: s.Diagnosis.GasMinutes, PetrolMinutes: s.Diagnosis.PetrolMinutes}
 	}

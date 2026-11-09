@@ -6,29 +6,33 @@ import "time"
 // does not prove a write was rejected. These events must survive even when no
 // further telemetry sample can be acquired.
 type ECUAction struct {
-	Backup         string        `json:"configuration_backup,omitempty"`
-	Kind           string        `json:"kind"`
-	Time           time.Time     `json:"time"`
-	Operation      string        `json:"operation"`
-	Channel        string        `json:"channel,omitempty"`
-	Mask           uint16        `json:"requested_mask"`
-	Baseline       *uint16       `json:"baseline_mask,omitempty"`
-	Readback       *uint16       `json:"readback_mask,omitempty"`
-	WriteAttempted bool          `json:"write_attempted"`
-	Acknowledged   bool          `json:"acknowledged"`
-	Result         string        `json:"result"`
-	Error          string        `json:"error,omitempty"`
-	Expires        time.Time     `json:"expires,omitempty"`
-	Parameters     []Parameter   `json:"parameters,omitempty"`
-	Packets        []Packet      `json:"packets,omitempty"`
-	Simulated      bool          `json:"simulated"`
-	Before         *Diagnosis    `json:"before,omitempty"`
-	After          *Diagnosis    `json:"after,omitempty"`
-	Writes         []ActionWrite `json:"writes,omitempty"`
-	Fuel           string        `json:"fuel,omitempty"`
-	ObservedMode   string        `json:"observed_mode,omitempty"`
-	Bank           int           `json:"bank,omitempty"`
-	Enabled        bool          `json:"enabled,omitempty"`
+	Backup                string        `json:"configuration_backup,omitempty"`
+	Kind                  string        `json:"kind"`
+	Time                  time.Time     `json:"time"`
+	Operation             string        `json:"operation"`
+	Channel               string        `json:"channel,omitempty"`
+	Mask                  uint16        `json:"requested_mask"`
+	Baseline              *uint16       `json:"baseline_mask,omitempty"`
+	Readback              *uint16       `json:"readback_mask,omitempty"`
+	WriteAttempted        bool          `json:"write_attempted"`
+	Acknowledged          bool          `json:"acknowledged"`
+	Result                string        `json:"result"`
+	Error                 string        `json:"error,omitempty"`
+	Expires               time.Time     `json:"expires,omitempty"`
+	Parameters            []Parameter   `json:"parameters,omitempty"`
+	Packets               []Packet      `json:"packets,omitempty"`
+	Simulated             bool          `json:"simulated"`
+	Before                *Diagnosis    `json:"before,omitempty"`
+	After                 *Diagnosis    `json:"after,omitempty"`
+	Finalized             bool          `json:"finalized,omitempty"`
+	Reconnected           bool          `json:"reconnected,omitempty"`
+	CompleteConfiguration bool          `json:"complete_configuration,omitempty"`
+	Started               bool          `json:"started,omitempty"`
+	Writes                []ActionWrite `json:"writes,omitempty"`
+	Fuel                  string        `json:"fuel,omitempty"`
+	ObservedMode          string        `json:"observed_mode,omitempty"`
+	Bank                  int           `json:"bank,omitempty"`
+	Enabled               bool          `json:"enabled,omitempty"`
 }
 
 // InjectorAction preserves source compatibility for the initial recording API.
@@ -37,6 +41,8 @@ type InjectorAction = ECUAction
 type ActionWrite struct {
 	Record       uint16    `json:"record"`
 	Index        *uint16   `json:"index,omitempty"`
+	Column       *uint16   `json:"column,omitempty"`
+	Vector       bool      `json:"vector,omitempty"`
 	Hex          string    `json:"payload_hex"`
 	Time         time.Time `json:"time"`
 	Acknowledged bool      `json:"acknowledged"`

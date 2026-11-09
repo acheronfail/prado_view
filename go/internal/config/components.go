@@ -9,6 +9,8 @@ import (
 	"fmt"
 	"sort"
 	"sync"
+
+	"aeb.local/client/internal/temperature"
 )
 
 //go:embed components_model2568d.json.gz
@@ -100,12 +102,30 @@ func ReadComponentFields(ctx context.Context, reader *Reader) (Document, error) 
 				if raw < 0 || raw > 65535 {
 					return nil, fmt.Errorf("invalid custom component value")
 				}
-				table := schema.Custom[field.Name]
-				index := sort.Search(len(table), func(i int) bool { return table[i].First > raw }) - 1
-				if index < 0 {
-					return nil, fmt.Errorf("unresolved custom component %s", field.Name)
+				if field.Name == "PreInj_temperaturaGas" {
+					selection, e := reader.Read(ctx, Query{134, -1, -1, false})
+					if e != nil {
+						return nil, e
+					}
+					if !selection.Available {
+						return nil, fmt.Errorf("pre-injection temperature sensor selection is unavailable")
+					}
+					selector, e := ordinarySensorSelector(selection.Data)
+					if e != nil {
+						return nil, e
+					}
+					value, err = preInjectionTemperatureValue(uint16(raw), selector, format)
+					if err != nil {
+						return nil, err
+					}
+				} else {
+					table := schema.Custom[field.Name]
+					index := sort.Search(len(table), func(i int) bool { return table[i].First > raw }) - 1
+					if index < 0 {
+						return nil, fmt.Errorf("unresolved custom component %s", field.Name)
+					}
+					value = table[index].Value
 				}
-				value = table[index].Value
 			} else {
 				value, err = format.FormatValue(raw)
 				if err != nil {
@@ -125,4 +145,19 @@ func ReadComponentFields(ctx context.Context, reader *Reader) (Document, error) 
 		return nil, err
 	}
 	return doc, nil
+}
+
+var componentTemperatureCurves = temperature.LoadCurves()
+
+func preInjectionTemperatureValue(raw, selector uint16, format ComponentFormat) (string, error) {
+	profile, err := temperature.SensorSelection(selector)
+	if err != nil {
+		return "", err
+	}
+	curve := componentTemperatureCurves[profile.Reducer.Curve]
+	value, _, err := curve.CelsiusWord(raw)
+	if err != nil {
+		return "", err
+	}
+	return format.formatEngineering(value)
 }

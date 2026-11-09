@@ -1,0 +1,937 @@
+{
+  "transactions": 1351,
+  "rejected": 0,
+  "bulk_loads": [
+    {
+      "first_transaction": 591,
+      "finalisation_transaction": 1240,
+      "writes": 639,
+      "acknowledged": 233,
+      "unsupported": 406,
+      "records": [
+        {
+          "record": 3,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 4,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 5,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 6,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 7,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 8,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 9,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 10,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 11,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 12,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 13,
+          "acknowledged": 2,
+          "unsupported": 0
+        },
+        {
+          "record": 15,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 16,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 17,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 18,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 20,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 22,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 23,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 24,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 25,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 26,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 27,
+          "acknowledged": 48,
+          "unsupported": 0
+        },
+        {
+          "record": 28,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 29,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 30,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 31,
+          "acknowledged": 3,
+          "unsupported": 0
+        },
+        {
+          "record": 36,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 37,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 38,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 39,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 42,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 43,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 44,
+          "acknowledged": 0,
+          "unsupported": 5
+        },
+        {
+          "record": 45,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 46,
+          "acknowledged": 2,
+          "unsupported": 0
+        },
+        {
+          "record": 47,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 48,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 50,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 52,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 53,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 54,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 55,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 56,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 59,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 60,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 61,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 62,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 70,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 71,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 72,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 73,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 74,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 75,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 79,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 81,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 82,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 83,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 84,
+          "acknowledged": 13,
+          "unsupported": 0
+        },
+        {
+          "record": 85,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 88,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 92,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 93,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 95,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 96,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 98,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 100,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 101,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 102,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 103,
+          "acknowledged": 0,
+          "unsupported": 4
+        },
+        {
+          "record": 104,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 105,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 106,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 107,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 108,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 109,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 110,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 111,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 112,
+          "acknowledged": 3,
+          "unsupported": 0
+        },
+        {
+          "record": 113,
+          "acknowledged": 12,
+          "unsupported": 0
+        },
+        {
+          "record": 114,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 115,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 116,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 117,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 118,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 119,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 120,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 122,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 123,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 124,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 125,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 126,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 127,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 128,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 129,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 130,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 131,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 132,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 133,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 134,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 135,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 136,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 137,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 138,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 139,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 141,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 142,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 143,
+          "acknowledged": 8,
+          "unsupported": 0
+        },
+        {
+          "record": 144,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 145,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 146,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 147,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 148,
+          "acknowledged": 2,
+          "unsupported": 0
+        },
+        {
+          "record": 149,
+          "acknowledged": 4,
+          "unsupported": 0
+        },
+        {
+          "record": 150,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 151,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 152,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 153,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 154,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 155,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 156,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 158,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 160,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 161,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 163,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 170,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 171,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 172,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 174,
+          "acknowledged": 2,
+          "unsupported": 0
+        },
+        {
+          "record": 176,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 177,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 178,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 179,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 180,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 181,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 182,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 185,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 187,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 188,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 189,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 191,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 192,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 195,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 196,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 197,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 198,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 200,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 201,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 203,
+          "acknowledged": 0,
+          "unsupported": 18
+        },
+        {
+          "record": 204,
+          "acknowledged": 0,
+          "unsupported": 234
+        },
+        {
+          "record": 205,
+          "acknowledged": 0,
+          "unsupported": 18
+        },
+        {
+          "record": 207,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 208,
+          "acknowledged": 0,
+          "unsupported": 12
+        },
+        {
+          "record": 209,
+          "acknowledged": 0,
+          "unsupported": 6
+        },
+        {
+          "record": 210,
+          "acknowledged": 0,
+          "unsupported": 6
+        },
+        {
+          "record": 211,
+          "acknowledged": 0,
+          "unsupported": 6
+        },
+        {
+          "record": 212,
+          "acknowledged": 0,
+          "unsupported": 6
+        },
+        {
+          "record": 213,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 215,
+          "acknowledged": 0,
+          "unsupported": 3
+        },
+        {
+          "record": 216,
+          "acknowledged": 0,
+          "unsupported": 12
+        },
+        {
+          "record": 217,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 218,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 219,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 226,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 227,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 230,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 231,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 232,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 233,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 234,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 235,
+          "acknowledged": 12,
+          "unsupported": 0
+        },
+        {
+          "record": 237,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 238,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 239,
+          "acknowledged": 1,
+          "unsupported": 0
+        },
+        {
+          "record": 241,
+          "acknowledged": 0,
+          "unsupported": 5
+        },
+        {
+          "record": 242,
+          "acknowledged": 0,
+          "unsupported": 10
+        },
+        {
+          "record": 243,
+          "acknowledged": 0,
+          "unsupported": 10
+        },
+        {
+          "record": 244,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 245,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 247,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 249,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 250,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 252,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 253,
+          "acknowledged": 0,
+          "unsupported": 1
+        },
+        {
+          "record": 254,
+          "acknowledged": 0,
+          "unsupported": 17
+        }
+      ],
+      "reconnect_verified": true
+    }
+  ],
+  "configuration_comparison": "settings match except AEB save-name metadata (Generale.DescrizAuto)"
+}

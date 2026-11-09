@@ -1,0 +1,3795 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "protocol_dll_sha256": "6bb0792f5b0e97ef6a8ad7dbdaad86b208a59bfa34bcc9234da0b0fe7354f55b",
+  "scope": "Probe legacy AutoCal control flow in the hash-checked installed AEB binary.\n\nExecutes bounded handler slices with synthetic objects. Every call is intercepted;\nno native entrypoint, serial, GUI, OS, sleep or reconnection code executes.\nEXE transport calls and DLL serialization are independently probed. Hardware ACK\nsemantics, errors and capability selection remain unproved.\n",
+  "serializer": {
+    "vmt": "0x7e2e40",
+    "slot": "0x90",
+    "method": "0x418368",
+    "executed_slice": [
+      "0x4183c8",
+      "0x41844d"
+    ]
+  },
+  "wire_cases": [
+    {
+      "action": "start",
+      "body": "0013",
+      "frame": "001313",
+      "reply_capacity": 2
+    },
+    {
+      "action": "poll",
+      "body": "0014",
+      "frame": "001414",
+      "reply_capacity": 5
+    },
+    {
+      "action": "stop",
+      "body": "0015",
+      "frame": "001515",
+      "reply_capacity": 2
+    },
+    {
+      "action": "finalise",
+      "body": "011200",
+      "frame": "01120013",
+      "reply_capacity": 2
+    }
+  ],
+  "routines": {
+    "basic_handler_slice": {
+      "start": "0x4e2484",
+      "end": "0x4e269e",
+      "sha256": "edcde3c69b75374d57313914cab6cfc346718338d1c3be6cdcb49906ff4d2f2c"
+    },
+    "status_poll_and_dispatch": {
+      "start": "0x4df862",
+      "end": "0x4dfa38",
+      "sha256": "375c294ae4480baa6d564e2190d9241f07b03bb4017b743c296b976bd874d4ca"
+    },
+    "completion": {
+      "start": "0x4dfbd0",
+      "end": "0x4dfd06",
+      "sha256": "e9772a720da085931b9fc740ae7883c10a6f2b2d83cec06330af100caac53e21"
+    },
+    "normal_progress": {
+      "start": "0x4e06b5",
+      "end": "0x4e06dc",
+      "sha256": "6d5a99b55a885584bff3472c47624d7924591bd3e3eb7fe49ac3d1c29f761253"
+    },
+    "advanced_predicate": {
+      "start": "0x507abc",
+      "end": "0x507ade",
+      "sha256": "29d217667026d0cd7e4f54e79d03ee481db53d2b7fece18c4a7115e74671c5cb"
+    },
+    "stage3_detail_predicate": {
+      "start": "0x507b04",
+      "end": "0x507b26",
+      "sha256": "598eaf047c14a30cc1e04ceda7dfc116c837ee76f755b70ff0b35378b4467611"
+    },
+    "reconnect_helper": {
+      "start": "0x50b7e8",
+      "end": "0x50b8cd",
+      "sha256": "2bdb5b9f114209ba5631eb989ae47e069bfee8f2b0e8b0534a5990b8f2f72291"
+    },
+    "readiness_helper": {
+      "start": "0x50b8d0",
+      "end": "0x50b93d",
+      "sha256": "75981c799237dd6fc801c05566ccae8633f5fb311a8bd016ca1729bb68d2a3a8"
+    },
+    "clear_internal_flag_helper": {
+      "start": "0x4fc004",
+      "end": "0x4fc013",
+      "sha256": "c0669a68daf7742a247e71012a91aa831d96e24fb9e41df499fc412fdb7e758a"
+    },
+    "language_bindings": {
+      "start": "0x4e533c",
+      "end": "0x4e5725",
+      "sha256": "0bac0f729667bf0ee8cc6aa5170f4a898146cf1ff5f261402bf541300a7cd764"
+    },
+    "generic_fault_dispatch": {
+      "start": "0x4e070f",
+      "end": "0x4e09ee",
+      "sha256": "ff4b44703c6459aa8af4b4be22be8e81a2c476d31440b8f0b6bab10ddd69baa7"
+    }
+  },
+  "control_cases": [
+    {
+      "before_state": 0,
+      "transport_ok": false,
+      "after_state": 0,
+      "events": [
+        {
+          "kind": "transport",
+          "operation": 19,
+          "buffer": "3030",
+          "outgoing_length": 0,
+          "reply_capacity": 2
+        }
+      ]
+    },
+    {
+      "before_state": 0,
+      "transport_ok": true,
+      "after_state": 1,
+      "events": [
+        {
+          "kind": "transport",
+          "operation": 19,
+          "buffer": "3030",
+          "outgoing_length": 0,
+          "reply_capacity": 2
+        },
+        {
+          "kind": "progress",
+          "value": 0
+        }
+      ]
+    },
+    {
+      "before_state": 1,
+      "transport_ok": false,
+      "after_state": 0,
+      "events": [
+        {
+          "kind": "transport",
+          "operation": 21,
+          "buffer": "3030",
+          "outgoing_length": 0,
+          "reply_capacity": 2
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 3000
+        },
+        {
+          "kind": "reconnect_helper",
+          "timeout": 20000
+        },
+        {
+          "kind": "progress",
+          "value": 0
+        },
+        {
+          "kind": "clear_internal_flag_helper"
+        }
+      ]
+    },
+    {
+      "before_state": 1,
+      "transport_ok": true,
+      "after_state": 0,
+      "events": [
+        {
+          "kind": "transport",
+          "operation": 21,
+          "buffer": "3030",
+          "outgoing_length": 0,
+          "reply_capacity": 2
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 3000
+        },
+        {
+          "kind": "reconnect_helper",
+          "timeout": 20000
+        },
+        {
+          "kind": "progress",
+          "value": 0
+        },
+        {
+          "kind": "clear_internal_flag_helper"
+        }
+      ]
+    },
+    {
+      "before_state": 2,
+      "transport_ok": false,
+      "after_state": 2,
+      "events": [
+        {
+          "kind": "transport",
+          "operation": 19,
+          "buffer": "3030",
+          "outgoing_length": 0,
+          "reply_capacity": 2
+        }
+      ]
+    },
+    {
+      "before_state": 2,
+      "transport_ok": true,
+      "after_state": 1,
+      "events": [
+        {
+          "kind": "transport",
+          "operation": 19,
+          "buffer": "3030",
+          "outgoing_length": 0,
+          "reply_capacity": 2
+        },
+        {
+          "kind": "progress",
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "completion_cases": [
+    {
+      "finalise_transport_ok": false,
+      "after_state": 2,
+      "events": [
+        {
+          "kind": "progress",
+          "value": 95
+        },
+        {
+          "kind": "transport",
+          "operation": 18,
+          "buffer": "0000",
+          "outgoing_length": 1,
+          "reply_capacity": 2
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 3000
+        },
+        {
+          "kind": "reconnect_helper",
+          "timeout": 20000
+        },
+        {
+          "kind": "clear_internal_flag_helper"
+        },
+        {
+          "kind": "configuration_helper",
+          "arguments": [
+            50397184,
+            2,
+            50409679,
+            0,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "progress",
+          "value": 100
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 1000
+        }
+      ]
+    },
+    {
+      "finalise_transport_ok": true,
+      "after_state": 2,
+      "events": [
+        {
+          "kind": "progress",
+          "value": 95
+        },
+        {
+          "kind": "transport",
+          "operation": 18,
+          "buffer": "0000",
+          "outgoing_length": 1,
+          "reply_capacity": 2
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 3000
+        },
+        {
+          "kind": "reconnect_helper",
+          "timeout": 20000
+        },
+        {
+          "kind": "clear_internal_flag_helper"
+        },
+        {
+          "kind": "configuration_helper",
+          "arguments": [
+            50397184,
+            2,
+            50409679,
+            0,
+            2,
+            0,
+            0
+          ]
+        },
+        {
+          "kind": "progress",
+          "value": 100
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 1000
+        }
+      ]
+    }
+  ],
+  "capability_cases": [
+    {
+      "method": "0x507abc",
+      "available": false,
+      "mask": 8,
+      "bit": false,
+      "result": false
+    },
+    {
+      "method": "0x507abc",
+      "available": false,
+      "mask": 8,
+      "bit": true,
+      "result": false
+    },
+    {
+      "method": "0x507abc",
+      "available": true,
+      "mask": 8,
+      "bit": false,
+      "result": false
+    },
+    {
+      "method": "0x507abc",
+      "available": true,
+      "mask": 8,
+      "bit": true,
+      "result": true
+    },
+    {
+      "method": "0x507b04",
+      "available": false,
+      "mask": 64,
+      "bit": false,
+      "result": false
+    },
+    {
+      "method": "0x507b04",
+      "available": false,
+      "mask": 64,
+      "bit": true,
+      "result": false
+    },
+    {
+      "method": "0x507b04",
+      "available": true,
+      "mask": 64,
+      "bit": false,
+      "result": false
+    },
+    {
+      "method": "0x507b04",
+      "available": true,
+      "mask": 64,
+      "bit": true,
+      "result": true
+    }
+  ],
+  "reconnect_cases": [
+    {
+      "name": "immediate",
+      "connect": [
+        true
+      ],
+      "ready": [
+        172
+      ],
+      "timer": false,
+      "expected": true,
+      "result": true,
+      "elapsed_ms": 800,
+      "events": [
+        {
+          "kind": "protocol_slot",
+          "slot": "0x8c"
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 800
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x60"
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": true
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x64"
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 172
+        }
+      ]
+    },
+    {
+      "name": "delayed_connect",
+      "connect": [
+        false,
+        false,
+        true
+      ],
+      "ready": [
+        172
+      ],
+      "timer": true,
+      "expected": true,
+      "result": true,
+      "elapsed_ms": 1800,
+      "events": [
+        {
+          "kind": "protocol_slot",
+          "slot": "0x8c"
+        },
+        {
+          "kind": "timer",
+          "enabled": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 800
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x60"
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": true
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x64"
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 172
+        },
+        {
+          "kind": "timer",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "delayed_ready",
+      "connect": [
+        true
+      ],
+      "ready": [
+        0,
+        0,
+        172
+      ],
+      "timer": true,
+      "expected": true,
+      "result": true,
+      "elapsed_ms": 1800,
+      "events": [
+        {
+          "kind": "protocol_slot",
+          "slot": "0x8c"
+        },
+        {
+          "kind": "timer",
+          "enabled": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 800
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x60"
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": true
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x64"
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 172
+        },
+        {
+          "kind": "timer",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "never_connect",
+      "connect": [
+        false
+      ],
+      "ready": [
+        172
+      ],
+      "timer": true,
+      "expected": false,
+      "result": false,
+      "elapsed_ms": 20800,
+      "events": [
+        {
+          "kind": "protocol_slot",
+          "slot": "0x8c"
+        },
+        {
+          "kind": "timer",
+          "enabled": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 800
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x60"
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": false
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x64"
+        },
+        {
+          "kind": "timer",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "name": "never_ready",
+      "connect": [
+        true
+      ],
+      "ready": [
+        0
+      ],
+      "timer": false,
+      "expected": false,
+      "result": false,
+      "elapsed_ms": 30800,
+      "events": [
+        {
+          "kind": "protocol_slot",
+          "slot": "0x8c"
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 800
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x60"
+        },
+        {
+          "kind": "connect_attempt",
+          "accepted": true
+        },
+        {
+          "kind": "protocol_slot",
+          "slot": "0x64"
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        },
+        {
+          "kind": "sleep",
+          "milliseconds": 500
+        },
+        {
+          "kind": "readiness_read",
+          "descriptor": 2,
+          "value": 0
+        }
+      ]
+    }
+  ],
+  "clear_internal_flag_offset": "0x37e0",
+  "fault_messages": [
+    {
+      "mask": 4,
+      "field_offset": "0x758",
+      "language_index": 407,
+      "key": "MESSSOTTOCHIAVETAR",
+      "english": "Lacking in under lock and key."
+    },
+    {
+      "mask": 8,
+      "field_offset": "0x75c",
+      "language_index": 408,
+      "key": "MESSSEGNALEGIRITAR",
+      "english": "Lacking in rpm signal."
+    },
+    {
+      "mask": 2,
+      "field_offset": "0x760",
+      "language_index": 409,
+      "key": "MESSTEMPACQUATAR",
+      "english": "Water temperature too low."
+    },
+    {
+      "mask": 1,
+      "field_offset": "0x764",
+      "language_index": 410,
+      "key": "MESSTEMPGASTAR",
+      "english": "Gas temperature too low."
+    },
+    {
+      "mask": 16,
+      "field_offset": "0x768",
+      "language_index": 411,
+      "key": "MESSINIETTORITAR",
+      "english": "Reset ecu and try again."
+    },
+    {
+      "mask": 32,
+      "field_offset": "0x76c",
+      "language_index": 469,
+      "key": "MESSMONOFUELTAR",
+      "english": "Central unit sets as monofuel."
+    },
+    {
+      "mask": 64,
+      "field_offset": "0x770",
+      "language_index": 470,
+      "key": "MESSSENSOREMAP",
+      "english": "Check the map sensor and retry."
+    }
+  ],
+  "fault_cases": [
+    {
+      "mask": 0,
+      "language_indexes": []
+    },
+    {
+      "mask": 1,
+      "language_indexes": [
+        410
+      ]
+    },
+    {
+      "mask": 2,
+      "language_indexes": [
+        409
+      ]
+    },
+    {
+      "mask": 3,
+      "language_indexes": [
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 4,
+      "language_indexes": [
+        407
+      ]
+    },
+    {
+      "mask": 5,
+      "language_indexes": [
+        407,
+        410
+      ]
+    },
+    {
+      "mask": 6,
+      "language_indexes": [
+        407,
+        409
+      ]
+    },
+    {
+      "mask": 7,
+      "language_indexes": [
+        407,
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 8,
+      "language_indexes": [
+        408
+      ]
+    },
+    {
+      "mask": 9,
+      "language_indexes": [
+        408,
+        410
+      ]
+    },
+    {
+      "mask": 10,
+      "language_indexes": [
+        408,
+        409
+      ]
+    },
+    {
+      "mask": 11,
+      "language_indexes": [
+        408,
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 12,
+      "language_indexes": [
+        407,
+        408
+      ]
+    },
+    {
+      "mask": 13,
+      "language_indexes": [
+        407,
+        408,
+        410
+      ]
+    },
+    {
+      "mask": 14,
+      "language_indexes": [
+        407,
+        408,
+        409
+      ]
+    },
+    {
+      "mask": 15,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 16,
+      "language_indexes": [
+        411
+      ]
+    },
+    {
+      "mask": 17,
+      "language_indexes": [
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 18,
+      "language_indexes": [
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 19,
+      "language_indexes": [
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 20,
+      "language_indexes": [
+        407,
+        411
+      ]
+    },
+    {
+      "mask": 21,
+      "language_indexes": [
+        407,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 22,
+      "language_indexes": [
+        407,
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 23,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 24,
+      "language_indexes": [
+        408,
+        411
+      ]
+    },
+    {
+      "mask": 25,
+      "language_indexes": [
+        408,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 26,
+      "language_indexes": [
+        408,
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 27,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 28,
+      "language_indexes": [
+        407,
+        408,
+        411
+      ]
+    },
+    {
+      "mask": 29,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 30,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 31,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 32,
+      "language_indexes": [
+        469
+      ]
+    },
+    {
+      "mask": 33,
+      "language_indexes": [
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 34,
+      "language_indexes": [
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 35,
+      "language_indexes": [
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 36,
+      "language_indexes": [
+        407,
+        469
+      ]
+    },
+    {
+      "mask": 37,
+      "language_indexes": [
+        407,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 38,
+      "language_indexes": [
+        407,
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 39,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 40,
+      "language_indexes": [
+        408,
+        469
+      ]
+    },
+    {
+      "mask": 41,
+      "language_indexes": [
+        408,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 42,
+      "language_indexes": [
+        408,
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 43,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 44,
+      "language_indexes": [
+        407,
+        408,
+        469
+      ]
+    },
+    {
+      "mask": 45,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 46,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 47,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 48,
+      "language_indexes": [
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 49,
+      "language_indexes": [
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 50,
+      "language_indexes": [
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 51,
+      "language_indexes": [
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 52,
+      "language_indexes": [
+        407,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 53,
+      "language_indexes": [
+        407,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 54,
+      "language_indexes": [
+        407,
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 55,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 56,
+      "language_indexes": [
+        408,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 57,
+      "language_indexes": [
+        408,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 58,
+      "language_indexes": [
+        408,
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 59,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 60,
+      "language_indexes": [
+        407,
+        408,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 61,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 62,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 63,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 64,
+      "language_indexes": [
+        470
+      ]
+    },
+    {
+      "mask": 65,
+      "language_indexes": [
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 66,
+      "language_indexes": [
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 67,
+      "language_indexes": [
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 68,
+      "language_indexes": [
+        407,
+        470
+      ]
+    },
+    {
+      "mask": 69,
+      "language_indexes": [
+        407,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 70,
+      "language_indexes": [
+        407,
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 71,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 72,
+      "language_indexes": [
+        408,
+        470
+      ]
+    },
+    {
+      "mask": 73,
+      "language_indexes": [
+        408,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 74,
+      "language_indexes": [
+        408,
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 75,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 76,
+      "language_indexes": [
+        407,
+        408,
+        470
+      ]
+    },
+    {
+      "mask": 77,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 78,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 79,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 80,
+      "language_indexes": [
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 81,
+      "language_indexes": [
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 82,
+      "language_indexes": [
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 83,
+      "language_indexes": [
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 84,
+      "language_indexes": [
+        407,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 85,
+      "language_indexes": [
+        407,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 86,
+      "language_indexes": [
+        407,
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 87,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 88,
+      "language_indexes": [
+        408,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 89,
+      "language_indexes": [
+        408,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 90,
+      "language_indexes": [
+        408,
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 91,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 92,
+      "language_indexes": [
+        407,
+        408,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 93,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 94,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 95,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 96,
+      "language_indexes": [
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 97,
+      "language_indexes": [
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 98,
+      "language_indexes": [
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 99,
+      "language_indexes": [
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 100,
+      "language_indexes": [
+        407,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 101,
+      "language_indexes": [
+        407,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 102,
+      "language_indexes": [
+        407,
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 103,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 104,
+      "language_indexes": [
+        408,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 105,
+      "language_indexes": [
+        408,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 106,
+      "language_indexes": [
+        408,
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 107,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 108,
+      "language_indexes": [
+        407,
+        408,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 109,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 110,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 111,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 112,
+      "language_indexes": [
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 113,
+      "language_indexes": [
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 114,
+      "language_indexes": [
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 115,
+      "language_indexes": [
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 116,
+      "language_indexes": [
+        407,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 117,
+      "language_indexes": [
+        407,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 118,
+      "language_indexes": [
+        407,
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 119,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 120,
+      "language_indexes": [
+        408,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 121,
+      "language_indexes": [
+        408,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 122,
+      "language_indexes": [
+        408,
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 123,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 124,
+      "language_indexes": [
+        407,
+        408,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 125,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 126,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 127,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 128,
+      "language_indexes": []
+    },
+    {
+      "mask": 129,
+      "language_indexes": [
+        410
+      ]
+    },
+    {
+      "mask": 130,
+      "language_indexes": [
+        409
+      ]
+    },
+    {
+      "mask": 131,
+      "language_indexes": [
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 132,
+      "language_indexes": [
+        407
+      ]
+    },
+    {
+      "mask": 133,
+      "language_indexes": [
+        407,
+        410
+      ]
+    },
+    {
+      "mask": 134,
+      "language_indexes": [
+        407,
+        409
+      ]
+    },
+    {
+      "mask": 135,
+      "language_indexes": [
+        407,
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 136,
+      "language_indexes": [
+        408
+      ]
+    },
+    {
+      "mask": 137,
+      "language_indexes": [
+        408,
+        410
+      ]
+    },
+    {
+      "mask": 138,
+      "language_indexes": [
+        408,
+        409
+      ]
+    },
+    {
+      "mask": 139,
+      "language_indexes": [
+        408,
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 140,
+      "language_indexes": [
+        407,
+        408
+      ]
+    },
+    {
+      "mask": 141,
+      "language_indexes": [
+        407,
+        408,
+        410
+      ]
+    },
+    {
+      "mask": 142,
+      "language_indexes": [
+        407,
+        408,
+        409
+      ]
+    },
+    {
+      "mask": 143,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410
+      ]
+    },
+    {
+      "mask": 144,
+      "language_indexes": [
+        411
+      ]
+    },
+    {
+      "mask": 145,
+      "language_indexes": [
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 146,
+      "language_indexes": [
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 147,
+      "language_indexes": [
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 148,
+      "language_indexes": [
+        407,
+        411
+      ]
+    },
+    {
+      "mask": 149,
+      "language_indexes": [
+        407,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 150,
+      "language_indexes": [
+        407,
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 151,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 152,
+      "language_indexes": [
+        408,
+        411
+      ]
+    },
+    {
+      "mask": 153,
+      "language_indexes": [
+        408,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 154,
+      "language_indexes": [
+        408,
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 155,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 156,
+      "language_indexes": [
+        407,
+        408,
+        411
+      ]
+    },
+    {
+      "mask": 157,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 158,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411
+      ]
+    },
+    {
+      "mask": 159,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411
+      ]
+    },
+    {
+      "mask": 160,
+      "language_indexes": [
+        469
+      ]
+    },
+    {
+      "mask": 161,
+      "language_indexes": [
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 162,
+      "language_indexes": [
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 163,
+      "language_indexes": [
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 164,
+      "language_indexes": [
+        407,
+        469
+      ]
+    },
+    {
+      "mask": 165,
+      "language_indexes": [
+        407,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 166,
+      "language_indexes": [
+        407,
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 167,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 168,
+      "language_indexes": [
+        408,
+        469
+      ]
+    },
+    {
+      "mask": 169,
+      "language_indexes": [
+        408,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 170,
+      "language_indexes": [
+        408,
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 171,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 172,
+      "language_indexes": [
+        407,
+        408,
+        469
+      ]
+    },
+    {
+      "mask": 173,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 174,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        469
+      ]
+    },
+    {
+      "mask": 175,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        469
+      ]
+    },
+    {
+      "mask": 176,
+      "language_indexes": [
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 177,
+      "language_indexes": [
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 178,
+      "language_indexes": [
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 179,
+      "language_indexes": [
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 180,
+      "language_indexes": [
+        407,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 181,
+      "language_indexes": [
+        407,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 182,
+      "language_indexes": [
+        407,
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 183,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 184,
+      "language_indexes": [
+        408,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 185,
+      "language_indexes": [
+        408,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 186,
+      "language_indexes": [
+        408,
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 187,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 188,
+      "language_indexes": [
+        407,
+        408,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 189,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 190,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 191,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411,
+        469
+      ]
+    },
+    {
+      "mask": 192,
+      "language_indexes": [
+        470
+      ]
+    },
+    {
+      "mask": 193,
+      "language_indexes": [
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 194,
+      "language_indexes": [
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 195,
+      "language_indexes": [
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 196,
+      "language_indexes": [
+        407,
+        470
+      ]
+    },
+    {
+      "mask": 197,
+      "language_indexes": [
+        407,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 198,
+      "language_indexes": [
+        407,
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 199,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 200,
+      "language_indexes": [
+        408,
+        470
+      ]
+    },
+    {
+      "mask": 201,
+      "language_indexes": [
+        408,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 202,
+      "language_indexes": [
+        408,
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 203,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 204,
+      "language_indexes": [
+        407,
+        408,
+        470
+      ]
+    },
+    {
+      "mask": 205,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 206,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        470
+      ]
+    },
+    {
+      "mask": 207,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        470
+      ]
+    },
+    {
+      "mask": 208,
+      "language_indexes": [
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 209,
+      "language_indexes": [
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 210,
+      "language_indexes": [
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 211,
+      "language_indexes": [
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 212,
+      "language_indexes": [
+        407,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 213,
+      "language_indexes": [
+        407,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 214,
+      "language_indexes": [
+        407,
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 215,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 216,
+      "language_indexes": [
+        408,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 217,
+      "language_indexes": [
+        408,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 218,
+      "language_indexes": [
+        408,
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 219,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 220,
+      "language_indexes": [
+        407,
+        408,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 221,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 222,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 223,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411,
+        470
+      ]
+    },
+    {
+      "mask": 224,
+      "language_indexes": [
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 225,
+      "language_indexes": [
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 226,
+      "language_indexes": [
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 227,
+      "language_indexes": [
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 228,
+      "language_indexes": [
+        407,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 229,
+      "language_indexes": [
+        407,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 230,
+      "language_indexes": [
+        407,
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 231,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 232,
+      "language_indexes": [
+        408,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 233,
+      "language_indexes": [
+        408,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 234,
+      "language_indexes": [
+        408,
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 235,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 236,
+      "language_indexes": [
+        407,
+        408,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 237,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 238,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 239,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 240,
+      "language_indexes": [
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 241,
+      "language_indexes": [
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 242,
+      "language_indexes": [
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 243,
+      "language_indexes": [
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 244,
+      "language_indexes": [
+        407,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 245,
+      "language_indexes": [
+        407,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 246,
+      "language_indexes": [
+        407,
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 247,
+      "language_indexes": [
+        407,
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 248,
+      "language_indexes": [
+        408,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 249,
+      "language_indexes": [
+        408,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 250,
+      "language_indexes": [
+        408,
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 251,
+      "language_indexes": [
+        408,
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 252,
+      "language_indexes": [
+        407,
+        408,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 253,
+      "language_indexes": [
+        407,
+        408,
+        410,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 254,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        411,
+        469,
+        470
+      ]
+    },
+    {
+      "mask": 255,
+      "language_indexes": [
+        407,
+        408,
+        409,
+        410,
+        411,
+        469,
+        470
+      ]
+    }
+  ],
+  "normal_progress": [
+    {
+      "stage": 0,
+      "percent": 0
+    },
+    {
+      "stage": 1,
+      "percent": 7
+    },
+    {
+      "stage": 2,
+      "percent": 15
+    },
+    {
+      "stage": 3,
+      "percent": 23
+    },
+    {
+      "stage": 4,
+      "percent": 30
+    },
+    {
+      "stage": 5,
+      "percent": 38
+    },
+    {
+      "stage": 6,
+      "percent": 46
+    },
+    {
+      "stage": 7,
+      "percent": 53
+    },
+    {
+      "stage": 8,
+      "percent": 61
+    },
+    {
+      "stage": 9,
+      "percent": 69
+    },
+    {
+      "stage": 10,
+      "percent": 76
+    },
+    {
+      "stage": 11,
+      "percent": 84
+    }
+  ],
+  "status_stage_targets": [
+    "0x4dfa6c",
+    "0x4dfa6c",
+    "0x4dfa82",
+    "0x4dfad8",
+    "0x4dfb8e",
+    "0x4dfb8e",
+    "0x4dfb8e",
+    "0x4dfb8e",
+    "0x4dfb8e",
+    "0x4dfb8e",
+    "0x4dfba4",
+    "0x4dfbba",
+    "0x4dfbd0"
+  ],
+  "unresolved": [
+    "Actual reply lengths and start/stop reply semantics",
+    "Advanced calibration branch and capability selection",
+    "Product-specific nozzle fault routing and connection-loss cleanup",
+    "Configuration mode2 reads and resulting ECU settings"
+  ]
+}

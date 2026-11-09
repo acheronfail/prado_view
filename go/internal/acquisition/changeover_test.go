@@ -15,6 +15,7 @@ import (
 )
 
 type changeoverPeer struct {
+	injectors         [2]byte
 	rx                bytes.Buffer
 	settings          config.Changeover
 	writes            [][]byte
@@ -28,6 +29,10 @@ type changeoverPeer struct {
 	cylinders         byte
 	customTemperature bool
 	beforeWrite       func()
+	finalizations     int
+	programmingDate   uint16
+	preInjection      *uint16
+	bankCorrections   []byte
 }
 
 func (p *changeoverPeer) Read(b []byte) (int, error) { return p.rx.Read(b) }
@@ -36,7 +41,24 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 	status := byte(0x53)
 	var payload []byte
 	switch b[0] {
-	case 0x11, 0x12:
+	case 0:
+		switch b[1] {
+		case 1:
+			status = 0x96
+		case 2:
+			payload = []byte{0, 0x38, 0x34, 0x0b}
+		default:
+			status = 0xca
+			payload = []byte{0x10}
+		}
+	case 1:
+		if b[1] == 0x11 {
+			payload = []byte{1}
+		}
+		if b[1] == 0x12 {
+			p.finalizations++
+		}
+	case 0x11, 0x12, 0x13:
 		p.writes = append(p.writes, append([]byte(nil), b...))
 		if b[1] == 16 {
 			p.settings.Speed = binary.LittleEndian.Uint16(b[2:])
@@ -45,6 +67,16 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 			p.settings.Temperature = &raw
 		} else if b[1] == 17 {
 			p.settings.Delay = uint16(b[2])
+		} else if b[1] == 52 {
+			p.cylinders = b[2]
+		} else if b[1] == 148 && b[0] == 0x12 && b[2] < 2 {
+			p.injectors[b[2]] = b[3]
+		} else if b[1] == 30 {
+			p.programmingDate = binary.LittleEndian.Uint16(b[2:])
+		} else if b[1] == 241 && b[0] == 0x13 && b[2] == 11 && p.preInjection != nil {
+			*p.preInjection = binary.LittleEndian.Uint16(b[3:])
+		} else if b[1] == 134 && b[0] == 0x12 && b[3] == 0 {
+			p.sensor = b[2]
 		} else {
 			panic("unexpected write")
 		}
@@ -54,11 +86,28 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 		if p.loseACK {
 			return len(b), nil
 		}
+	case 0x37:
+		if b[1] != 158 || b[2] != 13 || len(p.bankCorrections) != 12 {
+			panic("unexpected vector write")
+		}
+		p.writes = append(p.writes, append([]byte(nil), b...))
+		p.bankCorrections = append([]byte(nil), b[3:15]...)
+	case 9:
+		if b[1] == 241 && b[2] == 11 && p.preInjection != nil {
+			payload = []byte{byte(*p.preInjection), byte(*p.preInjection >> 8)}
+		} else {
+			status = 0xca
+			payload = []byte{0x10}
+		}
 	case 0x48:
 		payload = make([]byte, 30)
 		binary.LittleEndian.PutUint16(payload, p.rpm)
 	case 8, 40:
 		switch b[1] {
+		case 0:
+			payload = []byte("SIMULATED ECU SERIAL")
+		case 30:
+			payload = []byte{byte(p.programmingDate), byte(p.programmingDate >> 8)}
 		case 121:
 			payload = []byte{0, 10}
 		case 3:
@@ -68,8 +117,17 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 			}
 		case 52:
 			payload = []byte{p.cylinders}
+		case 148:
+			payload = append([]byte(nil), p.injectors[:]...)
 		case 134:
-			payload = []byte{p.sensor}
+			payload = []byte{p.sensor, 0}
+		case 158:
+			if len(p.bankCorrections) == 12 {
+				payload = append([]byte(nil), p.bankCorrections...)
+			} else {
+				status = 0xca
+				payload = []byte{0x10}
+			}
 		case 15:
 			if p.settings.Temperature != nil {
 				payload = []byte{byte(*p.settings.Temperature)}
@@ -110,8 +168,9 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 	return len(b), nil
 }
 func changeoverSession() (*Session, *changeoverPeer) {
-	p := &changeoverPeer{cylinders: 5, settings: config.Changeover{Speed: 1600, Delay: 30}}
+	p := &changeoverPeer{injectors: [2]byte{22, 22}, cylinders: 5, settings: config.Changeover{Speed: 1600, Delay: 30}}
 	s := &Session{port: p, client: &protocol.Client{Transport: p, Echo: protocol.EchoNone}, timebase: 2560, identification: "0038340b", streamUsable: true, now: func() time.Time { return time.Now().UTC() }}
+	s.pause = func(time.Duration) {}
 	return s, p
 }
 func TestChangeoverBackupPrecedesWritesAndFullReadback(t *testing.T) {

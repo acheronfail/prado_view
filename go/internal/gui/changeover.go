@@ -94,6 +94,9 @@ func (d *demo) ApplyChangeover(ctx context.Context, expected, desired config.Cha
 		desired.Temperature = old.Temperature
 	}
 	d.changeover = &desired
+	for _, record := range []uint16{15, 16, 17} {
+		delete(d.configuration, config.Query{Record: record, Row: -1, Column: -1})
+	}
 	event.WriteAttempted = true
 	event.Acknowledged = true
 	result, err = d.InspectConfiguration(ctx, "demo.ml8")

@@ -1,0 +1,148 @@
+package gui
+
+import (
+	"aeb.local/client/internal/config"
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func TestCorrectionDraftReviewRestoreAndBackup(t *testing.T) {
+	for _, kind := range []string{"gas_pressure", "gas_temperature", "reducer_temperature"} {
+		t.Run(kind, func(t *testing.T) {
+			c := testController(t)
+			defer c.Close()
+			if e := c.Connect("demo", ""); e != nil {
+				t.Fatal(e)
+			}
+			state := waitLive(t, c)
+			current, e := c.InspectConfiguration(context.Background(), state.Session)
+			if e != nil || len(current.Corrections) != 3 {
+				t.Fatal("demo correction tables missing", e)
+			}
+			h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
+			post := func(body any) *httptest.ResponseRecorder {
+				b, _ := json.Marshal(body)
+				r := httptest.NewRequest("POST", "http://127.0.0.1:1234/token/api/configuration/corrections", bytes.NewReader(b))
+				w := httptest.NewRecorder()
+				h.ServeHTTP(w, r)
+				return w
+			}
+			index := 0
+			value := 0.0
+			if kind != "gas_pressure" {
+				value = -3
+			}
+			w := post(map[string]any{"data": current.Data, "kind": kind, "edits": []map[string]any{{"index": index, "value": value}}})
+			if w.Code != 200 {
+				t.Fatal(w.Code, w.Body.String())
+			}
+			var candidate configurationView
+			if e = json.Unmarshal(w.Body.Bytes(), &candidate); e != nil || candidate.Session != "" || len(candidate.Corrections) != 3 {
+				t.Fatal("bad correction draft", e)
+			}
+			fresh, e := c.InspectConfiguration(context.Background(), state.Session)
+			if e != nil || !reflect.DeepEqual(fresh.Corrections, current.Corrections) || len(c.State().Actions) != 0 {
+				t.Fatal("draft mutated ECU", e)
+			}
+			comparison, e := c.CompareConfiguration(context.Background(), state.Session, candidate.Data)
+			if e != nil || !comparison.Comparison.CanRestore {
+				t.Fatal("correction review failed", e)
+			}
+			if len(comparison.Comparison.Differences) != 1 || comparison.Comparison.Differences[0].Label == comparison.Comparison.Differences[0].Key {
+				t.Fatal("correction review lacks engineering label", comparison.Comparison)
+			}
+			result, e := c.RestoreConfiguration(context.Background(), state.Session, comparison.Current.Data, candidate.Data)
+			if e != nil || !reflect.DeepEqual(result.Configuration.Corrections, candidate.Corrections) {
+				t.Fatal("correction restore failed", e)
+			}
+			backup, e := os.ReadFile(filepath.Join(c.options.ExportDir, result.Backup))
+			if e != nil {
+				t.Fatal(e)
+			}
+			doc, e := config.OpenDocument(backup)
+			if e != nil {
+				t.Fatal(e)
+			}
+			if !reflect.DeepEqual(config.ReadCorrectionCurves(doc, nil), current.Corrections) {
+				t.Fatal("original curves not backed up")
+			}
+			for _, edits := range []any{[]map[string]any{{"index": 0}}, []map[string]any{{"value": 0}}, []map[string]any{{"index": 0, "value": nil}}, []map[string]any{{"index": 0, "value": 0, "unknown": true}}, []map[string]any{{"index": 999, "value": 0}}, []map[string]any{{"index": 0, "value": 101}}} {
+				if w := post(map[string]any{"data": current.Data, "kind": kind, "edits": edits}); w.Code != 400 {
+					t.Fatal("invalid correction request accepted", w.Code, w.Body.String())
+				}
+			}
+		})
+	}
+}
+
+func TestCorrectionWorkspaceAfterSensorMigration(t *testing.T) {
+	for _, selection := range [][2]byte{{2, 1}, {6, 2}} {
+		t.Run(fmt.Sprintf("%d_%d", selection[0], selection[1]), func(t *testing.T) {
+			c := testController(t)
+			defer c.Close()
+			if e := c.Connect("demo", ""); e != nil {
+				t.Fatal(e)
+			}
+			state := waitLive(t, c)
+			original, e := c.InspectConfiguration(context.Background(), state.Session)
+			if e != nil {
+				t.Fatal(e)
+			}
+			target, e := config.EditSensors(original.Data, config.SensorEdit{Reducer: &selection[0], Gas: &selection[1]})
+			if e != nil {
+				t.Fatal(e)
+			}
+			comparison, e := c.CompareConfiguration(context.Background(), state.Session, target)
+			if e != nil || !comparison.Comparison.CanRestore {
+				t.Fatal(e, comparison.Comparison)
+			}
+			selected, e := c.RestoreConfiguration(context.Background(), state.Session, comparison.Current.Data, target)
+			if e != nil || len(selected.Configuration.Corrections) != 3 {
+				t.Fatal("correction charts disappeared after sensor change", e)
+			}
+			for _, kind := range []string{"gas_temperature", "reducer_temperature"} {
+				before, e := c.InspectConfiguration(context.Background(), state.Session)
+				if e != nil {
+					t.Fatal(e)
+				}
+				candidate, e := config.EditCorrections(before.Data, kind, []config.CorrectionEdit{{Index: 0, Value: -3}})
+				if e != nil {
+					t.Fatal(e)
+				}
+				doc, _ := config.OpenDocument(candidate)
+				expected := config.ReadCorrectionCurves(doc, nil)
+				comparison, e = c.CompareConfiguration(context.Background(), state.Session, candidate)
+				if e != nil || !comparison.Comparison.CanRestore {
+					t.Fatal("selected-curve correction review failed", e)
+				}
+				loaded, e := c.RestoreConfiguration(context.Background(), state.Session, comparison.Current.Data, candidate)
+				if e != nil || !reflect.DeepEqual(loaded.Configuration.Corrections, expected) {
+					t.Fatal("selected-curve correction readback differs", e)
+				}
+				backup, e := os.ReadFile(filepath.Join(c.options.ExportDir, loaded.Backup))
+				if e != nil {
+					t.Fatal(e)
+				}
+				backupDoc, e := config.OpenDocument(backup)
+				if e != nil || !reflect.DeepEqual(config.ReadCorrectionCurves(backupDoc, nil), before.Corrections) {
+					t.Fatal("backup lost original selected-curve tables", e)
+				}
+			}
+			comparison, e = c.CompareConfiguration(context.Background(), state.Session, original.Data)
+			if e != nil || !comparison.Comparison.CanRestore {
+				t.Fatal("original configuration review failed", e)
+			}
+			restored, e := c.RestoreConfiguration(context.Background(), state.Session, comparison.Current.Data, original.Data)
+			if e != nil || !reflect.DeepEqual(restored.Configuration.Corrections, original.Corrections) {
+				t.Fatal("original correction tables not restored", e)
+			}
+		})
+	}
+}

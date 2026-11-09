@@ -42,11 +42,49 @@
     239
   ],
   "limitations": [
-    "Only mode1 then core mode8 at 50c369..54c1cc executed",
-    "Dynamic component list intentionally empty",
-    "Core prefix/0x10 mode and finalisation/reconnect remain unverified",
-    "Synthetic clock=0; runtime-only state is not populated from a live ECU",
-    "Native map padding and callback transformations need independent restore fixtures"
+    "Only the established legacy0/model2568D capability and temperature profile is supported",
+    "Unavailable ECU/module fields are explicit in comparison; unknown or incompatible settings block the whole load",
+    "Dynamic component inverses for other available module/firmware profiles remain unsupported",
+    "Full native raw runtime-state replay is intentionally not used; fresh reads preserve faults, counters and overrides while scalar30 uses the current local date",
+    "GasScope full restore has offline verification; first end-to-end vehicle load remains manual"
   ],
-  "production_status": "Full bulk restore is not exposed; comparison blocks unverified changes"
+  "production_status": "Profile-specific complete-file planner and owner-side restore implemented; native layouts, backup, preamble, raw verification, current programming date, finalisation/reconnect and full readback. Vehicle GasScope restore remains a manual validation.",
+  "vehicle_capture": {
+    "date": "2026-11-09",
+    "profile": "MODELLO_2568D",
+    "capture_summary": "restore_capture_evidence.json",
+    "transactions": 1351,
+    "rejected_transactions": 0,
+    "bulk_write_attempts": 639,
+    "acknowledged_writes": 233,
+    "unsupported_CA10_writes": 406,
+    "bulk_elapsed_seconds": 14.745981,
+    "finalisation": {
+      "request_hex": "01120013",
+      "response_hex": "530053"
+    },
+    "disconnect": {
+      "request_hex": "000101",
+      "response_hex": "960096"
+    },
+    "reconnect": {
+      "request_hex": "01003a3b",
+      "response_hex": "530053",
+      "version_query_hex": "002525",
+      "version_response_hex": "ca0110db"
+    },
+    "configuration_comparison": "Before/after settings match except the vehicle-name field changed by AEB saving under another name.",
+    "preamble": {
+      "request_hex": "01110012",
+      "response_hex": "53010155"
+    },
+    "programming_date": {
+      "record": 30,
+      "wire_value_hex": "ffb4",
+      "epoch": "1899-12-30",
+      "date": "2026-11-09",
+      "native_date_function": "0x5a89cc",
+      "native_write_call": "0x54bd37"
+    }
+  }
 }

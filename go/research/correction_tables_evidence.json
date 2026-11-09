@@ -1,0 +1,2969 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Ordinary legacy signed-word pressure and default temperature curves; native setters/getters with intercepted serial calls. No vehicle validation.",
+  "language_sha256": "0119995bdb405d6c692de48c3f6e4104dafba2f5983f09b51f0d980b915c83bb",
+  "over_label": {
+    "index": 293,
+    "id": "LABELOLTRE",
+    "eng": "Over"
+  },
+  "temperature_order": "visible columns0..7 map to stored8..1; column8 is Over and uses coefficient0; axis0/9 are preserved sentinels",
+  "routines": {
+    "gas_correction_setter": {
+      "start": "0x505ed8",
+      "end": "0x505f60",
+      "sha256": "540407f20916fbc8c9f445bd1b51da50112381a07a2459dfeabcaf7cc8d80289"
+    },
+    "reducer_correction_setter": {
+      "start": "0x505f70",
+      "end": "0x505ff8",
+      "sha256": "52e5bfd7581a00733bad2519f3eed755e0838c2f8e8e9b75423ed85c08c7a3cb"
+    },
+    "gas_axis_getter": {
+      "start": "0x505ff8",
+      "end": "0x506037",
+      "sha256": "d0406ef6b4a1ec45d5583c3b40efe37d4209bd207dbeccb6476d23e87fcf7e20"
+    },
+    "reducer_axis_getter": {
+      "start": "0x5060ec",
+      "end": "0x50612b",
+      "sha256": "f21c2b4175c14f51626cc196445f377fd98c3f2f221f44358f458ae3dcf50a9f"
+    },
+    "pressure_setter": {
+      "start": "0x50622c",
+      "end": "0x50633b",
+      "sha256": "90bbbfb0af152053021074986237a0b0db17df59f9f4b0d4eb099683fa0106cb"
+    },
+    "temperature_over_label": {
+      "start": "0x458532",
+      "end": "0x45858f",
+      "sha256": "c82074030a10b317e0d6385a4b5c693443221181062139d65b24699eb7722c59"
+    }
+  },
+  "temperature_coefficients": [
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": -100,
+      "raw": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": -99,
+      "raw": 1
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": -1,
+      "raw": 99
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": 0,
+      "raw": 100
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": 1,
+      "raw": 101
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": 99,
+      "raw": 199
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": 100,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": 101,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 0,
+      "requested_percent": 155,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": -100,
+      "raw": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": -99,
+      "raw": 1
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": -1,
+      "raw": 99
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": 0,
+      "raw": 100
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": 1,
+      "raw": 101
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": 99,
+      "raw": 199
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": 100,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": 101,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 1,
+      "requested_percent": 155,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": -100,
+      "raw": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": -99,
+      "raw": 1
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": -1,
+      "raw": 99
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": 0,
+      "raw": 100
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": 1,
+      "raw": 101
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": 99,
+      "raw": 199
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": 100,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": 101,
+      "raw": 200
+    },
+    {
+      "kind": "gas_temperature",
+      "index": 8,
+      "requested_percent": 155,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": -100,
+      "raw": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": -99,
+      "raw": 1
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": -1,
+      "raw": 99
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": 0,
+      "raw": 100
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": 1,
+      "raw": 101
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": 99,
+      "raw": 199
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": 100,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": 101,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 0,
+      "requested_percent": 155,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": -100,
+      "raw": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": -99,
+      "raw": 1
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": -1,
+      "raw": 99
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": 0,
+      "raw": 100
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": 1,
+      "raw": 101
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": 99,
+      "raw": 199
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": 100,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": 101,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 1,
+      "requested_percent": 155,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": -100,
+      "raw": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": -99,
+      "raw": 1
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": -1,
+      "raw": 99
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": 0,
+      "raw": 100
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": 1,
+      "raw": 101
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": 99,
+      "raw": 199
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": 100,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": 101,
+      "raw": 200
+    },
+    {
+      "kind": "reducer_temperature",
+      "index": 8,
+      "requested_percent": 155,
+      "raw": 200
+    }
+  ],
+  "pressure_coefficients": [
+    {
+      "percent": -120.0,
+      "raw": -9990
+    },
+    {
+      "percent": -99.9,
+      "raw": -9990
+    },
+    {
+      "percent": -12.3,
+      "raw": -1230
+    },
+    {
+      "percent": -0.1,
+      "raw": -10
+    },
+    {
+      "percent": 0,
+      "raw": 0
+    },
+    {
+      "percent": 0.1,
+      "raw": 10
+    },
+    {
+      "percent": 12.3,
+      "raw": 1230
+    },
+    {
+      "percent": 99.9,
+      "raw": 9990
+    },
+    {
+      "percent": 120.0,
+      "raw": 9990
+    }
+  ],
+  "temperature_axes": [
+    {
+      "kind": "gas_temperature",
+      "raw": 0,
+      "display_c": 178
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 0,
+      "display_c": 178
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 1,
+      "display_c": 178
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 1,
+      "display_c": 178
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 2,
+      "display_c": 175
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 2,
+      "display_c": 175
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 3,
+      "display_c": 160
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 3,
+      "display_c": 160
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 4,
+      "display_c": 150
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 4,
+      "display_c": 150
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 5,
+      "display_c": 140
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 5,
+      "display_c": 140
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 6,
+      "display_c": 135
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 6,
+      "display_c": 135
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 7,
+      "display_c": 130
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 7,
+      "display_c": 130
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 8,
+      "display_c": 125
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 8,
+      "display_c": 125
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 9,
+      "display_c": 120
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 9,
+      "display_c": 120
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 10,
+      "display_c": 115
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 10,
+      "display_c": 115
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 11,
+      "display_c": 113
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 11,
+      "display_c": 113
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 12,
+      "display_c": 110
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 12,
+      "display_c": 110
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 13,
+      "display_c": 108
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 13,
+      "display_c": 108
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 14,
+      "display_c": 105
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 14,
+      "display_c": 105
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 15,
+      "display_c": 103
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 15,
+      "display_c": 103
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 16,
+      "display_c": 100
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 16,
+      "display_c": 100
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 17,
+      "display_c": 98
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 17,
+      "display_c": 98
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 18,
+      "display_c": 95
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 18,
+      "display_c": 95
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 19,
+      "display_c": 93
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 19,
+      "display_c": 93
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 20,
+      "display_c": 92
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 20,
+      "display_c": 92
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 21,
+      "display_c": 90
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 21,
+      "display_c": 90
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 22,
+      "display_c": 88
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 22,
+      "display_c": 88
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 23,
+      "display_c": 87
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 23,
+      "display_c": 87
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 24,
+      "display_c": 85
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 24,
+      "display_c": 85
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 25,
+      "display_c": 84
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 25,
+      "display_c": 84
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 26,
+      "display_c": 83
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 26,
+      "display_c": 83
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 27,
+      "display_c": 81
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 27,
+      "display_c": 81
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 28,
+      "display_c": 80
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 28,
+      "display_c": 80
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 29,
+      "display_c": 79
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 29,
+      "display_c": 79
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 30,
+      "display_c": 78
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 30,
+      "display_c": 78
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 31,
+      "display_c": 76
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 31,
+      "display_c": 76
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 32,
+      "display_c": 75
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 32,
+      "display_c": 75
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 33,
+      "display_c": 74
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 33,
+      "display_c": 74
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 34,
+      "display_c": 73
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 34,
+      "display_c": 73
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 35,
+      "display_c": 73
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 35,
+      "display_c": 73
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 36,
+      "display_c": 72
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 36,
+      "display_c": 72
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 37,
+      "display_c": 71
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 37,
+      "display_c": 71
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 38,
+      "display_c": 70
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 38,
+      "display_c": 70
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 39,
+      "display_c": 69
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 39,
+      "display_c": 69
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 40,
+      "display_c": 68
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 40,
+      "display_c": 68
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 41,
+      "display_c": 68
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 41,
+      "display_c": 68
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 42,
+      "display_c": 67
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 42,
+      "display_c": 67
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 43,
+      "display_c": 66
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 43,
+      "display_c": 66
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 44,
+      "display_c": 65
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 44,
+      "display_c": 65
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 45,
+      "display_c": 64
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 45,
+      "display_c": 64
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 46,
+      "display_c": 63
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 46,
+      "display_c": 63
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 47,
+      "display_c": 63
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 47,
+      "display_c": 63
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 48,
+      "display_c": 62
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 48,
+      "display_c": 62
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 49,
+      "display_c": 61
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 49,
+      "display_c": 61
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 50,
+      "display_c": 60
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 50,
+      "display_c": 60
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 51,
+      "display_c": 59
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 51,
+      "display_c": 59
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 52,
+      "display_c": 59
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 52,
+      "display_c": 59
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 53,
+      "display_c": 58
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 53,
+      "display_c": 58
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 54,
+      "display_c": 58
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 54,
+      "display_c": 58
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 55,
+      "display_c": 57
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 55,
+      "display_c": 57
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 56,
+      "display_c": 56
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 56,
+      "display_c": 56
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 57,
+      "display_c": 56
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 57,
+      "display_c": 56
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 58,
+      "display_c": 55
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 58,
+      "display_c": 55
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 59,
+      "display_c": 54
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 59,
+      "display_c": 54
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 60,
+      "display_c": 54
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 60,
+      "display_c": 54
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 61,
+      "display_c": 53
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 61,
+      "display_c": 53
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 62,
+      "display_c": 53
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 62,
+      "display_c": 53
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 63,
+      "display_c": 52
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 63,
+      "display_c": 52
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 64,
+      "display_c": 52
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 64,
+      "display_c": 52
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 65,
+      "display_c": 51
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 65,
+      "display_c": 51
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 66,
+      "display_c": 51
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 66,
+      "display_c": 51
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 67,
+      "display_c": 50
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 67,
+      "display_c": 50
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 68,
+      "display_c": 50
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 68,
+      "display_c": 50
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 69,
+      "display_c": 49
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 69,
+      "display_c": 49
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 70,
+      "display_c": 49
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 70,
+      "display_c": 49
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 71,
+      "display_c": 48
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 71,
+      "display_c": 48
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 72,
+      "display_c": 48
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 72,
+      "display_c": 48
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 73,
+      "display_c": 47
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 73,
+      "display_c": 47
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 74,
+      "display_c": 47
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 74,
+      "display_c": 47
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 75,
+      "display_c": 46
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 75,
+      "display_c": 46
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 76,
+      "display_c": 46
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 76,
+      "display_c": 46
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 77,
+      "display_c": 45
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 77,
+      "display_c": 45
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 78,
+      "display_c": 45
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 78,
+      "display_c": 45
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 79,
+      "display_c": 44
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 79,
+      "display_c": 44
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 80,
+      "display_c": 44
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 80,
+      "display_c": 44
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 81,
+      "display_c": 43
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 81,
+      "display_c": 43
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 82,
+      "display_c": 43
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 82,
+      "display_c": 43
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 83,
+      "display_c": 42
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 83,
+      "display_c": 42
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 84,
+      "display_c": 42
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 84,
+      "display_c": 42
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 85,
+      "display_c": 41
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 85,
+      "display_c": 41
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 86,
+      "display_c": 41
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 86,
+      "display_c": 41
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 87,
+      "display_c": 40
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 87,
+      "display_c": 40
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 88,
+      "display_c": 40
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 88,
+      "display_c": 40
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 89,
+      "display_c": 40
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 89,
+      "display_c": 40
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 90,
+      "display_c": 39
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 90,
+      "display_c": 39
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 91,
+      "display_c": 39
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 91,
+      "display_c": 39
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 92,
+      "display_c": 38
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 92,
+      "display_c": 38
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 93,
+      "display_c": 38
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 93,
+      "display_c": 38
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 94,
+      "display_c": 38
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 94,
+      "display_c": 38
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 95,
+      "display_c": 37
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 95,
+      "display_c": 37
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 96,
+      "display_c": 37
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 96,
+      "display_c": 37
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 97,
+      "display_c": 36
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 97,
+      "display_c": 36
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 98,
+      "display_c": 36
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 98,
+      "display_c": 36
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 99,
+      "display_c": 35
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 99,
+      "display_c": 35
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 100,
+      "display_c": 35
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 100,
+      "display_c": 35
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 101,
+      "display_c": 35
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 101,
+      "display_c": 35
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 102,
+      "display_c": 34
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 102,
+      "display_c": 34
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 103,
+      "display_c": 34
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 103,
+      "display_c": 34
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 104,
+      "display_c": 33
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 104,
+      "display_c": 33
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 105,
+      "display_c": 33
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 105,
+      "display_c": 33
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 106,
+      "display_c": 33
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 106,
+      "display_c": 33
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 107,
+      "display_c": 32
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 107,
+      "display_c": 32
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 108,
+      "display_c": 32
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 108,
+      "display_c": 32
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 109,
+      "display_c": 32
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 109,
+      "display_c": 32
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 110,
+      "display_c": 31
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 110,
+      "display_c": 31
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 111,
+      "display_c": 31
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 111,
+      "display_c": 31
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 112,
+      "display_c": 30
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 112,
+      "display_c": 30
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 113,
+      "display_c": 30
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 113,
+      "display_c": 30
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 114,
+      "display_c": 30
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 114,
+      "display_c": 30
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 115,
+      "display_c": 29
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 115,
+      "display_c": 29
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 116,
+      "display_c": 29
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 116,
+      "display_c": 29
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 117,
+      "display_c": 29
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 117,
+      "display_c": 29
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 118,
+      "display_c": 28
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 118,
+      "display_c": 28
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 119,
+      "display_c": 28
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 119,
+      "display_c": 28
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 120,
+      "display_c": 28
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 120,
+      "display_c": 28
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 121,
+      "display_c": 27
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 121,
+      "display_c": 27
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 122,
+      "display_c": 27
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 122,
+      "display_c": 27
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 123,
+      "display_c": 26
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 123,
+      "display_c": 26
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 124,
+      "display_c": 26
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 124,
+      "display_c": 26
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 125,
+      "display_c": 26
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 125,
+      "display_c": 26
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 126,
+      "display_c": 25
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 126,
+      "display_c": 25
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 127,
+      "display_c": 25
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 127,
+      "display_c": 25
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 128,
+      "display_c": 25
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 128,
+      "display_c": 25
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 129,
+      "display_c": 24
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 129,
+      "display_c": 24
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 130,
+      "display_c": 24
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 130,
+      "display_c": 24
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 131,
+      "display_c": 24
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 131,
+      "display_c": 24
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 132,
+      "display_c": 23
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 132,
+      "display_c": 23
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 133,
+      "display_c": 23
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 133,
+      "display_c": 23
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 134,
+      "display_c": 23
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 134,
+      "display_c": 23
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 135,
+      "display_c": 22
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 135,
+      "display_c": 22
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 136,
+      "display_c": 22
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 136,
+      "display_c": 22
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 137,
+      "display_c": 21
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 137,
+      "display_c": 21
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 138,
+      "display_c": 21
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 138,
+      "display_c": 21
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 139,
+      "display_c": 21
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 139,
+      "display_c": 21
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 140,
+      "display_c": 20
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 140,
+      "display_c": 20
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 141,
+      "display_c": 20
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 141,
+      "display_c": 20
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 142,
+      "display_c": 20
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 142,
+      "display_c": 20
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 143,
+      "display_c": 19
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 143,
+      "display_c": 19
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 144,
+      "display_c": 19
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 144,
+      "display_c": 19
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 145,
+      "display_c": 19
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 145,
+      "display_c": 19
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 146,
+      "display_c": 18
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 146,
+      "display_c": 18
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 147,
+      "display_c": 18
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 147,
+      "display_c": 18
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 148,
+      "display_c": 18
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 148,
+      "display_c": 18
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 149,
+      "display_c": 17
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 149,
+      "display_c": 17
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 150,
+      "display_c": 17
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 150,
+      "display_c": 17
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 151,
+      "display_c": 16
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 151,
+      "display_c": 16
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 152,
+      "display_c": 16
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 152,
+      "display_c": 16
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 153,
+      "display_c": 16
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 153,
+      "display_c": 16
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 154,
+      "display_c": 15
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 154,
+      "display_c": 15
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 155,
+      "display_c": 15
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 155,
+      "display_c": 15
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 156,
+      "display_c": 15
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 156,
+      "display_c": 15
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 157,
+      "display_c": 14
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 157,
+      "display_c": 14
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 158,
+      "display_c": 14
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 158,
+      "display_c": 14
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 159,
+      "display_c": 14
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 159,
+      "display_c": 14
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 160,
+      "display_c": 13
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 160,
+      "display_c": 13
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 161,
+      "display_c": 13
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 161,
+      "display_c": 13
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 162,
+      "display_c": 13
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 162,
+      "display_c": 13
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 163,
+      "display_c": 12
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 163,
+      "display_c": 12
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 164,
+      "display_c": 12
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 164,
+      "display_c": 12
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 165,
+      "display_c": 11
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 165,
+      "display_c": 11
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 166,
+      "display_c": 11
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 166,
+      "display_c": 11
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 167,
+      "display_c": 11
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 167,
+      "display_c": 11
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 168,
+      "display_c": 10
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 168,
+      "display_c": 10
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 169,
+      "display_c": 10
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 169,
+      "display_c": 10
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 170,
+      "display_c": 10
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 170,
+      "display_c": 10
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 171,
+      "display_c": 9
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 171,
+      "display_c": 9
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 172,
+      "display_c": 9
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 172,
+      "display_c": 9
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 173,
+      "display_c": 8
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 173,
+      "display_c": 8
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 174,
+      "display_c": 8
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 174,
+      "display_c": 8
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 175,
+      "display_c": 8
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 175,
+      "display_c": 8
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 176,
+      "display_c": 7
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 176,
+      "display_c": 7
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 177,
+      "display_c": 7
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 177,
+      "display_c": 7
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 178,
+      "display_c": 7
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 178,
+      "display_c": 7
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 179,
+      "display_c": 6
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 179,
+      "display_c": 6
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 180,
+      "display_c": 6
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 180,
+      "display_c": 6
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 181,
+      "display_c": 5
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 181,
+      "display_c": 5
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 182,
+      "display_c": 5
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 182,
+      "display_c": 5
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 183,
+      "display_c": 5
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 183,
+      "display_c": 5
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 184,
+      "display_c": 4
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 184,
+      "display_c": 4
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 185,
+      "display_c": 4
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 185,
+      "display_c": 4
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 186,
+      "display_c": 3
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 186,
+      "display_c": 3
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 187,
+      "display_c": 3
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 187,
+      "display_c": 3
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 188,
+      "display_c": 3
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 188,
+      "display_c": 3
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 189,
+      "display_c": 2
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 189,
+      "display_c": 2
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 190,
+      "display_c": 2
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 190,
+      "display_c": 2
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 191,
+      "display_c": 2
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 191,
+      "display_c": 2
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 192,
+      "display_c": 1
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 192,
+      "display_c": 1
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 193,
+      "display_c": 1
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 193,
+      "display_c": 1
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 194,
+      "display_c": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 194,
+      "display_c": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 195,
+      "display_c": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 195,
+      "display_c": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 196,
+      "display_c": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 196,
+      "display_c": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 197,
+      "display_c": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 197,
+      "display_c": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 198,
+      "display_c": 0
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 198,
+      "display_c": 0
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 199,
+      "display_c": -1
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 199,
+      "display_c": -1
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 200,
+      "display_c": -1
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 200,
+      "display_c": -1
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 201,
+      "display_c": -2
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 201,
+      "display_c": -2
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 202,
+      "display_c": -2
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 202,
+      "display_c": -2
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 203,
+      "display_c": -3
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 203,
+      "display_c": -3
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 204,
+      "display_c": -3
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 204,
+      "display_c": -3
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 205,
+      "display_c": -4
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 205,
+      "display_c": -4
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 206,
+      "display_c": -4
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 206,
+      "display_c": -4
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 207,
+      "display_c": -5
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 207,
+      "display_c": -5
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 208,
+      "display_c": -5
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 208,
+      "display_c": -5
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 209,
+      "display_c": -6
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 209,
+      "display_c": -6
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 210,
+      "display_c": -6
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 210,
+      "display_c": -6
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 211,
+      "display_c": -7
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 211,
+      "display_c": -7
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 212,
+      "display_c": -7
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 212,
+      "display_c": -7
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 213,
+      "display_c": -8
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 213,
+      "display_c": -8
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 214,
+      "display_c": -8
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 214,
+      "display_c": -8
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 215,
+      "display_c": -9
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 215,
+      "display_c": -9
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 216,
+      "display_c": -10
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 216,
+      "display_c": -10
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 217,
+      "display_c": -10
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 217,
+      "display_c": -10
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 218,
+      "display_c": -11
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 218,
+      "display_c": -11
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 219,
+      "display_c": -11
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 219,
+      "display_c": -11
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 220,
+      "display_c": -12
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 220,
+      "display_c": -12
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 221,
+      "display_c": -12
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 221,
+      "display_c": -12
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 222,
+      "display_c": -13
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 222,
+      "display_c": -13
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 223,
+      "display_c": -13
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 223,
+      "display_c": -13
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 224,
+      "display_c": -14
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 224,
+      "display_c": -14
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 225,
+      "display_c": -15
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 225,
+      "display_c": -15
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 226,
+      "display_c": -15
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 226,
+      "display_c": -15
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 227,
+      "display_c": -16
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 227,
+      "display_c": -16
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 228,
+      "display_c": -17
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 228,
+      "display_c": -17
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 229,
+      "display_c": -18
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 229,
+      "display_c": -18
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 230,
+      "display_c": -18
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 230,
+      "display_c": -18
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 231,
+      "display_c": -19
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 231,
+      "display_c": -19
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 232,
+      "display_c": -20
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 232,
+      "display_c": -20
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 233,
+      "display_c": -21
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 233,
+      "display_c": -21
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 234,
+      "display_c": -22
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 234,
+      "display_c": -22
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 235,
+      "display_c": -23
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 235,
+      "display_c": -23
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 236,
+      "display_c": -24
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 236,
+      "display_c": -24
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 237,
+      "display_c": -25
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 237,
+      "display_c": -25
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 238,
+      "display_c": -26
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 238,
+      "display_c": -26
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 239,
+      "display_c": -27
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 239,
+      "display_c": -27
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 240,
+      "display_c": -28
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 240,
+      "display_c": -28
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 241,
+      "display_c": -29
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 241,
+      "display_c": -29
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 242,
+      "display_c": -31
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 242,
+      "display_c": -31
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 243,
+      "display_c": -32
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 243,
+      "display_c": -32
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 244,
+      "display_c": -34
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 244,
+      "display_c": -34
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 245,
+      "display_c": -36
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 245,
+      "display_c": -36
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 246,
+      "display_c": -37
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 246,
+      "display_c": -37
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 247,
+      "display_c": -39
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 247,
+      "display_c": -39
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 248,
+      "display_c": -42
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 248,
+      "display_c": -42
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 249,
+      "display_c": -44
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 249,
+      "display_c": -44
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 250,
+      "display_c": -47
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 250,
+      "display_c": -47
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 251,
+      "display_c": -49
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 251,
+      "display_c": -49
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 252,
+      "display_c": -54
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 252,
+      "display_c": -54
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 253,
+      "display_c": -59
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 253,
+      "display_c": -59
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 254,
+      "display_c": -64
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 254,
+      "display_c": -64
+    },
+    {
+      "kind": "gas_temperature",
+      "raw": 255,
+      "display_c": -69
+    },
+    {
+      "kind": "reducer_temperature",
+      "raw": 255,
+      "display_c": -69
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+# Correction workspace
+
+Configuration → Corrections displays gas pressure, gas temperature and reducer
+temperature curves. Only actual available live tables are projected; opening an
+AEB file uses its stored values. Missing, unsupported or malformed temperature
+axes do not become measured zero curves. All21 established ordinary reducer/gas
+sensor combinations are supported on the existing ECU0x38/legacy0 profile;
+unknown/custom selectors remain excluded.
+
+| Table | Axis record | Coefficient record | Display scale |
+| --- | --- | --- | --- |
+| Differential gas pressure | 123, 15 unsigned words | 124, 15 signed words | Axis /1000 bar; coefficient /100 percent |
+| Gas temperature | 92, 10 bytes | 93, 9 bytes | Selected reducer curve through native505ff8; coefficient minus100 percent |
+| Reducer temperature | 42, 10 bytes | 43, 9 bytes | Selected gas curve through native5060ec; coefficient minus100 percent |
+
+Temperature columns follow AEB's stored indices8..1, then0. Index0 is the
+**Over** correction, confirmed by native draw handler458545 and LANG_MAIN entry293
+`LABELOLTRE` / `Over`. It is not a numeric0°C knot. The graph represents it as a
+dashed categorical tail after the highest numeric knot. The table retains its
+exact value. Axis0=0 and axis9=255 are preserved sentinels. Axis headings use the
+native forward interpolation, then add0.5 and truncate, retaining fractions until
+that final operation. This differs from truncating telemetry first, particularly
+for negative temperatures and duplicate-ADC midpoint cases.
+
+Temperature coefficient setters505ed8/505f70 take displayed percent plus100 and
+clip the unsigned stored value to200. GasScope accepts whole −100..100 percent
+edits. Pressure setter50622c truncates displayed percent×100; the ordinary signed
+word mode clips to±99.9 percent. GasScope validates that range before staging;
+review shows the actual stored value. Existing out-of-range/custom values are
+preserved when unselected, rather than being silently normalized.
+
+Edit corrections enables the value column. Changes update the chart as a draft.
+Cancel performs no write. Review creates a complete candidate and reuses fresh
+comparison, complete automatic backup, native bulk loading and complete readback.
+Only selected coefficient entries change; the plan writes the corresponding whole
+vector, retaining its siblings and all axes, threshold settings and other tables.
+Before/After switches display each file's own axes and values; it does not pair
+unrelated knots when saved axes differ. Small changes remain visible in the main
+review; regenerated pressure tables remain grouped with View corrections.
+
+Axis editing, working-pressure editing and manifold-pressure corrections remain
+separate pending increments. Sensor selection is implemented in the Temperature
+card. No sensor selection or capability
+profile is changed by editing these coefficients.
+
+## Native evidence
+
+`research/correction_tables_evidence.py` hash-checks the EXE, reads LANG_MAIN and
+executes only native setters/getters with every transport call intercepted. It
+retains54 temperature coefficient cases,9 pressure cases and512 temperature-axis
+cases (all256 raw bytes through each getter). Native serial records, indices,
+widths and signedness are asserted. No entrypoint, GUI, imports, OS or serial code
+executes; all inputs are synthetic. Explicit x87 control0x1272 selects53-bit
+arithmetic. The output is `research/correction_tables_evidence.json`.
+
+```sh
+python research/correction_tables_evidence.py /path/to/__out_release_S.exe \
+  --output research/correction_tables_evidence.json
+```
+
+Go tests compare conversions with every native case and cover orientation,
+Over/sentinel handling, invalid/duplicate edits, unavailable reads, preserved
+siblings and single-vector plans. HTTP/demo tests exercise all three tables,
+including zero-valued edits, comparison, no mutation during staging, loading,
+readback and original backup. The UI was visually checked for ordinary and Over
+edits, Before/After and demo restore. Actual vehicle validation is pending in the
+[consolidated checklist](vehicle-test-checklist.md).
+
+## Sensor-selection investigation
+
+AEB's reducer selector handler45b198 delegates to503b50; the gas/engine-temperature
+selector45b26c delegates to503d68. Both modify record134 at object20e8: reducer
+selection occupies the low5 bits, gas selection the high3 bits. They preserve the
+other selector and call504030 to install curves, then re-encode dependent
+engineering settings through their native setters. A direct record134 write would
+omit those dependencies. Constructor object IDs are now recovered separately in
+[sensor-selection.md](sensor-selection.md). Sensor changes still require complete
+dependent-write traces and new-profile readback before exposing the selector. The current complete reader's
+selector0 compatibility gate remains intact.
+
+
+## Selected-curve axes
+
+`--all-sensors` adds the21 ordinary selector combinations to the isolated native
+header-getter sweep. The retained `correction_sensor_axes_evidence.json` contains
+10,752 axis cases: every raw byte through both getters on every profile. The
+existing54 coefficient-scale and9 pressure checks remain unchanged. No component
+or firmware capability is inferred from saved defaults.
+
+```sh
+python research/correction_tables_evidence.py /path/to/__out_release_S.exe \
+  --all-sensors --output research/correction_sensor_axes_evidence.json
+```
+
+The chart titles and table bindings match AEB: RifMot/92 uses its reducer forward
+helper, while Rif/42 uses its gas helper. Do not choose a curve from the chart's
+English title alone. Each heading preserves the full selected-curve interpolation
+until the native+0.5/truncation step, including negative values and duplicate ADCs.
+
+Fresh live projection checks selector/flag evidence plus every axis/coefficient
+byte against the assembled document. Stale or malformed tables are withheld. The
+sentinels, eight increasing numeric headings and categorical Over value retain
+the existing validation. Coefficient edits preserve axes and unrelated vectors.
+
+Tests compare all10,752 native headings, then exercise both complete coefficient
+plans on all21 sensor profiles, no-op preservation, sibling values, fresh complete
+readback and stale-evidence rejection. Demo tests migrate sensors, edit/load both
+tables with their original backups, and restore the original configuration. A
+visual pass used Atiker/10k selection and confirmed both charts, the Over tail,
+a20°C coefficient draft, engineering-unit review and successful simulated loading.
+Physical verification remains on the consolidated checklist.

@@ -1,0 +1,30 @@
+{
+  "scope": "Synthetic ordinary engine-count applicability; injector42 representative. All30 choices independently checked at factory4-cylinder baseline and a perturbed baseline. Vehicle validation pending.",
+  "model_sha256": "1da5b659830775d2e2e73ea433b09d675d02e7e00962f0b5f7a7a478236a432c",
+  "results": [
+    {
+      "cylinders": 3,
+      "trace_sha256": "d72b8bdd1aee39d721b566bcc848303e6027841d7b0f5acf7b11631d66547c78",
+      "reset_fields_matched": 765,
+      "engine_count_retained": true
+    },
+    {
+      "cylinders": 5,
+      "trace_sha256": "796871826a6a71709824d949362221da0309a1a13e76679558cdbf2f1932a73d",
+      "reset_fields_matched": 765,
+      "engine_count_retained": true
+    },
+    {
+      "cylinders": 6,
+      "trace_sha256": "7a39861e00a1ec917c1994b34dd9d6949cbba71c742fb343ab17d5803810e5d2",
+      "reset_fields_matched": 765,
+      "engine_count_retained": true
+    },
+    {
+      "cylinders": 8,
+      "trace_sha256": "82eff7ca607be3fc0b9ccd595b769d49abd8e8b669bd9242e422b8ead73a3a36",
+      "reset_fields_matched": 765,
+      "engine_count_retained": true
+    }
+  ]
+}

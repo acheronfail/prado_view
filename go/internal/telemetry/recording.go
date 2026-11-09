@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"aeb.local/client/internal/config"
+	"aeb.local/client/internal/protocol"
 	"aeb.local/client/internal/temperature"
 	"bytes"
 	"encoding/hex"
@@ -42,6 +43,59 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 		}
 		if (a.Result == "prepared" || a.Result == "verified") && a.Backup == "" {
 			return nil, fmt.Errorf("configuration action has no backup")
+		}
+		if a.CompleteConfiguration {
+			if a.Operation != "restore_configuration" {
+				return nil, fmt.Errorf("invalid complete configuration action")
+			}
+			if a.Result == "verified" && (!a.Started || !a.Finalized || !a.Reconnected) {
+				return nil, fmt.Errorf("restore did not complete finalisation/reconnect")
+			}
+			seen := map[string]bool{}
+			for _, w := range a.Writes {
+				row, column := -1, -1
+				if w.Index != nil {
+					row = int(*w.Index)
+				}
+				if w.Column != nil {
+					column = int(*w.Column)
+				}
+				key := fmt.Sprintf("%d/%d/%d/%t", w.Record, row, column, w.Vector)
+				data, e := hex.DecodeString(w.Hex)
+				if e != nil || seen[key] {
+					return nil, fmt.Errorf("invalid restore write evidence")
+				}
+				seen[key] = true
+				if e = config.ValidateRestoreWrite(protocol.ConfigurationWrite{Record: w.Record, Row: row, Column: column, Vector: w.Vector, Data: data}); e != nil {
+					return nil, e
+				}
+				if a.Result == "verified" && !a.Simulated {
+					var back []byte
+					for _, p := range a.Parameters {
+						pr, pc := -1, -1
+						if p.Index != nil {
+							pr = int(*p.Index)
+						}
+						if p.Column != nil {
+							pc = int(*p.Column)
+						}
+						if w.Record == 148 && !w.Vector && (row == 0 || row == 1) && column == -1 && p.Record == 148 && p.Vector && pr == -1 && pc == -1 {
+							pair, err := hex.DecodeString(p.Hex)
+							if err != nil || len(pair) != 2 {
+								return nil, fmt.Errorf("invalid injector type readback evidence")
+							}
+							back = pair[row : row+1]
+						}
+						if p.Record == w.Record && p.Vector == w.Vector && row == pr && column == pc {
+							back, _ = hex.DecodeString(p.Hex)
+						}
+					}
+					if !w.Acknowledged || !bytes.Equal(data, back) {
+						return nil, fmt.Errorf("restore action has no matching readback")
+					}
+				}
+			}
+			return &a, nil
 		}
 		seen := map[uint16]bool{}
 		for _, w := range a.Writes {

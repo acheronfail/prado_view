@@ -11,6 +11,7 @@ import (
 )
 
 type demo struct {
+	configuration map[config.Query][]byte
 	changeover    *config.Changeover
 	started       time.Time
 	profile       *telemetry.Context

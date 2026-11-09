@@ -156,7 +156,7 @@
    <footer><span>{chartView==='injectors'?'ECU channel labels · physical cylinder order unassigned':''}</span><span>{#if latest?.reducer!==undefined}{latest.reducer.toFixed(0)}°C reducer<span class="footer-dot">·</span>{/if}{#if latest?.battery!==undefined}{latest.battery.toFixed(1)} V<span class="footer-dot">·</span>{/if}{session.count.toLocaleString()} samples</span></footer>
   {/if}
   </div>
-  <div hidden={page!=='configuration'}><Configuration {session}/></div>
+  <div hidden={page!=='configuration'}><Configuration {session} sample={latest}/></div>
  </main>
  <input class="sr-only" type="file" accept=".jsonl,.ndjson" bind:this={fileInput} onchange={openFile} aria-label="Open a recording file" tabindex="-1"/>
 </div>

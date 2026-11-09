@@ -94,7 +94,7 @@ func TestFileComparisonAndRestoreEndpoints(t *testing.T) {
 	if w = post("restore", map[string]any{"session": state.Session, "expected": cmp.Current.Data, "target": cmp.Target.Data}); w.Code != 409 {
 		t.Fatal("stale restore accepted", w.Code)
 	}
-	blocked := restoreFixture(t, target, "Arricchimento", "TipoIniezione", "4")
+	blocked := restoreFixture(t, target, "Generale", "Flag2", "0")
 	w = post("compare", map[string]any{"session": state.Session, "target": blocked})
 	if w.Code != 200 {
 		t.Fatal(w.Code)

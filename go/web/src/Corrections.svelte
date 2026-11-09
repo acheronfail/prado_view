@@ -1,0 +1,48 @@
+<script lang="ts">
+ export type CorrectionPoint={index:number;x?:number;label:string;value:number};
+ export type CorrectionCurve={kind:string;title:string;unit:string;step:number;min:number;max:number;points:CorrectionPoint[]};
+ export type CorrectionEdit={index:number;value:number};
+ let {curves,reference=[],disabled=false,onreview,onediting}:{curves:CorrectionCurve[];reference?:CorrectionCurve[];disabled?:boolean;onreview:(kind:string,edits:CorrectionEdit[])=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
+ let selected=$state('gas_pressure'),version=$state<'before'|'after'>('after'),editing=$state(false),values=$state<Record<number,number|undefined>>({});
+ const current=$derived(curves.find(c=>c.kind===selected)??curves[0]);
+ const before=$derived(reference.find(c=>c.kind===current?.kind));
+ const viewingBefore=$derived(version==='before'&&!!before);
+ const curve=$derived(viewingBefore?before!:current);
+ const edits=$derived(current?.points.filter(p=>values[p.index]!==p.value).map(p=>({index:p.index,value:values[p.index] as number}))??[]);
+ const valid=$derived(!!current&&current.points.every(p=>{const n=values[p.index];return n===p.value||(n!==undefined&&Number.isFinite(n)&&n>=current.min&&n<=current.max&&(current.step!==1||Number.isInteger(n)));}));
+ const points=$derived(curve?.points.filter(p=>p.x!==undefined).map(p=>({...p,value:editing&&values[p.index]!==undefined?values[p.index]!:p.value}))??[]);
+ const over=$derived(curve?.points.find(p=>p.x===undefined));
+ const overValue=$derived(over?(editing&&values[over.index]!==undefined?values[over.index]!:over.value):undefined);
+ const minX=$derived(points[0]?.x??0),maxX=$derived(points[points.length-1]?.x??1);
+ const minY=$derived(Math.min(0,...points.map(p=>p.value),...(overValue===undefined?[]:[overValue]))),maxY=$derived(Math.max(0,...points.map(p=>p.value),...(overValue===undefined?[]:[overValue])));
+ const x=(n:number)=>42+(n-minX)/(maxX-minX||1)*(over?432:496);
+ const y=(n:number)=>20+(maxY-n)/(maxY-minY||1)*168;
+ const line=$derived(points.map(p=>`${x(p.x!)},${y(p.value)}`).join(' '));
+ const format=(n:number)=>n.toFixed(curve?.step===1?0:2);
+ function edit(){if(!current)return;version='after';values=Object.fromEntries(current.points.map(p=>[p.index,p.value]));editing=true;onediting(true);}
+ function cancel(){editing=false;values={};onediting(false);}
+ async function review(){if(current&&valid&&edits.length&&await onreview(current.kind,edits))cancel();}
+</script>
+<div class="corrections">
+ <header><div class="curve-tabs" aria-label="Correction table">{#each curves as c}<button class:chosen={current?.kind===c.kind} onclick={()=>{selected=c.kind;version='after';}} disabled={editing||disabled}>{c.title}</button>{/each}</div></header>
+ {#if curve}
+  <div class="tools"><h2>{curve.title} correction</h2><div class="actions">
+   {#if before&&!editing}<div class="versions" aria-label="Correction comparison"><button class:chosen={version==='before'} onclick={()=>version='before'}>Before</button><button class:chosen={version==='after'} onclick={()=>version='after'}>After</button></div>{/if}
+   {#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!valid||!edits.length}>Review changes</button>{:else}<button class="button secondary" onclick={edit} disabled={disabled||viewingBefore}>Edit corrections</button>{/if}
+  </div></div>
+  <div class="curve-layout">
+   <svg viewBox="0 0 580 232" role="img" aria-label={`${curve.title} correction curve, percent`}>
+    <line x1="42" x2="538" y1={y(0)} y2={y(0)} stroke="#dce5e1"/>
+    <polyline points={line} fill="none" stroke={viewingBefore?'#81909b':'#35866f'} stroke-width="2"/>
+    {#each points as p}<circle cx={x(p.x!)} cy={y(p.value)} r="3.5" fill={viewingBefore?'#81909b':'#35866f'}><title>{p.label}: {format(p.value)}%</title></circle>{/each}
+    {#if over&&overValue!==undefined&&points.length}<path d={`M ${x(maxX)} ${y(points[points.length-1].value)} V ${y(overValue)} H 538`} fill="none" stroke={viewingBefore?'#81909b':'#35866f'} stroke-width="2" stroke-dasharray="4 3"/><circle cx="538" cy={y(overValue)} r="3.5" fill={viewingBefore?'#81909b':'#35866f'}><title>{over.label}: {format(overValue)}%</title></circle><text x="538" y="218" text-anchor="end">Over</text>{/if}
+    <text x="42" y="218">{points[0]?.label??''}</text><text x={x(maxX)} y="218" text-anchor="end">{points[points.length-1]?.label??''}</text>
+    <text x="42" y="12">{format(maxY)}%</text><text x="42" y="204">{format(minY)}%</text>
+   </svg>
+   <table><thead><tr><th>{curve.unit==='bar'?'Pressure':'Temperature'}</th><th>Correction · %</th></tr></thead><tbody>{#each curve.points as p}<tr class:changed={editing&&values[p.index]!==p.value}><th>{p.label}</th><td>{#if editing}<input type="number" min={curve.min} max={curve.max} step={curve.step} bind:value={values[p.index]} aria-label={`${p.label} correction`} disabled={disabled}/>{:else}{format(p.value)}{/if}</td></tr>{/each}</tbody></table>
+  </div>
+ {:else}<p class="empty">No correction tables are available in this configuration.</p>{/if}
+</div>
+<style>
+ .corrections{background:white;border:1px solid #e0e6eb;border-radius:9px;padding:20px;margin-bottom:20px}.curve-tabs{display:flex;gap:6px;flex-wrap:wrap}.curve-tabs button,.versions button{font:inherit;font-size:12px;color:#73838e;background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 10px;cursor:pointer}.curve-tabs button.chosen{color:#28755e;background:#eaf5f1}.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 18px;flex-wrap:wrap}h2{font-size:14px;font-weight:650;margin:0}.actions{display:flex;align-items:center;gap:8px}.versions{display:flex;border:1px solid #dce4e8;border-radius:6px;padding:2px}.versions button{padding:6px 10px}.versions button.chosen{background:#eaf5f1;color:#28755e}.curve-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:32px;align-items:start}svg{display:block;width:100%;position:sticky;top:20px;margin-top:12px}text{font:11px system-ui,sans-serif;fill:#81909b}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid #edf0f3;text-align:right;font-weight:400}th:first-child{text-align:left;padding-left:0;color:#6f7e89}thead th{font-size:11px;color:#81909b}td{width:120px}input{font:inherit;text-align:right;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;width:100px}.changed{background:#f1f8f5}.empty{font-size:13px;color:#81909b;text-align:center;padding:35px 0}button:disabled{opacity:.5;cursor:default}@media(max-width:760px){.curve-layout{grid-template-columns:1fr;gap:14px}svg{position:static;max-width:550px;margin:auto}.corrections{padding:16px}.tools{align-items:flex-start}.actions{flex-wrap:wrap}}
+</style>

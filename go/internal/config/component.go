@@ -64,11 +64,25 @@ func (f ComponentFormat) FormatValue(raw int64) (string, error) {
 	default:
 		return "", fmt.Errorf("unresolved component transformation %q", f.Transformation)
 	}
+	return f.formatEngineering(value)
+}
+
+// formatEngineering is shared by formula conversions and established custom
+// callbacks; component precision applies after the callback's full result.
+func (f ComponentFormat) formatEngineering(value float64) (string, error) {
+	value, err := f.roundEngineering(value)
+	if err != nil {
+		return "", err
+	}
+	return strconv.FormatFloat(value, 'g', 6, 64), nil
+}
+
+func (f ComponentFormat) roundEngineering(value float64) (float64, error) {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
-		return "", fmt.Errorf("component formula produced a non-finite value")
+		return 0, fmt.Errorf("component formula produced a non-finite value")
 	}
 	if f.Precision < 0 || math.IsNaN(f.Precision) || math.IsInf(f.Precision, 0) {
-		return "", fmt.Errorf("invalid component precision")
+		return 0, fmt.Errorf("invalid component precision")
 	}
 	if f.Precision != 0 {
 		// Native 8c9050 rounds to the nearer floor/ceiling multiple, choosing
@@ -81,5 +95,5 @@ func (f ComponentFormat) FormatValue(raw int64) (string, error) {
 			value = lower
 		}
 	}
-	return strconv.FormatFloat(value, 'g', 6, 64), nil
+	return value, nil
 }

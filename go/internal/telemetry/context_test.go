@@ -170,3 +170,19 @@ func TestTemperatureExtrapolationAndIncompleteContext(t *testing.T) {
 		t.Fatal("guessed missing custom curve")
 	}
 }
+
+func TestUnknownSensorDoesNotDefaultOrEraseKnownOtherSensor(t *testing.T) {
+	for _, test := range []struct {
+		selector     string
+		reducer, gas bool
+	}{{"60", true, false}, {"07", false, true}, {"67", false, false}} {
+		c := Context{Identification: "0038340b", Parameters: []Parameter{{Record: 3, Vector: true, Hex: "80248900"}, {Record: 134, Hex: test.selector}}}
+		m := Main{ReducerTemperatureRaw: 127, GasTemperatureRaw: 127}
+		if e := c.Apply(&m); e != nil {
+			t.Fatal(e)
+		}
+		if (m.ReducerTemperatureC != nil) != test.reducer || (m.GasTemperatureC != nil) != test.gas || len(m.ConversionNotes) == 0 {
+			t.Fatal("unknown curve became a plausible measurement", test, m)
+		}
+	}
+}

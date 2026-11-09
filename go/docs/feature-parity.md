@@ -1,0 +1,130 @@
+# AEB feature parity
+
+The active goal covers calibration maps, injector/engine setup, pressure and
+temperature configuration, starting/changeover/transient behaviour, diagnostic
+configuration, and investigation of automatic calibration. OBD support is excluded
+from the active goal at the user’s request. The goal is
+still active. Vehicle checks are consolidated in
+[vehicle-test-checklist.md](vehicle-test-checklist.md); Windows/Linux runtime
+validation is excluded. The user has requested periodic commits of checked
+progress; vehicle-dependent items remain explicitly pending.
+
+## Current implementation
+
+| Area | Implemented | Remaining |
+| --- | --- | --- |
+| Calibration map | Native axes/K values, live operating cell, file comparison, staged edits, complete backup/load/readback | Physical map-write validation |
+| Engine setup | Cylinder count3/4/5/6/8, RPM input/strength, dependent sequence reset | Consolidated vehicle validation |
+| Injector setup | Native30-choice preset model, dependent map/parameter reset, indexed hardware/software IDs | Physical preset validation; additional capability profiles |
+| Pressure | Low/working pressure, native15-point dependent curve, correction coefficients | Other sensor/MAP controls |
+| Temperature limits | Low-temperature fallback/high diagnosis limits across all21 ordinary sensor combinations, native stored-value previews, representability-aware Off action | Firmware off-sentinel behaviour and physical validation |
+| Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons | Axis editing and physical validation |
+| Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
+| Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; saved-file/live review | Other starting and transient extensions |
+| Transient response | Signed acceleration response and idle-entry leaning; staged files/live review | Cutoff-return unit/semantics, Mazda-specific and other transient extensions |
+| Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit | Per-fault editing bindings; other product profiles |
+| Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; tested Go status/fault decoder and internal protocol calls | Full capability routing, reply semantics/product-specific faults, configuration mode2 lifecycle and runtime UI/owner |
+| OBD | Deferred at the user’s request | Outside the active goal |
+
+All new write controls use staged review and the existing exclusive acquisition
+owner. Complete configuration loading requires a fresh baseline, durable backup,
+access/override checks, ordered writes, finalisation/reconnect and complete file
+plus raw-payload verification. Failures stop without speculative retries or
+rollback. The user's removal of a mandatory engine-stop software gate is retained;
+the vehicle checklist can recommend stopped-engine procedures.
+
+## Temperature sensor editor
+
+Configuration → Temperature → Edit sensors uses AEB's actual object IDs and labels.
+Reducer then gas changes follow the separately recovered native handlers. The
+complete draft re-encodes established raw thresholds/axes, optional file-backed
+changeover references and pre-injection temperature. Selecting current sensors
+preserves the file byte-for-byte. Unknown profiles or malformed dependencies fail.
+
+The comparison shows sensor names and actual temperature changes in its main
+table. Temperatures whose engineering value is preserved are expandable together;
+raw changes remain part of the plan and audit. Unavailable ECU settings remain
+separate. A raw dependency is reviewed and written even when a pre-injection
+engineering value has identical file text before and after the sensor change.
+
+Restores use the canonical twelve-byte signed bank-correction vector, not AEB's
+ambiguous legacy nine-point indexed axis routine. All twelve bank trims are
+reasserted and verified even when their file values are unchanged. Fresh selector,
+full bank-vector and component availability evidence are mandatory. Extended
+record261 is unaddressable on legacy0 and cannot be accepted as an available
+write target. An available pre-injection241/11 is encoded with the selected reducer
+curve; unavailable components are not promoted from file defaults into live writes.
+
+Complete reads support all21 established ordinary sensor combinations on the
+existing ECU0x38/legacy0 capability profile. Specialized editors still retain their
+own profile gates; this does not establish custom sensors, CNG or other hardware.
+Temperature-limit controls now support those selected curves. Injector presets
+and other specialized transformations retain their independent profile gates.
+
+## Evidence and validation
+
+- Native map, engine, injector preset, pressure, temperature-limit and correction
+  evidence is described in the corresponding focused documents below.
+- Sensor arithmetic matches12,978 inverse calls,4,608 byte-valued fractional
+  forward calls, extra full-word samples and441 complete component conversions.
+- Complete raw/file migration matches210 native parent cases. Native canonical
+  file loading preserves varied signed bank trims on all21 ordinary selectors.
+- Go planner/readback tests cover all210 transitions, forced canonical bank
+  verification, raw pre-injection dependencies, missing/malformed availability and
+  actual temperature quantisation. Owner tests cover backup races, restart bank
+  corruption and component readback failure.
+- HTTP/demo tests cover editing both sensors, no write during staging, review,
+  load, original backup and return to baseline. Visual review confirmed the small
+  editor and grouped comparison, then a successful simulated load.
+- Low/high temperature options additionally match all1,428 native setter/getter
+  cases across21 profiles. Selected-curve vector plans, complete readback and
+  change-sensor/edit-threshold/restore-baseline demo flows are verified.
+- Both temperature correction headers additionally match10,752 native getter
+  cases. Coefficient plans and complete readback cover both tables on all21
+  profiles; migration/edit/backup/return demo flows and visual charts are verified.
+- Working-pressure edits match941 native grid cases, preserve coefficients and
+  reject stored values that collapse neighbouring axis points. Combined low/working
+  drafts, stale-evidence checks and demo backup/readback are tested.
+- Warm-start options match153 native threshold cases, eight flag transitions and
+  four capability cases. All21 ordinary profiles and combined demo backup/load/return
+  flows are tested; native toggle resets are included in review.
+- Changeover temperature options additionally match483 complete native dispatch
+  cases across all three gas curves. Staged plans cover all21 profiles; saved-file
+  controls, sensor races, backups and complete readback are tested.
+- Go tests, frontend type/accessibility checks and frontend tests pass. The embedded
+  bundle and macOS app are rebuilt as part of each UI increment. Vehicle validation
+  remains a separate requirement, not implied by these offline results.
+
+## Next implementation work
+
+1. Investigate correction-axis editing and retain native rounding and reducer1
+   off-value representability. Establish firmware off-sentinel behaviour during
+   appropriate vehicle validation.
+2. Add the remaining pressure/MAP controls and starting/changeover/transient
+   configuration using native handler, capability and serializer evidence.
+3. Recover actual per-fault editing bindings and additional diagnostic controls;
+   keep fault clearing distinct. Master legacy resets and diagnosis-disabled
+   complete reads/restores are implemented and awaiting vehicle validation.
+4. Investigate automatic-calibration runtime paths; implement behaviour established
+   for the ECU's actual capabilities. OBD remains outside scope.
+5. Complete the consolidated vehicle checklist when the car is available.
+
+Use bounded searches and the focused evidence rather than repeatedly tracing
+already-established routines. Re-run native matrices when their model/harness
+changes, not for unrelated UI edits. Reuse installed frontend dependencies for
+incremental builds; the clean build script additionally installs dependencies.
+
+## Focused references
+
+- [Injector/engine setup](injector-setup.md)
+- [Pressure settings](pressure-settings.md)
+- [Temperature limits](temperature-settings.md)
+- [Sensor selection and migration](sensor-selection.md)
+- [Correction tables](correction-tables.md)
+- [Complete configuration restore](configuration-restore.md)
+- [Staged changeover setup](changeover-setup.md)
+- [Diagnostic configuration](diagnostic-settings.md)
+- [Transient response](transient-response.md)
+- [Automatic calibration investigation](automatic-calibration.md)
+- [Configuration workspace](configuration.md)
+- [Vehicle test checklist](vehicle-test-checklist.md)

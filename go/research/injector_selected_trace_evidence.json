@@ -1,0 +1,88 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "synthetic_trace_sha256": "5e833b63a850107f1c18c06291f2e6f72cba78f9904d5bc63dee586a6db8f777",
+  "resource_decoded_sha256": "42289c046c8dbfb2439862258b6dfa10e38289e560c651e988b71f0bf103ca5d",
+  "injector_code": 42,
+  "injector_name": "Valtek 30 3ohm",
+  "phases": [
+    {
+      "mode": 1,
+      "reached_boundary": true
+    },
+    {
+      "mode": 4,
+      "reached_boundary": true
+    },
+    {
+      "mode": 9,
+      "reached_boundary": true
+    },
+    {
+      "mode": "parameters",
+      "reached_boundary": true
+    },
+    {
+      "mode": 4,
+      "reached_boundary": true
+    }
+  ],
+  "selector_probes": {
+    "1": 0,
+    "18": 0,
+    "27": 0,
+    "old_curve4": 35,
+    "old_curve5": 826
+  },
+  "map_lookups": [
+    {
+      "code": 42,
+      "fuel": "gpl",
+      "name": "valtek_xx"
+    },
+    {
+      "code": 42,
+      "fuel": "gpl",
+      "name": "valtek_xx"
+    }
+  ],
+  "native_parameter_handler": [
+    "0x469bc3",
+    "0x469fa9"
+  ],
+  "native_write_calls": 161,
+  "final_injector_writes": [
+    {
+      "record": 148,
+      "index": 1,
+      "value": 42
+    },
+    {
+      "record": 148,
+      "index": 0,
+      "value": 42
+    }
+  ],
+  "captured_native_restore_frames": [
+    {
+      "request": "12940116bd",
+      "status": 83
+    },
+    {
+      "request": "12940016bc",
+      "status": 83
+    }
+  ],
+  "map_cells": {
+    "first": 132,
+    "extra_row_first": 113
+  },
+  "verification": "Original native resource/default and electrical/timing routines execute; INI access, transport, database lookup and database reads are explicitly modeled from extracted evidence. No ECU or GUI is accessed.",
+  "complete_injector_selection": false,
+  "remaining": [
+    "additional conditional pressure-curve handler",
+    "full before/after baseline independence and applicability checks",
+    "reconcile all reset native and component/metadata file fields",
+    "generate and validate production preset drafts for exposed choices"
+  ]
+}

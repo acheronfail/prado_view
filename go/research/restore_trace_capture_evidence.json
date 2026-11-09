@@ -1,0 +1,30 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "ordered_exact_core_frames": 374,
+  "acknowledged_native_queries": 229,
+  "file_fields_equal_to_acknowledged_native_values": 902,
+  "mismatches": [],
+  "unmatched_core_calls": [
+    {
+      "record": 53,
+      "helper": "0x550a9c",
+      "count": 1
+    },
+    {
+      "record": 204,
+      "helper": "0x550bb0",
+      "count": 198
+    },
+    {
+      "record": 205,
+      "helper": "0x550bb0",
+      "count": 198
+    },
+    {
+      "record": 30,
+      "helper": "0x550a1c",
+      "count": 1
+    }
+  ],
+  "scope": "Unchanged-file trace/capture agreement. Unmatched metadata/date require live state; unsupported matrix loops elide remaining columns. No runtime values are published."
+}

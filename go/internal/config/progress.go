@@ -15,6 +15,13 @@ type Progress struct {
 type progressKey struct{}
 type progressStageKey struct{}
 
+// ReportProgress reports a non-read stage on the same configuration stream.
+func ReportProgress(ctx context.Context, p Progress) {
+	if fn, ok := ctx.Value(progressKey{}).(func(Progress)); ok {
+		fn(p)
+	}
+}
+
 // WithProgress observes synchronous owner-side reads without adding serial I/O.
 // The callback runs on the caller's goroutine and must return promptly.
 func WithProgress(ctx context.Context, fn func(Progress)) context.Context {
@@ -40,7 +47,7 @@ func (r *Reader) beginProgress(ctx context.Context) error {
 	r.progress = fn
 	r.pending = map[Query]bool{}
 	r.completed = 0
-	for _, q := range []Query{{121, -1, -1, false}, {3, -1, -1, true}, {134, -1, -1, false}, {53, -1, -1, true}, {371, 0, -1, false}} {
+	for _, q := range []Query{{121, -1, -1, false}, {3, -1, -1, true}, {134, -1, -1, false}, {194, -1, -1, true}, {53, -1, -1, true}, {371, 0, -1, false}} {
 		r.pending[q] = true
 	}
 	for i := 0; i < 48; i++ {

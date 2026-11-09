@@ -1,0 +1,125 @@
+{
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "choices": [
+    {
+      "code": 27,
+      "name": "I-PLUS"
+    },
+    {
+      "code": 0,
+      "name": "Matrix"
+    },
+    {
+      "code": 31,
+      "name": "Matrix HD"
+    },
+    {
+      "code": 46,
+      "name": "Matrix XS15"
+    },
+    {
+      "code": 47,
+      "name": "Matrix XS20"
+    },
+    {
+      "code": 52,
+      "name": "Matrix HD 544 2ohm"
+    },
+    {
+      "code": 51,
+      "name": "Matrix HS"
+    },
+    {
+      "code": 22,
+      "name": "Valtek"
+    },
+    {
+      "code": 42,
+      "name": "Valtek 30 3ohm"
+    },
+    {
+      "code": 41,
+      "name": "Valtek 30 2ohm"
+    },
+    {
+      "code": 24,
+      "name": "Valtek 34"
+    },
+    {
+      "code": 38,
+      "name": "IG1 3ohm"
+    },
+    {
+      "code": 37,
+      "name": "IG1 2ohm"
+    },
+    {
+      "code": 39,
+      "name": "IG3 2ohm"
+    },
+    {
+      "code": 40,
+      "name": "IG3 2.8ohm"
+    },
+    {
+      "code": 48,
+      "name": "IG5 3ohm"
+    },
+    {
+      "code": 50,
+      "name": "IG5 2ohm"
+    },
+    {
+      "code": 58,
+      "name": "IG7 3ohm"
+    },
+    {
+      "code": 64,
+      "name": "IG7 2ohm LP"
+    },
+    {
+      "code": 65,
+      "name": "IG7 2ohm HP"
+    },
+    {
+      "code": 1,
+      "name": "Keihin"
+    },
+    {
+      "code": 53,
+      "name": "HANA 1.9ohm"
+    },
+    {
+      "code": 56,
+      "name": "HANA 1.3ohm"
+    },
+    {
+      "code": 68,
+      "name": "HANA 3 ohm"
+    },
+    {
+      "code": 63,
+      "name": "Barracuda"
+    },
+    {
+      "code": 67,
+      "name": "Napoleon"
+    },
+    {
+      "code": 57,
+      "name": "Tomasetto IT01"
+    },
+    {
+      "code": 84,
+      "name": "Pelmag RPG4"
+    },
+    {
+      "code": 25,
+      "name": "NDR-114JP"
+    },
+    {
+      "code": 54,
+      "name": "Girs12"
+    }
+  ]
+}

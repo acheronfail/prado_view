@@ -1,0 +1,222 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "controls": {
+    "ComboAccensione": {
+      "Left": 244,
+      "Top": 128,
+      "Width": 193,
+      "Height": 31,
+      "Cursor": "crHandPoint",
+      "CustomHint": "BalloonHint",
+      "Font.Charset": "DEFAULT_CHARSET",
+      "Font.Color": "clBlack",
+      "Font.Height": -19,
+      "Font.Name": "Tahoma",
+      "Font.Style": [],
+      "ItemIndex": 1,
+      "ParentFont": false,
+      "TabOrder": 7,
+      "Text": "Bibobina",
+      "OnKeyPress": "ComboAccensioneKeyPress",
+      "Items.Strings": [
+        "Monobobina",
+        "Bibobina",
+        "Contagiri",
+        "Contagiri 4 cil"
+      ],
+      "NextControl": "EditRiduttore",
+      "PrevControl": "ComboSegnaleGiri",
+      "SkinStyle": "asShape",
+      "BackShape.Left": 242,
+      "BackShape.Top": 126,
+      "BackShape.Width": 197,
+      "BackShape.Height": 35,
+      "BackShape.CustomHint": "BalloonHint",
+      "BackShape.Brush.Color": 2498529,
+      "BackShape.Pen.Color": 2498529,
+      "BackShape.Pen.Width": 2,
+      "BackShape.Shape": "stRoundRect",
+      "ShapePenWidth": 2
+    },
+    "ComboCilindri": {
+      "Left": 600,
+      "Top": 128,
+      "Width": 180,
+      "Height": 31,
+      "Cursor": "crHandPoint",
+      "CustomHint": "BalloonHint",
+      "ItemIndex": 1,
+      "ParentColor": true,
+      "TabOrder": 10,
+      "Text": "4 cilindri",
+      "OnKeyPress": "ComboCilindriKeyPress",
+      "Items.Strings": [
+        "3 cilindri",
+        "4 cilindri",
+        "5 cilindri",
+        "6 cilindri",
+        "8 cilindri"
+      ],
+      "NextControl": "ComboCilindri",
+      "PrevControl": "EditRiduttore",
+      "SkinStyle": "asShape",
+      "BackShape.Left": 598,
+      "BackShape.Top": 126,
+      "BackShape.Width": 184,
+      "BackShape.Height": 35,
+      "BackShape.CustomHint": "BalloonHint",
+      "BackShape.Brush.Color": 2498529,
+      "BackShape.Pen.Color": 2498529,
+      "BackShape.Pen.Width": 2,
+      "BackShape.Shape": "stRoundRect",
+      "ShapePenWidth": 2
+    },
+    "ComboSegnaleGiri": {
+      "Left": 244,
+      "Top": 90,
+      "Width": 193,
+      "Height": 31,
+      "Cursor": "crHandPoint",
+      "CustomHint": "BalloonHint",
+      "Ctl3D": true,
+      "Font.Charset": "DEFAULT_CHARSET",
+      "Font.Color": "clBlack",
+      "Font.Height": -19,
+      "Font.Name": "Tahoma",
+      "Font.Style": [],
+      "ItemIndex": 0,
+      "ParentCtl3D": false,
+      "ParentFont": false,
+      "TabOrder": 6,
+      "Text": "Standard",
+      "OnKeyPress": "ComboSegnaleGiriKeyPress",
+      "Items.Strings": [
+        "Standard",
+        "Debole"
+      ],
+      "NextControl": "ComboAccensione",
+      "PrevControl": "EditNameIniettore",
+      "SkinStyle": "asShape",
+      "BackShape.Left": 242,
+      "BackShape.Top": 88,
+      "BackShape.Width": 197,
+      "BackShape.Height": 35,
+      "BackShape.CustomHint": "BalloonHint",
+      "BackShape.Brush.Color": 2498529,
+      "BackShape.Pen.Color": 2498529,
+      "BackShape.Pen.Width": 2,
+      "BackShape.Shape": "stRoundRect",
+      "ShapePenWidth": 2
+    }
+  },
+  "routines": {
+    "cylinder_handler": {
+      "start": "0x45c0a8",
+      "end": "0x45c282",
+      "sha256": "399f85d866c2ad29f109e7fcc85f6da00bca2e58439547785cb7407c037c90a3"
+    },
+    "rpm_handler": {
+      "start": "0x45bfec",
+      "end": "0x45c0a8",
+      "sha256": "50547ec88d9b3906e096d0aa1f90a24c6253064522ab4fc1e100ff873452ea0f"
+    },
+    "strength_handler": {
+      "start": "0x453e00",
+      "end": "0x453e3c",
+      "sha256": "acf6b88ba7c2f075085412447d99c3cb179f5ca4077a881ee00876951789e516"
+    },
+    "cylinder_setter": {
+      "start": "0x509fe4",
+      "end": "0x50a007",
+      "sha256": "83831aec9ce22e32a27f6106ca27fe534e3125994b3d6512cda49e9f5de5846d"
+    },
+    "rpm_setter": {
+      "start": "0x50a007",
+      "end": "0x50a039",
+      "sha256": "943bb90393fe39f5868c83188f382bf3768ecf0e1dafea6c299cb5efc464ded6"
+    },
+    "legacy_sequence_reset": {
+      "start": "0x507290",
+      "end": "0x5072fe",
+      "sha256": "7a461e0e396be544615c1eab464973c98a1d64658d470136df328ff0dec2d2c0"
+    },
+    "strength_setter": {
+      "start": "0x504be8",
+      "end": "0x504c5c",
+      "sha256": "eac8f364573ae9de7f3fb03cbc0076ebd7168e55c344d093339f646789b88640"
+    }
+  },
+  "cylinder_record": 52,
+  "cylinder_encoding": "physical count minus one; only ordinary 3/4/5/6/8 supported",
+  "rpm_record": 20,
+  "rpm_encoding": {
+    "single_coil": 1,
+    "dual_coil": 2,
+    "tachometer": "physical cylinder count",
+    "tachometer_4": 4,
+    "weak_mask": 64,
+    "preserved_flag_mask": 128
+  },
+  "sequence_record": 13,
+  "sequence_table": "0xb90018",
+  "sequence_group_masks": {
+    "3": [
+      1,
+      2,
+      12,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "4": [
+      1,
+      2,
+      4,
+      8,
+      0,
+      0,
+      0,
+      0
+    ],
+    "5": [
+      1,
+      2,
+      12,
+      0,
+      16,
+      32,
+      0,
+      0
+    ],
+    "6": [
+      1,
+      2,
+      12,
+      0,
+      16,
+      32,
+      192,
+      0
+    ],
+    "8": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128
+    ]
+  },
+  "sequence_outputs": "slot index if corresponding mask is nonzero, otherwise 182",
+  "cylinder_dependencies": [
+    "update tachometer divider to selected physical count",
+    "clear Flag1 bit 0x20 (already clear in supported profile)",
+    "reset both legacy sequence rows",
+    "clear manufacturer/official flag on mutation"
+  ],
+  "scope": "Static native-code and constant evidence. Alternate sequence modes and special encoded cylinder counts are not exposed. Physical harness-to-cylinder order is not inferred."
+}

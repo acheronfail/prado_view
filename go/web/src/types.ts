@@ -1,6 +1,6 @@
 export type Channel = {id:string;group:number;name:string;petrol:number|null;gas:number|null};
 export type Diagnosis = {time:string;faults:{index:number;name:string;known:boolean}[];gas_override_mask?:number;gas_fault_mask?:number;petrol_fault_mask?:number;gas_minutes?:number;petrol_minutes?:number};
-export type Sample = {time:string;rpm:number;mode:string;pressure:number;map:number;channels:Channel[];reducer?:number;gas_temp?:number;battery?:number;diagnosis?:Diagnosis};
+export type Sample = {petrol_ms?:number;time:string;rpm:number;mode:string;pressure:number;map:number;channels:Channel[];reducer?:number;gas_temp?:number;battery?:number;diagnosis?:Diagnosis};
 export type FuelPeriod={start:string;end:string;count:number;rpm:number;map:number};
 export type FuelComparison={session:string;simulated:boolean;reason?:string;petrol?:FuelPeriod;gas?:FuelPeriod;channels?:{id:string;group:number;name:string;petrol:number;on_gas:number;difference:number;percent:number}[]};
 export type InjectorStatus={supported:boolean;state:string;channel?:string;expires?:string;kind?:string;mask?:number};

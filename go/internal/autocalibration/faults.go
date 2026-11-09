@@ -1,0 +1,42 @@
+package autocalibration
+
+import "fmt"
+
+// Problem describes a calibration condition, not a stored diagnostic trouble
+// code. Reading or displaying one must not clear faults, reset the ECU or retry
+// calibration. Mask refers to the status buffer's second byte.
+type Problem struct {
+	Code    string
+	Message string
+	Mask    byte
+}
+
+var genericProblems = [...]Problem{
+	{"ignition_signal", "Ignition signal missing", 4},
+	{"rpm_signal", "RPM signal missing", 8},
+	{"reducer_temperature", "Reducer temperature too low", 2},
+	{"gas_temperature", "Gas temperature too low", 1},
+	{"ecu_reset_requested", "ECU reset requested", 16},
+	{"monofuel", "ECU configured for monofuel", 32},
+	{"map_sensor", "Check MAP sensor", 64},
+}
+
+// Problems follows the native generic message order and retains combined
+// conditions. Bit80 has product-specific nozzle interpretations; until that
+// routing is established it remains numeric, with its original detail byte.
+func (s Status) Problems() []Problem {
+	var out []Problem
+	for _, problem := range genericProblems {
+		if s.Faults&problem.Mask != 0 {
+			out = append(out, problem)
+		}
+	}
+	if s.Faults&0x80 != 0 {
+		out = append(out, Problem{
+			Code:    "unclassified",
+			Message: fmt.Sprintf("Calibration fault 0x80 (detail 0x%02x)", s.Detail),
+			Mask:    0x80,
+		})
+	}
+	return out
+}

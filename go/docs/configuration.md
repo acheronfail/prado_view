@@ -1,3 +1,11 @@
+# Current changeover editor
+
+The GUI now stages changeover edits from saved files or fresh ECU reads and uses
+the common complete-configuration review/backup/load/readback flow. Its temperature
+controls support all21 ordinary sensor combinations. See
+[staged changeover setup](changeover-setup.md). The direct scalar API described
+below retains its original default-curve contract for compatibility.
+
 # Configuration workspace
 
 The Configuration tab opens complete native `.ml8` files, reads a configuration through
@@ -12,9 +20,10 @@ ECU. Saving a copy does not apply anything to the ECU. File snapshots remain
 read-only; edits require a fresh read in the current ECU or demo session.
 
 Saved files can be compared against another file or the live ECU. Loading is
-available only if every changed setting has a verified write path; unsupported
-differences block the entire load. Full AEB bulk restore remains pending a
-separate capture. See [configuration-restore.md](configuration-restore.md).
+available for the recovered legacy ECU profile using native scalar, vector and
+table layouts, comparison, automatic backup, progress and complete readback.
+Known unavailable fields remain visible separately; unknown/incompatible changes
+block loading. See [configuration-restore.md](configuration-restore.md).
 
 Gas changeover now supports staged editing of acceleration/deceleration mode,
 400–3000 rpm in 50 rpm steps, a 0–250 second delay, and a −40–120°C reducer
@@ -86,7 +95,11 @@ Older clients may omit temperature while editing speed/delay, preserving it.
 These native setters can clear vector53[0] bit7 as a dependent operation through
 `0x5052a4`. GasScope refuses that baseline rather than changing an additional
 setting whose semantics have not been fully established. Start-on-gas (zero
-threshold), fuel type and cylinder count are not writable in this increment.
+threshold) and cylinder count can now be restored from a complete reviewed file;
+the staged editor remains limited to its verified engineering controls. Fuel-type
+changes remain outside the established restore profile. The complete reader now
+accepts all21 known ordinary reducer/gas sensor combinations on the existing
+ECU0x38/legacy0 profile; unknown/custom selectors remain excluded.
 
 The acquisition owner reads the complete configuration afresh, compares raw
 records16/17 and supplied15 with the draft baseline, checks access level2, zero override172,
@@ -103,12 +116,12 @@ An interrupted multi-field apply can be partial: the UI requires a new ECU read
 before further editing, and durable `configuration_action` evidence preserves
 the backup path, intended writes, actual attempts, ACKs and observed readbacks.
 
-## Next increment
+## Further configuration editing
 
-Trace the fuel/cylinder handlers' dependent changes before extending Apply.
-Do not infer a writable record from a file key or a
-displayed value. Injector type and ignition mode need additional enum/feature
-decoding before being displayed. Vehicle setup remains read-only.
+The complete-file loader uses native bulk layouts rather than assuming that
+a displayed field has an independent setter. Injector type and ignition mode
+need additional enum/feature decoding before exposing dedicated controls. Vehicle
+setup remains read-only in the editor; saved file changes use review and restore.
 
 ## Validation
 
@@ -142,3 +155,37 @@ lost ACKs and mismatched readbacks. The isolated browser demo verified bounds,
 quantisation review and applying 31°C. The user subsequently confirmed the
 temperature extension verified; no additional serial capture accompanied that
 confirmation.
+
+## Engine setup drafts
+
+Vehicle setup supports ordinary 3/4/5/6/8-cylinder legacy configurations, RPM
+input and signal strength. Edits build a complete candidate file and use the
+same comparison/backup/readback path as map edits. Cylinder changes also reset
+the native injector sequence; review groups the dependent values in an expandable
+item. RPM-only changes preserve custom sequences and the separate RPM flag.
+The injector selector now stages AEB's complete established preset bundle for
+the ordinary LPG profile, with map reset review and verified loading. See [feature-parity.md](feature-parity.md) for evidence and remaining work.
+
+## Injector preset edits
+
+Vehicle setup → Gas injectors → Edit selects one of AEB's30 recovered choices.
+Changing type resets the calibration map and injector parameters. Review groups
+the larger tables and provides View map; no write occurs until the complete
+configuration is loaded. Backups and complete readback are required. The current
+type is a no-op. See [injector-setup.md](injector-setup.md) for the native trace
+matrix and the explicit pressure/profile limits.
+
+Dedicated gas pressure and temperature editors now reuse staged full-file review
+and verified loading. See [pressure-settings.md](pressure-settings.md) and
+[temperature-settings.md](temperature-settings.md) for conversions, dependencies
+and live capability gates. Temperature capabilities are retained from fresh
+record194 reads and are not serialized into AEB files.
+
+Configuration → Corrections adds native-scaled gas pressure and gas/reducer
+temperature curves with staged coefficient editing and Before/After views.
+See [correction-tables.md](correction-tables.md) for the Over column, preservation
+rules and supported profiles.
+
+The Gas temperature card also shows the configured sensor types using AEB
+object IDs. [sensor-selection.md](sensor-selection.md) separates the implemented
+read-only labels and verified inverse arithmetic from pending compound writes.

@@ -43,7 +43,7 @@ func TestChangeoverEndpointSavesBackupAndRejectsStaleDraft(t *testing.T) {
 		t.Fatal(err)
 	}
 	if applied.Configuration.Changeover == nil || !(config.Changeover{Speed: 1651, Delay: 25}).Matches(*applied.Configuration.Changeover) {
-		t.Fatal(applied)
+		t.Fatal(applied.Configuration.Changeover)
 	}
 	if c.State().Recording {
 		t.Fatal("configuration edit started recording")
@@ -53,8 +53,8 @@ func TestChangeoverEndpointSavesBackupAndRejectsStaleDraft(t *testing.T) {
 		t.Fatal(err)
 	}
 	before, err := projectConfiguration(backup, "backup.ml8", "file", "", nil)
-	if err != nil || *fieldValue(before, "Engine speed") != "1500" || *fieldValue(before, "Petrol-to-gas delay") != "20" || before.Changeover != nil {
-		t.Fatal(before, err)
+	if err != nil || *fieldValue(before, "Engine speed") != "1500" || *fieldValue(before, "Petrol-to-gas delay") != "20" || before.Changeover == nil || before.Changeover.Speed != 1500 || before.Changeover.Delay != 20 {
+		t.Fatal(before.Changeover, err)
 	}
 	if w = post(body); w.Code != 409 {
 		t.Fatal("stale edit accepted", w.Code)
@@ -96,8 +96,8 @@ func TestReducerTemperatureDemoApplyAndBackup(t *testing.T) {
 		t.Fatal(err)
 	}
 	before, err := projectConfiguration(data, "backup.ml8", "file", "", nil)
-	if err != nil || *fieldValue(before, "Reducer temperature") != "28" || len(before.TemperatureOptions) != 0 {
-		t.Fatal(before, err)
+	if err != nil || *fieldValue(before, "Reducer temperature") != "28" || len(before.TemperatureOptions) != 161 {
+		t.Fatal(fieldValue(before, "Reducer temperature"), len(before.TemperatureOptions), err)
 	}
 	// An older client changing delay must preserve the newly applied temperature.
 	older := config.Changeover{Speed: desired.Speed, Delay: desired.Delay}

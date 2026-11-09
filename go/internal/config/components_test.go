@@ -79,6 +79,9 @@ func TestCustomComponentFreshValues(t *testing.T) {
 		t.Fatal(err)
 	}
 	source := sourceFunc(func(code uint16, row, column int, vector bool) ([]byte, error) {
+		if code == 134 && !vector {
+			return []byte{0, 0}, nil
+		}
 		if code == 241 && !vector {
 			for _, profile := range schema.Profiles {
 				if profile.Module != 0 {
@@ -134,5 +137,66 @@ func TestCustomComponentFreshValues(t *testing.T) {
 	}
 	if matched != 3 {
 		t.Fatal("custom callback coverage changed")
+	}
+}
+
+func TestPreInjectionSelectedCurveAndWholeWordNativeFileFormatting(t *testing.T) {
+	schema, err := loadComponentSchema()
+	if err != nil {
+		t.Fatal(err)
+	}
+	format := schema.Formats["PreInj_temperaturaGas"]
+	table := schema.Custom["PreInj_temperaturaGas"]
+	// The tracked table was produced by the complete native component converter,
+	// including its callback, precision rounding and file formatting. Check every
+	// unsigned word, including out-of-table extrapolation, against that evidence.
+	index := 0
+	for raw := 0; raw <= 65535; raw++ {
+		for index+1 < len(table) && table[index+1].First <= int64(raw) {
+			index++
+		}
+		got, e := preInjectionTemperatureValue(uint16(raw), 0, format)
+		if e != nil || got != table[index].Value {
+			t.Fatalf("raw%d: file%q, native%q: %v", raw, got, table[index].Value, e)
+		}
+	}
+	for _, test := range []struct {
+		selector uint16
+		raw      byte
+		want     string
+	}{{0, 88, "40"}, {2, 88, "20"}, {2, 141, "0"}, {32, 88, "40"}} {
+		source := sourceFunc(func(code uint16, row, column int, vector bool) ([]byte, error) {
+			if code == 134 && !vector {
+				return []byte{byte(test.selector), byte(test.selector >> 8)}, nil
+			}
+			if code == 241 && row == 11 && !vector {
+				return []byte{test.raw, 0}, nil
+			}
+			return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
+		})
+		doc, e := ReadComponentFields(context.Background(), NewReader(source, 0))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if got := documentValues(doc)["PRERISCALDAMENTO_ADVANCED.TemperaturaGas11"]; got != test.want {
+			t.Fatal("wrong selected-curve file value", test, got)
+		}
+	}
+	for _, selector := range [][]byte{nil, {}, {0, 0, 0}, {7}, {0, 1}, {96}} {
+		source := sourceFunc(func(code uint16, row, column int, vector bool) ([]byte, error) {
+			if code == 134 && !vector {
+				if selector == nil {
+					return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
+				}
+				return selector, nil
+			}
+			if code == 241 && row == 11 && !vector {
+				return []byte{141, 0}, nil
+			}
+			return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
+		})
+		if _, e := ReadComponentFields(context.Background(), NewReader(source, 0)); e == nil {
+			t.Fatal("unknown/unavailable selector formatted measured pre-injection temperature", selector)
+		}
 	}
 }
