@@ -71,3 +71,10 @@ test('verified file loads have a distinct configuration marker',()=>{
  const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
  assert.deepEqual(chartEvents([],[{time,kind:'configuration_action',operation:'restore_configuration',result:'verified'}],[start,start+1]).map(e=>e.label),['Configuration loaded']);
 });
+
+ test('calibration markers use verified completion time and exclude cancelled runs',()=>{
+ const time='2026-11-09T00:00:00Z',completed_at='2026-11-09T00:02:00Z',start=Date.parse(time)/1000;
+ const base={time,completed_at,kind:'calibration_action',operation:'basic_calibration'};
+ const events=chartEvents([],[{...base,result:'prepared'},{...base,result:'verified'},{...base,result:'cancelled'},{...base,result:'unverified'},{...base,result:'verified',completed_at:undefined}],[start,start+180]);
+ assert.deepEqual(events,[{time:start+120,label:'Calibration completed'}]);
+ });

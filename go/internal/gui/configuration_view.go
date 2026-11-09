@@ -2,6 +2,7 @@ package gui
 
 import (
 	"context"
+	"encoding/binary"
 	"fmt"
 	"path/filepath"
 	"strconv"
@@ -27,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	CalibrationRPM     *uint16                  `json:"calibration_rpm,omitempty"`
 	Transients         *config.TransientSetup   `json:"transients,omitempty"`
 	Diagnostics        *config.DiagnosticSetup  `json:"diagnostics,omitempty"`
 	WarmStart          *config.WarmStartSetup   `json:"warm_start,omitempty"`
@@ -156,6 +158,16 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
 	view.reads = reads
+	if !fileSource {
+		for _, read := range reads {
+			if read.Record == 150 && read.Available && !read.Vector && read.Row == -1 && read.Column == -1 && len(read.Data) == 2 {
+				n := binary.LittleEndian.Uint16(read.Data)
+				if text := values["AutoTaratura.GiriAutotaratura"]; text == strconv.Itoa(int(n)) {
+					view.CalibrationRPM = &n
+				}
+			}
+		}
+	}
 	if settings, e := config.ReadTransientSetup(doc, reads); e == nil {
 		view.Transients = &settings
 	}

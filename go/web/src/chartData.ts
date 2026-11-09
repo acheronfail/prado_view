@@ -11,8 +11,9 @@ export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[nu
  }
  for(const a of actions){
   if(a.result!=='verified')continue;
-  const time=Date.parse(a.time)/1000;
+  const time=Date.parse(a.kind==='calibration_action'&&a.completed_at?a.completed_at:a.time)/1000;
   if(a.kind==='diagnosis_action'&&a.operation==='clear_faults'){events.push({time,label:'Fault clear'});continue;}
+  if(a.kind==='calibration_action'){if(!a.completed_at)continue;events.push({time,label:'Calibration completed'});continue;}
   if(a.kind==='configuration_action'){events.push({time,label:a.operation==='restore_configuration'?'Configuration loaded':'Changeover settings'});continue;}
   const slot=['A','B','C','D','E','F','G','H','I','L'].indexOf(a.channel??'');
   if(slot<0||a.kind!=='injector_action')continue;

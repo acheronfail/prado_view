@@ -19,6 +19,7 @@ type injectorReader interface {
 	DrainInjectorActions() []telemetry.InjectorAction
 }
 type injectorRequest struct {
+	calibration     *calibrationJob
 	ctx             context.Context
 	recording       *bool
 	channel         string
@@ -51,6 +52,10 @@ func (c *Controller) SetChannelPetrol(ctx context.Context, session, channel stri
 }
 func (c *Controller) queueAction(ctx context.Context, session string, q injectorRequest) error {
 	c.mu.Lock()
+	if c.state.Calibration != nil && c.state.Calibration.Active && q.calibration == nil {
+		c.mu.Unlock()
+		return fmt.Errorf("stop calibration before using ECU controls")
+	}
 	if (c.state.Status != "recording" && c.state.Status != "live") || session == "" || c.state.Session != session || c.commands == nil {
 		c.mu.Unlock()
 		return fmt.Errorf("connect to the ECU first")
@@ -147,7 +152,9 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		return nil
 	}
 	var recordingErr error
-	if q.configuration != nil {
+	if q.calibration != nil {
+		err, recordingErr = c.runCalibration(ctx, q.calibration, r, enc, sync)
+	} else if q.configuration != nil {
 		var finish func()
 		ctx, finish = c.configurationProgress(ctx)
 		defer finish()
@@ -256,6 +263,9 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		err = ir.StartInjectorCheck(ctx, q.channel)
 	}
 	persistErr := c.saveInjector(r, enc)
+	if q.calibration != nil && persistErr == nil {
+		persistErr = sync()
+	}
 	q.reply <- errors.Join(err, persistErr)
 	var fatal *acquisition.FatalError
 	if recordingErr != nil {

@@ -68,6 +68,9 @@ func validateCalibrationAction(a ECUAction) error {
 		}
 	}
 	if a.Result == "verified" || a.Result == "cancelled" {
+		if a.Result == "verified" && (a.CompletedAt == nil || a.CompletedAt.IsZero() || a.CompletedAt.Before(a.Time)) {
+			return bad()
+		}
 		if !a.Started || !a.Reconnected || a.CalibrationReadbackSHA256 == "" || len(commands) != 2 || !commands[1].Acknowledged {
 			return bad()
 		}

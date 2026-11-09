@@ -118,7 +118,7 @@
    </div>
    <div class="record-controls">
     {#if session.recording}<span class="record-status"><i></i>Recording <b>{duration(recordingElapsed)}</b></span>{:else if isLive}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
-    {#if isLive}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
+    {#if isLive}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy||session.calibration?.active}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
     <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
    </div>
   </section>

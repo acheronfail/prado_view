@@ -2,7 +2,8 @@
 
 The installed AEB binary contains two separate workflows: the legacy
 `FormVisualizza` calibration routine and the newer `AutoCalUI` acquisition and
-automatch workspace. GasScope does not yet expose a calibration action. A saved
+automatch workspace. GasScope now exposes basic calibration in Configuration →
+Calibrate, using the exclusive acquisition owner. A saved
 AutoCal section alone does not establish that the connected ECU supports the
 newer workflow.
 
@@ -104,7 +105,7 @@ rejected. No missing bytes are fabricated from the native initial buffer.
 perform the established completion lifecycle and full readback before reporting
 success. The native generic fault bindings are now recovered. `Status.Problems()` returns
 all conditions in AEB's display order, separately from stored diagnostic trouble
-codes. No runtime endpoint or calibration button is exposed by this increment.
+codes. The Calibrate panel uses these messages without exposing raw protocol controls.
 
 | Status byte1 mask | Recovered condition | Native language index |
 | --- | --- | --- |
@@ -134,7 +135,8 @@ remains faulted and cannot trigger finalisation.
 
 [internal/protocol/autocalibration.go](../internal/protocol/autocalibration.go)
 now implements the four independently recovered wire operations for protocol0.
-These internal methods are not registered with a CLI command or HTTP endpoint.
+These internal methods are called by the acquisition owner; the GUI exposes
+the guarded workflow rather than arbitrary protocol operations.
 Start/stop/finalise preserve the raw transport reply without assigning meanings
 to its bytes; replies exceeding native capacity are rejected. Poll requires a
 complete five-byte buffer. No operation retries on failure. Calibration finalise
@@ -149,7 +151,8 @@ proof that a start reply means the ECU accepted calibration.
 ## Acquisition owner
 
 `Session.RunBasicCalibration` now implements the internal basic-calibration
-workflow. It has no HTTP/CLI entry yet. Before the first command it requires the
+workflow. The GUI starts an owned background job and provides an independent
+Stop request. Before the first command it requires the
 supported exclusive session, a matching fresh complete baseline, a nonempty
 saved-backup result, repeated baseline/access/override checks, and unchanged ECU
 identity and serial number. The runtime-mode guard requires the native ten-byte
@@ -188,6 +191,44 @@ readback, cancellation during finalisation, the operating limit and callback
 isolation. Recording tests reject incomplete or contradictory success evidence.
 These results establish the offline owner behaviour, not physical calibration.
 
+## Configuration UI and saved results
+
+Configuration → Calibrate provides Start calibration, observed progress and Stop.
+Start requires a fresh session-bound ECU snapshot; staged drafts/files cannot be
+used as live baselines. Preparation asks for a warm engine on petrol. Native
+stage2 uses the recovered calibration RPM (scalar150) for its hold/idle instruction
+when that setting is available; other phases use short, dedicated status labels.
+
+All ECU requests remain on the acquisition owner. Other ECU controls are disabled
+and server-side requests are rejected while calibration owns the session. Stop
+only cancels the work context: the job stays active until its established stop,
+reconnect and readback path has actually returned. Once finalisation starts, the
+button changes to Finishing. HTTP-request completion does not end the job.
+
+The GUI durably saves the original complete backup and prepared audit before
+allowing the start command. Successful or cancelled runs with a complete readback
+also save an after file. Before/After links download the corresponding AEB `.ml8`
+files; normal file opening/comparison can inspect them later. Cancellation does
+not imply that the after file matches the original backup. The configuration
+workspace refreshes from the saved, verified result automatically.
+
+The UI caps progress below100 while saving results and syncing the final audit.
+Verified recordings include a completion timestamp; charts place the calibration
+marker at that time, not at the original Start click. Cancelled, failed and
+unverified runs do not produce a completion marker.
+
+The demo follows the same UI/storage flow with explicitly simulated actions.
+HTTP tests cover completion, before/after file downloads, stale sessions, unknown
+request fields, overlapping runs, locked controls, cancellation, backup storage
+failure and immediate cancellation. Race-detector checks pass. Browser review
+verified preparation, progress, completion and cancellation with result links;
+no serial adapter was opened during these checks.
+
+Ordinary injector-timing acquisition currently pauses while the calibration
+owner runs. The charts resume with a sampling gap afterwards. Continuing timing
+and RPM sampling within that same owner is the next integration item; the
+calibration progress display must not be mistaken for live injector samples.
+
 ## Newer workflow distinction
 
 The DFM declarations associate `AutoCalDM.AUTO_CAL_ENABLE` with serial code330,
@@ -200,6 +241,9 @@ engineering defaults only, not permission to start that acquisition workflow.
 
 ## Work still required
 
+- Keep timing/RPM acquisition and recording live during calibration under the
+  same owner, without introducing concurrent serial access.
+
 - Establish native capability routing for the fitted ECU, including the advanced
   checkbox branch; do not infer this from file sections or receive capacity.
 - Recover exact successful and failed reply shapes, product-specific bit80 routing, and
@@ -207,10 +251,9 @@ engineering defaults only, not permission to start that acquisition workflow.
 - Trace the configuration mode2 helper and dependent state changes, including
   any differences between ordinary and advanced calibration. The outer branch
   is recovered, including its ignored finalise error.
-- Connect the basic acquisition owner to a simple calibration UI and durable
-  backup/result storage, then exercise the complete simulated browser flow.
-  Keep this runtime procedure separate from staged file edits. The internal
-  owner already implements backup, progress, cancellation and verified readback.
+- Validate the basic workflow on the fitted ECU, including runtime-mode
+  availability, actual reply payloads, stable saved results and restoration from
+  the original backup if required. Advanced acquisition remains separate work.
 - Validate the native workflow offline with simulated replies before adding its
   vehicle procedure to the existing consolidated checklist. Physical validation
   remains pending. OBD is outside scope.

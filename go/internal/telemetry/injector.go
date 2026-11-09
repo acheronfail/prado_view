@@ -6,6 +6,7 @@ import "time"
 // does not prove a write was rejected. These events must survive even when no
 // further telemetry sample can be acquired.
 type ECUAction struct {
+	CompletedAt               *time.Time           `json:"completed_at,omitempty"`
 	CalibrationCommands       []CalibrationCommand `json:"calibration_commands,omitempty"`
 	CalibrationPolls          []CalibrationPoll    `json:"calibration_polls,omitempty"`
 	CalibrationReadbackSHA256 string               `json:"calibration_readback_sha256,omitempty"`

@@ -37,6 +37,10 @@ func (s *Session) RunBasicCalibration(ctx context.Context, expected []byte, pres
 			}
 			event.Error = err.Error()
 		}
+		if event.Result == "verified" {
+			completed := s.clock()
+			event.CompletedAt = &completed
+		}
 		s.actions = append(s.actions, event)
 	}()
 	report := func(stage string, percent int, status *autocalibration.Status) {

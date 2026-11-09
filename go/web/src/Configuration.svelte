@@ -1,6 +1,7 @@
 <script lang="ts">
  import {onDestroy} from 'svelte';
  import Icon from './Icon.svelte';
+ import CalibrationPanel from './Calibration.svelte';
  import TransientSetupPanel,{type TransientSettings,type TransientChanges} from './TransientSetup.svelte';
  import DiagnosticSetupPanel,{type DiagnosticSettings,type DiagnosticChanges} from './DiagnosticSetup.svelte';
  import type {State,Sample} from './types';
@@ -16,16 +17,16 @@
  type Changeover={speed:number;delay:number;temperature?:number};
  type WarmStart={enabled:boolean;temperature:{raw:number;celsius:number;options:TemperatureOption[]};can_edit_temperature:boolean};
  type TemperatureOption={celsius:number;raw:number;actual:number};
- type Configuration={transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
+ type Configuration={calibration_rpm?:number;transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
  let {session,sample}:{session:State;sample?:Sample}=$props();
- let pane=$state<'setup'|'map'|'corrections'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|null>(null);
+ let pane=$state<'setup'|'map'|'corrections'|'calibration'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|null>(null);
  let configuration=$state.raw<Configuration|null>(null),busy=$state(false),saving=$state(false),error=$state(''),notice=$state('');
  let warmEnabled=$state(false),warmTemperature=$state<number|undefined>(60);
  let editing=$state(false),invalidated=$state(false),mode=$state('acceleration'),rpm=$state(1500),delay=$state(20),threshold=$state(30);
  const draftEditing=$derived(mapEditing||setupEditing!==null||editing);
  const live=$derived(session.status==='live'||session.status==='recording');
  const canRead=$derived(live&&(session.can_save_configuration||session.source==='demo'));
- const progress=$derived(session.configuration_progress);
+ const progress=$derived(session.configuration_progress??(session.calibration?.active?{stage:session.calibration.stage,completed:session.calibration.percent,total:100}:undefined));
  const percent=$derived(progress&&progress.total>0?Math.min(100,Math.floor(progress.completed/progress.total*100)):null);
  const editable=$derived(!!configuration?.changeover&&!invalidated);
  const canEditTemperature=$derived(configuration?.changeover?.temperature!==undefined&&!!configuration?.temperature_options?.length);
@@ -102,6 +103,14 @@
   }catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;return false;}finally{if(id===request)busy=false;}
  }
  let input:HTMLInputElement;let request=0;let abort:AbortController|undefined;
+ let lastCalibration='',invalidatedCalibration='';
+ $effect(()=>{const cal=session.calibration;if(cal&&!cal.active&&cal.after&&cal.id!==lastCalibration){lastCalibration=cal.id;void calibrationFinished();}if(cal&&(cal.active||(cal.result==='failed'&&!cal.after))&&cal.id!==invalidatedCalibration){invalidatedCalibration=cal.id;invalidated=true;}});
+ async function calibrationFinished(){
+  const id=++request,sessionId=session.session;busy=true;error='';
+  try{const result=await response(await fetch('api/calibration/result'));if(id===request&&sessionId===session.session){configuration=result;comparison=null;openedFileName='';invalidated=false;}}
+  catch(e){if(id===request)error=(e as Error).message;}finally{if(id===request)busy=false;}
+ }
+
  $effect(()=>{if(configuration?.session&&configuration.session!==session.session){request++;abort?.abort();configuration=null;mapEditing=false;setupEditing=null;error='';busy=false;invalidated=false;cancelEdit();}});
  $effect(()=>{if(editing&&!editable)cancelEdit();});
  onDestroy(()=>abort?.abort());
@@ -133,12 +142,13 @@
   <button class="button secondary" onclick={()=>input.click()} disabled={busy||saving||editing||draftEditing||!!progress}><Icon name="folder" size={17}/>Open file</button>
   <button class="button secondary" onclick={save} disabled={!configuration||busy||saving||editing||draftEditing||!!progress}><Icon name="save" size={17}/>{saving?'Saving…':'Save copy'}</button>
  </div></header>
- {#if progress}<div class="read-progress" role="status"><div><span>{progress.stage}</span>{#if percent!==null}<span>{percent}%</span>{/if}</div><progress aria-label={progress.stage} max="100" value={percent??undefined}></progress></div>{/if}
+ {#if progress&&pane!=='calibration'}<div class="read-progress" role="status"><div><span>{progress.stage}</span>{#if percent!==null}<span>{percent}%</span>{/if}</div><progress aria-label={progress.stage} max="100" value={percent??undefined}></progress></div>{/if}
  {#if error}<div class="message error" role="alert"><Icon name="alert" size={17}/><span>{error}</span></div>{/if}
  {#if notice}<div class="message success" role="status"><Icon name="check" size={17}/><span>{notice}</span></div>{/if}
  {#if configuration}
   <div class="configuration-source"><strong>{configuration.name}</strong><span class:demo={configuration.source==='demo'}>{!configuration.session&&openedFileName==='Edited configuration'?(configuration.source==='demo'?'Demo draft':'Draft configuration'):configuration.source==='file'?'Configuration file':configuration.source==='demo'?'Demo settings':'ECU snapshot'}</span><time>{new Date(configuration.time).toLocaleTimeString()}</time></div>
-  <nav class="configuration-tabs" aria-label="Configuration sections"><button class:chosen={pane==='setup'} onclick={()=>pane='setup'} disabled={draftEditing}>Setup</button><button class:chosen={pane==='map'} onclick={()=>pane='map'} disabled={editing||draftEditing}>Calibration map</button><button class:chosen={pane==='corrections'} onclick={()=>pane='corrections'} disabled={editing||draftEditing}>Corrections</button></nav>
+  <nav class="configuration-tabs" aria-label="Configuration sections"><button class:chosen={pane==='setup'} onclick={()=>pane='setup'} disabled={draftEditing}>Setup</button><button class:chosen={pane==='map'} onclick={()=>pane='map'} disabled={editing||draftEditing}>Calibration map</button><button class:chosen={pane==='corrections'} onclick={()=>pane='corrections'} disabled={editing||draftEditing}>Corrections</button><button class:chosen={pane==='calibration'} onclick={()=>pane='calibration'} disabled={draftEditing||!!comparison||configuration.session!==session.session}>Calibrate</button></nav>
+  {#if pane==='calibration'}<CalibrationPanel {session} data={configuration.data} targetRPM={configuration.calibration_rpm} disabled={!live||configuration.session!==session.session||draftEditing||!!comparison||invalidated}/>{/if}
   {#if pane==='map'}
    {#if configuration.map}<CalibrationMapPanel map={configuration.map} reference={comparison?.current.map??null} sample={live&&configuration.session===session.session?sample:undefined} disabled={busy||saving||!!progress||invalidated} onreview={reviewMap} onediting={active=>mapEditing=active}/>
    {:else}<div class="map-empty">{configuration.map_error||'Calibration map is unavailable.'}</div>{/if}

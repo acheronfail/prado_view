@@ -10,6 +10,7 @@ import (
 func TestCalibrationRecordingRequiresCompletionEvidence(t *testing.T) {
 	now := time.Now().UTC()
 	valid := ECUAction{Kind: "calibration_action", Operation: "basic_calibration", Time: now, Backup: "before.ml8", Result: "verified", Started: true, Acknowledged: true, WriteAttempted: true, Finalized: true, Reconnected: true,
+		CompletedAt:               &now,
 		CalibrationReadbackSHA256: strings.Repeat("ab", 32),
 		CalibrationCommands:       []CalibrationCommand{{Operation: "start", Time: now, Acknowledged: true}, {Operation: "finalise", Time: now, Acknowledged: true}},
 		CalibrationPolls:          []CalibrationPoll{{Time: now, Hex: "0c00000000"}},
@@ -25,6 +26,7 @@ func TestCalibrationRecordingRequiresCompletionEvidence(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, mutate := range map[string]func(*ECUAction){
+		"no_completion_time":       func(a *ECUAction) { a.CompletedAt = nil },
 		"no_backup":                func(a *ECUAction) { a.Backup = "" },
 		"missing_finalise":         func(a *ECUAction) { a.Finalized = false },
 		"no_reconnect":             func(a *ECUAction) { a.Reconnected = false },

@@ -91,6 +91,7 @@ func view(s telemetry.Snapshot) Sample {
 }
 
 type State struct {
+	Calibration           *CalibrationState          `json:"calibration,omitempty"`
 	ConfigurationProgress *config.Progress           `json:"configuration_progress,omitempty"`
 	Title                 string                     `json:"title,omitempty"`
 	Simulated             bool                       `json:"simulated"`
@@ -128,16 +129,17 @@ type Options struct {
 	Open        func(string) (reader, error)
 }
 type Controller struct {
-	mu          sync.Mutex
-	state       State
-	history     []Sample
-	historyHead int
-	subscribers map[chan event]bool
-	cancel      context.CancelFunc
-	done        chan struct{}
-	commands    chan injectorRequest
-	file        string
-	options     Options
+	calibrationJob *calibrationJob
+	mu             sync.Mutex
+	state          State
+	history        []Sample
+	historyHead    int
+	subscribers    map[chan event]bool
+	cancel         context.CancelFunc
+	done           chan struct{}
+	commands       chan injectorRequest
+	file           string
+	options        Options
 }
 
 func New(options Options) (*Controller, error) {
