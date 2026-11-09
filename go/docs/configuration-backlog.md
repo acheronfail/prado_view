@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are103 declarations mapped to
-implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and237 unreviewed. These are **not feature counts or completion percentages**.
+actions, including form/image interactions. There are112 declarations mapped to
+implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
+and226 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -54,7 +54,7 @@ focused investigations outside this primary configuration form.
 | TabBenzina | 15 | 0 | 0 | 0 | 16 |
 | TabFiltroBenzina | 3 | 0 | 0 | 0 | 0 |
 | TabIniezione | 0 | 0 | 0 | 0 | 19 |
-| TabTaratura | 0 | 0 | 0 | 0 | 11 |
+| TabTaratura | 9 | 2 | 0 | 0 | 0 |
 | TabAutoTar | 9 | 0 | 0 | 11 | 11 |
 | TabTest | 0 | 0 | 0 | 0 | 13 |
 | TabAutocalibrazione | 0 | 6 | 0 | 0 | 28 |
@@ -235,3 +235,12 @@ verified restore. One declaration joins the implemented ledger. AEB explicitly
 hides its checkbox independently of capability; GasScope provides its own
 capability-gated task UI. The unlabeled160/0 and160/2 timings, full advance-
 sequence workflow and other product routing remain research work.
+
+[Calibration settings](calibration-settings.md) now adds nine staged controls
+under Calibrate: ordinary settings first, advanced parameters in a disclosure.
+Native numeric bindings/handlers, all three temperature curves, eight-point
+default replacement, stored-value preview, fresh reads and original backup/
+verified restore are implemented offline. Fitted122 is unavailable and omitted.
+Two nozzle-limit declarations are classified partial: their219 slots/codecs are
+known, but the installed product gate is false and alternate workflow routing
+remains. This does not claim automatic calibration itself is vehicle-validated.

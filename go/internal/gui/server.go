@@ -819,6 +819,29 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/configuration/calibration-settings", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte                             `json:"data"`
+			Desired *config.CalibrationSettingsChanges `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose calibration settings"))
+			return
+		}
+		data, e := config.EditCalibrationSettings(body.Data, *body.Desired)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/injection-filter", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Data    []byte                         `json:"data"`

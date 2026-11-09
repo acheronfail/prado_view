@@ -271,6 +271,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	cmp.Unavailable = 0
 	cmp.CanRestore = false
 	cmp.Reason = ""
+	calibrationBefore, calibrationBeforeError := ReadCalibrationSettings(a, reads)
+	calibrationAfter, calibrationAfterError := ReadCalibrationSettings(b, nil)
 	filterBefore, filterBeforeError := ReadInjectionFilter(a, reads)
 	filterAfter, filterAfterError := ReadInjectionFilter(b, nil)
 	mapGrid, mapError := ReadCalibrationMap(b, nil)
@@ -473,7 +475,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			continue
 		}
 		if f, ok := m.Fields[key]; ok {
-			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) {
+			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) {
 				d.Unavailable = true
 				cmp.Unavailable++
 				continue
@@ -1108,6 +1110,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			}
 		}
 		describeInjectionFilter(d, key, filterBefore, filterAfter, filterBeforeError == nil && filterAfterError == nil)
+		describeCalibrationSetting(d, key, calibrationBefore, calibrationAfter, calibrationBeforeError == nil && calibrationAfterError == nil, av, bv)
 		if _, ok := av[key]; !ok {
 			d.Supported = false
 		}

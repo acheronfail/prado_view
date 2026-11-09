@@ -1,0 +1,168 @@
+{
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "scope": "Positive calibration-setting and profile reads, plus canonical unavailable122. Request/reply framing, checksums and sizes checked. Payloads remain private; read support is not write or calibration validation.",
+  "transactions": [
+    {
+      "record": 3,
+      "row": -1,
+      "time": "2026-11-08T21:15:05.782741Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 121,
+      "row": -1,
+      "time": "2026-11-08T21:15:08.167057Z",
+      "request_hex": "087981",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "67ebbd370daa02ba9aadd05d8e091e862d0d8bcadafdf2a22360240a42fe922e"
+    },
+    {
+      "record": 122,
+      "row": -1,
+      "time": "2026-11-08T21:15:12.185865Z",
+      "request_hex": "087a82",
+      "status": 202,
+      "payload_bytes": 1,
+      "payload_sha256": "c555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3"
+    },
+    {
+      "record": 134,
+      "row": -1,
+      "time": "2026-11-08T21:15:05.86138Z",
+      "request_hex": "08868e",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "record": 143,
+      "row": 0,
+      "time": "2026-11-08T21:15:12.569835Z",
+      "request_hex": "298f00b8",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 1,
+      "time": "2026-11-08T21:15:12.585915Z",
+      "request_hex": "298f01b9",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 2,
+      "time": "2026-11-08T21:15:12.601752Z",
+      "request_hex": "298f02ba",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 3,
+      "time": "2026-11-08T21:15:12.617896Z",
+      "request_hex": "298f03bb",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 4,
+      "time": "2026-11-08T21:15:12.633943Z",
+      "request_hex": "298f04bc",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 5,
+      "time": "2026-11-08T21:15:12.649883Z",
+      "request_hex": "298f05bd",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 6,
+      "time": "2026-11-08T21:15:12.665959Z",
+      "request_hex": "298f06be",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 143,
+      "row": 7,
+      "time": "2026-11-08T21:15:12.682028Z",
+      "request_hex": "298f07bf",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "2ee37dc132e989f30752feb9e9d62c597e6d8aeed58043edebb5d26973b4de43"
+    },
+    {
+      "record": 144,
+      "row": -1,
+      "time": "2026-11-08T21:15:12.69796Z",
+      "request_hex": "089098",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "6b23c0d5f35d1b11f9b683f0b0a617355deb11277d91ae091d399c655b87940d"
+    },
+    {
+      "record": 145,
+      "row": -1,
+      "time": "2026-11-08T21:15:12.713972Z",
+      "request_hex": "2891b9",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "a376d173ece243d587f352f04307fb971f10cdbc9b9d850e8ecbd414a586fa3c"
+    },
+    {
+      "record": 147,
+      "row": -1,
+      "time": "2026-11-08T21:15:12.746049Z",
+      "request_hex": "08939b",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "record": 150,
+      "row": -1,
+      "time": "2026-11-08T21:15:12.84203Z",
+      "request_hex": "08969e",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "99bf9ac8bb97d53af2bb2336202a905953552cf3b610c64f1f36922431112d8e"
+    },
+    {
+      "record": 151,
+      "row": -1,
+      "time": "2026-11-08T21:15:12.857991Z",
+      "request_hex": "2897bf",
+      "status": 83,
+      "payload_bytes": 3,
+      "payload_sha256": "449a54806f6e28f88fbb9fc47e544c61bebe57c5c4dd49109dcb77efb49055ac"
+    },
+    {
+      "record": 219,
+      "row": -1,
+      "time": "2026-11-08T21:15:15.692041Z",
+      "request_hex": "28db03",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "dea96b25ff47ee63b68b2a134e00784eab13a735042090e8893254b35c1127c9"
+    }
+  ]
+}

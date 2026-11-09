@@ -151,3 +151,22 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   Check selecting bottom-row cells keeps the value input and Review/Cancel visible.
 - Confirm untouched113 cells,114/115 siblings and all seven other152 words remain
   exact. Separate stored-value validation from physical injection behaviour.
+
+## Calibration settings
+
+- Under Calibrate → Calibration settings, compare RPM150, water-temperature144,
+  tolerances145/0 and147, and151 step/check counts with AEB. On the retained fitted
+  profile122 is unavailable; Safety time must stay absent from live data.
+- Stage a small RPM/temperature edit. Check the stored-temperature preview using
+  the selected gas-sensor curve (for example46°C may display47°C after storage).
+  Review, load with an original backup, read back in both apps, then restore the
+  backup. Confirm the calibration instruction target follows the loaded RPM.
+- For default gas time, retain all16 original143 words. Use Set all to replace
+  the eight LPG points, review each point, and confirm the CNG column is exact.
+  Verify nonuniform original points return from the backup; an unchanged rounded
+  uniform time must preserve its original raw word.
+- Verify145/1 and151 siblings, unavailable-read gates and no calibration start
+  from editing/loading settings. Start calibration stays disabled while editing.
+  Physical automatic calibration remains a separate deliberate test.
+- Nozzle limits219/2 and219/3 remain preserved; no nozzle workflow is offered
+  from their read availability or the installed false product gate.

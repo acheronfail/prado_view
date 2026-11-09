@@ -28,46 +28,47 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
-	InjectionFilter    *config.InjectionFilter         `json:"injection_filter,omitempty"`
-	Monofuel           *config.MonofuelSetup           `json:"monofuel,omitempty"`
-	ValvePreactivation *config.ValvePreactivation      `json:"valve_preactivation,omitempty"`
-	Strategy           *config.StrategySetup           `json:"strategy,omitempty"`
-	LevelSensor        *config.LevelSensor             `json:"level_sensor,omitempty"`
-	EngineOptions      *config.EngineOptions           `json:"engine_options,omitempty"`
-	Heating            *config.InjectorHeating         `json:"heating,omitempty"`
-	EmergencyStarts    *config.EmergencyStartAllowance `json:"emergency_starts,omitempty"`
-	PetrolOperation    *config.PetrolOperation         `json:"petrol_operation,omitempty"`
-	ExtraInjections    *config.ExtraInjectionSetup     `json:"extra_injections,omitempty"`
-	BankCorrection     *config.BankCorrection          `json:"bank_correction,omitempty"`
-	StartStop          *config.StartStopSetup          `json:"start_stop,omitempty"`
-	Overlap            *config.ChangeoverOverlap       `json:"changeover_overlap,omitempty"`
-	CylinderTransition *config.CylinderTransition      `json:"cylinder_transition,omitempty"`
-	CalibrationRPM     *uint16                         `json:"calibration_rpm,omitempty"`
-	Transients         *config.TransientSetup          `json:"transients,omitempty"`
-	Diagnostics        *config.DiagnosticSetup         `json:"diagnostics,omitempty"`
-	WarmStart          *config.WarmStartSetup          `json:"warm_start,omitempty"`
-	Sensors            *config.SensorSetup             `json:"sensors,omitempty"`
-	Corrections        []config.CorrectionCurve        `json:"corrections,omitempty"`
-	Temperature        *config.TemperatureSetup        `json:"temperature,omitempty"`
-	TemperatureError   string                          `json:"temperature_error,omitempty"`
-	Pressure           *config.PressureSetup           `json:"pressure,omitempty"`
-	PressureError      string                          `json:"pressure_error,omitempty"`
-	Injector           *config.InjectorSetup           `json:"injector,omitempty"`
-	InjectorError      string                          `json:"injector_error,omitempty"`
-	Engine             *config.EngineSetup             `json:"engine,omitempty"`
-	EngineError        string                          `json:"engine_error,omitempty"`
-	Map                *config.CalibrationMap          `json:"map,omitempty"`
-	MapError           string                          `json:"map_error,omitempty"`
-	reads              []config.ReadResult
-	TemperatureOptions []temperatureOption  `json:"temperature_options,omitempty"`
-	Name               string               `json:"name"`
-	Source             string               `json:"source"`
-	Session            string               `json:"session,omitempty"`
-	Time               time.Time            `json:"time"`
-	Groups             []configurationGroup `json:"groups"`
-	Notes              string               `json:"notes,omitempty"`
-	Data               []byte               `json:"data"`
-	Changeover         *config.Changeover   `json:"changeover,omitempty"`
+	CalibrationSettings *config.CalibrationSettings     `json:"calibration_settings,omitempty"`
+	InjectionFilter     *config.InjectionFilter         `json:"injection_filter,omitempty"`
+	Monofuel            *config.MonofuelSetup           `json:"monofuel,omitempty"`
+	ValvePreactivation  *config.ValvePreactivation      `json:"valve_preactivation,omitempty"`
+	Strategy            *config.StrategySetup           `json:"strategy,omitempty"`
+	LevelSensor         *config.LevelSensor             `json:"level_sensor,omitempty"`
+	EngineOptions       *config.EngineOptions           `json:"engine_options,omitempty"`
+	Heating             *config.InjectorHeating         `json:"heating,omitempty"`
+	EmergencyStarts     *config.EmergencyStartAllowance `json:"emergency_starts,omitempty"`
+	PetrolOperation     *config.PetrolOperation         `json:"petrol_operation,omitempty"`
+	ExtraInjections     *config.ExtraInjectionSetup     `json:"extra_injections,omitempty"`
+	BankCorrection      *config.BankCorrection          `json:"bank_correction,omitempty"`
+	StartStop           *config.StartStopSetup          `json:"start_stop,omitempty"`
+	Overlap             *config.ChangeoverOverlap       `json:"changeover_overlap,omitempty"`
+	CylinderTransition  *config.CylinderTransition      `json:"cylinder_transition,omitempty"`
+	CalibrationRPM      *uint16                         `json:"calibration_rpm,omitempty"`
+	Transients          *config.TransientSetup          `json:"transients,omitempty"`
+	Diagnostics         *config.DiagnosticSetup         `json:"diagnostics,omitempty"`
+	WarmStart           *config.WarmStartSetup          `json:"warm_start,omitempty"`
+	Sensors             *config.SensorSetup             `json:"sensors,omitempty"`
+	Corrections         []config.CorrectionCurve        `json:"corrections,omitempty"`
+	Temperature         *config.TemperatureSetup        `json:"temperature,omitempty"`
+	TemperatureError    string                          `json:"temperature_error,omitempty"`
+	Pressure            *config.PressureSetup           `json:"pressure,omitempty"`
+	PressureError       string                          `json:"pressure_error,omitempty"`
+	Injector            *config.InjectorSetup           `json:"injector,omitempty"`
+	InjectorError       string                          `json:"injector_error,omitempty"`
+	Engine              *config.EngineSetup             `json:"engine,omitempty"`
+	EngineError         string                          `json:"engine_error,omitempty"`
+	Map                 *config.CalibrationMap          `json:"map,omitempty"`
+	MapError            string                          `json:"map_error,omitempty"`
+	reads               []config.ReadResult
+	TemperatureOptions  []temperatureOption  `json:"temperature_options,omitempty"`
+	Name                string               `json:"name"`
+	Source              string               `json:"source"`
+	Session             string               `json:"session,omitempty"`
+	Time                time.Time            `json:"time"`
+	Groups              []configurationGroup `json:"groups"`
+	Notes               string               `json:"notes,omitempty"`
+	Data                []byte               `json:"data"`
+	Changeover          *config.Changeover   `json:"changeover,omitempty"`
 }
 
 func projectConfiguration(data []byte, name, source, session string, reads []config.ReadResult) (configurationView, error) {
@@ -184,6 +185,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
 	view.reads = reads
+	if settings, e := config.ReadCalibrationSettings(doc, reads); e == nil {
+		view.CalibrationSettings = &settings
+	}
 	if filter, e := config.ReadInjectionFilter(doc, reads); e == nil {
 		view.InjectionFilter = &filter
 	}
@@ -318,6 +322,12 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		}
 		return []byte{1, 2, 12, 0, 16, 32, 192, 0}, nil
 	}
+	if code == 143 && vector && row >= 0 && row < 8 && column == -1 {
+		data := make([]byte, 4)
+		binary.LittleEndian.PutUint16(data, uint16(977+row*39))
+		binary.LittleEndian.PutUint16(data[2:], uint16(1100+row*41))
+		return data, nil
+	}
 	if code == 113 && vector && row >= 0 && row < 12 && column == -1 {
 		data := make([]byte, 12)
 		for c := range data {
@@ -336,6 +346,26 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
 	}
 	switch code {
+	case 150:
+		if !vector {
+			return []byte{32, 3}, nil
+		}
+	case 144:
+		if !vector {
+			return []byte{67}, nil
+		}
+	case 145:
+		if vector {
+			return []byte{78, 0, 37, 0}, nil
+		}
+	case 147:
+		if !vector {
+			return []byte{39, 0}, nil
+		}
+	case 151:
+		if vector {
+			return []byte{1, 5, 2}, nil
+		}
 	case 114:
 		if vector {
 			data := make([]byte, 24)

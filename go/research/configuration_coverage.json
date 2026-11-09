@@ -715,6 +715,43 @@
         "research/minimum_gas_sequence_evidence.json",
         "research/minimum_gas_capture_evidence.json"
       ]
+    },
+    {
+      "id": "calibration_settings",
+      "status": "implemented",
+      "controls": [
+        "EditScartoMinFuoriMin",
+        "EditScartoMinAlMin",
+        "EditSafetyTime",
+        "EditDeltaK",
+        "EditNumControlliOk",
+        "EditNumControlli",
+        "EditGiriAutotaratura",
+        "EditTempTaratura",
+        "EditTInjDefault"
+      ],
+      "description": "Ordinary LPG staged calibration settings with native numeric/constructor/complete-handler evidence, selected gas temperature codec, explicit eight-point default-time replacement, fresh matching reads and backup/verified restore. Unavailable122 is omitted from fitted live UI; physical validation remains.",
+      "references": [
+        "internal/config/calibration_settings.go",
+        "web/src/CalibrationSettings.svelte",
+        "docs/calibration-settings.md",
+        "research/calibration_setup_evidence.json",
+        "research/calibration_setup_capture_evidence.json"
+      ]
+    },
+    {
+      "id": "calibration_nozzle_limits",
+      "status": "partial",
+      "controls": [
+        "EditMinUgelli",
+        "EditMaxUgelli"
+      ],
+      "description": "Native enum219/index2/3, percentage bounds and codecs recovered; words remain preserved/restorable. Installed product0x20000 gate is false; alternate role/product workflow and editor remain separate research.",
+      "references": [
+        "docs/calibration-settings.md",
+        "research/calibration_setup_evidence.json",
+        "research/autocal_nozzle_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

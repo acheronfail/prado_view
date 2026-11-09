@@ -510,3 +510,9 @@ Start, Stop or Finalise.
 - The implemented basic workflow already has simulated owner, storage and UI
   coverage and a procedure in the consolidated checklist. Physical validation
   remains pending. Keep advanced acquisition distinct. OBD is outside scope.
+
+The [calibration-settings editor](calibration-settings.md) now exposes the native
+ordinary RPM/temperature/default-time and advanced numeric parameters with staged
+review and backup/verified restore. This edits settings without starting
+calibration. The fitted live safety-time122 is unavailable; nozzle controls remain
+separate product research. Physical calibration validation is still outstanding.
