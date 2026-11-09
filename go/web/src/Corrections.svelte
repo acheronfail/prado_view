@@ -1,16 +1,20 @@
 <script lang="ts">
+ import {storedPressure,validPressureAxes,pressureAxisEdits} from './pressure-axis';
  export type CorrectionPoint={index:number;x?:number;label:string;value:number};
  export type CorrectionCurve={kind:string;title:string;unit:string;step:number;min:number;max:number;points:CorrectionPoint[]};
  export type CorrectionEdit={index:number;value:number};
- let {curves,reference=[],disabled=false,onreview,onediting}:{curves:CorrectionCurve[];reference?:CorrectionCurve[];disabled?:boolean;onreview:(kind:string,edits:CorrectionEdit[])=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
- let selected=$state('gas_pressure'),version=$state<'before'|'after'>('after'),editing=$state(false),values=$state<Record<number,number|undefined>>({});
+ export type PressureAxisEdit={index:number;mbar:number};
+ let {curves,reference=[],disabled=false,onreview,onediting}:{curves:CorrectionCurve[];reference?:CorrectionCurve[];disabled?:boolean;onreview:(kind:string,edits:CorrectionEdit[],axes:PressureAxisEdit[])=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
+ let selected=$state('gas_pressure'),version=$state<'before'|'after'>('after'),editing=$state(false),values=$state<Record<number,number|undefined>>({}),axes=$state<Record<number,number|undefined>>({});
  const current=$derived(curves.find(c=>c.kind===selected)??curves[0]);
  const before=$derived(reference.find(c=>c.kind===current?.kind));
  const viewingBefore=$derived(version==='before'&&!!before);
  const curve=$derived(viewingBefore?before!:current);
  const edits=$derived(current?.points.filter(p=>values[p.index]!==p.value).map(p=>({index:p.index,value:values[p.index] as number}))??[]);
- const valid=$derived(!!current&&current.points.every(p=>{const n=values[p.index];return n===p.value||(n!==undefined&&Number.isFinite(n)&&n>=current.min&&n<=current.max&&(current.step!==1||Number.isInteger(n)));}));
- const points=$derived(curve?.points.filter(p=>p.x!==undefined).map(p=>({...p,value:editing&&values[p.index]!==undefined?values[p.index]!:p.value}))??[]);
+ const axisEdits=$derived(current?.kind==='gas_pressure'?pressureAxisEdits(current.points,axes):[]);
+ const axisValid=$derived(current?.kind!=='gas_pressure'||validPressureAxes(current.points,axes));
+ const valid=$derived(axisValid&&!!current&&current.points.every(p=>{const n=values[p.index];return n===p.value||(n!==undefined&&Number.isFinite(n)&&n>=current.min&&n<=current.max&&(current.step!==1||Number.isInteger(n)));}));
+ const points=$derived(curve?.points.filter(p=>p.x!==undefined).map(p=>({...p,x:editing&&current?.kind==='gas_pressure'&&axes[p.index]!==undefined?axes[p.index]!:p.x,label:editing&&current?.kind==='gas_pressure'&&axes[p.index]!==undefined?`${axes[p.index]!.toFixed(3)} bar`:p.label,value:editing&&values[p.index]!==undefined?values[p.index]!:p.value}))??[]);
  const over=$derived(curve?.points.find(p=>p.x===undefined));
  const overValue=$derived(over?(editing&&values[over.index]!==undefined?values[over.index]!:over.value):undefined);
  const minX=$derived(points[0]?.x??0),maxX=$derived(points[points.length-1]?.x??1);
@@ -19,16 +23,16 @@
  const y=(n:number)=>20+(maxY-n)/(maxY-minY||1)*168;
  const line=$derived(points.map(p=>`${x(p.x!)},${y(p.value)}`).join(' '));
  const format=(n:number)=>n.toFixed(curve?.step===1?0:2);
- function edit(){if(!current)return;version='after';values=Object.fromEntries(current.points.map(p=>[p.index,p.value]));editing=true;onediting(true);}
- function cancel(){editing=false;values={};onediting(false);}
- async function review(){if(current&&valid&&edits.length&&await onreview(current.kind,edits))cancel();}
+ function edit(){if(!current)return;version='after';values=Object.fromEntries(current.points.map(p=>[p.index,p.value]));axes=Object.fromEntries(current.points.map(p=>[p.index,p.x]));editing=true;onediting(true);}
+ function cancel(){editing=false;values={};axes={};onediting(false);}
+ async function review(){if(current&&valid&&(edits.length||axisEdits.length)&&await onreview(current.kind,edits,axisEdits))cancel();}
 </script>
 <div class="corrections">
  <header><div class="curve-tabs" aria-label="Correction table">{#each curves as c}<button class:chosen={current?.kind===c.kind} onclick={()=>{selected=c.kind;version='after';}} disabled={editing||disabled}>{c.title}</button>{/each}</div></header>
  {#if curve}
   <div class="tools"><h2>{curve.title} correction</h2><div class="actions">
    {#if before&&!editing}<div class="versions" aria-label="Correction comparison"><button class:chosen={version==='before'} onclick={()=>version='before'}>Before</button><button class:chosen={version==='after'} onclick={()=>version='after'}>After</button></div>{/if}
-   {#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!valid||!edits.length}>Review changes</button>{:else}<button class="button secondary" onclick={edit} disabled={disabled||viewingBefore}>Edit corrections</button>{/if}
+   {#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!valid||(!edits.length&&!axisEdits.length)}>Review changes</button>{:else}<button class="button secondary" onclick={edit} disabled={disabled||viewingBefore}>Edit corrections</button>{/if}
   </div></div>
   <div class="curve-layout">
    <svg viewBox="0 0 580 232" role="img" aria-label={`${curve.title} correction curve, percent`}>
@@ -39,10 +43,10 @@
     <text x="42" y="218">{points[0]?.label??''}</text><text x={x(maxX)} y="218" text-anchor="end">{points[points.length-1]?.label??''}</text>
     <text x="42" y="12">{format(maxY)}%</text><text x="42" y="204">{format(minY)}%</text>
    </svg>
-   <table><thead><tr><th>{curve.unit==='bar'?'Pressure':'Temperature'}</th><th>Correction · %</th></tr></thead><tbody>{#each curve.points as p}<tr class:changed={editing&&values[p.index]!==p.value}><th>{p.label}</th><td>{#if editing}<input type="number" min={curve.min} max={curve.max} step={curve.step} bind:value={values[p.index]} aria-label={`${p.label} correction`} disabled={disabled}/>{:else}{format(p.value)}{/if}</td></tr>{/each}</tbody></table>
+   <table><thead><tr><th>{curve.unit==='bar'?'Pressure · bar':'Temperature'}</th><th>Correction · %</th></tr></thead><tbody>{#each curve.points as p}<tr class:changed={editing&&(values[p.index]!==p.value||(curve.kind==='gas_pressure'&&axes[p.index]!==p.x))}><th>{#if editing&&curve.kind==='gas_pressure'}<input type="number" min="0.001" max="65.535" step="0.001" bind:value={axes[p.index]} aria-label={`Pressure point ${p.index+1} · bar`} disabled={disabled}/>{#if axes[p.index]!==undefined&&axes[p.index]!==p.x&&storedPressure(axes[p.index]!)!==axes[p.index]}<small>Stores {storedPressure(axes[p.index]!).toFixed(3)}</small>{/if}{:else}{p.label}{/if}</th><td>{#if editing}<input type="number" min={curve.min} max={curve.max} step={curve.step} bind:value={values[p.index]} aria-label={`${p.label} correction`} disabled={disabled}/>{:else}{format(p.value)}{/if}</td></tr>{/each}</tbody></table>
   </div>
  {:else}<p class="empty">No correction tables are available in this configuration.</p>{/if}
 </div>
 <style>
- .corrections{background:white;border:1px solid #e0e6eb;border-radius:9px;padding:20px;margin-bottom:20px}.curve-tabs{display:flex;gap:6px;flex-wrap:wrap}.curve-tabs button,.versions button{font:inherit;font-size:12px;color:#73838e;background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 10px;cursor:pointer}.curve-tabs button.chosen{color:#28755e;background:#eaf5f1}.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 18px;flex-wrap:wrap}h2{font-size:14px;font-weight:650;margin:0}.actions{display:flex;align-items:center;gap:8px}.versions{display:flex;border:1px solid #dce4e8;border-radius:6px;padding:2px}.versions button{padding:6px 10px}.versions button.chosen{background:#eaf5f1;color:#28755e}.curve-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:32px;align-items:start}svg{display:block;width:100%;position:sticky;top:20px;margin-top:12px}text{font:11px system-ui,sans-serif;fill:#81909b}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid #edf0f3;text-align:right;font-weight:400}th:first-child{text-align:left;padding-left:0;color:#6f7e89}thead th{font-size:11px;color:#81909b}td{width:120px}input{font:inherit;text-align:right;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;width:100px}.changed{background:#f1f8f5}.empty{font-size:13px;color:#81909b;text-align:center;padding:35px 0}button:disabled{opacity:.5;cursor:default}@media(max-width:760px){.curve-layout{grid-template-columns:1fr;gap:14px}svg{position:static;max-width:550px;margin:auto}.corrections{padding:16px}.tools{align-items:flex-start}.actions{flex-wrap:wrap}}
+ .corrections{background:white;border:1px solid #e0e6eb;border-radius:9px;padding:20px;margin-bottom:20px}.curve-tabs{display:flex;gap:6px;flex-wrap:wrap}.curve-tabs button,.versions button{font:inherit;font-size:12px;color:#73838e;background:transparent;border:1px solid transparent;border-radius:5px;padding:8px 10px;cursor:pointer}.curve-tabs button.chosen{color:#28755e;background:#eaf5f1}.tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0 18px;flex-wrap:wrap}h2{font-size:14px;font-weight:650;margin:0}.actions{display:flex;align-items:center;gap:8px}.versions{display:flex;border:1px solid #dce4e8;border-radius:6px;padding:2px}.versions button{padding:6px 10px}.versions button.chosen{background:#eaf5f1;color:#28755e}.curve-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr);gap:32px;align-items:start}svg{display:block;width:100%;position:sticky;top:20px;margin-top:12px}text{font:11px system-ui,sans-serif;fill:#81909b}table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}th,td{padding:10px 8px;border-bottom:1px solid #edf0f3;text-align:right;font-weight:400}th:first-child{text-align:left;padding-left:0;color:#6f7e89}thead th{font-size:11px;color:#81909b}td{width:120px}input{font:inherit;text-align:right;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;width:100px}small{display:block;margin-top:4px;font-size:10px;color:#73838e}.changed{background:#f1f8f5}.empty{font-size:13px;color:#81909b;text-align:center;padding:35px 0}button:disabled{opacity:.5;cursor:default}@media(max-width:760px){.curve-layout{grid-template-columns:1fr;gap:14px}svg{position:static;max-width:550px;margin:auto}.corrections{padding:16px}.tools{align-items:flex-start}.actions{flex-wrap:wrap}}
 </style>

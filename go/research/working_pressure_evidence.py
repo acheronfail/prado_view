@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Execute AEB's pressure-axis neighbour checks and native working-point setter.
+"""Execute AEB's pressure-axis neighbour checks and native axis setter.
 Synthetic ordinary ECU0x38 state. No UI, entrypoint, import, OS or serial code
 executes. Every transport call is intercepted; refresh44a550 is never executed.
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 from unicorn import Uc,UC_ARCH_X86,UC_MODE_32,UC_HOOK_CODE
 from unicorn.x86_const import *
 from capstone import Cs,CS_ARCH_X86,CS_MODE_32,CS_OP_IMM
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('--output',type=Path,required=True);a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('--output',type=Path,required=True);p.add_argument('--all-points',action='store_true');a=p.parse_args()
 b=a.exe.read_bytes();sha=hashlib.sha256(b).hexdigest();assert sha=='714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433'
 pe=struct.unpack_from('<I',b,60)[0];opt=struct.unpack_from('<H',b,pe+20)[0]
 sections=[struct.unpack_from('<4I',b,pe+24+opt+i*40+8)for i in range(struct.unpack_from('<H',b,pe+6)[0])]
@@ -42,19 +42,21 @@ baselines=[v['axis_mbar']for v in source['cases']if (v['low_bar'],v['working_bar
 baselines += [[500,550,600,650,700,750,800,850,900,950,990,1050,1100,1150,1200],[500,550,600,650,700,750,800,850,900,950,1000,1050,1100,1150,1200]]
 cases=[];coeff=[(i-7)*111 for i in range(15)]
 for axis in baselines:
- left,right=axis[10],axis[12]
- # Every integer millibar between neighbours plus exact/outside boundaries.
- for requested in range(left-1,right+2):
-  for i,v in enumerate(axis):w(obj+0x1708+4*i,v)
-  for i,v in enumerate(coeff):w(obj+0x1744+4*i,v)
-  w(obj+0x1418,128);u.mem_write(sp+12,struct.pack('<d',requested/1000))
-  u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_EBP,0xc2ee28);u.reg_write(UC_X86_REG_EBX,11);u.reg_write(UC_X86_REG_EDI,0)
-  writes.clear();stopped=None;u.emu_start(0x4591c0,0x459296,count=100000);assert stopped
-  after=list(struct.unpack('<15I',u.mem_read(obj+0x1708,60)));after_coeff=list(struct.unpack('<15i',u.mem_read(obj+0x1744,60)));assert after_coeff==coeff
-  primary=[v for v in writes if v['record']==123]
-  if stopped=='accepted':
-   assert len(primary)==1 and primary[0]=={'record':123,'index':11,'width':2,'signed':False,'value':after[11]}
-   assert all(v==axis[i]for i,v in enumerate(after)if i!=11)
-  else:assert not primary and after==axis
-  cases.append({'axis_mbar':axis,'requested_mbar':requested,'accepted':stopped=='accepted','stored_mbar':after[11],'coefficients_unchanged':True})
-a.output.write_text(json.dumps({'exe_sha256':sha,'scope':'Native axis-edit neighbour checks4591c0..459278, working index11 and native setter506394. Synthetic ordinary profile; stopped before UI refresh. Serial writes intercepted. No vehicle validation.','index':11,'bounds':'strictly between axis10 and axis12 before native millibar truncation','cases':cases},separators=(',',':'))+'\n');print('Verified',len(cases),'native working-axis cases with untouched coefficients')
+ for index in (range(15) if a.all_points else [11]):
+  left,right=(axis[index-1] if index else 0),(axis[index+1] if index<14 else 65536)
+  requests=(sorted({0,1,65535,axis[index]-1,axis[index],axis[index]+1,left-1,left,left+1,right-1,right,right+1,(left+right)//2}) if a.all_points else range(left-1,right+2))
+  for requested in requests:
+   if not 0<=requested<=65535:continue
+   for i,v in enumerate(axis):w(obj+0x1708+4*i,v)
+   for i,v in enumerate(coeff):w(obj+0x1744+4*i,v)
+   w(obj+0x1418,128);u.mem_write(sp+12,struct.pack('<d',requested/1000))
+   u.reg_write(UC_X86_REG_ESP,sp);u.reg_write(UC_X86_REG_EBP,0xc2ee28);u.reg_write(UC_X86_REG_EBX,index);u.reg_write(UC_X86_REG_EDI,0)
+   writes.clear();stopped=None;u.emu_start(0x4591c0,0x459296,count=100000);assert stopped
+   after=list(struct.unpack('<15I',u.mem_read(obj+0x1708,60)));after_coeff=list(struct.unpack('<15i',u.mem_read(obj+0x1744,60)));assert after_coeff==coeff
+   primary=[v for v in writes if v['record']==123]
+   if stopped=='accepted':
+    assert len(primary)==1 and primary[0]=={'record':123,'index':index,'width':2,'signed':False,'value':after[index]}
+    assert all(v==axis[i]for i,v in enumerate(after)if i!=index)
+   else:assert not primary and after==axis
+   cases.append(dict(axis_mbar=axis,requested_mbar=requested,accepted=stopped=='accepted',stored_mbar=after[index],coefficients_unchanged=True,**({'index':index} if a.all_points else {})))
+a.output.write_text(json.dumps({'exe_sha256':sha,'scope':'Native axis-edit neighbour checks4591c0..459278, all requested indices and native setter506394. Synthetic ordinary profile; stopped before UI refresh. Serial writes intercepted. No vehicle validation.','index':'all15'if a.all_points else 11,'bounds':'strictly between neighbours; endpoints have one neighbour; before native millibar truncation','cases':cases},separators=(',',':'))+'\n');print('Verified',len(cases),'native pressure-axis cases with untouched coefficients')

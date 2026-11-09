@@ -16,9 +16,9 @@ progress; vehicle-dependent items remain explicitly pending.
 | Calibration map | Native axes/K values, live operating cell, file comparison, staged edits, complete backup/load/readback | Physical map-write validation |
 | Engine setup | Cylinder count3/4/5/6/8, RPM input/strength, dependent sequence reset | Consolidated vehicle validation |
 | Injector setup | Native30-choice preset model, dependent map/parameter reset, indexed hardware/software IDs | Physical preset validation; additional capability profiles |
-| Pressure | Low/working pressure, native15-point dependent curve, correction coefficients | Other sensor/MAP controls |
+| Pressure | Low/working pressure, native15-point dependent curve, correction coefficients and all15 pressure-axis points | Other sensor/MAP controls |
 | Temperature limits | Low-temperature fallback/high diagnosis limits across all21 ordinary sensor combinations, native stored-value previews, representability-aware Off action | Firmware off-sentinel behaviour and physical validation |
-| Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons | Axis editing and physical validation |
+| Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons; pressure-axis editing | Temperature-axis editing and physical validation |
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
 | Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; saved-file/live review | Other starting and transient extensions |
 | Transient response | Signed acceleration response and idle-entry leaning; staged files/live review | Cutoff-return unit/semantics, Mazda-specific and other transient extensions |
@@ -97,7 +97,7 @@ and other specialized transformations retain their independent profile gates.
 
 ## Next implementation work
 
-1. Investigate correction-axis editing and retain native rounding and reducer1
+1. Investigate temperature correction-axis editing and retain native rounding and reducer1
    off-value representability. Establish firmware off-sentinel behaviour during
    appropriate vehicle validation.
 2. Add the remaining pressure/MAP controls and starting/changeover/transient

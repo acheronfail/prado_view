@@ -146,3 +146,75 @@ func TestCorrectionWorkspaceAfterSensorMigration(t *testing.T) {
 		})
 	}
 }
+
+func TestPressureAxisHTTPReviewLoadBackupAndReturn(t *testing.T) {
+	c := testController(t)
+	defer c.Close()
+	if err := c.Connect("demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	session := waitLive(t, c).Session
+	original, err := c.InspectConfiguration(context.Background(), session)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
+	post := func(kind string, axes any, edits any) *httptest.ResponseRecorder {
+		b, _ := json.Marshal(map[string]any{"data": original.Data, "kind": kind, "axes": axes, "edits": edits})
+		r := httptest.NewRequest("POST", "http://127.0.0.1:1234/token/api/configuration/corrections", bytes.NewReader(b))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		return w
+	}
+	pressure := original.Corrections[0]
+	first := int(*pressure.Points[0].X*1000) + 2
+	working := int(*pressure.Points[11].X*1000) + 2
+	axes := []map[string]any{{"index": 0, "mbar": first}, {"index": 11, "mbar": working}}
+	w := post("gas_pressure", axes, []map[string]any{{"index": 0, "value": -2}})
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	var draft configurationView
+	if err = json.Unmarshal(w.Body.Bytes(), &draft); err != nil {
+		t.Fatal(err)
+	}
+	if draft.Session != "" || len(c.State().Actions) != 0 {
+		t.Fatal("staging wrote to ECU")
+	}
+	fresh, err := c.InspectConfiguration(context.Background(), session)
+	if err != nil || !bytes.Equal(fresh.Data, original.Data) {
+		t.Fatal("draft mutated source", err)
+	}
+	review, err := c.CompareConfiguration(context.Background(), session, draft.Data)
+	if err != nil || !review.Comparison.CanRestore || len(review.Comparison.Differences) != 3 {
+		t.Fatal("combined review", review.Comparison, err)
+	}
+	loaded, err := c.RestoreConfiguration(context.Background(), session, review.Current.Data, draft.Data)
+	if err != nil || !reflect.DeepEqual(loaded.Configuration.Corrections, draft.Corrections) {
+		t.Fatal("axis readback", err)
+	}
+	backup, err := os.ReadFile(filepath.Join(c.options.ExportDir, loaded.Backup))
+	if err != nil {
+		t.Fatal(err)
+	}
+	backupDoc, _ := config.OpenDocument(backup)
+	if !reflect.DeepEqual(config.ReadCorrectionCurves(backupDoc, nil), original.Corrections) {
+		t.Fatal("original axes/coefficients not backed up")
+	}
+	for _, bad := range []any{[]map[string]any{{"index": 0}}, []map[string]any{{"mbar": 500}}, []map[string]any{{"index": 0, "mbar": nil}}, []map[string]any{{"index": 0, "mbar": 500.1}}, []map[string]any{{"index": 0, "mbar": 0}}, []map[string]any{{"index": 15, "mbar": 500}}, []map[string]any{{"index": 0, "mbar": 500, "extra": true}}} {
+		if w := post("gas_pressure", bad, nil); w.Code != 400 {
+			t.Fatal("malformed axis request accepted", w.Code, w.Body.String())
+		}
+	}
+	if w := post("gas_temperature", axes, nil); w.Code != 400 {
+		t.Fatal("unestablished temperature axis editing accepted")
+	}
+	review, err = c.CompareConfiguration(context.Background(), session, original.Data)
+	if err != nil || !review.Comparison.CanRestore {
+		t.Fatal("return review", err)
+	}
+	restored, err := c.RestoreConfiguration(context.Background(), session, review.Current.Data, original.Data)
+	if err != nil || !reflect.DeepEqual(restored.Configuration.Corrections, original.Corrections) {
+		t.Fatal("original axes not restored", err)
+	}
+}

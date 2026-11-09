@@ -349,8 +349,12 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/corrections", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Data  []byte `json:"data"`
-			Kind  string `json:"kind"`
+			Data []byte `json:"data"`
+			Kind string `json:"kind"`
+			Axes []struct {
+				Index *int `json:"index"`
+				Mbar  *int `json:"mbar"`
+			} `json:"axes"`
 			Edits []struct {
 				Index *int     `json:"index"`
 				Value *float64 `json:"value"`
@@ -370,7 +374,15 @@ func (s *Server) handler(prefix, host string) http.Handler {
 			}
 			edits = append(edits, config.CorrectionEdit{Index: *edit.Index, Value: *edit.Value})
 		}
-		data, e := config.EditCorrections(body.Data, body.Kind, edits)
+		axes := make([]config.PressureAxisEdit, 0, len(body.Axes))
+		for _, axis := range body.Axes {
+			if axis.Index == nil || axis.Mbar == nil {
+				fail(w, 400, fmt.Errorf("choose a pressure point and value"))
+				return
+			}
+			axes = append(axes, config.PressureAxisEdit{Index: *axis.Index, Mbar: *axis.Mbar})
+		}
+		data, e := config.EditCorrectionTable(body.Data, body.Kind, edits, axes)
 		if e != nil {
 			fail(w, 400, e)
 			return

@@ -6,7 +6,7 @@
  import DiagnosticSetupPanel,{type DiagnosticSettings,type DiagnosticChanges} from './DiagnosticSetup.svelte';
  import type {State,Sample} from './types';
  import InjectorSetupPanel,{type InjectorSettings} from './InjectorSetup.svelte';
- import CorrectionsPanel,{type CorrectionCurve,type CorrectionEdit} from './Corrections.svelte';
+ import CorrectionsPanel,{type CorrectionCurve,type CorrectionEdit,type PressureAxisEdit} from './Corrections.svelte';
  import TemperatureSetupPanel,{type TemperatureSettings,type TemperatureChanges,type SensorSettings,type SensorChanges} from './TemperatureSetup.svelte';
  import PressureSetupPanel,{type PressureSettings,type PressureChanges} from './PressureSetup.svelte';
  import EngineSetupPanel,{type EngineSettings} from './EngineSetup.svelte';
@@ -84,7 +84,7 @@
  }
  async function reviewMap(cells:MapEdit[]):Promise<boolean>{return reviewDraft('map',{cells});}
  async function reviewEngine(desired:EngineSettings):Promise<boolean>{return reviewDraft('engine',{desired});}
- async function reviewCorrections(kind:string,edits:CorrectionEdit[]):Promise<boolean>{return reviewDraft('corrections',{kind,edits});}
+ async function reviewCorrections(kind:string,edits:CorrectionEdit[],axes:PressureAxisEdit[]):Promise<boolean>{return reviewDraft('corrections',{kind,edits,axes});}
  async function reviewSensors(desired:SensorChanges):Promise<boolean>{return reviewDraft('sensors',{desired});}
  async function reviewTemperature(desired:TemperatureChanges):Promise<boolean>{return reviewDraft('temperature',{desired});}
  async function reviewPressure(changes:PressureChanges):Promise<boolean>{return reviewDraft('pressure',changes);}

@@ -38,8 +38,9 @@ Before/After switches display each file's own axes and values; it does not pair
 unrelated knots when saved axes differ. Small changes remain visible in the main
 review; regenerated pressure tables remain grouped with View corrections.
 
-Axis editing, working-pressure editing and manifold-pressure corrections remain
-separate pending increments. Sensor selection is implemented in the Temperature
+Pressure-axis editing is described below; working pressure is also editable in
+the Gas pressure card. Temperature-axis editing and manifold-pressure corrections
+remain pending increments. Sensor selection is implemented in the Temperature
 card. No sensor selection or capability
 profile is changed by editing these coefficients.
 
@@ -109,3 +110,29 @@ tables with their original backups, and restore the original configuration. A
 visual pass used Atiker/10k selection and confirmed both charts, the Over tail,
 a20°C coefficient draft, engineering-unit review and successful simulated loading.
 Physical verification remains on the consolidated checklist.
+
+## Pressure-axis editing
+
+Edit corrections also enables the pressure column for the ordinary15-point grid.
+Each point can move strictly between its original neighbours; the endpoints have
+one neighbour. The native absolute-edit branch4591c0..459278 calls506394, writing
+record123/index without regenerating record124. This differs from the low-pressure
+card handler, which rebuilds the curve. All other points and coefficients remain
+unchanged unless explicitly edited in the same draft.
+
+Input uses0.001 bar steps. The setter converts through binary floating-point bar,
+multiplies by1000 and truncates. A stored-value preview appears when that changes
+the requested millibar. Unchanged inputs preserve the exact existing value; the
+complete stored axis must remain positive and strictly increasing. GasScope thus
+also rejects zero and post-truncation collisions accepted by the native grid.
+The usual review, complete backup, ordered vector loading and full readback apply.
+
+`working_pressure_evidence.py --all-points` retains1,063 native grid cases in
+`pressure_axes_evidence.json`: every index, both endpoints, exact/outside neighbour
+bounds, millibar truncation and untouched coefficients. All serial calls remain
+intercepted and the harness stops before UI refresh. The original default mode
+still produces the working-index sweep. Go tests compare every case, preserve
+unselected fields, and verify single-axis and combined coefficient plans. HTTP/demo
+tests cover malformed requests, no write during staging, combined review/load,
+original backup and restoration. Frontend checks cover stored-value collisions
+and unchanged fractional values. Physical validation remains pending.
