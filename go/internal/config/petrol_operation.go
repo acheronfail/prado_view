@@ -9,6 +9,7 @@ import (
 const partialPetrolDisabledMask = uint64(0x2000)
 
 type PetrolOperation struct {
+	MinimumGas    *MinimumGasFallback  `json:"minimum_gas,omitempty"`
 	Partial       bool                 `json:"partial"`
 	CanPartial    bool                 `json:"can_partial"`
 	IdleMode      string               `json:"idle_mode"`
@@ -23,6 +24,7 @@ type PetrolOperation struct {
 	CanContribute bool                 `json:"can_contribute"`
 }
 type PetrolOperationEdit struct {
+	MinimumGas   *bool    `json:"minimum_gas,omitempty"`
 	Partial      *bool    `json:"partial,omitempty"`
 	IdleMode     *string  `json:"idle_mode,omitempty"`
 	IdleRPM      *int     `json:"idle_rpm,omitempty"`
@@ -111,11 +113,14 @@ func ReadPetrolOperation(doc Document, reads []ReadResult) (PetrolOperation, err
 	default:
 		out.HighMode = "petrol"
 	}
+	if minimum, e := ReadMinimumGasFallback(doc, reads); e == nil {
+		out.MinimumGas = &minimum
+	}
 	return out, nil
 }
 
 func EditPetrolOperation(data []byte, edit PetrolOperationEdit) ([]byte, error) {
-	if edit.Partial == nil && edit.IdleMode == nil && edit.IdleRPM == nil && edit.HighMode == nil && edit.HighRPM == nil && edit.UpperRPM == nil && edit.Threshold == nil && edit.Contribution == nil {
+	if edit.MinimumGas == nil && edit.Partial == nil && edit.IdleMode == nil && edit.IdleRPM == nil && edit.HighMode == nil && edit.HighRPM == nil && edit.UpperRPM == nil && edit.Threshold == nil && edit.Contribution == nil {
 		return nil, fmt.Errorf("choose petrol operation changes")
 	}
 	doc, e := OpenDocument(data)
@@ -129,6 +134,19 @@ func EditPetrolOperation(data []byte, edit PetrolOperationEdit) ([]byte, error) 
 	v := documentValues(doc)
 	flags, _ := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
 	changes := map[string]string{}
+	if edit.MinimumGas != nil {
+		if before.MinimumGas == nil || !before.MinimumGas.CanEdit {
+			return nil, fmt.Errorf("minimum gas-time fallback is unavailable")
+		}
+		if *edit.MinimumGas != before.MinimumGas.Enabled {
+			f3, _ := strconv.ParseUint(v["Generale.Flag3"], 10, 16)
+			f3 &^= minimumGasFallbackMask
+			if *edit.MinimumGas {
+				f3 |= minimumGasFallbackMask
+			}
+			changes["Generale.Flag3"] = strconv.FormatUint(f3, 10)
+		}
+	}
 	idle, high := before.IdleMode, before.HighMode
 	if edit.IdleMode != nil {
 		idle = *edit.IdleMode

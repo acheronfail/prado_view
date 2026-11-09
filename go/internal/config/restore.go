@@ -305,6 +305,11 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			to, _ := strconv.ParseUint(bv[key], 10, 16)
 			startingRequired = startingRequired || (from^to)&partialPetrolDisabledMask != 0
 		}
+		if key == "Generale.Flag3" {
+			from, _ := strconv.ParseUint(av[key], 10, 16)
+			to, _ := strconv.ParseUint(bv[key], 10, 16)
+			startingRequired = startingRequired || (from^to)&minimumGasFallbackMask != 0
+		}
 		d.Supported = false
 		if key == "Accensione-Cambio.NumeroCilindri" && eb == nil && ea == nil {
 			d.Label = "RPM input / signal"
@@ -656,6 +661,22 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		case "Generale.Flag3":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
+			if ef == nil && et == nil && (from^to)&minimumGasFallbackMask != 0 {
+				settings, err := ReadMinimumGasFallback(a, reads)
+				_, targetError := ReadMinimumGasFallback(b, nil)
+				d.Supported = d.Supported && err == nil && targetError == nil && settings.CanEdit
+			}
+			if ef == nil && et == nil && from^to == minimumGasFallbackMask {
+				d.Label = "Temporary petrol at minimum gas time"
+				d.Before = "Off"
+				d.After = "Off"
+				if from&minimumGasFallbackMask != 0 {
+					d.Before = "On"
+				}
+				if to&minimumGasFallbackMask != 0 {
+					d.After = "On"
+				}
+			}
 			if ef == nil && et == nil && from^to == 1 {
 				d.Label = "Cut extra injections"
 				d.Before = "Off"
@@ -737,14 +758,14 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 					d.After = "On"
 				}
 			}
-			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(1|2|4|8|64|4096|8192)) == 0 && (from^to)&((from^to)-1) != 0 {
+			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(1|2|4|8|64|4096|8192|32768)) == 0 && (from^to)&((from^to)-1) != 0 {
 				d.Label = "Vehicle options"
 				describe := func(flags uint64) string {
 					var parts []string
 					for _, option := range []struct {
 						mask uint64
 						name string
-					}{{1, "Cut extra injections"}, {2, "Warm start"}, {4, "Valvetronik"}, {8, "MultiAir"}, {64, "Injector heating"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}} {
+					}{{1, "Cut extra injections"}, {2, "Warm start"}, {4, "Valvetronik"}, {8, "MultiAir"}, {64, "Injector heating"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}, {32768, "Minimum gas-time fallback"}} {
 						if (from^to)&option.mask != 0 {
 							state := "Off"
 							if flags&option.mask != 0 {

@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are102 declarations mapped to
+actions, including form/image interactions. There are103 declarations mapped to
 implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and238 unreviewed. These are **not feature counts or completion percentages**.
+and237 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -51,7 +51,7 @@ focused investigations outside this primary configuration form.
 | TabKCoefficienti | 1 | 1 | 0 | 0 | 14 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
-| TabBenzina | 14 | 0 | 0 | 0 | 17 |
+| TabBenzina | 15 | 0 | 0 | 0 | 16 |
 | TabFiltroBenzina | 3 | 0 | 0 | 0 | 0 |
 | TabIniezione | 0 | 0 | 0 | 0 | 19 |
 | TabTaratura | 0 | 0 | 0 | 0 | 11 |
@@ -227,3 +227,11 @@ strict matching live-read evidence, quantisation/neighbor checks, named review,
 original backup, full verified readback and backup return tested offline.
 Shared RPM headings remain read-only here. Wider product-role routing and
 vehicle validation remain.
+
+[Minimum gas-time fallback](minimum-gas-fallback.md) now has its native-backed
+ordinary-profile staged checkbox, positive fitted capability evidence, sequence
+guard,768 complete core/component contexts, named review, original backup and
+verified restore. One declaration joins the implemented ledger. AEB explicitly
+hides its checkbox independently of capability; GasScope provides its own
+capability-gated task UI. The unlabeled160/0 and160/2 timings, full advance-
+sequence workflow and other product routing remain research work.

@@ -126,9 +126,13 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   the current mode. Check timing siblings160/0 and160/2 and idle settings.
 - Test physical high-RPM behaviour separately under an appropriate vehicle test;
   successful stored settings/readback alone does not establish fuel operation.
-- The two additional160 timing inputs and minimum-gas-time fallback retain
-  unresolved applicability/UI semantics. Their captured reads or enabled flags
-  must not be treated as physical validation.
+- Minimum-gas-time fallback now has a staged checkbox. Confirm initial state,
+  review its named change, load and compare192 bit15 and all sibling bits/Flag4.
+  Verify original backup return. The fitted194 byte8 bit1 is advertised; a stored
+  transaction does not itself prove temporary petrol operation at low gas time.
+- The two additional160 timing inputs remain unlabeled and are not exposed.
+  Advance sequence remains a separate coupled workflow; no standalone flag edit
+  is offered. AEB checkbox visibility must not be confused with firmware support.
 - Extended delay445 requires an advertised compatible protocol/profile and its
   independent backup/readback path; it is absent from the captured legacy ECU.
 

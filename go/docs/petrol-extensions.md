@@ -63,9 +63,12 @@ when tgas min**; this is injection-time terminology, not a gas-temperature flag.
 Native5079c0 requires available194 plus byte8 mask2. The bounded refresh
 45c83c..45c89f first explicitly hides the checkbox, then sets Enabled according
 to that capability and whether CheckModificaSequenza (advance injection
-sequence) is unchecked. It still projects the saved flag into Checked. Thus Enabled does not prove Visible. No replacement
-visibility rule or new ECU write is added from this evidence. The primary form
-field table independently identifies a40 as CheckModificaSequenza. Other product visibility/sequence paths remain unresolved.
+sequence) is unchecked. It still projects the saved flag into Checked. Thus Enabled does not prove Visible. The later [minimum-gas fallback editor](minimum-gas-fallback.md) uses fresh
+capability/flag evidence and complete-file compatibility audits to provide its
+own staged control. It does not reproduce AEB visibility. The primary form
+field table independently identifies a40 as CheckModificaSequenza. The enum27 getter/refresh now establishes advance sequence as Flag1 mask0x20,
+already excluded by the ordinary profile. Its full coupled workflow and other
+product routing remain unresolved.
 
 ## Extended idle delay remains a separate runtime parameter
 

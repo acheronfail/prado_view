@@ -1,0 +1,156 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Execute advance-sequence getter, refresh binding and bounded setter prefix.\n\nOriginal enum27 getter/setter execute; UI/cursor/checkbox boundaries are modelled.\nThe complete advance-sequence handler is NOT executed: it continues into checks,\nfuel radio callbacks and other writes. No app entrypoint, OS or serial I/O runs.\n",
+  "advance_sequence_flag1_mask": 32,
+  "projection_columns": [
+    "flag1",
+    "initial_ui_checked",
+    "projected_checked"
+  ],
+  "projection": [
+    [
+      0,
+      false,
+      false
+    ],
+    [
+      0,
+      true,
+      false
+    ],
+    [
+      32,
+      false,
+      true
+    ],
+    [
+      32,
+      true,
+      true
+    ],
+    [
+      9344,
+      false,
+      false
+    ],
+    [
+      9344,
+      true,
+      false
+    ],
+    [
+      9376,
+      false,
+      true
+    ],
+    [
+      9376,
+      true,
+      true
+    ],
+    [
+      4628,
+      false,
+      false
+    ],
+    [
+      4628,
+      true,
+      false
+    ],
+    [
+      4660,
+      false,
+      true
+    ],
+    [
+      4660,
+      true,
+      true
+    ],
+    [
+      65503,
+      false,
+      false
+    ],
+    [
+      65503,
+      true,
+      false
+    ],
+    [
+      65535,
+      false,
+      true
+    ],
+    [
+      65535,
+      true,
+      true
+    ]
+  ],
+  "prefix_columns": [
+    "flag1",
+    "wanted_checked",
+    "result_flag1"
+  ],
+  "prefix": [
+    [
+      0,
+      false,
+      0
+    ],
+    [
+      0,
+      true,
+      32
+    ],
+    [
+      9344,
+      false,
+      9344
+    ],
+    [
+      9344,
+      true,
+      9376
+    ],
+    [
+      4660,
+      false,
+      4628
+    ],
+    [
+      4660,
+      true,
+      4660
+    ],
+    [
+      65535,
+      false,
+      65503
+    ],
+    [
+      65535,
+      true,
+      65535
+    ]
+  ],
+  "routines": {
+    "getter": {
+      "start": "0x4ffe74",
+      "end": "0x4ffe84",
+      "sha256": "171a404a0e6a4a716be5da545bf4a1d9999f174de56cc55c2c69788394916951"
+    },
+    "refresh": {
+      "start": "0x45c63f",
+      "end": "0x45c678",
+      "sha256": "c5b4a9b47719d65ba0e16f7a30cea5e2d07879b4733d50d99b2305002c7e575a"
+    },
+    "setter_prefix": {
+      "start": "0x45d464",
+      "end": "0x45d4d8",
+      "sha256": "40789280430a140493997214151e5335bce10381693b45d70057551a336a28b8"
+    }
+  }
+}

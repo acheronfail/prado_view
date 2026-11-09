@@ -697,6 +697,24 @@
         "research/injection_filter_capture_evidence.json",
         "internal/config/injection_filter_edit.go"
       ]
+    },
+    {
+      "id": "minimum_gas_fallback",
+      "status": "implemented",
+      "controls": [
+        "CheckGoToPetrolWhenTGasMin"
+      ],
+      "description": "Ordinary-profile staged minimum gas-time temporary-petrol option with native flag/sequence/capability evidence,768 core/component audits and fresh-gated backup/verified restore. Native checkbox visibility is intentionally separate; physical validation remains.",
+      "references": [
+        "internal/config/minimum_gas.go",
+        "internal/config/petrol_operation.go",
+        "web/src/PetrolOperation.svelte",
+        "docs/minimum-gas-fallback.md",
+        "research/minimum_gas_profile_evidence.json",
+        "research/minimum_gas_component_evidence.json",
+        "research/minimum_gas_sequence_evidence.json",
+        "research/minimum_gas_capture_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

@@ -487,7 +487,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		data := make([]byte, 30)
 		data[6] = 2 | 1 | 128
 		data[7] = 32 | 64
-		data[8] = 32 | 1 | 4
+		data[8] = 32 | 1 | 2 | 4
 		data[15] = 16 // Synthetic full-tank recognition capability.
 		data[16] = 4  // Synthetic valve-preactivation capability.
 		data[10] = 32

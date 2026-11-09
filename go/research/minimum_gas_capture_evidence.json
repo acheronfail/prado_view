@@ -1,0 +1,35 @@
+{
+  "scope": "Positive official3/192/194 reads with request/reply framing and checksums verified. Only relevant capability/saved Boolean state is projected; payloads stay private. Availability does not prove writes or physical behaviour.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "states": {
+    "advance_sequence_enabled": false,
+    "minimum_gas_fallback_enabled": false,
+    "minimum_gas_fallback_advertised": true
+  },
+  "transactions": [
+    {
+      "record": 3,
+      "time": "2026-11-08T21:15:05.782741Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 192,
+      "time": "2026-11-08T21:15:08.150868Z",
+      "request_hex": "28c0e8",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "5e4af92d1b61923dfb73d2bb1f11c68b0be4b47ac2e0ed8390962c74df7aa6c1"
+    },
+    {
+      "record": 194,
+      "time": "2026-11-08T21:15:08.935773Z",
+      "request_hex": "28c2ea",
+      "status": 83,
+      "payload_bytes": 30,
+      "payload_sha256": "5f4afea0957e2c4f140c460fd567cfcb2038e9a8e903daca80cada033e04e575"
+    }
+  ]
+}
