@@ -41,13 +41,13 @@ func (c *Controller) RestoreStrategy(ctx context.Context, session string, expect
 	if e := config.ValidateStrategyTarget(expected, target, edit); e != nil {
 		return changeoverApplied{}, e
 	}
-	return c.restoreConfiguration(ctx, session, expected, target, nil, &edit)
+	return c.restoreConfiguration(ctx, session, expected, target, nil, &edit, nil)
 }
 func (d *demo) RestoreStrategy(ctx context.Context, expected, target []byte, edit config.StrategyEdit, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
 	if e := config.ValidateStrategyTarget(expected, target, edit); e != nil {
 		return config.Readback{}, e
 	}
-	return d.restoreConfiguration(ctx, expected, target, preserve, nil, &edit)
+	return d.restoreConfiguration(ctx, expected, target, preserve, nil, &edit, nil)
 }
 
 // Kept outside the serial-owner dispatch: a draft endpoint performs no ECU I/O.

@@ -16,8 +16,8 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are75 declarations mapped to
-implemented editors,8 mapped to partial support,4 read-only,12 explicitly OBD
+actions, including form/image interactions. There are78 declarations mapped to
+implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
 and262 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
@@ -44,7 +44,7 @@ focused investigations outside this primary configuration form.
 | TabCambio | 20 | 0 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 24 | 1 | 3 | 0 | 31 |
+| TabSensore | 27 | 1 | 0 | 0 | 31 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -136,10 +136,12 @@ need capability classification and implementation where supported, followed by
 the consolidated vehicle checks. A reliable smaller estimate requires resolving
 those product gates; declaration counts cannot provide one.
 
-The [heating investigation](injector-heating.md) adds the shared ordinary checkbox
-and measured legacy values. Its parameter editor remains unresolved because
-runtime product gates override design-time bounds. Classification of the fitted
-advanced/valve capability bits does not exclude other products from the goal.
+The [heating investigation](injector-heating.md) now adds the three legacy
+parameters to the shared ordinary checkbox editor. Runtime bounds are verified
+across application access levels, separate from ECU capabilities. Named typed
+review, original backup, fresh capability checks and complete verified restore
+are implemented offline. Advanced241, valve preactivation, other supported
+contexts and physical validation remain.
 
 The [engine-options investigation](engine-options.md) implements Valvetronik and
 MultiAir with native flags and a measured capability gate. Camshaft RPM remains a coupled path requiring other-hardware workflow evidence;

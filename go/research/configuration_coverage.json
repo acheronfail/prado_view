@@ -379,17 +379,30 @@
     },
     {
       "id": "injector_heating_legacy_parameters",
-      "status": "read_only",
+      "status": "implemented",
       "controls": [
         "EditTempRiscaldamento",
         "EditPiccoRiscaldamento",
         "EditPeriodoRiscaldamento"
       ],
-      "description": "Measured optional legacy temperature, peak and pulse period; sibling freshness and native gas curve. Product-specific editing bounds/visibility unresolved.",
+      "description": "Legacy gas threshold, peak and pulse-period editor with native access-domain/visibility evidence, complete positive vectors and firmware gates, named typed review, original backup and fresh post-backup validation/full readback. Advanced241, alternate contexts and physical validation remain.",
       "references": [
         "internal/config/injector_heating.go",
         "web/src/InjectorHeating.svelte",
-        "docs/injector-heating.md"
+        "docs/injector-heating.md",
+        "internal/config/heating_parameters.go",
+        "internal/config/heating_parameters_test.go",
+        "internal/config/restore.go",
+        "internal/acquisition/restore.go",
+        "internal/acquisition/heating_parameters_test.go",
+        "internal/gui/heating_parameters.go",
+        "internal/gui/heating_parameters_test.go",
+        "internal/gui/configuration_restore.go",
+        "internal/gui/injector.go",
+        "internal/gui/server.go",
+        "web/src/Configuration.svelte",
+        "research/heating_parameters_evidence.py",
+        "research/heating_parameters_evidence.json"
       ]
     },
     {

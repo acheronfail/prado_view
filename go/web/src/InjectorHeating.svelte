@@ -1,20 +1,30 @@
 <script lang="ts">
- export type HeatingSettings={enabled:boolean;can_edit:boolean;temperature_celsius?:number;peak_microseconds?:number;period_milliseconds?:number};
- let {settings,disabled=false,onreview,onediting}:{settings:HeatingSettings;disabled?:boolean;onreview:(enabled:boolean)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
- let editing=$state(false),enabled=$state(false);
- function edit(){enabled=settings.enabled;editing=true;onediting(true);}
+ export type HeatingSettings={enabled:boolean;can_edit:boolean;can_edit_temperature:boolean;can_edit_pulse:boolean;temperature_celsius?:number;temperature_raw?:number;temperature_options?:{celsius:number;raw:number;actual:number}[];peak_microseconds?:number;period_milliseconds?:number};
+ export type HeatingChanges={enabled?:boolean;temperature_celsius?:number;peak_microseconds?:number;period_milliseconds?:number};
+ let {settings,disabled=false,onreview,onediting}:{settings:HeatingSettings;disabled?:boolean;onreview:(desired:HeatingChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
+ let editing=$state(false),enabled=$state(false),temperature=$state<number|undefined>(0),peak=$state<number|undefined>(0),period=$state<number|undefined>(22);
+ const currentTemperature=$derived(settings.temperature_celsius===undefined?undefined:Math.trunc(settings.temperature_celsius));
+ const option=$derived(settings.temperature_options?.find(o=>o.celsius===temperature));
+ const temperatureChanged=$derived(settings.can_edit_temperature&&temperature!==currentTemperature&&option?.raw!==settings.temperature_raw);
+ const peakChanged=$derived(settings.can_edit_pulse&&peak!==settings.peak_microseconds);
+ const periodChanged=$derived(settings.can_edit_pulse&&period!==settings.period_milliseconds);
+ const changed=$derived(enabled!==settings.enabled||temperatureChanged||peakChanged||periodChanged);
+ const valid=$derived((!temperatureChanged||!!option)&&(!peakChanged||peak!==undefined&&Number.isInteger(peak)&&peak>=0&&peak<=10000)&&(!periodChanged||period!==undefined&&Number.isInteger(period)&&period>=21&&period<=25));
+ function edit(){enabled=settings.enabled;temperature=currentTemperature;peak=settings.peak_microseconds;period=settings.period_milliseconds;editing=true;onediting(true);}
  function cancel(){editing=false;onediting(false);}
- async function review(){if(enabled!==settings.enabled&&await onreview(enabled))cancel();}
+ async function review(){const desired:HeatingChanges={};if(enabled!==settings.enabled)desired.enabled=enabled;if(temperatureChanged)desired.temperature_celsius=temperature;if(peakChanged)desired.peak_microseconds=peak;if(periodChanged)desired.period_milliseconds=period;if(valid&&changed&&await onreview(desired))cancel();}
 </script>
 <dl>
  <div><dt><label for="heating-enabled">Injector heating</label></dt><dd>{#if editing}<input id="heating-enabled" type="checkbox" bind:checked={enabled} disabled={disabled}/>{:else}{settings.enabled?'On':'Off'}{/if}</dd></div>
  {#if editing?enabled:settings.enabled}
- {#if settings.temperature_celsius!==undefined}<div><dt>Temperature threshold</dt><dd>{Math.round(settings.temperature_celsius)}<small>°C</small></dd></div>{/if}
- {#if settings.peak_microseconds!==undefined}<div><dt>Peak duration</dt><dd>{settings.peak_microseconds}<small>µs</small></dd></div>{/if}
- {#if settings.period_milliseconds!==undefined}<div><dt>Pulse period</dt><dd>{settings.period_milliseconds}<small>ms</small></dd></div>{/if}
+ {#if settings.temperature_celsius!==undefined}<div><dt><label for="heating-temperature">Temperature threshold</label></dt><dd>{#if editing&&settings.can_edit_temperature}<span><input id="heating-temperature" type="number" min="-20" max="50" step="1" bind:value={temperature} disabled={disabled}/><small>°C</small>{#if temperatureChanged&&option&&option.actual!==temperature}<small class="preview">Stored as {option.actual} °C</small>{/if}</span>{:else}{currentTemperature}<small>°C</small>{/if}</dd></div>{/if}
  {/if}
 </dl>
-{#if settings.can_edit}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||enabled===settings.enabled}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit injector heating</button>{/if}</div>{/if}
+{#if (editing?enabled:settings.enabled)&&(settings.peak_microseconds!==undefined||settings.period_milliseconds!==undefined)}<details><summary>Pulse settings</summary><dl>
+ {#if settings.peak_microseconds!==undefined}<div><dt><label for="heating-peak">Peak duration</label></dt><dd>{#if editing&&settings.can_edit_pulse}<input id="heating-peak" type="number" min="0" max="10000" step="1" bind:value={peak} disabled={disabled}/>{:else}{settings.peak_microseconds}{/if}<small>µs</small></dd></div>{/if}
+ {#if settings.period_milliseconds!==undefined}<div><dt><label for="heating-period">Pulse period</label></dt><dd>{#if editing&&settings.can_edit_pulse}<input id="heating-period" type="number" min="21" max="25" step="1" bind:value={period} disabled={disabled}/>{:else}{settings.period_milliseconds}{/if}<small>ms</small></dd></div>{/if}
+ </dl></details>{/if}
+{#if settings.can_edit}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit injector heating</button>{/if}</div>{/if}
 <style>
- dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:58px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:#334553;font-variant-numeric:tabular-nums}small{font-size:11px;color:#788690}input[type="checkbox"]{width:18px;height:18px;accent-color:#287b65;cursor:pointer}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}button:disabled{opacity:.5;cursor:default}
+ dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:#334553;font-variant-numeric:tabular-nums}small{font-size:11px;color:#788690}span{text-align:right}span small{margin-left:6px}.preview{display:block;margin:5px 0!important}input[type="number"]{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;width:100px;text-align:right}input[type="checkbox"]{width:18px;height:18px;accent-color:#287b65;cursor:pointer}details{margin-top:16px}summary{color:#788690;font-size:12px;cursor:pointer}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}button:disabled{opacity:.5;cursor:default}
 </style>

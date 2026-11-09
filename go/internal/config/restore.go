@@ -744,6 +744,32 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				d.After = describe(to)
 			}
 
+		case "Iniezione.Prt00070", "Iniezione.Prt00071":
+			d.Label = "Heating peak duration"
+			unit := " µs"
+			if key == "Iniezione.Prt00071" {
+				d.Label = "Heating pulse period"
+				unit = " ms"
+			}
+			d.Before = av[key] + unit
+			d.After = bv[key] + unit
+		case "Iniezione.Prt00080":
+			d.Label = "Heating temperature"
+			for i, values := range []map[string]string{av, bv} {
+				raw, err := strconv.ParseUint(values[key], 10, 8)
+				curve, ce := changeoverCurve(values)
+				if err == nil && ce == nil {
+					temp, outside, te := curve.Celsius(byte(raw))
+					if te == nil && !outside {
+						label := fmt.Sprintf("%d °C", int(temp))
+						if i == 0 {
+							d.Before = label
+						} else {
+							d.After = label
+						}
+					}
+				}
+			}
 		case "Accensione-Cambio.TemperaturaGasCaldo":
 			describeSensorTemperature(d, av, bv)
 		case "Accensione-Cambio.TemperaturaCambio":

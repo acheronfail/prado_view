@@ -240,6 +240,7 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/compare", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
+			Heating    *config.HeatingEdit  `json:"heating_edit,omitempty"`
 			Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
 			LevelRange *config.LevelRange   `json:"level_range,omitempty"`
 			Session    string               `json:"session"`
@@ -254,7 +255,7 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		var result configurationComparison
 		var err error
-		if body.LevelRange != nil && body.Strategy != nil {
+		if body.LevelRange != nil && body.Strategy != nil || body.Heating != nil && (body.LevelRange != nil || body.Strategy != nil) {
 			fail(w, 400, fmt.Errorf("choose one configuration operation"))
 			return
 		}
@@ -263,7 +264,9 @@ func (s *Server) handler(prefix, host string) http.Handler {
 				fail(w, 400, fmt.Errorf("choose either an ECU or a file to compare"))
 				return
 			}
-			if body.Strategy != nil {
+			if body.Heating != nil {
+				result, err = c.CompareHeating(r.Context(), body.Session, body.Target, *body.Heating)
+			} else if body.Strategy != nil {
 				result, err = c.CompareStrategy(r.Context(), body.Session, body.Target, *body.Strategy)
 			} else if body.LevelRange != nil {
 				result, err = c.CompareLevelRange(r.Context(), body.Session, body.Target, *body.LevelRange)
@@ -275,7 +278,9 @@ func (s *Server) handler(prefix, host string) http.Handler {
 				fail(w, 400, fmt.Errorf("connect to the ECU to calibrate levels"))
 				return
 			}
-			if body.Strategy != nil {
+			if body.Heating != nil {
+				result, err = compareHeatingFiles(body.Current, body.Target, nil, *body.Heating)
+			} else if body.Strategy != nil {
 				result, err = compareStrategyFiles(body.Current, body.Target, nil, *body.Strategy)
 			} else {
 				result, err = compareConfigurationFiles(body.Current, body.Target)
@@ -289,6 +294,7 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/restore", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
+			Heating    *config.HeatingEdit  `json:"heating_edit,omitempty"`
 			Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
 			LevelRange *config.LevelRange   `json:"level_range,omitempty"`
 			Session    string               `json:"session"`
@@ -303,11 +309,13 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		var result changeoverApplied
 		var err error
-		if body.LevelRange != nil && body.Strategy != nil {
+		if body.LevelRange != nil && body.Strategy != nil || body.Heating != nil && (body.LevelRange != nil || body.Strategy != nil) {
 			fail(w, 400, fmt.Errorf("choose one configuration operation"))
 			return
 		}
-		if body.Strategy != nil {
+		if body.Heating != nil {
+			result, err = c.RestoreHeating(r.Context(), body.Session, body.Expected, body.Target, *body.Heating)
+		} else if body.Strategy != nil {
 			result, err = c.RestoreStrategy(r.Context(), body.Session, body.Expected, body.Target, *body.Strategy)
 		} else if body.LevelRange != nil {
 			result, err = c.RestoreLevelRange(r.Context(), body.Session, body.Expected, body.Target, *body.LevelRange)
@@ -534,16 +542,23 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/injector-heating", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Data    []byte `json:"data"`
-			Desired *bool  `json:"enabled"`
+			Data    []byte              `json:"data"`
+			Edit    *config.HeatingEdit `json:"desired,omitempty"`
+			Desired *bool               `json:"enabled"`
 		}
 		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
 		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&body); err != nil || body.Desired == nil {
+		if err := decoder.Decode(&body); err != nil || (body.Desired == nil && body.Edit == nil) || (body.Desired != nil && body.Edit != nil) {
 			fail(w, 400, fmt.Errorf("choose valid injector-heating state"))
 			return
 		}
-		data, err := config.EditInjectorHeating(body.Data, *body.Desired)
+		var data []byte
+		var err error
+		if body.Edit != nil {
+			data, err = config.EditHeatingSettings(body.Data, *body.Edit)
+		} else {
+			data, err = config.EditInjectorHeating(body.Data, *body.Desired)
+		}
 		if err != nil {
 			fail(w, 400, err)
 			return

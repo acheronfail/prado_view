@@ -5,7 +5,7 @@
  import CalibrationPanel from './Calibration.svelte';
  import PetrolOperationPanel,{type PetrolSettings,type PetrolChanges} from './PetrolOperation.svelte';
  import LevelSensorPanel,{type LevelSettings,type LevelChanges,type LevelRange} from './LevelSensor.svelte';
- import InjectorHeatingPanel,{type HeatingSettings} from './InjectorHeating.svelte';
+ import InjectorHeatingPanel,{type HeatingSettings,type HeatingChanges} from './InjectorHeating.svelte';
  import ExtraInjectionsPanel,{type ExtraSettings,type ExtraChanges} from './ExtraInjections.svelte';
  import TransientSetupPanel,{type TransientSettings,type TransientChanges} from './TransientSetup.svelte';
  import DiagnosticSetupPanel,{type DiagnosticSettings,type DiagnosticChanges} from './DiagnosticSetup.svelte';
@@ -21,7 +21,7 @@
  import CalibrationMapPanel from './CalibrationMap.svelte';
  import type {CalibrationMap,MapEdit} from './mapData';
  type Difference={section:string;key:string;label:string;before:string;after:string;supported:boolean;unavailable?:boolean;detail?:string;dependent?:boolean};
- type Comparison={strategy_edit?:StrategyChanges;level_range?:LevelRange;current:Configuration;target:Configuration;source:'ecu'|'file';session?:string;comparison:{differences:Difference[];blocked:number;can_restore:boolean;reason?:string}};
+ type Comparison={heating_edit?:HeatingChanges;strategy_edit?:StrategyChanges;level_range?:LevelRange;current:Configuration;target:Configuration;source:'ecu'|'file';session?:string;comparison:{differences:Difference[];blocked:number;can_restore:boolean;reason?:string}};
  type Changeover={speed:number;delay:number;temperature?:number};
  type WarmStart={enabled:boolean;temperature:{raw:number;celsius:number;options:TemperatureOption[]};can_edit_temperature:boolean};
  type TemperatureOption={celsius:number;raw:number;actual:number};
@@ -107,7 +107,7 @@
  async function loadConfiguration(){
   if(!comparison||comparison.source!=='ecu'||!comparison.comparison.can_restore||comparisonInvalidated||busy)return;
   const candidate=comparison,id=++request,sessionId=session.session;abort?.abort();abort=new AbortController();busy=true;error='';notice='';workingLabel='Loading…';
-  try{const result=await response(await fetch('api/configuration/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionId,expected:candidate.current.data,target:candidate.target.data,...(candidate.level_range?{level_range:candidate.level_range}:{}),...(candidate.strategy_edit?{strategy_edit:candidate.strategy_edit}:{})}),signal:abort.signal}));
+  try{const result=await response(await fetch('api/configuration/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionId,expected:candidate.current.data,target:candidate.target.data,...(candidate.level_range?{level_range:candidate.level_range}:{}),...(candidate.strategy_edit?{strategy_edit:candidate.strategy_edit}:{}),...(candidate.heating_edit?{heating_edit:candidate.heating_edit}:{})}),signal:abort.signal}));
    if(id===request&&sessionId===session.session){configuration=result.configuration;comparison=null;openedFileName='';notice=`${configuration?.source==='demo'?'Demo configuration loaded.':'Configuration loaded and verified.'} Backup saved to ${result.folder.split(/[\\/]/).filter(Boolean).pop()}.`;}
   }catch(e){if(id===request&&(e as Error).name!=='AbortError'){comparisonInvalidated=true;error=`${(e as Error).message.replace(/[.]+$/,'')}. Compare with the ECU again before loading.`;}}
   finally{if(id===request)busy=false;}
@@ -127,7 +127,7 @@
  }
  async function reviewStrategy(desired:StrategyChanges):Promise<boolean>{return reviewDraft('strategy',{desired},undefined,desired);}
  async function reviewOptions(desired:EngineOptionChanges):Promise<boolean>{return reviewDraft('engine-options',{desired});}
- async function reviewHeating(enabled:boolean):Promise<boolean>{return reviewDraft('injector-heating',{enabled});}
+ async function reviewHeating(desired:HeatingChanges):Promise<boolean>{return reviewDraft('injector-heating',{desired},undefined,undefined,desired);}
  async function reviewExtra(desired:ExtraChanges):Promise<boolean>{return reviewDraft('extra-injections',{desired});}
  async function reviewBank(level:number):Promise<boolean>{return reviewDraft('bank-correction',{level});}
  async function reviewEngine(desired:EngineSettings):Promise<boolean>{return reviewDraft('engine',{desired});}
@@ -139,14 +139,14 @@
  async function reviewTransients(desired:TransientChanges):Promise<boolean>{return reviewDraft('transients',{desired});}
  async function reviewDiagnostics(changes:DiagnosticChanges):Promise<boolean>{return reviewDraft('diagnostics',changes);}
  async function reviewInjector(code:number):Promise<boolean>{return reviewDraft('injector',{code});}
- async function reviewDraft(kind:'pressure-sensor'|'strategy'|'level-sensor'|'engine-options'|'injector-heating'|'petrol-operation'|'extra-injections'|'bank-correction'|'map'|'engine'|'injector'|'pressure'|'temperature'|'corrections'|'sensors'|'changeover'|'diagnostics'|'transients',changes:object,levelRange?:LevelRange,strategy?:StrategyChanges):Promise<boolean>{
+ async function reviewDraft(kind:'pressure-sensor'|'strategy'|'level-sensor'|'engine-options'|'injector-heating'|'petrol-operation'|'extra-injections'|'bank-correction'|'map'|'engine'|'injector'|'pressure'|'temperature'|'corrections'|'sensors'|'changeover'|'diagnostics'|'transients',changes:object,levelRange?:LevelRange,strategy?:StrategyChanges,heating?:HeatingChanges):Promise<boolean>{
   if(!configuration||busy)return false;
   const original=configuration,id=++request,sessionId=session.session,wasLive=!!original.session&&original.session===sessionId&&canRead;
   if(levelRange&&!wasLive)return false;
   abort?.abort();abort=new AbortController();busy=true;error='';notice='';workingLabel='Reviewing changes…';
   try{
    const target=await response(await fetch('api/configuration/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:original.data,...changes}),signal:abort.signal}));
-   const result=await response(await fetch('api/configuration/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wasLive?{session:sessionId,target:target.data,...(levelRange?{level_range:levelRange}:{}),...(strategy?{strategy_edit:strategy}:{})}:{current:original.data,target:target.data,...(strategy?{strategy_edit:strategy}:{})}),signal:abort.signal}));
+   const result=await response(await fetch('api/configuration/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wasLive?{session:sessionId,target:target.data,...(levelRange?{level_range:levelRange}:{}),...(strategy?{strategy_edit:strategy}:{}),...(heating?{heating_edit:heating}:{})}:{current:original.data,target:target.data,...(strategy?{strategy_edit:strategy}:{}),...(heating?{heating_edit:heating}:{})}),signal:abort.signal}));
    if(id!==request||(wasLive&&sessionId!==session.session))return false;
    configuration=result.target;comparison=result;comparisonInvalidated=false;leftFileName=wasLive?(session.source==='demo'?'Demo ECU':'ECU'):(openedFileName||original.name);openedFileName='Edited configuration';return true;
   }catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;return false;}finally{if(id===request)busy=false;}

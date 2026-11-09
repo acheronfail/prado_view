@@ -7,11 +7,15 @@ import (
 )
 
 type InjectorHeating struct {
-	Enabled            bool     `json:"enabled"`
-	CanEdit            bool     `json:"can_edit"`
-	TemperatureCelsius *float64 `json:"temperature_celsius,omitempty"`
-	PeakMicroseconds   *uint16  `json:"peak_microseconds,omitempty"`
-	PeriodMilliseconds *uint16  `json:"period_milliseconds,omitempty"`
+	Enabled            bool                   `json:"enabled"`
+	CanEditTemperature bool                   `json:"can_edit_temperature"`
+	CanEditPulse       bool                   `json:"can_edit_pulse"`
+	TemperatureRaw     *byte                  `json:"temperature_raw,omitempty"`
+	TemperatureOptions []GasTemperatureOption `json:"temperature_options,omitempty"`
+	CanEdit            bool                   `json:"can_edit"`
+	TemperatureCelsius *float64               `json:"temperature_celsius,omitempty"`
+	PeakMicroseconds   *uint16                `json:"peak_microseconds,omitempty"`
+	PeriodMilliseconds *uint16                `json:"period_milliseconds,omitempty"`
 }
 
 // ReadInjectorHeating projects measured legacy settings. Parameter editing is
@@ -97,6 +101,7 @@ func ReadInjectorHeating(doc Document, reads []ReadResult) (InjectorHeating, err
 			}
 		}
 	}
+	heatingParameterOptions(&out, doc, reads)
 	return out, nil
 }
 

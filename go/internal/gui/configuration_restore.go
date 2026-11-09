@@ -11,12 +11,14 @@ import (
 )
 
 type configurationRestore struct {
+	Heating    *config.HeatingEdit  `json:"heating_edit,omitempty"`
 	Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
 	LevelRange *config.LevelRange   `json:"level_range,omitempty"`
 	Expected   []byte               `json:"expected"`
 	Target     []byte               `json:"target"`
 }
 type configurationComparison struct {
+	Heating    *config.HeatingEdit  `json:"heating_edit,omitempty"`
 	Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
 	LevelRange *config.LevelRange   `json:"level_range,omitempty"`
 	Current    configurationView    `json:"current"`
@@ -62,19 +64,19 @@ func (c *Controller) CompareConfiguration(ctx context.Context, session string, t
 	return configurationComparison{Current: current, Target: file, Comparison: cmp, Source: "ecu", Session: session}, nil
 }
 func (c *Controller) RestoreConfiguration(ctx context.Context, session string, expected, target []byte) (changeoverApplied, error) {
-	return c.restoreConfiguration(ctx, session, expected, target, nil, nil)
+	return c.restoreConfiguration(ctx, session, expected, target, nil, nil, nil)
 }
 func (c *Controller) RestoreLevelRange(ctx context.Context, session string, expected, target []byte, refs config.LevelRange) (changeoverApplied, error) {
 	if e := config.ValidateLevelRangeTarget(expected, target, refs); e != nil {
 		return changeoverApplied{}, e
 	}
-	return c.restoreConfiguration(ctx, session, expected, target, &refs, nil)
+	return c.restoreConfiguration(ctx, session, expected, target, &refs, nil, nil)
 }
-func (c *Controller) restoreConfiguration(ctx context.Context, session string, expected, target []byte, refs *config.LevelRange, strategy *config.StrategyEdit) (changeoverApplied, error) {
+func (c *Controller) restoreConfiguration(ctx context.Context, session string, expected, target []byte, refs *config.LevelRange, strategy *config.StrategyEdit, heating *config.HeatingEdit) (changeoverApplied, error) {
 	if _, err := config.OpenDocument(expected); err != nil {
 		return changeoverApplied{}, err
 	}
-	result := &configurationResult{name: "GasScope-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target, LevelRange: refs, Strategy: strategy}}
+	result := &configurationResult{name: "GasScope-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target, LevelRange: refs, Strategy: strategy, Heating: heating}}
 	if err := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)}); err != nil {
 		return changeoverApplied{}, err
 	}
@@ -88,15 +90,15 @@ func (c *Controller) restoreConfiguration(ctx context.Context, session string, e
 	return changeoverApplied{Configuration: view, Backup: filepath.Base(result.backup), Folder: c.options.ExportDir}, err
 }
 func (d *demo) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
-	return d.restoreConfiguration(ctx, expected, target, preserve, nil, nil)
+	return d.restoreConfiguration(ctx, expected, target, preserve, nil, nil, nil)
 }
 func (d *demo) RestoreLevelRange(ctx context.Context, expected, target []byte, refs config.LevelRange, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
 	if e := config.ValidateLevelRangeTarget(expected, target, refs); e != nil {
 		return config.Readback{}, e
 	}
-	return d.restoreConfiguration(ctx, expected, target, preserve, &refs, nil)
+	return d.restoreConfiguration(ctx, expected, target, preserve, &refs, nil, nil)
 }
-func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), refs *config.LevelRange, strategy *config.StrategyEdit) (result config.Readback, err error) {
+func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), refs *config.LevelRange, strategy *config.StrategyEdit, heating *config.HeatingEdit) (result config.Readback, err error) {
 	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "restore_configuration", Time: time.Now().UTC(), Result: "rejected", Simulated: true, CompleteConfiguration: true}
 	if strategy != nil {
 		event.Operation = "change_strategy"
@@ -138,7 +140,9 @@ func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte
 		event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 18, Hex: hex.EncodeToString(raw), Time: time.Now().UTC()})
 	}
 	var plan config.RestorePlan
-	if strategy != nil {
+	if heating != nil {
+		plan, e = config.PlanHeatingRestore(current, target, *heating)
+	} else if strategy != nil {
 		plan, e = config.PlanStrategyRestore(current, target, *strategy)
 	} else if refs == nil {
 		plan, e = config.PlanRestore(current, target)
@@ -184,6 +188,19 @@ func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte
 		cmp, e := config.CompareConfigurations(current.Data, fresh.Data)
 		if e != nil || len(cmp.Differences) != 0 {
 			return result, fmt.Errorf("demo configuration changed during backup")
+		}
+	}
+	if heating != nil {
+		fresh, e := d.InspectConfiguration(ctx, "demo.ml8")
+		if e != nil {
+			return result, e
+		}
+		same, e := config.CompareConfigurations(current.Data, fresh.Data)
+		if e != nil || len(same.Differences) > 0 {
+			return result, fmt.Errorf("demo configuration changed during backup")
+		}
+		if _, e = config.PlanHeatingRestore(fresh, target, *heating); e != nil {
+			return result, e
 		}
 	}
 	if strategy != nil {

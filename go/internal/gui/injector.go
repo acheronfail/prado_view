@@ -210,6 +210,18 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 			} else {
 				err = fmt.Errorf("level capture is unavailable for this source")
 			}
+		} else if q.configuration.restore != nil && q.configuration.restore.Heating != nil {
+			request := q.configuration.restore
+			if cr, ok := r.(interface {
+				RestoreHeating(context.Context, []byte, []byte, config.HeatingEdit, func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error)
+			}); ok {
+				result, e := cr.RestoreHeating(ctx, request.Expected, request.Target, *request.Heating, preserve)
+				err = e
+				q.configuration.data = result.Data
+				q.configuration.reads = result.Reads
+			} else {
+				err = fmt.Errorf("heating loading is unavailable for this source")
+			}
 		} else if q.configuration.restore != nil && q.configuration.restore.Strategy != nil {
 			request := q.configuration.restore
 			if cr, ok := r.(interface {
