@@ -795,11 +795,11 @@
     },
     {
       "id": "calibration_map_axes",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
         "ButtonModificaRifTar"
       ],
-      "description": "Ordinary12\u00d712 manual RPM/time-axis editor with native conversion, complete stored-order validation, named review, fresh matching evidence, original backup and verified restore. Interpolation actions in the child dialog remain.",
+      "description": "Ordinary12\u00d712 manual and native evenly-spaced RPM/time-axis editing, post-generation overrides, stored-word validation, grouped numeric-order review, fresh matching evidence, original backup and verified restore; generator/widget/commit parity tested offline, physical validation pending.",
       "references": [
         "docs/map-axes.md",
         "research/map_axes_evidence.py",
@@ -810,7 +810,10 @@
         "internal/gui/configuration_map_axes_test.go",
         "web/src/MapAxes.svelte",
         "web/src/map-axes.ts",
-        "web/src/map-axes.test.mjs"
+        "web/src/map-axes.test.mjs",
+        "research/map_axis_interpolation_evidence.py",
+        "research/map_axis_interpolation_evidence.json",
+        "internal/config/map_axis_interpolation_test.go"
       ]
     }
   ],

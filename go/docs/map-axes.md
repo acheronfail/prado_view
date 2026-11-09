@@ -62,6 +62,36 @@ failed acknowledgement and unrelated readback corruption. HTTP/demo tests verify
 strict requests, inert staging, comparison, load and original return. Physical
 validation remains pending on the consolidated checklist.
 
-The dialog's interpolation buttons are separate remaining work. The primary
-reference-editor declaration remains partial until that workflow is recovered.
-Map variants, adaptation and contributions are not inferred from these axes.
+## Even spacing
+
+During Edit axes, Space evenly fills either axis up to a chosen maximum. RPM
+maxima are whole200..8000; time maxima are whole5..30ms. The eleven initial RPM
+points use successive multiples of integer `maximum/12`; the final point is the
+exact maximum. Time uses successive floating additions of `maximum/12`, rounded
+to0.01ms by the native numeric widget, then the existing55 wire conversion.
+This is spacing of axis points, not interpolation or regridding of K values.
+
+Native4eb7e0 and4eb868 update only the dialog widgets. Their complete events plus
+original integer assignment and floating rounding/cache assignment are executed
+in `map_axis_interpolation_evidence.py/.json`. Formatting/parser boundaries are
+explicit models. All7801 RPM maxima and26 time maxima match. Seventy-two complete
+combined generation/OK events assert exact axes, writes, unchanged K/149 data and
+completion. The widget's integer setter preserves generated values below its
+manual input minimum: maximum200 produces16,32,...176,200. GasScope retains this
+native generator behaviour while continuing to validate direct entries separately.
+
+Generation is performed before explicit point overrides, independent of request
+map order. The reserved typed `rpm_max`/`time_max` inputs let the backend reproduce
+the generated baseline rather than trusting arbitrary out-of-range point data.
+Refilling one axis replaces its draft points and retains the other axis. Exact
+no-op generation preserves the original file. Every generated result remains a
+draft; Review lists grouped RPM/time points in numeric order before loading.
+
+Go/frontend tests match every retained case, boundaries, original no-ops and
+post-generation refinements. Simulated owner tests now load generated low RPM
+points, verify readback/backup return and exercise the existing failures/races.
+HTTP tests cover strict generated inputs and inert staging. The demo visually
+verifies generation, refinement, grouped comparison and load with a backup.
+Physical validation remains pending. The reference-editor declaration is now
+implemented for this ordinary12×12 workflow; map variants, adaptation and
+contributions remain independent investigations.

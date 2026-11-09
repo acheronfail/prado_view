@@ -19,7 +19,7 @@ func TestMapAxesOwnerBackupLoadReturnAndFailures(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			target, e := config.EditMapAxes(before.Data, config.MapAxisChanges{"rpm:0": 400, "time:0": 0, "time:3": 3.6})
+			target, e := config.EditMapAxes(before.Data, config.MapAxisChanges{"rpm_max": 200, "time_max": 18, "time:0": 1.51})
 			if e != nil {
 				t.Fatal(e)
 			}

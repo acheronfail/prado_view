@@ -208,5 +208,10 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   all149 slots and113 filter values remain exact. Filter RPM headings share61.
 - Check blank, fractional RPM, out-of-range and colliding/reversed points disable
   Review. Keep zero/quantisation boundary experiments in offline fixtures.
-- No axis interpolation, K regridding or alternate-map assumptions are offered
-  by this manual-point increment. Those workflows remain separate research work.
+- In Space evenly, fill RPM and time separately, check the generated twelve
+  points against AEB, refine one point, then Review. Refilling must replace only
+  the selected axis. Compare both grouped lists in numeric order before loading
+  with an original backup; return to the original and compare every field.
+- Identical generation must leave Review disabled. Test invalid maxima and low
+  generated RPM boundary values offline. This spaces axis points; no K regridding
+  or alternate-map assumptions are introduced.

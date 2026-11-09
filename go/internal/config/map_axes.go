@@ -76,7 +76,7 @@ func mapAxisEvidence(doc Document, reads []ReadResult) error {
 	return nil
 }
 func EditMapAxes(data []byte, changes MapAxisChanges) ([]byte, error) {
-	if len(changes) == 0 || len(changes) > 24 {
+	if len(changes) == 0 || len(changes) > 26 {
 		return nil, fmt.Errorf("choose map-axis points")
 	}
 	doc, e := OpenDocument(data)
@@ -93,7 +93,29 @@ func EditMapAxes(data []byte, changes MapAxisChanges) ([]byte, error) {
 	rpm := append([]int(nil), grid.RPM...)
 	times := append([]int(nil), grid.PetrolRaw...)
 	values := map[string]string{}
+	if maximum, ok := changes["rpm_max"]; ok {
+		if !validAxisMaximum(maximum, 200, 8000) {
+			return nil, fmt.Errorf("choose a whole maximum RPM from 200 to 8000")
+		}
+		for i, n := range interpolateRPM(int(maximum)) {
+			rpm[i] = n
+			values[fmt.Sprintf("RiferimentiGiriK.RifGiriK%d", i)] = strconv.Itoa(n)
+		}
+	}
+	if maximum, ok := changes["time_max"]; ok {
+		if !validAxisMaximum(maximum, 5, 30) {
+			return nil, fmt.Errorf("choose a whole maximum time from 5 to 30 ms")
+		}
+		for i, n := range interpolateTime(int(maximum)) {
+			raw := mapAxisTimeWord(n)
+			times[i] = raw
+			values[fmt.Sprintf("RiferimentiTempiK.RifTempiK%d", i)] = strconv.Itoa(raw)
+		}
+	}
 	for id, n := range changes {
+		if id == "rpm_max" || id == "time_max" {
+			continue
+		}
 		found := false
 		for i := 0; i < 12; i++ {
 			if id == fmt.Sprintf("rpm:%d", i) {
@@ -109,7 +131,7 @@ func EditMapAxes(data []byte, changes MapAxisChanges) ([]byte, error) {
 			}
 			if id == fmt.Sprintf("time:%d", i) {
 				found = true
-				if n == math.Round(grid.PetrolMS[i]*100)/100 {
+				if n == math.Round(float64(times[i])*0.00256*100)/100 {
 					continue
 				}
 				if math.IsNaN(n) || math.IsInf(n, 0) || n < 0 || n > 30 || math.Abs(n*100-math.Round(n*100)) > 1e-8 {
@@ -127,6 +149,12 @@ func EditMapAxes(data []byte, changes MapAxisChanges) ([]byte, error) {
 	for i := 1; i < 12; i++ {
 		if rpm[i] <= rpm[i-1] || times[i] <= times[i-1] {
 			return nil, fmt.Errorf("map-axis points must increase after storage")
+		}
+	}
+	original := documentValues(doc)
+	for key, value := range values {
+		if original[key] == value {
+			delete(values, key)
 		}
 	}
 	if len(values) == 0 {
@@ -175,3 +203,29 @@ func describeMapAxis(d *Difference, key string, av, bv map[string]string) {
 }
 
 func mapAxisTimeWord(ms float64) int { return int(math.Floor(ms/0.00256 + 0.5)) }
+
+// AEB divides the maximum by twelve, fills eleven successive points from zero,
+// and assigns the exact maximum last. RPM uses integer division; time passes
+// through the numeric widget's 0.01 ms assignment before wire conversion.
+func interpolateRPM(maximum int) [12]int {
+	var points [12]int
+	step := maximum / 12
+	for i := 0; i < 11; i++ {
+		points[i] = (i + 1) * step
+	}
+	points[11] = maximum
+	return points
+}
+func interpolateTime(maximum int) [12]float64 {
+	var points [12]float64
+	step, total := float64(maximum)/12, 0.0
+	for i := 0; i < 11; i++ {
+		total += step
+		points[i] = math.Floor(total*100+0.5) / 100
+	}
+	points[11] = float64(maximum)
+	return points
+}
+func validAxisMaximum(value float64, min, max int) bool {
+	return !math.IsNaN(value) && !math.IsInf(value, 0) && value == math.Trunc(value) && value >= float64(min) && value <= float64(max)
+}
