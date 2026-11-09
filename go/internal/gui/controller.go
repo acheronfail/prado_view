@@ -47,13 +47,14 @@ type Sample struct {
 }
 
 type CheckData struct {
-	Time            time.Time         `json:"time"`
-	Faults          []telemetry.Fault `json:"faults"`
-	GasOverrideMask *uint16           `json:"gas_override_mask,omitempty"`
-	GasFaultMask    *byte             `json:"gas_fault_mask,omitempty"`
-	PetrolFaultMask *byte             `json:"petrol_fault_mask,omitempty"`
-	GasMinutes      *uint32           `json:"gas_minutes,omitempty"`
-	PetrolMinutes   *uint32           `json:"petrol_minutes,omitempty"`
+	EmergencyStartsUsed *byte             `json:"emergency_starts_used,omitempty"`
+	Time                time.Time         `json:"time"`
+	Faults              []telemetry.Fault `json:"faults"`
+	GasOverrideMask     *uint16           `json:"gas_override_mask,omitempty"`
+	GasFaultMask        *byte             `json:"gas_fault_mask,omitempty"`
+	PetrolFaultMask     *byte             `json:"petrol_fault_mask,omitempty"`
+	GasMinutes          *uint32           `json:"gas_minutes,omitempty"`
+	PetrolMinutes       *uint32           `json:"petrol_minutes,omitempty"`
 }
 
 func view(s telemetry.Snapshot) Sample {
@@ -75,7 +76,7 @@ func view(s telemetry.Snapshot) Sample {
 		v.PetrolMS = &value
 	}
 	if s.Diagnosis != nil {
-		v.Diagnosis = &CheckData{Time: s.Diagnosis.Time, Faults: s.Diagnosis.Faults, GasOverrideMask: s.Diagnosis.GasOverrideMask, GasFaultMask: s.Diagnosis.GasFaultMask, PetrolFaultMask: s.Diagnosis.PetrolFaultMask, GasMinutes: s.Diagnosis.GasMinutes, PetrolMinutes: s.Diagnosis.PetrolMinutes}
+		v.Diagnosis = &CheckData{Time: s.Diagnosis.Time, Faults: s.Diagnosis.Faults, GasOverrideMask: s.Diagnosis.GasOverrideMask, GasFaultMask: s.Diagnosis.GasFaultMask, PetrolFaultMask: s.Diagnosis.PetrolFaultMask, GasMinutes: s.Diagnosis.GasMinutes, PetrolMinutes: s.Diagnosis.PetrolMinutes, EmergencyStartsUsed: s.Diagnosis.EmergencyStartsUsed}
 	}
 	if !s.Main.ReducerTemperatureExtrapolated {
 		v.Reducer = s.Main.ReducerTemperatureC
@@ -106,27 +107,28 @@ func view(s telemetry.Snapshot) Sample {
 }
 
 type State struct {
-	Calibration           *CalibrationState          `json:"calibration,omitempty"`
-	ConfigurationProgress *config.Progress           `json:"configuration_progress,omitempty"`
-	Title                 string                     `json:"title,omitempty"`
-	Simulated             bool                       `json:"simulated"`
-	Recording             bool                       `json:"recording"`
-	HasRecording          bool                       `json:"has_recording"`
-	RecordingStarted      time.Time                  `json:"recording_started"`
-	RecordingCount        int                        `json:"recording_count"`
-	Status                string                     `json:"status"`
-	Source                string                     `json:"source"`
-	Device                string                     `json:"device,omitempty"`
-	Error                 string                     `json:"error,omitempty"`
-	Count                 int                        `json:"count"`
-	Started               time.Time                  `json:"started"`
-	Session               string                     `json:"session"`
-	History               []Sample                   `json:"history,omitempty"`
-	Injector              telemetry.InjectorStatus   `json:"injector"`
-	CanClearFaults        bool                       `json:"can_clear_faults"`
-	CanSaveConfiguration  bool                       `json:"can_save_configuration"`
-	CanChangeFuel         bool                       `json:"can_change_fuel"`
-	Actions               []telemetry.InjectorAction `json:"actions,omitempty"`
+	CanResetEmergencyStarts bool                       `json:"can_reset_emergency_starts"`
+	Calibration             *CalibrationState          `json:"calibration,omitempty"`
+	ConfigurationProgress   *config.Progress           `json:"configuration_progress,omitempty"`
+	Title                   string                     `json:"title,omitempty"`
+	Simulated               bool                       `json:"simulated"`
+	Recording               bool                       `json:"recording"`
+	HasRecording            bool                       `json:"has_recording"`
+	RecordingStarted        time.Time                  `json:"recording_started"`
+	RecordingCount          int                        `json:"recording_count"`
+	Status                  string                     `json:"status"`
+	Source                  string                     `json:"source"`
+	Device                  string                     `json:"device,omitempty"`
+	Error                   string                     `json:"error,omitempty"`
+	Count                   int                        `json:"count"`
+	Started                 time.Time                  `json:"started"`
+	Session                 string                     `json:"session"`
+	History                 []Sample                   `json:"history,omitempty"`
+	Injector                telemetry.InjectorStatus   `json:"injector"`
+	CanClearFaults          bool                       `json:"can_clear_faults"`
+	CanSaveConfiguration    bool                       `json:"can_save_configuration"`
+	CanChangeFuel           bool                       `json:"can_change_fuel"`
+	Actions                 []telemetry.InjectorAction `json:"actions,omitempty"`
 }
 type event struct {
 	kind string
@@ -310,7 +312,9 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 	}()
 	var r reader
 	if source == "demo" {
-		r = &demo{started: started, profile: newDemo().profile}
+		d := newDemo()
+		d.started = started
+		r = d
 	} else {
 		r, failure = c.options.Open(device)
 	}

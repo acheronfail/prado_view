@@ -47,6 +47,12 @@ test('action markers preserve display mapping and exclude rejected/prepared or f
  assert.deepEqual(chartEvents([],actions,[start+5,start+8]).map(e=>e.label),['E → petrol',"E' → petrol"]);
 });
 
+test('used-start resets have a distinct verified maintenance marker',()=>{
+ const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
+ const actions=['prepared','rejected','unverified','verified'].map(result=>({time,kind:'diagnosis_action',operation:'reset_emergency_starts',result}));
+ assert.deepEqual(chartEvents([],actions,[start,start+5]).map(e=>e.label),['Used starts reset']);
+});
+
 
 test('technician labels use letters and a prime for the second bank',async()=>{
  const {channelName}=await import('./types.ts');

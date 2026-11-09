@@ -123,13 +123,12 @@ comparison, missing/stale/malformed reads and exact raw/no-op preservation.
 
 ## Separate maintenance action
 
-ButtonPartenzeClick47bef0 starts by writing **byte78=0**. Its label resets used
-starts; this is not the editable emergency-start allowance213. The bounded write
-phase is executed through47bf1a, stopping before label formatting, and emits
-only78. The counter has no complete-file field. A future implementation needs a
-separate explicit maintenance action, a fresh before/readback count and a recorded
-result; it must never become a side effect of configuration loading. Neither that
-action nor its full UI event is implemented here.
+The independent used-start reset is now implemented in Diagnostics → Emergency
+starts, with a fresh count, durable prepared audit and verified zero readback.
+See [used-start counter maintenance](emergency-start-counter.md). It is separate
+from allowance213 and saved configuration restoration. The complete native event
+also establishes the conditional manufacturer-marker53[0] update, which the
+earlier bounded zero-cache trace did not exercise.
 
 ## Implemented offline workflow
 
@@ -148,7 +147,7 @@ action nor its full UI event is implemented here.
   unrelated final-readback corruption. API/demo tests stage without writes,
   load and return the original backup. Visual checks cover editor and review.
 
-Used-start counter78 remains a separate maintenance increment. Physical Monofuel
+Used-start counter78 has its separate implemented maintenance workflow. Physical Monofuel
 mode/starting and all parameter writes need the consolidated vehicle checks on an
 appropriate configuration; positive reads alone do not prove physical behaviour.
 

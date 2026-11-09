@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are97 declarations mapped to
+actions, including form/image interactions. There are98 declarations mapped to
 implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and243 unreviewed. These are **not feature counts or completion percentages**.
+and242 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -41,7 +41,7 @@ focused investigations outside this primary configuration form.
 
 | Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TabCambio | 32 | 0 | 1 | 1 | 20 |
+| TabCambio | 33 | 0 | 1 | 1 | 19 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
 | TabSensore | 34 | 1 | 0 | 0 | 24 |
@@ -207,4 +207,7 @@ fresh matching-read gates, named review and original backup/verified restore are
 implemented offline. The radio controls are local navigation, represented by two
 compact disclosures; they are not persisted modes. Twelve declarations join the
 implemented ledger. Physical starting validation remains. Used-start counter78
-is a separate future maintenance action, distinct from the saved213 allowance.
+now has its separate [maintenance workflow](emergency-start-counter.md), distinct
+from the saved213 allowance, with its own native metadata dependency and durable
+before/after audit. Its action adds one implemented declaration; physical
+validation remains.

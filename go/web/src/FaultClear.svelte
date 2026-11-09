@@ -2,7 +2,7 @@
  import {type Sample,type State} from './types';
  let {sample,sessionState}:{sample:Sample;sessionState:State}=$props();
  let busy=$state(false);let error=$state('');let showBefore=$state(false);
- const actions=$derived(sessionState.actions?.filter(a=>a.kind==='diagnosis_action')??[]);
+ const actions=$derived(sessionState.actions?.filter(a=>a.kind==='diagnosis_action'&&a.operation==='clear_faults')??[]);
  const last=$derived(actions[actions.length-1]);
  const before=$derived(last?.before);
  async function clear(){
@@ -12,7 +12,7 @@
  }
 </script>
 {#if (sessionState.status==='live'||sessionState.status==='recording')&&sessionState.can_clear_faults&&sample.diagnosis?.faults.length}
- <button class="clear" onclick={clear} disabled={busy||sessionState.injector?.state==='active'}>{busy?'Clearing…':'Clear faults'}</button>
+ <button class="clear" onclick={clear} disabled={busy||sessionState.injector?.state==='active'}>{busy?'Clearing…':(sample.diagnosis?.emergency_starts_used??0)>0?'Clear faults & reset starts':'Clear faults'}</button>
 {/if}
 {#if last?.result==='prepared'}<p>Clearing faults…</p>{/if}
 {#if last?.result==='verified'}<p>Clear sent · {new Date(last.time).toLocaleTimeString()}</p>{/if}

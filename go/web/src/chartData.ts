@@ -12,6 +12,7 @@ export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[nu
  for(const a of actions){
   if(a.result!=='verified')continue;
   const time=Date.parse(a.kind==='calibration_action'&&a.completed_at?a.completed_at:a.time)/1000;
+  if(a.kind==='diagnosis_action'&&a.operation==='reset_emergency_starts'){events.push({time,label:'Used starts reset'});continue;}
   if(a.kind==='diagnosis_action'&&a.operation==='clear_faults'){events.push({time,label:'Fault clear'});continue;}
   if(a.kind==='calibration_action'){if(!a.completed_at)continue;events.push({time,label:'Calibration completed'});continue;}
   if(a.kind==='configuration_action'){events.push({time,label:({restore_configuration:'Configuration loaded',change_strategy:'Engine strategy changed',capture_level_empty:'Empty level captured',capture_level_full:'Full level captured',calibrate_level:'Gas level calibrated'} as Record<string,string>)[a.operation]??'Changeover settings'});continue;}

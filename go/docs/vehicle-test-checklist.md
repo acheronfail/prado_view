@@ -105,5 +105,12 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   configured vehicle, preserving ordinary RPM/delay/temperature and inactive
   limits. Verify all ten parameters, timer quantisation, selected temperature
   codec, named comparison, original backup and exact readback/return.
-- Test used-start counter78 separately from allowance213 and configuration load;
-  verify its recorded before/after values when that explicit action is implemented.
+- In Diagnostics → Emergency starts, compare the live used count78 with AEB.
+  If nonzero and a reset is intended, use Reset count and verify zero in both apps.
+  Check the retained original count/audit, unchanged allowance213, fault bits,
+  operating hours and metadata53 siblings; only its manufacturer bit may clear.
+- Check the independent reset with recording off and with recording on/replay.
+  Loading a configuration must not reset the count. The reset does not prove
+  emergency-start operation or grant additional allowed starts.
+- Fault clearing also resets used starts as AEB does; its button states both
+  effects when the measured count is nonzero. Confirm both results separately.

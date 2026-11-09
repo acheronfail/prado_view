@@ -25,6 +25,7 @@ type injectorRequest struct {
 	channel         string
 	restore         bool
 	clearFaults     bool
+	resetStarts     *byte
 	fuel            string
 	bank            int
 	bankPetrol      bool
@@ -37,6 +38,9 @@ type injectorRequest struct {
 // I/O; the recording token prevents a delayed click affecting a later session.
 func (c *Controller) InjectorCheck(ctx context.Context, session, channel string, restore bool) error {
 	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, channel: channel, restore: restore, reply: make(chan error, 1)})
+}
+func (c *Controller) ResetEmergencyStarts(ctx context.Context, session string, expected byte) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, resetStarts: &expected, reply: make(chan error, 1)})
 }
 func (c *Controller) ClearFaults(ctx context.Context, session string) error {
 	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, clearFaults: true, reply: make(chan error, 1)})
@@ -123,7 +127,12 @@ func (c *Controller) saveInjectorAndSync(r reader, enc *json.Encoder, sync func(
 	if fr, ok := r.(fuelReader); ok {
 		canFuel = fr.CanChangeFuel()
 	}
-	changed := canConfig != c.state.CanSaveConfiguration || status != c.state.Injector || canClear != c.state.CanClearFaults || canFuel != c.state.CanChangeFuel || len(events) > 0
+	canReset := false
+	if cr, ok := r.(emergencyStartsReader); ok {
+		canReset = cr.CanResetEmergencyStarts()
+	}
+	changed := canReset != c.state.CanResetEmergencyStarts || canConfig != c.state.CanSaveConfiguration || status != c.state.Injector || canClear != c.state.CanClearFaults || canFuel != c.state.CanChangeFuel || len(events) > 0
+	c.state.CanResetEmergencyStarts = canReset
 	c.state.CanSaveConfiguration = canConfig
 	c.state.CanChangeFuel = canFuel
 	c.state.CanClearFaults = canClear
@@ -304,6 +313,24 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		} else {
 			err = fmt.Errorf("fuel control is unavailable for this source")
 		}
+	} else if q.resetStarts != nil {
+		if cr, ok := r.(emergencyStartsReader); ok {
+			err = cr.ResetEmergencyStarts(ctx, *q.resetStarts, func(a telemetry.ECUAction) error {
+				if recordingErr = enc.Encode(a); recordingErr != nil {
+					return recordingErr
+				}
+				if recordingErr = sync(); recordingErr != nil {
+					return recordingErr
+				}
+				c.mu.Lock()
+				c.appendActionLocked(a)
+				c.sendLocked("state", c.state)
+				c.mu.Unlock()
+				return nil
+			})
+		} else {
+			err = fmt.Errorf("used-start reset is unavailable for this source")
+		}
 	} else if q.clearFaults {
 		cr, supported := r.(faultReader)
 		if !supported {
@@ -329,7 +356,7 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		err = ir.StartInjectorCheck(ctx, q.channel)
 	}
 	var persistErr error
-	if q.calibration != nil {
+	if q.calibration != nil || q.resetStarts != nil || q.clearFaults {
 		persistErr = c.saveInjectorAndSync(r, enc, sync)
 	} else {
 		persistErr = c.saveInjector(r, enc)
@@ -359,4 +386,9 @@ type bankReader interface {
 type faultReader interface {
 	CanClearFaults() bool
 	ClearFaults(context.Context, func(telemetry.ECUAction) error) error
+}
+
+type emergencyStartsReader interface {
+	CanResetEmergencyStarts() bool
+	ResetEmergencyStarts(context.Context, byte, func(telemetry.ECUAction) error) error
 }

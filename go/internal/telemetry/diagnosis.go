@@ -24,14 +24,15 @@ type Fault struct {
 }
 
 type Diagnosis struct {
-	Time            time.Time   `json:"time"`
-	Faults          []Fault     `json:"faults"`
-	GasOverrideMask *uint16     `json:"gas_override_mask,omitempty"`
-	GasFaultMask    *byte       `json:"gas_fault_mask,omitempty"`
-	PetrolFaultMask *byte       `json:"petrol_fault_mask,omitempty"`
-	GasMinutes      *uint32     `json:"gas_minutes,omitempty"`
-	PetrolMinutes   *uint32     `json:"petrol_minutes,omitempty"`
-	Parameters      []Parameter `json:"parameters"`
+	EmergencyStartsUsed *byte       `json:"emergency_starts_used,omitempty"`
+	Time                time.Time   `json:"time"`
+	Faults              []Fault     `json:"faults"`
+	GasOverrideMask     *uint16     `json:"gas_override_mask,omitempty"`
+	GasFaultMask        *byte       `json:"gas_fault_mask,omitempty"`
+	PetrolFaultMask     *byte       `json:"petrol_fault_mask,omitempty"`
+	GasMinutes          *uint32     `json:"gas_minutes,omitempty"`
+	PetrolMinutes       *uint32     `json:"petrol_minutes,omitempty"`
+	Parameters          []Parameter `json:"parameters"`
 }
 
 // Normal-layout labels follow 4a599a..4a6173 and LANG_MAIN resource indexes.
@@ -61,6 +62,9 @@ func DecodeDiagnosis(parameters []Parameter) (*Diagnosis, error) {
 			return nil, fmt.Errorf("duplicate diagnosis record %d", p.Record)
 		}
 		seen[key] = true
+		if p.Column != nil {
+			return nil, fmt.Errorf("unsupported diagnosis column")
+		}
 		if p.Index != nil && (p.Record != 86 || (*p.Index != 0 && *p.Index != 2)) {
 			return nil, fmt.Errorf("unsupported diagnosis element %s", key)
 		}
@@ -69,6 +73,12 @@ func DecodeDiagnosis(parameters []Parameter) (*Diagnosis, error) {
 			return nil, fmt.Errorf("diagnosis record %d: %w", p.Record, err)
 		}
 		switch p.Record {
+		case 78:
+			if p.Vector || len(b) != 1 {
+				return nil, fmt.Errorf("used-start counter requires a scalar byte")
+			}
+			v := b[0]
+			d.EmergencyStartsUsed = &v
 		case 29:
 			if !p.Vector || len(b) != 5 {
 				return nil, fmt.Errorf("diagnosis record 29 requires five vector bytes")

@@ -642,6 +642,23 @@
         "docs/monofuel-starting.md",
         "research/monofuel_panel_evidence.json"
       ]
+    },
+    {
+      "id": "emergency_start_counter",
+      "status": "implemented",
+      "controls": [
+        "ButtonPartenze"
+      ],
+      "description": "Independent used-start counter read/reset in Diagnostics, native metadata dependency, durable before/after audit, fresh count/override/metadata checks and exact readback. Separate from allowance213 and .ml8 restoration. Physical validation remains.",
+      "references": [
+        "internal/acquisition/emergency_starts.go",
+        "internal/acquisition/emergency_starts_test.go",
+        "internal/telemetry/emergency_starts.go",
+        "internal/gui/emergency_starts_test.go",
+        "web/src/EmergencyStarts.svelte",
+        "research/emergency_starts_evidence.json",
+        "docs/emergency-start-counter.md"
+      ]
     }
   ],
   "obd_control_names": [

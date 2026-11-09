@@ -1,6 +1,7 @@
 <script lang="ts">
  import {channelName,type Sample,type State} from './types';
  import Icon from './Icon.svelte';
+ import EmergencyStarts from './EmergencyStarts.svelte';
  import FaultClear from './FaultClear.svelte';
  import FuelComparison from './FuelComparison.svelte';
  let {sample,sessionId,state:sessionState,onClose}:{sample:Sample;sessionId:string;state:State;onClose:()=>void}=$props();
@@ -43,6 +44,7 @@
    {#if error}<p class="override-error" role="alert">{error}</p>{/if}
   </div>
  {#if report&&(report.gas_minutes!==undefined||report.petrol_minutes!==undefined)}<details><summary>Operating time</summary><dl class="hours"><div><dt>Gas</dt><dd>{hours(report.gas_minutes)}</dd></div><div><dt>Petrol</dt><dd>{hours(report.petrol_minutes)}</dd></div></dl></details>{/if}
+ <EmergencyStarts {sample} {sessionState}/>
  <details><summary>Fuel comparison</summary><FuelComparison {sessionId} compact/></details>
  </div>
 </section>

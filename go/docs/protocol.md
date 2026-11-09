@@ -179,9 +179,11 @@ is `13 1d 00 INDEX 00 CHECKSUM`. For index0 these are `121d00002f` and
 The trailing handler call at `4a9248..4a9257` invokes property enum78 with0.
 The actual two-level switch entry (`509792+4e`, case53) targets `50a1b8`, which
 loads c2fe04, i.e. scalar record78, width1. It dispatches `550a1c` using scalar
-byte command11 (legacy) or12 (v2): `114e005f` / `124e000060`. Record78's displayed
-meaning is not assumed; it is retained as the extra step in the original clear
-operation. Captured read `084e56` returned00 once. **No fault-clear writes were
+byte command11 (legacy) or12 (v2): `114e005f` / `124e000060`. The complete configuration reset handler47bef0..47bfd0 now establishes record78
+as the used emergency-start count; see `emergency-start-counter.md`. Its scalar
+getter is an unscaled byte. On a nonzero-to-zero change, the setter also clears
+metadata53[0] bit7 when set, preserving sibling bits/bytes. Both the independent
+reset and fault-clear workflows now verify this dependency. Captured read `084e56` returned00 once. **No fault-clear writes were
 captured or sent to the car by Go.** The separate hours-reset handler `4a9290`
 writes records59/60 and indexed86; our fault-clear path never writes them.
 

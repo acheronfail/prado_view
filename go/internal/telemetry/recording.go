@@ -218,7 +218,7 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 		return &a, nil
 	}
 	if tag.Kind == "diagnosis_action" {
-		if a.Operation != "clear_faults" {
+		if a.Operation != "clear_faults" && a.Operation != "reset_emergency_starts" {
 			return nil, fmt.Errorf("unknown diagnosis operation")
 		}
 		switch a.Result {
@@ -239,6 +239,11 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 					return nil, fmt.Errorf("fault-clear diagnosis evidence: %w", err)
 				}
 				*d = decoded
+			}
+		}
+		if a.Operation == "reset_emergency_starts" {
+			if err := validateEmergencyStartsAction(a); err != nil {
+				return nil, err
 			}
 		}
 		return &a, nil

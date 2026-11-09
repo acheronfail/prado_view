@@ -15,18 +15,22 @@ import (
 // Stateful ECU peer: records writes independently of acknowledgements, so a
 // lost acknowledgement still leaves the simulated ECU override applied.
 type injectorPeer struct {
-	rx           bytes.Buffer
-	requests     [][]byte
-	mask         uint16
-	loseACK      bool
-	mismatch     bool
-	gas          bool
-	closed       int
-	afterWrite   func()
-	faults       [5]byte
-	faultACKLost bool
-	flags        []byte
-	fuelACKLost  bool
+	rx                                                                bytes.Buffer
+	requests                                                          [][]byte
+	mask                                                              uint16
+	loseACK                                                           bool
+	mismatch                                                          bool
+	gas                                                               bool
+	closed                                                            int
+	afterWrite                                                        func()
+	faults                                                            [5]byte
+	faultACKLost                                                      bool
+	starts                                                            byte
+	startsACKLost, startsMismatch, startsUnavailable, startsMalformed bool
+	metadata                                                          []byte
+	metadataACKLost, metadataMismatch                                 bool
+	flags                                                             []byte
+	fuelACKLost                                                       bool
 }
 
 func (p *injectorPeer) Read(b []byte) (int, error) { return p.rx.Read(b) }
@@ -43,9 +47,31 @@ func (p *injectorPeer) Write(b []byte) (int, error) {
 		if p.fuelACKLost {
 			return len(b), nil
 		}
+	case len(b) == 3 && b[0] == 40 && b[1] == 53:
+		payload = append([]byte(nil), p.metadata...)
+		if len(payload) == 0 {
+			payload = make([]byte, 30)
+		}
+	case len(b) == 5 && b[0] == 18 && b[1] == 53:
+		if !p.metadataMismatch {
+			p.metadata[b[2]] = b[3]
+		}
+		if p.metadataACKLost {
+			return len(b), nil
+		}
 	case len(b) == 3 && b[0] == 40 && b[1] == 29:
 		payload = append([]byte(nil), p.faults[:]...)
-	case len(b) == 3 && b[0] == 8 && (b[1] == 32 || b[1] == 33 || b[1] == 78):
+	case len(b) == 3 && b[0] == 8 && b[1] == 78:
+		if p.startsUnavailable {
+			response := []byte{0xca, 1, 0x10}
+			p.rx.Write(append(response, protocol.Sum(response)))
+			return len(b), nil
+		}
+		payload = []byte{p.starts}
+		if p.startsMalformed {
+			payload = append(payload, 0)
+		}
+	case len(b) == 3 && b[0] == 8 && (b[1] == 32 || b[1] == 33):
 		payload = []byte{0}
 	case len(b) == 3 && b[0] == 8 && (b[1] == 59 || b[1] == 60):
 		payload = []byte{1, 0}
@@ -57,6 +83,15 @@ func (p *injectorPeer) Write(b []byte) (int, error) {
 			return len(b), nil
 		}
 	case len(b) == 4 && b[0] == 17 && b[1] == 78:
+		if !p.startsMismatch {
+			p.starts = 0
+		}
+		if p.afterWrite != nil {
+			p.afterWrite()
+		}
+		if p.startsACKLost {
+			return len(b), nil
+		}
 	case bytes.Equal(b, []byte{8, 21, 29}):
 		payload = []byte{2}
 	case bytes.Equal(b, []byte{40, 3, 43}):

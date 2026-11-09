@@ -11,20 +11,21 @@ import (
 )
 
 type demo struct {
-	configuration map[config.Query][]byte
-	changeover    *config.Changeover
-	started       time.Time
-	profile       *telemetry.Context
-	check         telemetry.InjectorStatus
-	actions       []telemetry.InjectorAction
-	last          *telemetry.Snapshot
-	faults        [5]byte
-	faultSeeded   bool
-	fuelSelection string
+	configuration   map[config.Query][]byte
+	changeover      *config.Changeover
+	started         time.Time
+	profile         *telemetry.Context
+	check           telemetry.InjectorStatus
+	actions         []telemetry.InjectorAction
+	last            *telemetry.Snapshot
+	faults          [5]byte
+	emergencyStarts byte
+	faultSeeded     bool
+	fuelSelection   string
 }
 
 func newDemo() *demo {
-	return &demo{started: time.Now(), profile: &telemetry.Context{Identification: "0038340b", Source: "SIMULATED calibration for demonstration", Parameters: []telemetry.Parameter{
+	return &demo{emergencyStarts: 3, started: time.Now(), profile: &telemetry.Context{Identification: "0038340b", Source: "SIMULATED calibration for demonstration", Parameters: []telemetry.Parameter{
 		{Record: 3, Vector: true, Hex: "80248900"}, {Record: 120, Vector: true, Hex: "6400f4016400f40123003a03"}, {Record: 134, Hex: "00"}, {Record: 194, Vector: true, Hex: "7fff07ffc103ff7d3f426000000000000400000000000000000000000000"},
 	}}}
 }
@@ -134,6 +135,7 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 		if d.faults[0]&1 != 0 {
 			parameters = append(parameters, telemetry.Parameter{Record: 32, Time: now, Hex: "20"})
 		}
+		parameters = append(parameters, telemetry.Parameter{Record: 78, Time: now, Hex: hex.EncodeToString([]byte{d.emergencyStarts})})
 		s.Diagnosis, err = telemetry.DecodeDiagnosis(parameters)
 	}
 	d.last = &s

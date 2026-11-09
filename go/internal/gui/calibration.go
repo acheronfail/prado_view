@@ -32,8 +32,8 @@ type CalibrationState struct {
 type calibrationJob struct {
 	ownerStarted bool
 	previous     struct {
-		CanChangeFuel, CanClearFaults, CanSaveConfiguration bool
-		Injector                                            telemetry.InjectorStatus
+		CanChangeFuel, CanClearFaults, CanSaveConfiguration, CanResetEmergencyStarts bool
+		Injector                                                                     telemetry.InjectorStatus
 	}
 	id, session    string
 	cancel         context.CancelFunc
@@ -61,10 +61,12 @@ func (c *Controller) StartCalibration(session string, expected []byte) error {
 	job := &calibrationJob{id: time.Now().Format("2006-01-02_15-04-05.000000000"), session: session, cancel: cancel, expected: append([]byte(nil), expected...), simulated: c.state.Simulated}
 	job.previous.CanChangeFuel = c.state.CanChangeFuel
 	job.previous.CanClearFaults = c.state.CanClearFaults
+	job.previous.CanResetEmergencyStarts = c.state.CanResetEmergencyStarts
 	job.previous.CanSaveConfiguration = c.state.CanSaveConfiguration
 	job.previous.Injector = c.state.Injector
 	c.state.CanChangeFuel = false
 	c.state.CanClearFaults = false
+	c.state.CanResetEmergencyStarts = false
 	c.state.CanSaveConfiguration = false
 	c.state.Injector.Supported = false
 	c.calibrationJob = job
@@ -85,6 +87,7 @@ func (c *Controller) StartCalibration(session string, expected []byte) error {
 		if !job.ownerStarted {
 			c.state.CanChangeFuel = job.previous.CanChangeFuel
 			c.state.CanClearFaults = job.previous.CanClearFaults
+			c.state.CanResetEmergencyStarts = job.previous.CanResetEmergencyStarts
 			c.state.CanSaveConfiguration = job.previous.CanSaveConfiguration
 			c.state.Injector = job.previous.Injector
 		}

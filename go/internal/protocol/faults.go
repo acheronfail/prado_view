@@ -22,12 +22,31 @@ func (c *Client) ClearFaultByte(index byte) error {
 // FinishFaultClear writes scalar78=0, the additional step at EXE4a9248..4a9257.
 // This is not the operating-hours reset (records59/60 and86).
 func (c *Client) FinishFaultClear() error {
+	return c.ResetEmergencyStarts()
+}
+
+// ResetEmergencyStarts is the independent configuration-screen counter reset
+// (47bef0 ->509760 enum78). It shares the trailing fault-clear zero write.
+func (c *Client) ResetEmergencyStarts() error {
 	if c.Version > 2 {
 		return fmt.Errorf("unsupported protocol version %d", c.Version)
 	}
 	body := []byte{0x11, 78, 0}
 	if c.Version == 2 {
 		body = []byte{0x12, 78, 0, 0}
+	}
+	return c.faultWrite(body)
+}
+
+// MarkUserConfiguration clears only native metadata53[0] bit7. The caller
+// supplies a freshly read byte; its other bits and all sibling bytes survive.
+func (c *Client) MarkUserConfiguration(before byte) error {
+	if c.Version > 2 {
+		return fmt.Errorf("unsupported protocol version %d", c.Version)
+	}
+	body := []byte{0x12, 53, 0, before &^ 0x80}
+	if c.Version == 2 {
+		body = []byte{0x13, 53, 0, 0, before &^ 0x80}
 	}
 	return c.faultWrite(body)
 }

@@ -104,8 +104,8 @@ The temperature limits use the gas-family codec despite their water-temperature
 label; advanced heating's reducer-family codec must not be reused for these fields.
 
 The same investigation identifies78 as the used-start counter reset, separate
-from the editable allowance213. That maintenance action remains independent of
-saved configuration restoration. Injector heating and valve preactivation now
+from the editable allowance213. That [maintenance action](emergency-start-counter.md) is now implemented in
+Diagnostics and remains independent of saved configuration restoration. Injector heating and valve preactivation now
 have their own implemented, capability-gated workflows.
 
 ## Validation and reproduction

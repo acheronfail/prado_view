@@ -147,6 +147,23 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		result.Simulated = state.Simulated
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/emergency-starts/reset", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session  string `json:"session"`
+			Expected *byte  `json:"expected"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&body); err != nil || body.Expected == nil {
+			fail(w, 400, fmt.Errorf("choose a current used-start count"))
+			return
+		}
+		if err := c.ResetEmergencyStarts(r.Context(), body.Session, *body.Expected); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
 	mux.HandleFunc("POST /api/faults/clear", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Session string `json:"session"`

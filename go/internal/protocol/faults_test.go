@@ -6,6 +6,28 @@ import (
 	"testing"
 )
 
+func TestEmergencyStartsMetadataFrames(t *testing.T) {
+	for _, v := range []byte{0, 1, 2} {
+		for _, before := range []byte{0x80, 0xd5, 0xff} {
+			body := []byte{0x12, 53, 0, before &^ 128}
+			if v == 2 {
+				body = []byte{0x13, 53, 0, 0, before &^ 128}
+			}
+			want := append(body, Sum(body))
+			wire := &fragmented{rx: bytes.NewReader([]byte{0x53, 0, 0x53})}
+			c := Client{Transport: wire, Echo: EchoNone, Version: v}
+			if e := c.MarkUserConfiguration(before); e != nil || !bytes.Equal(wire.tx.Bytes(), want) {
+				t.Fatal(v, before, e, wire.tx.Bytes())
+			}
+		}
+	}
+	wire := &fragmented{rx: bytes.NewReader(nil)}
+	c := Client{Transport: wire, Echo: EchoNone, Version: 3}
+	if e := c.MarkUserConfiguration(128); e == nil || wire.tx.Len() != 0 {
+		t.Fatal("unsupported protocol wrote")
+	}
+}
+
 func TestFaultClearFrames(t *testing.T) {
 	for _, q := range []struct {
 		version byte

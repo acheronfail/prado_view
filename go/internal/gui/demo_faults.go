@@ -35,7 +35,13 @@ func (d *demo) ClearFaults(ctx context.Context, preserve func(telemetry.ECUActio
 	if err = ctx.Err(); err != nil {
 		return err
 	}
+	if d.emergencyStarts > 0 {
+		if e := d.markUserConfiguration(); e != nil {
+			return e
+		}
+	}
 	d.faults = [5]byte{}
+	d.emergencyStarts = 0
 	d.faultSeeded = true
 	sample, e := d.at(ctx, time.Now().UTC())
 	if e != nil {

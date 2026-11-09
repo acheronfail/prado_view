@@ -103,3 +103,25 @@ func TestFaultClearLostACKStopsWithoutRetry(t *testing.T) {
 		t.Fatal(a)
 	}
 }
+
+func TestFaultClearAlsoResetsUsedStartsAndNativeMetadata(t *testing.T) {
+	s, p, _ := testSession()
+	p.starts = 7
+	p.faults[0] = 4
+	p.metadata = make([]byte, 30)
+	p.metadata[0] = 0xd5
+	p.metadata[1] = 0xa5
+	if e := s.ClearFaults(context.Background(), func(telemetry.ECUAction) error { return nil }); e != nil {
+		t.Fatal(e)
+	}
+	if p.starts != 0 || p.metadata[0] != 0x55 || p.metadata[1] != 0xa5 {
+		t.Fatal("native counter/metadata dependency not preserved")
+	}
+	a := s.DrainInjectorActions()
+	if len(a) != 1 || len(a[0].Writes) != 7 || a[0].Writes[6].Record != 53 {
+		t.Fatal(a)
+	}
+	if _, e := telemetry.RecordingAction(actionJSON(t, a[0])); e != nil {
+		t.Fatal(e)
+	}
+}

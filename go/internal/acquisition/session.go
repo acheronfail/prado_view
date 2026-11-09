@@ -3,6 +3,7 @@
 package acquisition
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/hex"
@@ -210,6 +211,14 @@ func (s *Session) readDiagnosis(ctx context.Context) (*telemetry.Diagnosis, erro
 		index  int
 	}{{172, -1}, {59, -1}, {86, 0}, {60, -1}, {86, 2}} {
 		if _, err := read(q.record, q.index, false); err != nil {
+			return nil, err
+		}
+	}
+	// Counter78 is optional on other firmware. Only an aligned, checksum-valid
+	// unsupported reply is omitted; transport/malformed replies remain failures.
+	if _, err := read(78, -1, false); err != nil {
+		var status *protocol.StatusError
+		if !errors.As(err, &status) || status.Status != 0xca || !bytes.Equal(status.Payload, []byte{0x10}) {
 			return nil, err
 		}
 	}
