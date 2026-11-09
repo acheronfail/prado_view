@@ -192,3 +192,8 @@ not inferred from a successful stored-word transaction.
 Valve preactivation now has a [native-backed editor](valve-preactivation.md),
 with complete handler, core-layout and component-conversion audits. Its captured
 fitted capability remains clear. Advanced heating241 remains research work.
+
+[Advanced heating](advanced-injector-heating.md) now has measured field/unit
+mappings,378 dynamic-bound contexts and5811 conversion cases. The runtime peak
+limit depends on record74 and timer clock121; its editor and component transport
+remain the next increment. No coverage status changes based on research alone.

@@ -100,3 +100,8 @@ No native entrypoint, import, actual UI, OS or serial operation executes. Use th
 [consolidated vehicle checklist](vehicle-test-checklist.md) for physical tests;
 protocol verification alone does not establish thermal behaviour or suitability
 of a requested pulse for the fitted injector.
+
+The [advanced-heating investigation](advanced-injector-heating.md) now resolves
+its five241 field mappings, component rounding increments, runtime peak-limit
+dependency on74/121 and advanced-panel capability. Its editor/commit integration
+remains pending; these findings do not enable advanced writes.
