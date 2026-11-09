@@ -15,16 +15,21 @@ func (s *Session) CanSaveConfiguration() bool {
 // No configuration writes are performed. A transport error makes further
 // polling unsafe; aligned unsupported replies and format errors do not.
 func (s *Session) ExportConfiguration(ctx context.Context, name string) ([]byte, error) {
+	result, err := s.InspectConfiguration(ctx, name)
+	return result.Data, err
+}
+func (s *Session) InspectConfiguration(ctx context.Context, name string) (config.Readback, error) {
 	if !s.CanSaveConfiguration() {
-		return nil, fmt.Errorf("configuration saving is unavailable; finish any injector or bank override first")
+		return config.Readback{}, fmt.Errorf("configuration saving is unavailable; finish any injector or bank override first")
 	}
 	reads := config.NewReader(s.client, s.client.Version)
 	doc, err := config.ReadDocument(ctx, reads, s.identification, name)
 	if reads.Err() != nil {
-		return nil, s.failControl(err)
+		return config.Readback{}, s.failControl(err)
 	}
 	if err != nil {
-		return nil, err
+		return config.Readback{}, err
 	}
-	return config.EncodeDocument(doc)
+	data, err := config.EncodeDocument(doc)
+	return config.Readback{Data: data, Reads: reads.Results()}, err
 }

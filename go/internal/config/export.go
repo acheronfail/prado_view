@@ -12,6 +12,9 @@ import (
 // It performs no ECU writes. Field defaults are derived from original native
 // initialization; previously saved car values are never a source of settings.
 func ReadDocument(ctx context.Context, reader *Reader, identification, name string) (Document, error) {
+	if err := reader.beginProgress(ctx); err != nil {
+		return nil, err
+	}
 	doc, err := ReadNativeFields(ctx, reader, identification)
 	if err != nil {
 		return nil, err
@@ -58,5 +61,6 @@ func ReadDocument(ctx context.Context, reader *Reader, identification, name stri
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
+	reader.notifyProgress(true)
 	return doc, nil
 }

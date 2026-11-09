@@ -1,6 +1,7 @@
 <script lang="ts">
  import {onMount,tick} from 'svelte';
  import Chart from './Chart.svelte';
+ import Configuration from './Configuration.svelte';
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
@@ -13,7 +14,7 @@
  let fileInput:HTMLInputElement; let chartToolbar=$state<HTMLDivElement>(); let diagnosticsButton=$state<HTMLButtonElement>();
  async function toggleDiagnostics(){checksOpen=!checksOpen;if(checksOpen&&window.innerWidth<=980){await tick();chartToolbar?.scrollIntoView({block:'start'});}}
  function closeDiagnostics(){checksOpen=false;diagnosticsButton?.focus();}
- let checksOpen=$state(false);
+ let checksOpen=$state(false),page=$state<'live'|'configuration'>('live');
  let chartView=$state('injectors'),metricVisible=$state(new Set<string>(['pressure','map','reducer','gas_temp','battery']));
  let lastPaint=0;let lastSession='';let knownIds=new Set<string>();let toastTimer:ReturnType<typeof setTimeout>;
  const isActive=$derived(active(session.status));
@@ -99,6 +100,7 @@
 <div class="app-shell">
  <header class="app-header">
   <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>GasScope</span></div>
+  <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>Live</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
   <div class="header-actions">
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
@@ -123,6 +125,7 @@
   {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}
   {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
   {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
+  <div hidden={page!=='live'}>
   {#if !samples.length&&!isActive}
    <section class="empty-screen">
     <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="#e4e9ee"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="#12856b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="#3976d2" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
@@ -152,6 +155,8 @@
    </div>
    <footer><span>{chartView==='injectors'?'ECU channel labels · physical cylinder order unassigned':''}</span><span>{#if latest?.reducer!==undefined}{latest.reducer.toFixed(0)}°C reducer<span class="footer-dot">·</span>{/if}{#if latest?.battery!==undefined}{latest.battery.toFixed(1)} V<span class="footer-dot">·</span>{/if}{session.count.toLocaleString()} samples</span></footer>
   {/if}
+  </div>
+  <div hidden={page!=='configuration'}><Configuration {session}/></div>
  </main>
  <input class="sr-only" type="file" accept=".jsonl,.ndjson" bind:this={fileInput} onchange={openFile} aria-label="Open a recording file" tabindex="-1"/>
 </div>

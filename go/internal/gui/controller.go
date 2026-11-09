@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"aeb.local/client/internal/acquisition"
+	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/serial"
 	"aeb.local/client/internal/telemetry"
 )
@@ -85,25 +86,26 @@ func view(s telemetry.Snapshot) Sample {
 }
 
 type State struct {
-	Title                string                     `json:"title,omitempty"`
-	Simulated            bool                       `json:"simulated"`
-	Recording            bool                       `json:"recording"`
-	HasRecording         bool                       `json:"has_recording"`
-	RecordingStarted     time.Time                  `json:"recording_started"`
-	RecordingCount       int                        `json:"recording_count"`
-	Status               string                     `json:"status"`
-	Source               string                     `json:"source"`
-	Device               string                     `json:"device,omitempty"`
-	Error                string                     `json:"error,omitempty"`
-	Count                int                        `json:"count"`
-	Started              time.Time                  `json:"started"`
-	Session              string                     `json:"session"`
-	History              []Sample                   `json:"history,omitempty"`
-	Injector             telemetry.InjectorStatus   `json:"injector"`
-	CanClearFaults       bool                       `json:"can_clear_faults"`
-	CanSaveConfiguration bool                       `json:"can_save_configuration"`
-	CanChangeFuel        bool                       `json:"can_change_fuel"`
-	Actions              []telemetry.InjectorAction `json:"actions,omitempty"`
+	ConfigurationProgress *config.Progress           `json:"configuration_progress,omitempty"`
+	Title                 string                     `json:"title,omitempty"`
+	Simulated             bool                       `json:"simulated"`
+	Recording             bool                       `json:"recording"`
+	HasRecording          bool                       `json:"has_recording"`
+	RecordingStarted      time.Time                  `json:"recording_started"`
+	RecordingCount        int                        `json:"recording_count"`
+	Status                string                     `json:"status"`
+	Source                string                     `json:"source"`
+	Device                string                     `json:"device,omitempty"`
+	Error                 string                     `json:"error,omitempty"`
+	Count                 int                        `json:"count"`
+	Started               time.Time                  `json:"started"`
+	Session               string                     `json:"session"`
+	History               []Sample                   `json:"history,omitempty"`
+	Injector              telemetry.InjectorStatus   `json:"injector"`
+	CanClearFaults        bool                       `json:"can_clear_faults"`
+	CanSaveConfiguration  bool                       `json:"can_save_configuration"`
+	CanChangeFuel         bool                       `json:"can_change_fuel"`
+	Actions               []telemetry.InjectorAction `json:"actions,omitempty"`
 }
 type event struct {
 	kind string

@@ -154,6 +154,9 @@ func readNativeMetadata(ctx context.Context, reader *Reader) (map[string]string,
 			return nil, err
 		}
 		if !result.Available {
+			for skipped := index + 1; skipped < len(packed); skipped++ {
+				reader.skipProgress(Query{27, skipped, -1, false})
+			}
 			break
 		}
 		if len(result.Data) != 1 {

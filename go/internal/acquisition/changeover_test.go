@@ -1,0 +1,245 @@
+package acquisition
+
+import (
+	"aeb.local/client/internal/config"
+	"aeb.local/client/internal/protocol"
+	"aeb.local/client/internal/telemetry"
+	"bytes"
+	"context"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"testing"
+	"time"
+)
+
+type changeoverPeer struct {
+	rx          bytes.Buffer
+	settings    config.Changeover
+	writes      [][]byte
+	rpm         uint16
+	mask        uint16
+	calibration bool
+	loseACK     bool
+	mismatch    bool
+	beforeWrite func()
+}
+
+func (p *changeoverPeer) Read(b []byte) (int, error) { return p.rx.Read(b) }
+func (p *changeoverPeer) Close() error               { return nil }
+func (p *changeoverPeer) Write(b []byte) (int, error) {
+	status := byte(0x53)
+	var payload []byte
+	switch b[0] {
+	case 0x11, 0x12:
+		p.writes = append(p.writes, append([]byte(nil), b...))
+		if b[1] == 16 {
+			p.settings.Speed = binary.LittleEndian.Uint16(b[2:])
+		} else if b[1] == 17 {
+			p.settings.Delay = uint16(b[2])
+		} else {
+			panic("unexpected write")
+		}
+		if p.beforeWrite != nil {
+			p.beforeWrite()
+		}
+		if p.loseACK {
+			return len(b), nil
+		}
+	case 0x48:
+		payload = make([]byte, 30)
+		binary.LittleEndian.PutUint16(payload, p.rpm)
+	case 8, 40:
+		switch b[1] {
+		case 121:
+			payload = []byte{0, 10}
+		case 3:
+			payload = []byte{128, 36, 137, 0}
+		case 52:
+			payload = []byte{5}
+		case 134:
+			payload = []byte{0}
+		case 16:
+			payload = []byte{byte(p.settings.Speed), byte(p.settings.Speed >> 8)}
+			if p.mismatch && len(p.writes) > 0 {
+				payload[0]++
+			}
+		case 17:
+			payload = []byte{byte(p.settings.Delay)}
+		case 21:
+			payload = []byte{2}
+		case 172:
+			payload = []byte{byte(p.mask), byte(p.mask >> 8)}
+		case 53:
+			payload = make([]byte, 30)
+			if p.calibration {
+				payload[0] = 0x80
+			}
+		default:
+			status = 0xca
+			payload = []byte{0x10}
+		}
+	default:
+		status = 0xca
+		payload = []byte{0x10}
+	}
+	reply := append([]byte{status, byte(len(payload))}, payload...)
+	reply = append(reply, protocol.Sum(reply))
+	p.rx.Write(reply)
+	return len(b), nil
+}
+func changeoverSession() (*Session, *changeoverPeer) {
+	p := &changeoverPeer{settings: config.Changeover{Speed: 1600, Delay: 30}}
+	s := &Session{port: p, client: &protocol.Client{Transport: p, Echo: protocol.EchoNone}, timebase: 2560, identification: "0038340b", streamUsable: true, now: func() time.Time { return time.Now().UTC() }}
+	return s, p
+}
+func TestChangeoverBackupPrecedesWritesAndFullReadback(t *testing.T) {
+	s, p := changeoverSession()
+	old := p.settings
+	want := config.Changeover{Speed: 1651, Delay: 25}
+	backed := false
+	result, err := s.ApplyChangeover(context.Background(), old, want, func(before config.Readback, event telemetry.ECUAction) (string, error) {
+		if len(p.writes) != 0 || event.Result != "prepared" || len(event.Writes) != 2 {
+			t.Fatal("write before backup", event)
+		}
+		if _, err := config.OpenDocument(before.Data); err != nil {
+			t.Fatal(err)
+		}
+		backed = true
+		return "backup.ml8", nil
+	})
+	if err != nil || !backed || p.settings != want || len(p.writes) != 2 {
+		t.Fatal(err, p.settings, p.writes)
+	}
+	actual, err := config.ReadChangeover(result.Reads)
+	if err != nil || *actual != want {
+		t.Fatal(actual, err)
+	}
+	events := s.DrainInjectorActions()
+	if len(events) != 1 || events[0].Result != "verified" || events[0].Backup != "backup.ml8" {
+		t.Fatal(events)
+	}
+	if _, err := telemetry.RecordingAction(actionJSON(t, events[0])); err != nil {
+		t.Fatal(err)
+	}
+}
+func TestChangeoverGuardsNeverWrite(t *testing.T) {
+	for _, kind := range []string{"stale", "mask", "calibration", "backup", "changed-during-backup", "profile", "invalid", "cancelled"} {
+		t.Run(kind, func(t *testing.T) {
+			s, p := changeoverSession()
+			expected := p.settings
+			desired := config.Changeover{Speed: 1650, Delay: 25}
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			switch kind {
+			case "stale":
+				expected.Delay++
+			case "mask":
+				p.mask = 1
+			case "calibration":
+				p.calibration = true
+			case "profile":
+				s.identification = "other"
+			case "invalid":
+				desired.Speed = 0
+			case "cancelled":
+				cancel()
+			}
+			_, err := s.ApplyChangeover(ctx, expected, desired, func(config.Readback, telemetry.ECUAction) (string, error) {
+				if kind == "backup" {
+					return "", errors.New("disk full")
+				}
+				if kind == "changed-during-backup" {
+					p.settings.Delay++
+				}
+				return "backup.ml8", nil
+			})
+			if err == nil || len(p.writes) != 0 {
+				t.Fatal(kind, err, p.writes)
+			}
+		})
+	}
+}
+func TestChangeoverLostAckAndMismatchStopStream(t *testing.T) {
+	for _, kind := range []string{"ack", "mismatch"} {
+		t.Run(kind, func(t *testing.T) {
+			s, p := changeoverSession()
+			old := p.settings
+			p.loseACK = kind == "ack"
+			p.mismatch = kind == "mismatch"
+			_, err := s.ApplyChangeover(context.Background(), old, config.Changeover{Speed: 1650, Delay: 25}, func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil })
+			var fatal *FatalError
+			if !errors.As(err, &fatal) || s.streamUsable || len(p.writes) != 1 {
+				t.Fatal(err, s.streamUsable, p.writes)
+			}
+			if p.settings.Speed != 1650 {
+				t.Fatal("peer did not apply lost-ack write")
+			}
+		})
+	}
+}
+func TestChangeoverCancellationVerifiesSentWriteAndSkipsRemainder(t *testing.T) {
+	s, p := changeoverSession()
+	old := p.settings
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	p.beforeWrite = cancel
+	_, err := s.ApplyChangeover(ctx, old, config.Changeover{Speed: 1650, Delay: 25}, func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil })
+	if !errors.Is(err, context.Canceled) || len(p.writes) != 1 || p.settings.Delay != 30 {
+		t.Fatal(err, p.writes)
+	}
+	events := s.DrainInjectorActions()
+	last := events[len(events)-1]
+	if !last.Writes[0].Acknowledged || last.Parameters[len(last.Parameters)-1].Record != 16 || last.Result != "unverified" {
+		t.Fatal(last)
+	}
+}
+
+func actionJSON(t *testing.T, a telemetry.ECUAction) []byte {
+	t.Helper()
+	b, err := json.Marshal(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return b
+}
+
+func TestChangeoverAppliesWhileEngineRunning(t *testing.T) {
+	s, p := changeoverSession()
+	p.rpm = 900
+	before := p.settings
+	desired := config.Changeover{Speed: 1650, Delay: 31}
+	backed := false
+	result, err := s.ApplyChangeover(context.Background(), before, desired, func(data config.Readback, event telemetry.ECUAction) (string, error) {
+		if len(p.writes) != 0 {
+			t.Fatal("write preceded backup")
+		}
+		if _, err := config.OpenDocument(data.Data); err != nil {
+			t.Fatal(err)
+		}
+		backed = true
+		return "backup.ml8", nil
+	})
+	if err != nil || !backed || p.settings != desired || len(p.writes) != 2 {
+		t.Fatal(err, backed, p.settings, p.writes)
+	}
+	readback, err := config.ReadChangeover(result.Reads)
+	if err != nil || *readback != desired {
+		t.Fatal(readback, err)
+	}
+	events := s.DrainInjectorActions()
+	if len(events) != 1 || events[0].Result != "verified" || len(events[0].Packets) == 0 {
+		t.Fatal(events)
+	}
+	for _, packet := range events[0].Packets {
+		b, err := hex.DecodeString(packet.Hex)
+		if err != nil {
+			t.Fatal(err)
+		}
+		main, err := telemetry.DecodeMain(b, s.timebase)
+		if err != nil || main.RPM != 900 {
+			t.Fatal(main.RPM, err)
+		}
+	}
+}

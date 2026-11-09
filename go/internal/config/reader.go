@@ -9,6 +9,13 @@ import (
 	"aeb.local/client/internal/protocol"
 )
 
+// Readback carries per-query availability so inspection never presents an
+// unsupported record's serialization fallback as a measured ECU setting.
+type Readback struct {
+	Data  []byte
+	Reads []ReadResult
+}
+
 // Query is one native parameter read. Row/Column use -1 for an entire value.
 // Keep vector and element reads distinct: the ECU can support one and reject
 // the other, and a matrix element has two independent coordinates.
@@ -39,11 +46,15 @@ type ReadResult struct {
 // timeout. It neither opens a port nor writes configuration. Create a new Reader
 // for every export so a previous export cannot supply stale calibration values.
 type Reader struct {
-	source  ParameterSource
-	version byte
-	results []ReadResult
-	cache   map[Query]int
-	failure error
+	source        ParameterSource
+	version       byte
+	results       []ReadResult
+	cache         map[Query]int
+	failure       error
+	progress      func(Progress)
+	progressStage string
+	pending       map[Query]bool
+	completed     int
 }
 
 func NewReader(source ParameterSource, version byte) *Reader {
@@ -86,6 +97,11 @@ func (r *Reader) Read(ctx context.Context, q Query) (ReadResult, error) {
 	}
 	r.cache[q] = len(r.results)
 	r.results = append(r.results, result)
+	if r.pending[q] {
+		delete(r.pending, q)
+		r.completed++
+		r.notifyProgress(false)
+	}
 	return cloneResult(result), nil
 }
 

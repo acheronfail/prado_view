@@ -1,12 +1,14 @@
 package gui
 
 import (
+	"aeb.local/client/internal/config"
 	"context"
 	"crypto/rand"
 	"embed"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"io/fs"
 	"net"
 	"net/http"
@@ -234,6 +236,74 @@ func (s *Server) handler(prefix, host string) http.Handler {
 			return
 		}
 		jsonOut(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("POST /api/configuration/apply", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session  string             `json:"session"`
+			Expected *config.Changeover `json:"expected"`
+			Desired  *config.Changeover `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&body); err != nil || body.Expected == nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose the changeover settings to apply"))
+			return
+		}
+		if err := body.Desired.Validate(); err != nil {
+			fail(w, 400, err)
+			return
+		}
+		result, err := c.ApplyChangeover(r.Context(), body.Session, *body.Expected, *body.Desired)
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/inspect", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a live connection"))
+			return
+		}
+		result, err := c.InspectConfiguration(r.Context(), body.Session)
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/open", func(w http.ResponseWriter, r *http.Request) {
+		data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 1<<20))
+		if err != nil {
+			fail(w, 400, fmt.Errorf("choose a configuration smaller than 1 MB"))
+			return
+		}
+		name, _ := url.PathUnescape(r.Header.Get("X-Configuration-Name"))
+		result, err := projectConfiguration(data, filepath.Base(name), "file", "", nil)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/copy", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data []byte `json:"data"`
+			Demo bool   `json:"demo"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20)).Decode(&body); err != nil {
+			fail(w, 400, fmt.Errorf("choose a configuration"))
+			return
+		}
+		path, err := c.SaveConfigurationCopy(body.Data, body.Demo)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, map[string]string{"name": filepath.Base(path), "folder": c.options.ExportDir})
 	})
 	mux.HandleFunc("POST /api/configuration", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {

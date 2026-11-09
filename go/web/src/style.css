@@ -18,3 +18,5 @@
 @media(min-width:600px) and (max-width:980px){.diagnostics-panel{height:360px}}
 
 .connected-status i{background:#1f9b7d;box-shadow:0 0 0 3px #eaf7f1}.record-controls{flex-wrap:wrap;justify-content:flex-end}.record-controls .button.secondary{min-width:92px}@media(max-width:1050px){.record-controls{gap:7px}.record-controls .primary{min-width:110px;padding:0 12px}.record-controls .secondary{padding:0 10px}}
+
+.workspace-tabs{display:flex;align-items:center;gap:4px;margin-left:20px;margin-right:auto}.workspace-tabs button{border:0;background:transparent;padding:9px 13px;font-size:13px;color:#7b8792;border-radius:6px}.workspace-tabs button:hover{background:#f3f6f8}.workspace-tabs button.selected{background:#eaf6f1;color:#137963;font-weight:600}[hidden]{display:none!important}@media(max-width:760px){.app-header{height:auto;min-height:64px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;row-gap:10px}.workspace-tabs{order:3;flex-basis:100%;margin:0}.header-actions{margin-left:auto}}

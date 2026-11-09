@@ -26,6 +26,8 @@ func Open(ctx context.Context, url string) error {
 	w.SetSize(820, 620, webview.HintMin)
 	removeMenu := installMenu(w.Window())
 	defer removeMenu()
+	removeFiles := installFileDialogs(w.Window())
+	defer removeFiles()
 	done := make(chan struct{})
 	defer close(done)
 	go func() {

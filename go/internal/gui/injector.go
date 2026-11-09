@@ -5,8 +5,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"aeb.local/client/internal/acquisition"
+	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/telemetry"
 )
 
@@ -146,7 +148,50 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 	}
 	var recordingErr error
 	if q.configuration != nil {
-		if cr, ok := r.(configurationReader); ok {
+		var finish func()
+		ctx, finish = c.configurationProgress(ctx)
+		defer finish()
+		if q.configuration.desired != nil {
+			if cr, ok := r.(interface {
+				ApplyChangeover(context.Context, config.Changeover, config.Changeover, func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error)
+			}); ok {
+				var data config.Readback
+				data, err = cr.ApplyChangeover(ctx, *q.configuration.expected, *q.configuration.desired, func(before config.Readback, event telemetry.ECUAction) (string, error) {
+					prefix := "GasScope-before-changeover-"
+					if event.Simulated {
+						prefix = "GasScope-demo-before-changeover-"
+					}
+					path, e := c.saveConfigurationBytes(prefix+time.Now().Format("2006-01-02_15-04-05.000000000")+".ml8", before.Data)
+					if e != nil {
+						return "", e
+					}
+					q.configuration.backup = path
+					event.Backup = path
+					if recordingErr = enc.Encode(event); recordingErr != nil {
+						return path, recordingErr
+					}
+					if recordingErr = sync(); recordingErr != nil {
+						return path, recordingErr
+					}
+					return path, nil
+				})
+				q.configuration.data = data.Data
+				q.configuration.reads = data.Reads
+			} else {
+				err = fmt.Errorf("configuration editing is unavailable for this source")
+			}
+		} else if q.configuration.inspect {
+			if cr, ok := r.(interface {
+				InspectConfiguration(context.Context, string) (config.Readback, error)
+			}); ok {
+				var data config.Readback
+				data, err = cr.InspectConfiguration(ctx, q.configuration.name)
+				q.configuration.data = data.Data
+				q.configuration.reads = data.Reads
+			} else {
+				err = fmt.Errorf("configuration inspection is unavailable for this source")
+			}
+		} else if cr, ok := r.(configurationReader); ok {
 			q.configuration.data, err = cr.ExportConfiguration(ctx, q.configuration.name)
 		} else {
 			err = fmt.Errorf("configuration saving is unavailable for this source")

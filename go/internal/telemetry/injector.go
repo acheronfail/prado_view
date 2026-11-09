@@ -6,6 +6,7 @@ import "time"
 // does not prove a write was rejected. These events must survive even when no
 // further telemetry sample can be acquired.
 type ECUAction struct {
+	Backup         string        `json:"configuration_backup,omitempty"`
 	Kind           string        `json:"kind"`
 	Time           time.Time     `json:"time"`
 	Operation      string        `json:"operation"`

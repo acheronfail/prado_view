@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"aeb.local/client/internal/config"
 	"context"
 	"fmt"
 	"os"
@@ -13,8 +14,13 @@ type configurationReader interface {
 	ExportConfiguration(context.Context, string) ([]byte, error)
 }
 type configurationResult struct {
-	name string
-	data []byte
+	name     string
+	data     []byte
+	inspect  bool
+	reads    []config.ReadResult
+	expected *config.Changeover
+	desired  *config.Changeover
+	backup   string
 }
 
 // SaveConfiguration queues ECU reads on the recording owner and saves only a
@@ -30,10 +36,13 @@ func (c *Controller) SaveConfiguration(ctx context.Context, session string) (str
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
+	return c.saveConfigurationBytes(result.name, result.data)
+}
+func (c *Controller) saveConfigurationBytes(name string, data []byte) (string, error) {
 	if err := os.MkdirAll(c.options.ExportDir, 0700); err != nil {
 		return "", err
 	}
-	path := filepath.Join(c.options.ExportDir, result.name)
+	path := filepath.Join(c.options.ExportDir, name)
 	f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return "", err
@@ -45,7 +54,7 @@ func (c *Controller) SaveConfiguration(ctx context.Context, session string) (str
 			os.Remove(path)
 		}
 	}()
-	if _, err = f.Write(result.data); err != nil {
+	if _, err = f.Write(data); err != nil {
 		return "", err
 	}
 	if err = f.Sync(); err != nil {

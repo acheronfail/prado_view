@@ -1,6 +1,9 @@
 package telemetry
 
 import (
+	"aeb.local/client/internal/config"
+	"bytes"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 )
@@ -17,7 +20,7 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	if tag.Kind == "" {
 		return nil, nil
 	}
-	if tag.Kind != "injector_action" && tag.Kind != "diagnosis_action" && tag.Kind != "fuel_action" && tag.Kind != "bank_action" {
+	if tag.Kind != "injector_action" && tag.Kind != "diagnosis_action" && tag.Kind != "fuel_action" && tag.Kind != "bank_action" && tag.Kind != "configuration_action" {
 		return nil, fmt.Errorf("unknown recording record %q", tag.Kind)
 	}
 	var a InjectorAction
@@ -26,6 +29,54 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	}
 	if a.Time.IsZero() {
 		return nil, fmt.Errorf("injector action has no timestamp")
+	}
+	if tag.Kind == "configuration_action" {
+		if a.Operation != "changeover" {
+			return nil, fmt.Errorf("unknown configuration operation")
+		}
+		switch a.Result {
+		case "prepared", "verified", "unverified", "rejected", "unchanged":
+		default:
+			return nil, fmt.Errorf("unknown configuration outcome")
+		}
+		if (a.Result == "prepared" || a.Result == "verified") && a.Backup == "" {
+			return nil, fmt.Errorf("configuration action has no backup")
+		}
+		seen := map[uint16]bool{}
+		for _, w := range a.Writes {
+			data, err := hex.DecodeString(w.Hex)
+			if err != nil || seen[w.Record] {
+				return nil, fmt.Errorf("invalid configuration write evidence")
+			}
+			seen[w.Record] = true
+			switch w.Record {
+			case 16:
+				if len(data) != 2 {
+					return nil, fmt.Errorf("invalid configuration speed payload")
+				}
+				if err := (config.Changeover{Speed: uint16(data[0]) | uint16(data[1])<<8}).Validate(); err != nil {
+					return nil, err
+				}
+			case 17:
+				if len(data) != 1 || data[0] > 250 {
+					return nil, fmt.Errorf("invalid configuration delay payload")
+				}
+			default:
+				return nil, fmt.Errorf("unknown configuration write record")
+			}
+			if a.Result == "verified" && !a.Simulated {
+				var back []byte
+				for _, p := range a.Parameters {
+					if p.Record == w.Record && !p.Vector {
+						back, _ = hex.DecodeString(p.Hex)
+					}
+				}
+				if !w.Acknowledged || !bytes.Equal(data, back) {
+					return nil, fmt.Errorf("configuration action has no matching readback")
+				}
+			}
+		}
+		return &a, nil
 	}
 	if tag.Kind == "bank_action" {
 		switch a.Operation {

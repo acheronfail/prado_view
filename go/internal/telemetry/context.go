@@ -201,3 +201,7 @@ func (c Context) Apply(m *Main) error {
 	m.GasTemperatureExtrapolated = outside
 	return nil
 }
+
+// DefaultTemperature converts configuration ADC thresholds using the same
+// native default curve as the validated live telemetry conversion.
+func DefaultTemperature(raw byte) (float64, bool, error) { return curves["default"].convert(raw) }

@@ -60,3 +60,9 @@ test('technician labels use letters and a prime for the second bank',async()=>{
  assert.deepEqual(chartSeries(samples,['A'],new Set(['A']),'gas')[1],[5,5,null,5]);
  assert.deepEqual(metricSeries(samples,metricGroups.pressure.series,new Set(['pressure']))[1],[1,1,null,1]);
  });
+
+test('verified changeover edits appear on the timeline without marking preparations',()=>{
+ const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
+ const base={time,kind:'configuration_action',operation:'changeover'};
+ assert.deepEqual(chartEvents([],[{...base,result:'prepared'},{...base,result:'verified'},{...base,result:'unverified'}],[start,start+1]).map(e=>e.label),['Changeover settings']);
+});

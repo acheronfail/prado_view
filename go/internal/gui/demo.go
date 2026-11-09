@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/telemetry"
 	"context"
 	"encoding/binary"
@@ -10,6 +11,7 @@ import (
 )
 
 type demo struct {
+	changeover    *config.Changeover
 	started       time.Time
 	profile       *telemetry.Context
 	check         telemetry.InjectorStatus
