@@ -320,6 +320,30 @@
         "docs/extra-injection-filtering.md",
         "research/extra_injection_evidence.json"
       ]
+    },
+    {
+      "id": "petrol_operation",
+      "status": "implemented",
+      "controls": [
+        "RadioGas",
+        "RadioRientro",
+        "RadioBenzina",
+        "EditGiriMinimoPerBenzina",
+        "RadioGasAltiGiri",
+        "RadioBenzinaAltiGiri",
+        "RadioContributoAltiGiri",
+        "EditGiriPerBenzina",
+        "EditGiriSupBenzina",
+        "EditTempoBenzina1",
+        "EditTempoBenzina3"
+      ],
+      "description": "File-backed ordinary idle/high-RPM fuel modes with native dependent resets, engineering fields, fresh version/capability gates, named review, original backup and verified restore. Non-file-backed Return delay, partial-petrol mode and product-specific time indices0/2 remain separate. Physical validation pending.",
+      "references": [
+        "internal/config/petrol_operation.go",
+        "web/src/PetrolOperation.svelte",
+        "docs/petrol-operation.md",
+        "research/petrol_controls_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [
@@ -340,7 +364,7 @@
       "start": "0x474c38",
       "end": "0x474d34",
       "sha256": "931424d84ebedb214a62157b88f565f3bed65d8d59be1ea3caad043f479733c2",
-      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility is now verified across48 profiles; reads/backups and diagnosis changes preserve petrol modes. Remaining capability/delay/partial-contribution routing and the coupled editor are still required before mode-bit changes are exposed."
+      "interpretation": "Native mode write branches verified with intercepted transport and synthetic inputs, stopping before widget refresh. Complete-file compatibility is verified across48 profiles. The ordinary file-backed editor now uses native defaults, engineering fields, fresh capability gates, named review, original backup and verified restore. Extended Return delay, partial-petrol/product routing and physical validation remain separate; see docs/petrol-operation.md."
     },
     {
       "id": "petrol_high_write_branch",
@@ -348,7 +372,7 @@
       "start": "0x474d98",
       "end": "0x474f48",
       "sha256": "f4f58995d7ed8357991ecd609e24bab3bbe8d402284a0d1d4e08bb5a269190af",
-      "interpretation": "Native mode write branch verified with intercepted transport and synthetic inputs; stops before widget refresh. Flag encodings, numeric conversion, dependent resets and preservation are documented in docs/petrol-operation.md. Complete-file compatibility is now verified across48 profiles; reads/backups and diagnosis changes preserve petrol modes. Remaining capability/delay/partial-contribution routing and the coupled editor are still required before mode-bit changes are exposed."
+      "interpretation": "Native mode write branches verified with intercepted transport and synthetic inputs, stopping before widget refresh. Complete-file compatibility is verified across48 profiles. The ordinary file-backed editor now uses native defaults, engineering fields, fresh capability gates, named review, original backup and verified restore. Extended Return delay, partial-petrol/product routing and physical validation remain separate; see docs/petrol-operation.md."
     }
   ]
 }

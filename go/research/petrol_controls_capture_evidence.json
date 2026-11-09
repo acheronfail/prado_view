@@ -1,0 +1,22 @@
+{
+  "scope": "Minimal positive read evidence for feature version21 and capability vector194 from the retained official November8 session. Payloads remain private; exact frame lengths and checksums verified. No request for445 occurs in this retained capture, which does not prove firmware support or non-support for that record.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "transactions": [
+    {
+      "time": "2026-11-08T21:15:05.801599Z",
+      "request_hex": "08151d",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "dbc1b4c900ffe48d575b5da5c638040125f65db0fe3e24494b76ea986457d986"
+    },
+    {
+      "time": "2026-11-08T21:15:08.935773Z",
+      "request_hex": "28c2ea",
+      "status": 83,
+      "payload_bytes": 30,
+      "payload_sha256": "5f4afea0957e2c4f140c460fd567cfcb2038e9a8e903daca80cada033e04e575"
+    }
+  ],
+  "observed_feature_version": 2,
+  "observed_delay_advertised": false
+}

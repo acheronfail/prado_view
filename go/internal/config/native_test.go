@@ -99,7 +99,7 @@ func TestNativeConfigurationFieldsAgainstOriginalCode(t *testing.T) {
 		}
 	}
 	// Includes the separately retained native capability vector194.
-	if wire.calls != 325 || len(reader.Results()) != 327 {
+	if wire.calls != 326 || len(reader.Results()) != 328 {
 		t.Fatalf("unexpected wire/local query counts: %d/%d", wire.calls, len(reader.Results()))
 	}
 	if wire.pending.Len() != 0 {

@@ -83,6 +83,15 @@ func ReadNativeFields(ctx context.Context, reader *Reader, identification string
 	if capabilities.Available && len(capabilities.Data) != 30 {
 		return nil, fmt.Errorf("invalid ECU feature capability length")
 	}
+	// Native514afb reads the legacy feature version separately from saved
+	// configuration fields. Keep its fresh availability; never save a default.
+	features, e := reader.Read(ctx, Query{21, -1, -1, false})
+	if e != nil {
+		return nil, e
+	}
+	if features.Available && len(features.Data) != 1 {
+		return nil, fmt.Errorf("invalid ECU feature version length")
+	}
 	metadata, err := readNativeMetadata(ctx, reader)
 	if err != nil {
 		return nil, err

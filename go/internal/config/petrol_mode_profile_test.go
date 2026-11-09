@@ -129,11 +129,11 @@ func TestDiagnosisPreservesPetrolModesMatchingNative(t *testing.T) {
 		if err != nil || len(cmp.Differences) != 0 {
 			t.Fatal("diagnosis readback under petrol mode", err, cmp)
 		}
-		// Profile read support must not silently enable unreviewed mode writes.
+		// Mode changes also require fresh capability evidence, absent here.
 		for _, mask := range []uint16{128, 256} {
 			unreviewed := mutateConfiguration(t, after.Data, "Generale", "Flag2", strconv.Itoa(int(c.Flag2^mask)))
 			if _, err = PlanRestore(after, unreviewed); err == nil {
-				t.Fatal("mode write accepted before coupled editor validation")
+				t.Fatal("mode write accepted without fresh capability evidence")
 			}
 		}
 	}

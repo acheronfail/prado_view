@@ -8,8 +8,9 @@ profile). Opening or comparing a file performs no configuration writes.
 
 The same file schema is verified across all eight recovered diagnosis/petrol-mode
 Flag2 states and three MAP modes with either extra-injection sensitivity state.
-Those configurations can be read and backed up. Changing the petrol-mode bits
-is still blocked pending the coupled editor; diagnosis changes preserve them.
+Those configurations can be read and backed up. Petrol-mode changes require
+fresh version/capability evidence and complete current settings; the editor
+stages native dependent resets. Diagnosis edits preserve petrol modes.
 See [petrol operation](petrol-operation.md) for the native compatibility evidence.
 
 The restore planner covers native scalar, indexed, vector and table layouts,

@@ -1,9 +1,10 @@
 # Petrol operation at idle and high RPM
 
-This investigation recovers AEB's mode selection and dependent resets. GasScope
-now reads and backs up all eight recovered Flag2 states with the same complete
-file schema. It does not yet add a petrol-mode editor or permit mode-bit changes
-when loading a configuration.
+Configuration → Setup → **Petrol operation** edits the ordinary file-backed idle
+and high-RPM modes, RPM limits, injection threshold and contribution time. The
+card shows only fields used by the selected mode. Mode changes stage AEB's
+coupled defaults for named review, original backup and verified loading.
+Opening, editing, cancelling and reviewing perform no ECU writes.
 OBD remains outside scope. No vehicle operation was performed.
 
 ## Recovered records
@@ -40,9 +41,7 @@ Read availability does not establish firmware acceptance of new mode writes.
 | Petrol | Set | 1100rpm |
 
 The handler preserves the high-RPM threshold and all four time limits.
-Return-mode delay availability uses cached capability predicate507e88. The delay
-control's complete binding and encoding still need investigation; its existence
-alone does not justify exposing it.
+Return-mode delay is a separate, non-file-backed extension described below.
 
 `RadioGasAltiGiriClick` starts at474d98. Its three tags submit:
 
@@ -80,9 +79,13 @@ Its800 checked combinations establish:
   display is at least30; all other combinations select Petrol.
 
 The high-RPM Gas classification uses thresholds, not exact equality to default
-values. Contribution takes precedence over those limits. The investigation
-models integer display getters; it does not claim to establish their conversion
-of arbitrary fractional widget values.
+values. Contribution takes precedence over those limits. The initial investigation models integer display getters. The follow-up
+`petrol_controls_evidence.py` executes the real numeric setter through its stored
+value assignment, stopping before string/widget operations, then the real
+integer getter, for all65536 timing words. The display rounds to0.01ms; its
+integer getter adds0.5 and truncates. Word11522 is the first value classed as30.
+GasScope uses this verified word boundary; testing engineering time against30ms
+would misclassify custom values near it.
 
 ## Complete-file compatibility
 
@@ -111,18 +114,56 @@ apply the planned payloads, and verify complete readback with mode bits intact.
 Injector preset execution retains its original two Flag2 states; reading a new
 profile does not establish preset reset behaviour there.
 
-Changing either petrol-mode flag remains blocked in restore comparison until
-the coupled editor and its validations are implemented. Existing diagnosis-only
-changes continue to work without altering petrol operation.
+Restore comparison now permits recovered mode bits when fresh current settings
+and the appropriate capability establish support. Combined diagnosis/mode changes
+also retain existing diagnosis validation. Unrelated flags remain blocked.
 
-## Remaining work before the editor
+## Capability-aware editor
 
-1. Recover remaining capability/visibility gates, the Return delay binding,
-   partial-contribution behaviour and the exact purpose of each time input.
-2. Add the coupled typed draft editor, named comparison, existing owner backup
-   and verified restore, simulated transport tests and a simple visual pass.
-3. Add mode transitions and dependent-value readback to the consolidated car
-   checklist. Physical validation remains pending.
+Native ordinary-profile controls require feature version21≥2 or fresh194 byte16
+mask1 for idle/standard high-RPM modes, mask2 for contribution. Feature version
+is separate from wire-protocol version. Native514afb binds21 to cache20e0;
+507118 reads it. Forty native gate combinations are checked against Go. The
+capture contains a checksum-valid one-byte21 reply and30-byte194 reply;
+`petrol_controls_capture_evidence.json` retains minimal lengths/times/hashes.
+
+Complete reads now query21 separately, include it in progress/raw evidence and
+validate its exact one-byte shape. No version default is serialized as a file
+setting. Unknown capability data does not become support through file defaults.
+Files can be staged offline; ECU comparison checks fresh capabilities.
+
+Idle RPM uses AEB's0..2000 whole-RPM input; high/upper RPM use100..9000. Threshold
+accepts0..30ms in0.01ms steps; contribution accepts0.5..30ms. Constructor434603
+independently binds the upper-RPM input to scalar100. Both timing inputs use
+native indexed160 conversion; Go matches all3001 retained hundredth-ms requests.
+No-op edits preserve original custom words, including values outside input limits.
+Changing a mode applies the native defaults; explicit active edits can customize
+them. Inactive edits are rejected. Time indices0/2 and unrelated flags survive.
+
+The strict GUI endpoint only transforms a draft. Demo API tests cover review,
+loading, the original backup and restoration. Serial-owner tests cover original
+backup-before-write, a post-backup sibling race and corrupted untouched-word
+readback, using the variable-length eight-byte timing frame. The existing owner
+handles finalization, reconnect, identity and complete file/raw verification.
+Browser checks verify conditional fields, no-op review state, readable comparison
+and successful demo loading. Physical mode operation remains unvalidated.
+
+## Remaining extensions
+
+`StreamDati.TimeDelayOnIdleForSwitchBackToGas` is a TAebNumber at record445,
+mask255, formula coefficients1/0/0/10,0.1s precision and20s maximum. It has no
+FileSection/FileKeyName and appears in neither serialized schema. Native507e88
+requires available194 byte19 mask64, independently of21. The retained capture
+has no445 read and its194 byte19 does not advertise this delay. Legacy
+protocol0 in GasScope does not address the extended record. Other-profile
+firmware support and separate persistence/backup still need evidence
+before exposing its write. No file key was invented.
+
+Partial-petrol mode and product-specific time inputs0/2 still need routing and
+applicability investigation. Their special flag contexts remain outside the
+audited ordinary profile. The current eleven declared controls are implemented
+offline, not the entire TabBenzina. The consolidated checklist retains physical
+validation and these extensions.
 
 ## Reproduce
 
@@ -139,6 +180,13 @@ python research/component_defaults.py /path/to/__out_release_S.exe \
 python research/master_diagnosis_evidence.py /path/to/__out_release_S.exe \
   /path/to/Resources.dll --petrol-profile-audit \
   --output /tmp/petrol_diagnosis.json
+```
+
+The additional control-gate/widget investigation runs as:
+
+```sh
+python research/petrol_controls_evidence.py /path/to/__out_release_S.exe \
+  --output /tmp/petrol_controls.json
 ```
 
 Requires Unicorn2.1.4 and Capstone5.0.9. All external and transport calls are

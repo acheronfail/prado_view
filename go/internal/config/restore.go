@@ -708,24 +708,68 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				d.Detail = "Pressure mode changes to match the saved sensor calibration."
 			}
 
+		case "Sez0004.Prt00000", "Sez0004.Prt00001", "Sez0004.Prt0003":
+			d.Label = map[string]string{"Sez0004.Prt00000": "Petrol idle threshold", "Sez0004.Prt00001": "Petrol high-RPM threshold", "Sez0004.Prt0003": "Petrol upper RPM"}[key]
+			d.Before = av[key] + " rpm"
+			d.After = bv[key] + " rpm"
+		case "Sez0004.Prt00011", "Sez0004.Prt00013":
+			d.Label = "Petrol injection threshold"
+			if key == "Sez0004.Prt00011" {
+				d.Label = "Petrol contribution time"
+			}
+			from, ef := strconv.ParseUint(av[key], 10, 16)
+			to, et := strconv.ParseUint(bv[key], 10, 16)
+			if ef == nil && et == nil {
+				d.Before = fmt.Sprintf("%.2f ms", extraMilliseconds(uint16(from)))
+				d.After = fmt.Sprintf("%.2f ms", extraMilliseconds(uint16(to)))
+				if d.Before == d.After {
+					d.Detail = fmt.Sprintf("Timing changes from%d to%d ticks.", from, to)
+				}
+			}
 		case "Generale.Flag2":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
-			d.Supported = d.Supported && ef == nil && et == nil && ordinaryFlag2(from) && ordinaryFlag2(to) && from^to == 8
-			if d.Supported {
+			d.Supported = d.Supported && ef == nil && et == nil && ordinaryFlag2(from) && ordinaryFlag2(to) && (from^to)&^uint64(0x188) == 0
+			if d.Supported && (from^to)&8 != 0 {
 				settings, err := ReadDiagnosticSetup(a, reads)
 				d.Supported = err == nil && settings.Master != nil
 			}
+			if d.Supported && (from^to)&0x180 != 0 {
+				settings, err := ReadPetrolOperation(a, reads)
+				_, targetErr := ReadPetrolOperation(b, nil)
+				d.Supported = err == nil && targetErr == nil && ((from^to)&256 == 0 || settings.CanIdle) && ((from^to)&128 == 0 || (to&128 != 0 && settings.CanContribute) || (to&128 == 0 && settings.CanHigh))
+			}
 			if d.Supported {
-				d.Label = "ECU diagnostics"
-				d.Before = "Off"
-				d.After = "Off"
-				if from&8 != 0 {
-					d.Before = "On"
+				describe := func(flags uint64) string {
+					var parts []string
+					for _, item := range []struct {
+						mask  uint64
+						label string
+					}{{8, "Diagnostics"}, {128, "Petrol contribution"}, {256, "Petrol at idle"}} {
+						if (from^to)&item.mask != 0 {
+							state := "Off"
+							if flags&item.mask != 0 {
+								state = "On"
+							}
+							if from^to == item.mask {
+								return state
+							}
+							parts = append(parts, item.label+": "+state)
+						}
+					}
+					return strings.Join(parts, " · ")
 				}
-				if to&8 != 0 {
-					d.After = "On"
+				d.Label = "Petrol / diagnosis options"
+				switch from ^ to {
+				case 8:
+					d.Label = "ECU diagnostics"
+				case 128:
+					d.Label = "Petrol contribution"
+				case 256:
+					d.Label = "Petrol at idle"
 				}
+				d.Before = describe(from)
+				d.After = describe(to)
 			}
 		case "Generale.DescrizAuto":
 			_, e = latinDescription(bv[key])
