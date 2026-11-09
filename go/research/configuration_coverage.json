@@ -679,6 +679,23 @@
         "research/partial_petrol_component_evidence.json",
         "docs/partial-petrol.md"
       ]
+    },
+    {
+      "id": "petrol_injection_filter",
+      "status": "read_only",
+      "controls": [
+        "DrawGridFiltro",
+        "DrawGridSgancio",
+        "EditTInjSup22"
+      ],
+      "description": "Ordinary12x12 native-scaled filter matrix, shared RPM/time axes, release and maximum-time viewer with matching positive reads. Staged editing and complete product/role routing remain.",
+      "references": [
+        "internal/config/injection_filter.go",
+        "web/src/InjectionFilter.svelte",
+        "docs/injection-filter.md",
+        "research/injection_filter_evidence.json",
+        "research/injection_filter_capture_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

@@ -1,0 +1,165 @@
+{
+  "scope": "Positive official reads of filter matrix113 (all12 rows), time axis114, release115, timer vector152, shared RPM61, flags3 and clock121. Shapes and request/reply checksums verified. Private payloads excluded. This proves read availability, not write acceptance or physical behaviour.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "timebase2560_supported": true,
+  "transactions": [
+    {
+      "record": 121,
+      "time": "2026-11-08T21:15:08.167057Z",
+      "request_hex": "087981",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "67ebbd370daa02ba9aadd05d8e091e862d0d8bcadafdf2a22360240a42fe922e"
+    },
+    {
+      "record": 3,
+      "time": "2026-11-08T21:15:05.782741Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 61,
+      "time": "2026-11-08T21:15:08.391152Z",
+      "request_hex": "283d65",
+      "status": 83,
+      "payload_bytes": 24,
+      "payload_sha256": "ef3416a53bd2b5ac933e49a6337b1a9c4a4c9a1a036cbe9d2b703c3bb4bf7ea9"
+    },
+    {
+      "record": 114,
+      "time": "2026-11-08T21:15:12.041551Z",
+      "request_hex": "28729a",
+      "status": 83,
+      "payload_bytes": 24,
+      "payload_sha256": "ddea2ec8d2583ec493fec8552c1914254aee37f173b2349dcda32572d9286cf4"
+    },
+    {
+      "record": 115,
+      "time": "2026-11-08T21:15:12.073735Z",
+      "request_hex": "28739b",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "15ec7bf0b50732b49f8228e07d24365338f9e3ab994b00af08e5a3bffe55fd8b"
+    },
+    {
+      "record": 152,
+      "time": "2026-11-08T21:15:12.889949Z",
+      "request_hex": "2898c0",
+      "status": 83,
+      "payload_bytes": 16,
+      "payload_sha256": "79222a7a61090aea192035e12be932d5359fcbc626faa41d0981d08c5d2529b0"
+    }
+  ],
+  "matrix_rows": [
+    {
+      "record": 113,
+      "row": 0,
+      "time": "2026-11-08T21:15:11.641395Z",
+      "request_hex": "2971009a",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "58186fe9c19d2e95c753c8b59f2114a61c3fc55ea7dafa4fe097017d115af1d8"
+    },
+    {
+      "record": 113,
+      "row": 1,
+      "time": "2026-11-08T21:15:11.673257Z",
+      "request_hex": "2971019b",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "b464ef749000e84de4f80e60182ccc704c128dc36606fde1f70bd6949f8ab97b"
+    },
+    {
+      "record": 113,
+      "row": 2,
+      "time": "2026-11-08T21:15:11.705457Z",
+      "request_hex": "2971029c",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "ad8ae8f5bbf05b9e8b68cb649817ce811e822ef439802bad1016fd333b1083c6"
+    },
+    {
+      "record": 113,
+      "row": 3,
+      "time": "2026-11-08T21:15:11.73748Z",
+      "request_hex": "2971039d",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "528fefeb2f1dc92d989eff62058786883497245c5e12204630ef089a5b3df099"
+    },
+    {
+      "record": 113,
+      "row": 4,
+      "time": "2026-11-08T21:15:11.76937Z",
+      "request_hex": "2971049e",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "7561cc1e3887fa3efe97a81745bdab67884d6bbcf3621fd207ed26cd5a9cc295"
+    },
+    {
+      "record": 113,
+      "row": 5,
+      "time": "2026-11-08T21:15:11.801416Z",
+      "request_hex": "2971059f",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "dedf85d3495d3ad75bd3212346009bbd17122a9ea829d6cd6377eabc4163004f"
+    },
+    {
+      "record": 113,
+      "row": 6,
+      "time": "2026-11-08T21:15:11.833586Z",
+      "request_hex": "297106a0",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "f26eaf9048a1d56869b12940f6f4777c7605aaa15bc358b0f8d87e0c3318c2cd"
+    },
+    {
+      "record": 113,
+      "row": 7,
+      "time": "2026-11-08T21:15:11.865383Z",
+      "request_hex": "297107a1",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "b5d586ff11fde0bc4c3eec72b76ef8b373283afe33eada66a3c0298b866904a9"
+    },
+    {
+      "record": 113,
+      "row": 8,
+      "time": "2026-11-08T21:15:11.897649Z",
+      "request_hex": "297108a2",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "e03e75a5f24479e2e51cba8f780dd2bd192f4119543752dfa938d354789d2507"
+    },
+    {
+      "record": 113,
+      "row": 9,
+      "time": "2026-11-08T21:15:11.929632Z",
+      "request_hex": "297109a3",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "7a8b0009a68f5a1f1f0af0fc048cbc49cb503125ce853c08562b3fdf040ba9d9"
+    },
+    {
+      "record": 113,
+      "row": 10,
+      "time": "2026-11-08T21:15:11.961567Z",
+      "request_hex": "29710aa4",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "7e62c6285df1595bbacdb1da9926bb896e9440cd34ef788acc73317b3ad03236"
+    },
+    {
+      "record": 113,
+      "row": 11,
+      "time": "2026-11-08T21:15:11.994002Z",
+      "request_hex": "29710ba5",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "1cd05b03e82c058ea872435d0a4320ced12a5e3736d1fbea3a0667ef7cb1543f"
+    }
+  ]
+}

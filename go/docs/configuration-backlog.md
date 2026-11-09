@@ -17,8 +17,8 @@ candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
 actions, including form/image interactions. There are99 declarations mapped to
-implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and241 unreviewed. These are **not feature counts or completion percentages**.
+implemented editors,8 mapped to partial support,4 read-only,12 explicitly OBD
+and238 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -52,7 +52,7 @@ focused investigations outside this primary configuration form.
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
 | TabBenzina | 14 | 0 | 0 | 0 | 17 |
-| TabFiltroBenzina | 0 | 0 | 0 | 0 | 3 |
+| TabFiltroBenzina | 0 | 0 | 3 | 0 | 0 |
 | TabIniezione | 0 | 0 | 0 | 0 | 19 |
 | TabTaratura | 0 | 0 | 0 | 0 | 11 |
 | TabAutoTar | 9 | 0 | 0 | 11 | 11 |
@@ -219,3 +219,10 @@ has separate saved, capability and hidden-view state. The384-profile complete-fi
 editor are now implemented, including preserved custom values, named review and
 original backup/verified restore. One declaration joins the implemented ledger.
 Other timing/visibility paths and physical validation remain.
+
+The [petrol injection filter investigation](injection-filter.md) now has native
+codecs and retained fitted read evidence for113/114/115/152, plus the shared61
+axis. All three declarations have a read-only viewer under Corrections, with
+strict matching live-read evidence and Before/After comparison. They are not
+classified as implemented editors. Staged edits, neighbour/quantisation checks,
+complete product-role routing and vehicle validation remain.

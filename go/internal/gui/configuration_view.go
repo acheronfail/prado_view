@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	InjectionFilter    *config.InjectionFilter         `json:"injection_filter,omitempty"`
 	Monofuel           *config.MonofuelSetup           `json:"monofuel,omitempty"`
 	ValvePreactivation *config.ValvePreactivation      `json:"valve_preactivation,omitempty"`
 	Strategy           *config.StrategySetup           `json:"strategy,omitempty"`
@@ -183,6 +184,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
 	view.reads = reads
+	if filter, e := config.ReadInjectionFilter(doc, reads); e == nil {
+		view.InjectionFilter = &filter
+	}
 	if mono, e := config.ReadMonofuelSetup(doc, reads); e == nil {
 		view.Monofuel = &mono
 	} else {
@@ -314,6 +318,13 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		}
 		return []byte{1, 2, 12, 0, 16, 32, 192, 0}, nil
 	}
+	if code == 113 && vector && row >= 0 && row < 12 && column == -1 {
+		data := make([]byte, 12)
+		for c := range data {
+			data[c] = byte(10 + row*2 + c)
+		}
+		return data, nil
+	}
 	if code == 84 && vector && row >= 0 && row <= 12 && column == -1 {
 		data := make([]byte, 12)
 		for c := range data {
@@ -325,6 +336,24 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
 	}
 	switch code {
+	case 114:
+		if vector {
+			data := make([]byte, 24)
+			for i := 0; i < 12; i++ {
+				binary.LittleEndian.PutUint16(data[i*2:], uint16(200+i*200))
+			}
+			return data, nil
+		}
+	case 115:
+		if vector {
+			return []byte{10, 10, 12, 12, 14, 14, 16, 16, 18, 18, 20, 20}, nil
+		}
+	case 152:
+		if vector {
+			data := make([]byte, 16)
+			binary.LittleEndian.PutUint16(data[12:], 3906)
+			return data, nil
+		}
 	case 104:
 		if vector {
 			return []byte{141, 88}, nil

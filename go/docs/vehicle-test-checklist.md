@@ -131,3 +131,13 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   must not be treated as physical validation.
 - Extended delay445 requires an advertised compatible protocol/profile and its
   independent backup/readback path; it is absent from the captured legacy ECU.
+
+## Petrol injection filter — read-only viewer
+
+- Read the ECU and open Corrections → Petrol injection filter. Compare all12×12
+  displayed cells with AEB, keeping row/column order and shared RPM61 headings.
+- Compare time headings114 (ms), release115 and maximum injection time152/6
+  (AEB precision0.02ms). Do not assume the unitless cells are percentages.
+- Open a saved configuration and compare Before/After values with the live read.
+  Confirm unavailable filter replies do not expose exporter defaults as live data.
+- No filter editing controls or new writes are included in this increment.
