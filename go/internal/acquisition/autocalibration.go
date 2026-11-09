@@ -212,10 +212,11 @@ func (s *Session) basicCalibrationPreflight(ctx context.Context, event *telemetr
 		return s.failControl(err)
 	}
 	event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 217, Vector: true, Time: s.clock(), Hex: hex.EncodeToString(mode)})
-	if len(mode) != 10 {
-		return fmt.Errorf("calibration mode requires the researched ten-byte vector")
+	runtimeMode, err := autocalibration.DecodeRuntimeMode(mode)
+	if err != nil {
+		return err
 	}
-	if mode[0]&1 != 0 {
+	if runtimeMode.AdvancedActive {
 		return fmt.Errorf("finish advanced calibration in AEB before starting basic calibration")
 	}
 	return ctx.Err()

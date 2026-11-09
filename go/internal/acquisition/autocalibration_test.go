@@ -453,3 +453,33 @@ func TestBasicCalibrationCancellationBetweenTelemetryPacketsIsAligned(t *testing
 		t.Fatal(err, s.streamUsable, p.commands, published)
 	}
 }
+
+func TestBasicCalibrationRuntimeModeGuardPreservesOpaqueBits(t *testing.T) {
+	for _, value := range []byte{0, 1, 2, 3, 254, 255} {
+		t.Run(fmt.Sprint(value), func(t *testing.T) {
+			s, p, _ := basicCalibrationSession(t)
+			p.mode = []byte{value, 17, 34, 51, 68, 85, 102, 119, 136, 255}
+			original := bytes.Clone(p.mode)
+			event := telemetry.ECUAction{}
+			err := s.basicCalibrationPreflight(context.Background(), &event)
+			if (err != nil) != (value&1 != 0) {
+				t.Fatal("incorrect advanced runtime guard", value, err)
+			}
+			if !bytes.Equal(p.mode, original) || len(p.commands) != 0 || len(p.writes) != 0 {
+				t.Fatal("read-only preflight changed runtime mode")
+			}
+			found := false
+			for _, parameter := range event.Parameters {
+				if parameter.Record == 217 {
+					found = true
+					if parameter.Hex != fmt.Sprintf("%x", original) {
+						t.Fatal("opaque runtime bytes lost")
+					}
+				}
+			}
+			if !found {
+				t.Fatal("runtime mode audit missing")
+			}
+		})
+	}
+}

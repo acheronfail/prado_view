@@ -6,7 +6,7 @@ import "fmt"
 // The returned bytes are the transport reply, not interpreted ECU acceptance.
 // This is an internal protocol primitive: the acquisition owner must establish
 // capabilities, preserve a complete backup and own the entire runtime lifecycle.
-// No CLI or GUI action exposes these primitives yet.
+// GUI calibration actions use the acquisition owner, never these calls directly.
 func (c *Client) RequestCalibrationStart() ([]byte, error) {
 	return c.calibrationExchange(0x13, nil, 2)
 }

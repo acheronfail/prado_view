@@ -268,6 +268,71 @@ Tests verify packet ordering and timing scale, failures at each live packet,
 cancellation between packets, live counts and recorded raw snapshots during
 calibration, live-only recording semantics and storage failures before finalise.
 
+## Legacy advanced routing and command evidence
+
+`research/autocal_advanced_routing_evidence.py` executes three bounded native
+paths with synthetic objects and every UI/import/OS/transport boundary intercepted.
+The retained compact artifact is `autocal_advanced_routing_evidence.json`.
+It establishes routing and native calls, not a complete supported ECU workflow.
+
+ButtonAvviaClick4e2440 dispatches only when local form-kind65c equals1. It reads
+CheckCalibrazioneAutomaticaAv at field570: unchecked calls basic4e2470; checked
+calls advanced4e26b0. All six combinations of kinds0/1/2 and checkbox states are
+executed. The previously recovered FormShow branch4dd8c4..4dd99b derives that
+checkbox from runtime217/index0 bit0 and disables the checkbox while that bit is
+set. This choice is separate from the newer component-based workflow below.
+
+The advanced handler checks transport-vtable predicateE4 before taking action.
+It obtains runtime217/index0 through the native indexed engineering getter. The
+576 executed cases cover three form kinds, predicate true/false, capability
+available/unavailable with bit8 clear/set, local start-status bit0x10 clear/set,
+helper success/failure and mode values0/1/2/3/254/255. Observed branches are:
+
+| Runtime bit0 | Additional condition | Native action |
+| --- | --- | --- |
+| Clear | Local form status5f0/mask0x10 clear | Set bit0 through217/index0, retaining every other bit |
+| Clear | Local status mask0x10 set | Show an error; no write |
+| Set | Capability predicate507abc false | Clear bit0 through217/index0, retaining every other bit |
+| Set | Predicate507abc true | Call54e3e4; no direct217 clear in this branch |
+
+Predicate507abc requires both its availability byte2440 and bit8 in the word at
+23ec. The exact fitted-ECU capability routing still needs actual read evidence.
+The local status bit is retained as an unclassified native start gate; it is not
+translated into an invented engine-stop requirement. The native setter's primary
+write descriptor is unsigned byte217/index0. Sibling runtime cache values remain
+untouched. A cached active bit describes the native mode; it does not establish
+that the ECU is currently collecting useful data.
+
+Helpers54e3e4/54e3f0/54e3fc call54e408 with subcommands1/2/3 respectively. With its
+transport predicate true, the helper calls protocol slot90 with operation24 hex,
+one outgoing subcommand byte, and receive capacity1. The native return is true
+only when the reported reply length is nonzero and its first byte is1. It does
+**not** check the transport function's Boolean return. The6,144 executed cases
+cover each subcommand, both predicate/transport results, lengths0/1 and all256
+reply-byte values. Thus a synthetic transport failure plus length1/byte1 still
+returns true in AEB. This must not be adopted as verified GasScope success.
+These are EXE-level transport arguments; this artifact does not independently
+execute DLL serialization or prove actual ECU reply shapes. Only subcommand1's
+call site in the advanced active-mode branch is established here; meanings of
+subcommands2/3 are not inferred from their numeric order.
+
+GasScope's I/O-free `DecodeRuntimeMode` requires the complete ten-byte vector,
+retains every raw byte and classifies only byte0/bit0. The basic acquisition
+preflight uses that model, records the complete reply and rejects active advanced
+mode before starting basic calibration. Tests compare every native handler case,
+sweep all256 flag-byte values, reject malformed payloads and verify copied raw
+buffers. Owner tests confirm opaque flags survive preflight and that even values
+remain eligible while odd values block without any write or calibration command.
+The decoder does not authorize advanced control writes or infer capability.
+
+Advanced Start/Stop remains unexposed while its collection, persistence,
+cancellation, error and post-command readback lifecycle are unresolved. A complete
+configuration backup must not be assumed to preserve all runtime217 state. The
+next investigation should trace operation24/subcommand1's callers and collection
+completion/cancellation before selecting an owner sequence. Vehicle validation
+must establish actual217 availability and command replies independently of this
+synthetic evidence.
+
 ## Newer workflow distinction
 
 The DFM declarations associate `AutoCalDM.AUTO_CAL_ENABLE` with serial code330,
@@ -280,8 +345,10 @@ engineering defaults only, not permission to start that acquisition workflow.
 
 ## Work still required
 
-- Establish native capability routing for the fitted ECU, including the advanced
-  checkbox branch; do not infer this from file sections or receive capacity.
+- Establish fitted-ECU capability/reply evidence. Legacy button/checkbox routing
+  and advanced handler branches are now recovered; their complete collection,
+  completion and cancellation lifecycle remains separate work. Do not infer
+  support from file sections or receive capacity.
 - Recover exact successful and failed reply shapes and the remaining poll fields.
   Product-specific bit80 routing for the installed release is now established.
   Recover native connection-loss/cancellation cleanup; the implemented owner
