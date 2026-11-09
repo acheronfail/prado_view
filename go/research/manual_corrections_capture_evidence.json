@@ -1,0 +1,196 @@
+{
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "timebase2560_supported": true,
+  "scope": "Positive fitted reads for all13 stored84 rows, all4 signed149 rows, axes55/61, flags3 and clock121. Framing/checksums/sizes verified. Payloads remain private. This proves read support, not write acceptance, product visibility or physical adjustment behaviour.",
+  "transactions": [
+    {
+      "record": 3,
+      "row": -1,
+      "time": "2026-11-08T21:15:05.782741Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 55,
+      "row": -1,
+      "time": "2026-11-08T21:15:08.343003Z",
+      "request_hex": "28375f",
+      "status": 83,
+      "payload_bytes": 24,
+      "payload_sha256": "1392bc4d5512f2b0036614f17d9cbb41a698ddf67bfb36515f095499e2e3a679"
+    },
+    {
+      "record": 61,
+      "row": -1,
+      "time": "2026-11-08T21:15:08.391152Z",
+      "request_hex": "283d65",
+      "status": 83,
+      "payload_bytes": 24,
+      "payload_sha256": "ef3416a53bd2b5ac933e49a6337b1a9c4a4c9a1a036cbe9d2b703c3bb4bf7ea9"
+    },
+    {
+      "record": 84,
+      "row": 0,
+      "time": "2026-11-08T21:15:08.471154Z",
+      "request_hex": "2954007d",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "c9ba2120e5295675f6288a8a032b5b099166a12f5768021a3cf78cde7dd370eb"
+    },
+    {
+      "record": 84,
+      "row": 1,
+      "time": "2026-11-08T21:15:08.503217Z",
+      "request_hex": "2954017e",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "2ca323cb1874f8c4f6d58466f93e1b84e32777c13d602901946d78b3bff61b99"
+    },
+    {
+      "record": 84,
+      "row": 2,
+      "time": "2026-11-08T21:15:08.535293Z",
+      "request_hex": "2954027f",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "873d7d43884085c8ce2dcdabdf0194c2a373b11ab73846e944e684dd6b87d436"
+    },
+    {
+      "record": 84,
+      "row": 3,
+      "time": "2026-11-08T21:15:08.567427Z",
+      "request_hex": "29540380",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "0c40958e72001ea335e21a4526f34c6fd32c2b5e25a17b7f10340049de0d17f2"
+    },
+    {
+      "record": 84,
+      "row": 4,
+      "time": "2026-11-08T21:15:08.599385Z",
+      "request_hex": "29540481",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "121e93e5987d3b3b66c0ecd7621eb200060ad87ad48388083cd7ef5ca133b908"
+    },
+    {
+      "record": 84,
+      "row": 5,
+      "time": "2026-11-08T21:15:08.631685Z",
+      "request_hex": "29540582",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "84ee5bef534572f64fd1a164f56e353d443367cf0360db7c983b62195c86ceab"
+    },
+    {
+      "record": 84,
+      "row": 6,
+      "time": "2026-11-08T21:15:08.663487Z",
+      "request_hex": "29540683",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "84ee5bef534572f64fd1a164f56e353d443367cf0360db7c983b62195c86ceab"
+    },
+    {
+      "record": 84,
+      "row": 7,
+      "time": "2026-11-08T21:15:08.695513Z",
+      "request_hex": "29540784",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "9c2a5be9bea4a406b5173981f35bd38e29fa0f23f3c378aca593c0e2177716c3"
+    },
+    {
+      "record": 84,
+      "row": 8,
+      "time": "2026-11-08T21:15:08.727552Z",
+      "request_hex": "29540885",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "3d2ef283c0363341a2204e5ba55167c2a2ef15bd1213484789dca5ed9fc19abe"
+    },
+    {
+      "record": 84,
+      "row": 9,
+      "time": "2026-11-08T21:15:08.759974Z",
+      "request_hex": "29540986",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "fd9c1fa36ea5854768d3616b6618d6fb9cd9cd2d7728cabf44a24fafaa7e3ef1"
+    },
+    {
+      "record": 84,
+      "row": 10,
+      "time": "2026-11-08T21:15:08.791409Z",
+      "request_hex": "29540a87",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "fd9c1fa36ea5854768d3616b6618d6fb9cd9cd2d7728cabf44a24fafaa7e3ef1"
+    },
+    {
+      "record": 84,
+      "row": 11,
+      "time": "2026-11-08T21:15:08.823554Z",
+      "request_hex": "29540b88",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "320db7694905248339e096e9c50c79613e34d0ded00e9fd4c469dd571e983773"
+    },
+    {
+      "record": 84,
+      "row": 12,
+      "time": "2026-11-08T21:15:08.855611Z",
+      "request_hex": "29540c89",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "320db7694905248339e096e9c50c79613e34d0ded00e9fd4c469dd571e983773"
+    },
+    {
+      "record": 121,
+      "row": -1,
+      "time": "2026-11-08T21:15:08.167057Z",
+      "request_hex": "087981",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "67ebbd370daa02ba9aadd05d8e091e862d0d8bcadafdf2a22360240a42fe922e"
+    },
+    {
+      "record": 149,
+      "row": 0,
+      "time": "2026-11-08T21:15:12.778033Z",
+      "request_hex": "299500be",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "record": 149,
+      "row": 1,
+      "time": "2026-11-08T21:15:12.793984Z",
+      "request_hex": "299501bf",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "record": 149,
+      "row": 2,
+      "time": "2026-11-08T21:15:12.809986Z",
+      "request_hex": "299502c0",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    },
+    {
+      "record": 149,
+      "row": 3,
+      "time": "2026-11-08T21:15:12.826007Z",
+      "request_hex": "299503c1",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119"
+    }
+  ]
+}

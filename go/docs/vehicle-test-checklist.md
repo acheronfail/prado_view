@@ -170,3 +170,16 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   Physical automatic calibration remains a separate deliberate test.
 - Nozzle limits219/2 and219/3 remain preserved; no nozzle workflow is offered
   from their read availability or the installed false product gate.
+
+## Manual calibration corrections — editor implementation pending
+
+- Once the coupled editor is exposed, compare its4×2 load/idle levels with AEB.
+  Preserve all13 stored84 rows and all16 signed149 slots in the original backup.
+- Stage a small adjustment, review the actual K changes and matching149 level,
+  verify complete readback, and return to the original backup. Check extra stored
+  row13 and unselected149 columns; do not assign them cylinder/bank labels.
+- Keep saturation, ±53 overshoot and opposite-adjustment noninvertibility checks
+  in offline fixtures. Restore actual vehicle settings from the saved original;
+  opposite arithmetic is not an undo. Physical adjustment behaviour remains pending.
+- The acceleration minus/plus controls are already in Transient response and use
+  scalar116. They must not be confused with the whole-table149 correction arrows.

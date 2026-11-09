@@ -214,12 +214,16 @@
       "id": "acceleration",
       "status": "implemented",
       "controls": [
-        "TrackBarArricchimento"
+        "TrackBarArricchimento",
+        "ButtonMinus",
+        "ButtonPlus"
       ],
-      "description": "Signed native acceleration response levels.",
+      "description": "Signed native acceleration response, including the existing clamped minus/plus five-point controls; these are116, not149 manual map corrections.",
       "references": [
         "internal/config/transient.go",
-        "docs/transient-response.md"
+        "docs/transient-response.md",
+        "web/src/TransientSetup.svelte",
+        "research/transient_settings_evidence.json"
       ]
     },
     {
@@ -751,6 +755,29 @@
         "docs/calibration-settings.md",
         "research/calibration_setup_evidence.json",
         "research/autocal_nozzle_evidence.json"
+      ]
+    },
+    {
+      "id": "manual_calibration_corrections",
+      "status": "partial",
+      "controls": [
+        "EditCorrCarbMinimoM",
+        "EditCorrCarbBassoM",
+        "EditCorrCarbMedioM",
+        "EditCorrCarbMassimoM",
+        "EditCorrCarbMassimoFM",
+        "EditCorrCarbMedioFM",
+        "EditCorrCarbMinimoFM",
+        "EditCorrCarbBassoFM",
+        "UpDownMap"
+      ],
+      "description": "Complete native numeric/step events recovered: coupled84/149 effects,13th stored row, skipped K saturation, arrow overshoot and noninvertibility. Underlying tables are read/restorable; typed editor, review, owner integration and UI remain.",
+      "references": [
+        "docs/manual-corrections.md",
+        "research/manual_corrections_evidence.py",
+        "research/manual_corrections_evidence.json",
+        "research/manual_corrections_capture_evidence.json",
+        "internal/config/native_model2568d.json"
       ]
     }
   ],
