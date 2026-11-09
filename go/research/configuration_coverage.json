@@ -361,6 +361,36 @@
         "docs/starting-controls.md",
         "research/starting_evidence.json"
       ]
+    },
+    {
+      "id": "injector_heating_switch",
+      "status": "implemented",
+      "controls": [
+        "CheckRiscaldamentoIniettori",
+        "CheckRiscaldamentoIniettoriAdvanced"
+      ],
+      "description": "Shared ordinary checkbox verified through native flag setter/refresh, fresh capability gates, named review, original backup and complete readback. Parameter editing and product routing remain separate; physical validation pending.",
+      "references": [
+        "internal/config/injector_heating.go",
+        "web/src/InjectorHeating.svelte",
+        "docs/injector-heating.md",
+        "research/heating_evidence.json"
+      ]
+    },
+    {
+      "id": "injector_heating_legacy_parameters",
+      "status": "read_only",
+      "controls": [
+        "EditTempRiscaldamento",
+        "EditPiccoRiscaldamento",
+        "EditPeriodoRiscaldamento"
+      ],
+      "description": "Measured optional legacy temperature, peak and pulse period; sibling freshness and native gas curve. Product-specific editing bounds/visibility unresolved.",
+      "references": [
+        "internal/config/injector_heating.go",
+        "web/src/InjectorHeating.svelte",
+        "docs/injector-heating.md"
+      ]
     }
   ],
   "obd_control_names": [

@@ -109,10 +109,12 @@ Its361 declarations are not feature counts or percentage completion. The earlier
 1. Validate the new bank-correction editor during the consolidated vehicle
    checks. Native signed levels, uniform replacement, original nonuniform backup
    and complete readback are covered offline; the points are not cylinders.
-2. Extra-injection filtering is implemented offline; investigate petrol fallback/contribution and the
-   remaining starting/changeover modes, including their dependent resets.
-3. Investigate the remaining sensor calibration, level, valve/heating and engine/
-   injector strategy controls using actual product/capability gates.
+2. Extra-injection filtering, ordinary petrol operation and starting controls are
+   implemented offline. Resolve remaining product-specific branches and priming.
+3. Investigate remaining sensor calibration, level and engine/injector strategy
+   controls. Heating enable and measured legacy values are implemented; parameter
+   editing still needs product routing. Advanced heating and valve preactivation
+   are not advertised by the retained fitted capture; classify other contexts.
 4. Classify remaining map/calibration and other declared product functions.
    Fitted217/233 unavailability is already established; basic command/reply
    validation remains pending. OBD stays outside scope.
@@ -138,6 +140,9 @@ incremental builds; the clean build script additionally installs dependencies.
 - [Diagnostic configuration](diagnostic-settings.md)
 - [Transient response](transient-response.md)
 - [Extra-injection filtering](extra-injection-filtering.md)
+- [Petrol operation](petrol-operation.md)
+- [Starting controls](starting-controls.md)
+- [Injector heating](injector-heating.md)
 - [Automatic calibration investigation](automatic-calibration.md)
 - [Configuration workspace](configuration.md)
 - [Vehicle test checklist](vehicle-test-checklist.md)

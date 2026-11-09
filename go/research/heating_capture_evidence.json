@@ -1,0 +1,37 @@
+{
+  "scope": "Minimal retained official read evidence; framing and checksums verified, private payloads omitted. Advertised capability is not physical validation of new writes.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "heating_advertised": true,
+  "advanced_heating_advertised": false,
+  "valve_preactivation_advertised": false,
+  "transactions": [
+    {
+      "time": "2026-11-08T21:15:08.150868Z",
+      "request_hex": "28c0e8",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "5e4af92d1b61923dfb73d2bb1f11c68b0be4b47ac2e0ed8390962c74df7aa6c1"
+    },
+    {
+      "time": "2026-11-08T21:15:08.935773Z",
+      "request_hex": "28c2ea",
+      "status": 83,
+      "payload_bytes": 30,
+      "payload_sha256": "5f4afea0957e2c4f140c460fd567cfcb2038e9a8e903daca80cada033e04e575"
+    },
+    {
+      "time": "2026-11-08T21:15:15.692041Z",
+      "request_hex": "28db03",
+      "status": 83,
+      "payload_bytes": 12,
+      "payload_sha256": "dea96b25ff47ee63b68b2a134e00784eab13a735042090e8893254b35c1127c9"
+    },
+    {
+      "time": "2026-11-08T21:15:15.7241Z",
+      "request_hex": "28e70f",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "93a4fb8002164814c5c7348fdc4a51b824a1eb1a9573c911fba367fffea9d03a"
+    }
+  ]
+}
