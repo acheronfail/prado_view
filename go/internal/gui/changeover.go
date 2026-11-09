@@ -55,6 +55,13 @@ func (d *demo) ApplyChangeover(ctx context.Context, expected, desired config.Cha
 		err = e
 		return
 	}
+	doc, e := config.OpenDocument(before.Data)
+	if e != nil {
+		return result, e
+	}
+	if e = config.CheckConfigurationEditing(doc); e != nil {
+		return result, e
+	}
 	old, e := config.ReadChangeover(before.Reads)
 	if e != nil {
 		err = e

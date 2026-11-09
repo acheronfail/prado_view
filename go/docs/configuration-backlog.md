@@ -166,3 +166,13 @@ advertise it and250 is unavailable; its UI remains absent on that profile.
 60 native strategy routes, eight flag combinations and14 factory-mask traces.
 The two controls are explicitly partial: current values are displayed, while
 coupled strategy/turbo editing and post-change readback profiles remain work.
+
+The strategy read/backup extension now has ten complete core profiles and553
+component conversions, with explicit read-only enforcement for newly admitted
+profiles. Other MAP/diagnosis/temperature contexts still need evidence. The
+coupled preset editor and load path remain incomplete.
+
+All30 installed injector choices now have a337-field strategy reset model checked
+against fully perturbed native baselines (60 traces), plus the separately proven
+full-group axis reset. This is retained research data; it is not yet an enabled
+strategy edit/load feature.

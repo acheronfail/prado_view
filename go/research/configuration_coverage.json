@@ -472,7 +472,7 @@
         "ComboFullGroup",
         "CheckTurbo"
       ],
-      "description": "Measured strategy/turbo readback is implemented. Native outer flag/reset routes and factory-mask matrix recovered; coupled preset editing, product choice labels, new readback profiles and runtime effects remain unfinished.",
+      "description": "Measured strategy/turbo readback and complete read/backup for ten audited version0/default-temperature profiles are implemented. New profiles explicitly withhold configuration mutations. Coupled preset editor/load workflow and further profile/product coverage remain unfinished.",
       "references": [
         "internal/config/injection_strategy.go",
         "internal/gui/configuration_view.go",
@@ -481,7 +481,18 @@
         "research/injection_strategy_evidence.json",
         "research/trace_strategy_presets.py",
         "research/strategy_presets_evidence.json",
-        "research/strategy_capture_evidence.json"
+        "research/strategy_capture_evidence.json",
+        "internal/config/native.go",
+        "internal/config/restore.go",
+        "internal/acquisition/changeover.go",
+        "research/audit_strategy_profiles.py",
+        "research/strategy_profile_evidence.json",
+        "research/strategy_component_evidence.json",
+        "research/build_strategy_presets.py",
+        "research/strategy_presets_model2568d.json",
+        "research/strategy_presets_matrix_evidence.json",
+        "research/component_defaults.py",
+        "internal/gui/changeover.go"
       ]
     }
   ],

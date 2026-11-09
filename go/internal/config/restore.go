@@ -250,6 +250,16 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 	a, _ := OpenDocument(before)
 	b, _ := OpenDocument(target)
 	av, bv := documentValues(a), documentValues(b)
+	if policyError := CheckConfigurationEditing(a); policyError != nil && len(cmp.Differences) > 0 {
+		cmp.CanRestore = false
+		cmp.Blocked = len(cmp.Differences)
+		cmp.Reason = policyError.Error()
+		for i := range cmp.Differences {
+			cmp.Differences[i].Supported = false
+		}
+		return cmp, nil
+	}
+
 	rr := restoreReads(reads)
 	offline := reads == nil
 	cmp.Blocked = 0

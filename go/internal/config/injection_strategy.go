@@ -65,3 +65,24 @@ func ReadInjectionStrategy(doc Document, reads []ReadResult) (InjectionStrategy,
 	}
 	return out, nil
 }
+
+// strategyReadFlags is the ten-context native core/component audit boundary.
+// It admits additional READ profiles only; ordinary typed editors remain strict.
+func strategyReadFlags(f1, f2 uint16) bool {
+	return f1&^uint16(64) == 9344 && f2&^uint16(32|16384) == 137 && !(f1&64 != 0 && f2&16384 != 0)
+}
+func extendedStrategyReadDocument(doc Document) bool {
+	v := documentValues(doc)
+	f1, e1 := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
+	f2, e2 := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
+	return e1 == nil && e2 == nil && strategyReadFlags(uint16(f1), uint16(f2)) && (!ordinaryFlag1(f1) || !ordinaryFlag2(f2))
+}
+
+// CheckConfigurationEditing separates the newly verified read/backup profiles
+// from configuration mutation. Runtime fuel/injector controls are independent.
+func CheckConfigurationEditing(doc Document) error {
+	if extendedStrategyReadDocument(doc) {
+		return fmt.Errorf("this injection strategy can be read and backed up; configuration editing is not yet supported")
+	}
+	return nil
+}

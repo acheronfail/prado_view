@@ -61,9 +61,27 @@ func ReadNativeFields(ctx context.Context, reader *Reader, identification string
 	if err != nil {
 		return nil, err
 	}
-	if !flags.Available || len(flags.Data) != 4 || !ordinaryFlag1(uint64(binary.LittleEndian.Uint16(flags.Data))) || !ordinaryFlag2(uint64(binary.LittleEndian.Uint16(flags.Data[2:]))) {
+
+	if !flags.Available || len(flags.Data) != 4 {
 		return nil, fmt.Errorf("unsupported configuration capability profile")
 	}
+	f1, f2 := binary.LittleEndian.Uint16(flags.Data), binary.LittleEndian.Uint16(flags.Data[2:])
+	extendedStrategy := !ordinaryFlag1(uint64(f1)) || !ordinaryFlag2(uint64(f2))
+	if extendedStrategy {
+		if !strategyReadFlags(f1, f2) {
+			return nil, fmt.Errorf("unsupported configuration capability profile")
+		}
+		extra, e := reader.Read(ctx, Query{192, -1, -1, true})
+		if e != nil {
+			return nil, e
+		}
+		if !extra.Available || len(extra.Data) != 4 || binary.LittleEndian.Uint16(extra.Data) != 0 || binary.LittleEndian.Uint16(extra.Data[2:])&^uint16(64) != 0 || (f2&16384 != 0 && extra.Data[2]&64 != 0) {
+			return nil, fmt.Errorf("unsupported injection strategy read profile")
+		}
+		// Version0 was checked above: extended371 cannot be queried and
+		// the component reader therefore uses the audited module0 schema.
+	}
+
 	sensor, err := reader.Read(ctx, Query{134, -1, -1, false})
 	if err != nil {
 		return nil, err
@@ -73,6 +91,12 @@ func ReadNativeFields(ctx context.Context, reader *Reader, identification string
 	}
 	if _, err := ordinarySensorSelector(sensor.Data); err != nil {
 		return nil, fmt.Errorf("unsupported configuration temperature profile: %w", err)
+	}
+	if extendedStrategy {
+		selector, _ := ordinarySensorSelector(sensor.Data)
+		if selector != 0 {
+			return nil, fmt.Errorf("unsupported strategy temperature profile")
+		}
 	}
 	// Native550eec/5108c5 reads30 capability bytes separately from saved fields.
 	// Keep unavailable capability evidence; do not serialize fabricated support.

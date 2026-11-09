@@ -11,7 +11,10 @@ from unicorn import Uc,UC_ARCH_X86,UC_MODE_32,UC_HOOK_CODE,UC_HOOK_MEM_READ
 from unicorn.x86_const import *
 from capstone import Cs,CS_ARCH_X86,CS_MODE_32,CS_OP_IMM,CS_OP_MEM
 from extract_dfm import extract
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('autocal_defaults',type=Path);p.add_argument('--output',required=True,type=Path);p.add_argument('--custom-tables',action='store_true');p.add_argument('--map-profile-audit',action='store_true',help='compare module0 component defaults under six MAP/diagnosis flag contexts');p.add_argument('--extra-injection-profile-audit',action='store_true',help='compare module0 defaults with the sensitivity-disable flag set across the six MAP/diagnosis contexts');p.add_argument('--petrol-profile-audit',action='store_true',help='compare48 MAP/sensitivity/diagnosis/petrol mode contexts');p.add_argument('--changeover-profile-audit',action='store_true',help='compare module0 defaults with gas-start/acceleration/deceleration saved modes');a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('autocal_defaults',type=Path);p.add_argument('--output',required=True,type=Path);p.add_argument('--custom-tables',action='store_true');p.add_argument('--map-profile-audit',action='store_true',help='compare module0 component defaults under six MAP/diagnosis flag contexts');p.add_argument('--extra-injection-profile-audit',action='store_true',help='compare module0 defaults with the sensitivity-disable flag set across the six MAP/diagnosis contexts');p.add_argument('--petrol-profile-audit',action='store_true',help='compare48 MAP/sensitivity/diagnosis/petrol mode contexts');p.add_argument('--changeover-profile-audit',action='store_true',help='compare module0 defaults with gas-start/acceleration/deceleration saved modes');p.add_argument('--strategy-profile-audit',action='store_true',help='compare module0 defaults across five native injection strategies and both turbo states');a=p.parse_args()
+if a.strategy_profile_audit:
+ if a.petrol_profile_audit or a.map_profile_audit or a.extra_injection_profile_audit or a.changeover_profile_audit:p.error('choose one profile audit')
+ a.map_profile_audit=True
 if a.changeover_profile_audit:
  if a.petrol_profile_audit or a.map_profile_audit or a.extra_injection_profile_audit:p.error('choose one profile audit')
  a.map_profile_audit=True
@@ -92,13 +95,15 @@ ecu=obj+0x10000
 if a.map_profile_audit:
  w(0xc30608,ecu);w(0xc2ee28,ecu+0x8000);w(ecu+0x8000,ecu)
  def observe_flags(u,access,address,size,value,_):flag_reads.append([address-ecu,size])
- u.hook_add(UC_HOOK_MEM_READ,observe_flags,begin=ecu+0x235c,end=ecu+0x2363)
+ u.hook_add(UC_HOOK_MEM_READ,observe_flags,begin=ecu+0x235c,end=ecu+(0x236b if a.strategy_profile_audit else 0x2363))
 if a.changeover_profile_audit:u.hook_add(UC_HOOK_MEM_READ,observe_flags,begin=ecu+0x2524,end=ecu+0x2527)
 profile_flags=[9344,1152,1168,9856,1664,1680]if a.petrol_profile_audit else [9856,1664,1680]if a.extra_injection_profile_audit else [9344,1152,1168]
 contexts=[(None,None)]if not a.map_profile_audit else [(f1,f2)for f1 in profile_flags for f2 in ([1,9,129,137,257,265,385,393]if a.petrol_profile_audit else [137,129])]
+if a.strategy_profile_audit:contexts=[(9344|(64 if strategy in [2,4]else 0),137|(16384 if strategy==1 else 0)|(32 if turbo else 0),64 if strategy in [3,4]else 0)for strategy in range(5)for turbo in [False,True]]
 if a.changeover_profile_audit:contexts=[(9344,137,speed)for speed in [0,1500,1501]]
 for profile,context in [(p,c)for p in runtime['profiles']for c in contexts if not a.map_profile_audit or p['module_selector']==0]:
  if a.map_profile_audit:w(ecu+0x235c,context[0]);w(ecu+0x2360,context[1])
+ if a.strategy_profile_audit:w(ecu+0x2364,0);w(ecu+0x2368,context[2])
  if a.changeover_profile_audit:w(ecu+0x2524,context[2])
  module=profile['module_selector'];overrides={x['name']:x for x in profile['fields']};entries=[]
  for c in components:
@@ -148,12 +153,12 @@ for profile,context in [(p,c)for p in runtime['profiles']for c in contexts if no
    elif kind=='ntMatrixElement':suffix=f'{props.get("RowIndex",0)}_{props.get("ColIndex",0)}'
    entries.append(dict(name=c['name'],section=section,key=props['FileKeyName']+suffix,raw=raw,physical=physical,
                        value=format(physical,'.6g') if props.get('StoreUserValue',True) else str(raw)))
- profiles.append(dict(module_selector=module,entries=entries,**(dict(flag1=context[0],flag2=context[1],**({'speed':context[2]}if a.changeover_profile_audit else{}))if a.map_profile_audit else{})))
+ profiles.append(dict(module_selector=module,entries=entries,**(dict(flag1=context[0],flag2=context[1],**({'flag4':context[2]}if a.strategy_profile_audit else{}),**({'speed':context[2]}if a.changeover_profile_audit else{}))if a.map_profile_audit else{})))
 if a.map_profile_audit:
- assert len(profiles)==(3 if a.changeover_profile_audit else 48 if a.petrol_profile_audit else 6) and not flag_reads
+ assert len(profiles)==(10 if a.strategy_profile_audit else 3 if a.changeover_profile_audit else 48 if a.petrol_profile_audit else 6) and not flag_reads
  assert all(p['entries']==profiles[0]['entries']for p in profiles)
  fingerprint=lambda x:hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':')).encode()).hexdigest()
- report=dict(binary_sha256=digest,scope=('Native module0 component default conversions under gas-start/acceleration/deceleration contexts.'if a.changeover_profile_audit else 'Native module0 component default encode/decode wrappers under48 synthetic MAP/sensitivity/diagnosis/petrol mode contexts.'if a.petrol_profile_audit else 'Native module0 component default encode/decode wrappers under six synthetic MAP/diagnosis flag contexts.')+' DFM/factory metadata and default temperature curve are held fixed. All external calls whitelisted, no native UI/import/OS/serial. This does not establish arbitrary metadata, firmware or vehicle behaviour.',**({'sensitivity_disabled':True}if a.extra_injection_profile_audit else {}),component_entries=len(profiles[0]['entries']),entries_sha256=fingerprint(profiles[0]['entries']),observed_flag_word_reads=flag_reads,profiles=[dict(flag1=p['flag1'],flag2=p['flag2'],**({'speed':p['speed']}if a.changeover_profile_audit else{}),entries_sha256=fingerprint(p['entries']))for p in profiles])
+ report=dict(binary_sha256=digest,scope=('Native module0 component default conversions under ten strategy/turbo profiles.'if a.strategy_profile_audit else 'Native module0 component default conversions under gas-start/acceleration/deceleration contexts.'if a.changeover_profile_audit else 'Native module0 component default encode/decode wrappers under48 synthetic MAP/sensitivity/diagnosis/petrol mode contexts.'if a.petrol_profile_audit else 'Native module0 component default encode/decode wrappers under six synthetic MAP/diagnosis flag contexts.')+' DFM/factory metadata and default temperature curve are held fixed. All external calls whitelisted, no native UI/import/OS/serial. This does not establish arbitrary metadata, firmware or vehicle behaviour.',**({'sensitivity_disabled':True}if a.extra_injection_profile_audit else {}),component_entries=len(profiles[0]['entries']),entries_sha256=fingerprint(profiles[0]['entries']),observed_flag_word_reads=flag_reads,profiles=[dict(flag1=p['flag1'],flag2=p['flag2'],**({'flag4':p['flag4']}if a.strategy_profile_audit else{}),**({'speed':p['speed']}if a.changeover_profile_audit else{}),entries_sha256=fingerprint(p['entries']))for p in profiles])
  with a.output.open('x')as f:json.dump(report,f,indent=2);f.write('\n')
  print('Verified',report['component_entries'],'identical native component encode/decode entries across',len(profiles),'contexts; no flag-word reads')
 else:

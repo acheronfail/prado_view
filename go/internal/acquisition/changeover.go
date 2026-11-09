@@ -44,6 +44,13 @@ func (s *Session) applyChangeover(ctx context.Context, expected, desired config.
 		err = e
 		return
 	}
+	doc, e := config.OpenDocument(before.Data)
+	if e != nil {
+		return result, e
+	}
+	if e = config.CheckConfigurationEditing(doc); e != nil {
+		return result, e
+	}
 	if beforeCheck != nil {
 		if err = beforeCheck(before); err != nil {
 			return
