@@ -79,6 +79,22 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		jsonOut(w, p)
 	})
 	mux.HandleFunc("GET /api/state", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, c.State()) })
+	mux.HandleFunc("POST /api/channel", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string `json:"session"`
+			Channel string `json:"channel"`
+			Petrol  *bool  `json:"petrol"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || body.Channel == "" || body.Petrol == nil {
+			fail(w, 400, fmt.Errorf("choose a channel and fuel"))
+			return
+		}
+		if err := c.SetChannelPetrol(r.Context(), body.Session, body.Channel, *body.Petrol); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
 	mux.HandleFunc("POST /api/bank", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Session string `json:"session"`

@@ -55,21 +55,14 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   reopen/export. Active faults may return; clearing does not establish a repair.
   Operating-hour counters are preserved. Demo introduces an injector signal fault
   after ten seconds so this flow can be explored without a vehicle.
-- **Checks → Check one injector** selects one ECU channel to run on petrol for
-  20 seconds, with immediate **Restore gas**. It requires a live supported ECU,
-  running gas timings and no existing override. The acquisition loop verifies
-  readback and restores on timeout, fuel change, stop or close. Communication
-  failure reports restoration as unverified; it never claims the ECU restored
-  itself. JSONL preserves action/readback evidence, including failed actions;
-  replay retains those records. CSV contains telemetry rows only. Demo checks
-  exercise the same UI without serial I/O. After verified restoration, a compact
-  result shows mean RPM and selected-channel petrol/gas times before and during
-  the check. It requires continuous fresh override evidence, a steady baseline
-  and similar manifold pressure. Missing, short or mismatched intervals produce
-  a reason instead of a result. Values are observations, not a mechanical verdict.
-  Results use retained chart history and are recomputed from raw data on replay.
-  The demo begins at steady idle before its variable-load examples. Read/chart, fuel selection and bank override validation have passed on the
-  vehicle. The timed one-injector check remains unvalidated on hardware.
+- **Checks → Petrol override** places one switch in each injector row (A/B/C and
+  A'/B'/C' for the six-channel profile). On runs that channel on petrol; Off
+  restores gas without changing other selections. Overrides remain selected
+  until switched off, recording stops or fuel operation changes. There is no
+  channel selector or timed-check button. Fresh mask readback determines switch
+  state; foreign masks and conflicting checks are refused. Demo supports the same
+  independent selections. JSONL retains action/write/readback evidence, including
+  restoration, and replay displays it without enabling controls.
 - **Checks → Compare fuels** compares petrol injection times while running on
   petrol versus gas. It finds steady periods at similar RPM and manifold
   pressure in retained history and shows each channel's measured change.
@@ -223,12 +216,8 @@ control readback and observed fuel mode. An unverified pulse release stops the
 session and is reported explicitly. Other flag bits are preserved. Gas operation
 still depends on ECU changeover conditions; a request may report waiting.
 
-Checks includes independent Bank1 and Bank2 petrol overrides. Each selects all
-available channels in that ECU group, remains active until restored, and is
-restored when recording stops or fuel operation changes. Each row has a one-press On/Off switch: On selects petrol for that bank, and
-Off restores gas. The individual20-second injector check remains
-separate. Fuel switching/fault clearing are disabled while an override is owned.
-External masks are refused, not overwritten. These groups do not establish physical
-left/right banks or cylinder numbers. Actions survive recording reopen/export.
-Supervised car tests passed for fuel selection and each bank override, with
-verified restoration. See hardware-validation.md for exact scope and retained evidence.
+Checks provides independent petrol override switches in the injector table.
+The underlying shared-mask control retains lifecycle restoration and rejects
+external changes. Earlier bank-wide hardware tests passed; the new individual
+row endpoint is covered by ECU-peer, controller/replay and native demo checks,
+and has not yet been tested on the vehicle. See hardware-validation.md.

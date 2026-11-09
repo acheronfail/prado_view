@@ -9,6 +9,20 @@ troubleshooting work is tracked in `docs/troubleshooting.md`, including manual
 sources, ordered milestones, validation gates and an efficiency policy. Online
 changes remain unauthorized. No new branch was needed.
 
+## Injector-row UI revision — 2026-11-09
+
+User clarified that the six injector channels each need an override toggle in
+the last timing-table column. Replaced text status, separate bank rows and timed
+selector/button UI with six independent persistent petrol switches. Shared owned
+mask logic now accepts individual channels, preserves other selected bits and
+restores on stop/close/fuel change. Recording validation accepts channel_override
+within bank_action for backwards-compatible shared-mask evidence. No serial
+protocol changes. Tests cover independent bits, absent/unknown channels, foreign
+masks, lost ACK, cancellation, close restoration, endpoint session checks/replay;
+full Go tests, focused race tests and Svelte checks pass. Native demo verified
+six controls and independent A/A' changes; screenshot /tmp/gasscope-six-overrides.png.
+New row endpoint still needs later vehicle validation.
+
 ## Supervised vehicle controls and backup validation — 2026-11-09
 
 Completed read-only full backup (6.9s,47417bytes,34sections,2340settings), verified

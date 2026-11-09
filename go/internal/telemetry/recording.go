@@ -29,12 +29,23 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	}
 	if tag.Kind == "bank_action" {
 		switch a.Operation {
-		case "bank_override", "restore", "close", "fuel_changed", "cancelled":
+		case "bank_override", "channel_override", "restore", "close", "fuel_changed", "cancelled":
 		default:
 			return nil, fmt.Errorf("unknown bank operation")
 		}
 		if a.Operation == "bank_override" && a.Bank != 1 && a.Bank != 2 {
 			return nil, fmt.Errorf("unknown ECU bank")
+		}
+		if a.Operation == "channel_override" {
+			valid := false
+			for _, id := range Channels {
+				if id == a.Channel {
+					valid = true
+				}
+			}
+			if !valid {
+				return nil, fmt.Errorf("unknown ECU channel")
+			}
 		}
 		if a.Mask > 1023 {
 			return nil, fmt.Errorf("invalid bank override mask")

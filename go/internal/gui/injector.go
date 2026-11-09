@@ -17,15 +17,16 @@ type injectorReader interface {
 	DrainInjectorActions() []telemetry.InjectorAction
 }
 type injectorRequest struct {
-	ctx           context.Context
-	channel       string
-	restore       bool
-	clearFaults   bool
-	fuel          string
-	bank          int
-	bankPetrol    bool
-	configuration *configurationResult
-	reply         chan error
+	ctx             context.Context
+	channel         string
+	restore         bool
+	clearFaults     bool
+	fuel            string
+	bank            int
+	bankPetrol      bool
+	configuration   *configurationResult
+	channelOverride string
+	reply           chan error
 }
 
 // InjectorCheck queues work for the recording owner. No caller touches serial
@@ -41,6 +42,9 @@ func (c *Controller) SetFuel(ctx context.Context, session, fuel string) error {
 }
 func (c *Controller) SetBankPetrol(ctx context.Context, session string, bank int, enabled bool) error {
 	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, bank: bank, bankPetrol: enabled, reply: make(chan error, 1)})
+}
+func (c *Controller) SetChannelPetrol(ctx context.Context, session, channel string, enabled bool) error {
+	return c.queueAction(ctx, session, injectorRequest{ctx: ctx, channelOverride: channel, bankPetrol: enabled, reply: make(chan error, 1)})
 }
 func (c *Controller) queueAction(ctx context.Context, session string, q injectorRequest) error {
 	c.mu.Lock()
@@ -145,6 +149,14 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 			q.configuration.data, err = cr.ExportConfiguration(ctx, q.configuration.name)
 		} else {
 			err = fmt.Errorf("configuration saving is unavailable for this source")
+		}
+	} else if q.channelOverride != "" {
+		if cr, ok := r.(interface {
+			SetChannelPetrol(context.Context, string, bool) error
+		}); ok {
+			err = cr.SetChannelPetrol(ctx, q.channelOverride, q.bankPetrol)
+		} else {
+			err = fmt.Errorf("channel overrides are unavailable for this source")
 		}
 	} else if q.bank != 0 {
 		if br, ok := r.(bankReader); ok {

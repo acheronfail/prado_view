@@ -13,8 +13,21 @@ import (
 // SetBankPetrol groups the native per-channel mask by the two established ECU
 // channel sets. These are not asserted to be the engine's physical left/right
 // banks. Overrides remain selected until restored or the recording ends.
-func (s *Session) SetBankPetrol(ctx context.Context, bank int, enabled bool) (err error) {
+func (s *Session) SetBankPetrol(ctx context.Context, bank int, enabled bool) error {
+	return s.setPetrolOverride(ctx, bank, "", enabled)
+}
+
+// SetChannelPetrol independently changes one bit of the same owned override
+// mask as bank controls. It persists until toggled off or the session restores.
+func (s *Session) SetChannelPetrol(ctx context.Context, channel string, enabled bool) error {
+	return s.setPetrolOverride(ctx, 0, channel, enabled)
+}
+func (s *Session) setPetrolOverride(ctx context.Context, bank int, channel string, enabled bool) (err error) {
 	event := telemetry.ECUAction{Kind: "bank_action", Time: s.clock(), Operation: "bank_override", Bank: bank, Enabled: enabled, Result: "rejected"}
+	if channel != "" {
+		event.Operation = "channel_override"
+		event.Channel = channel
+	}
 	defer func() {
 		if event.Kind == "" {
 			return
@@ -24,8 +37,14 @@ func (s *Session) SetBankPetrol(ctx context.Context, bank int, enabled bool) (er
 		}
 		s.actions = append(s.actions, event)
 	}()
-	if bank != 1 && bank != 2 {
-		return fmt.Errorf("choose bank 1 or bank 2")
+	validChannel := false
+	for _, id := range telemetry.Channels {
+		if id == channel {
+			validChannel = true
+		}
+	}
+	if !(channel == "" && (bank == 1 || bank == 2) || bank == 0 && validChannel) {
+		return fmt.Errorf("choose an available ECU channel or bank")
 	}
 	if s.closed || !s.streamUsable || !s.controlSupported || s.fuelPulseOwned {
 		return fmt.Errorf("bank overrides are unavailable for this ECU session")
@@ -69,23 +88,23 @@ func (s *Session) SetBankPetrol(ctx context.Context, bank int, enabled bool) (er
 	}
 	var bankMask uint16
 	for i, c := range sample.Petrol {
-		if c.DisplayGroup != bank || c.Milliseconds == nil {
+		if (channel == "" && c.DisplayGroup != bank || channel != "" && c.Channel != channel) || c.Milliseconds == nil {
 			continue
 		}
 		bankMask |= 1 << uint(i)
 		if enabled && current&(1<<uint(i)) == 0 && (sample.Main.FuelMode != "gas" || sample.Main.RPM == 0 || *c.Milliseconds <= 0 || sample.Gas[i].Milliseconds == nil || *sample.Gas[i].Milliseconds <= 0) {
-			return fmt.Errorf("bank channels must have active petrol and gas timings")
+			return fmt.Errorf("selected channels must have active petrol and gas timings")
 		}
 	}
 	if !enabled {
 		for i, g := range telemetry.DisplayGroups {
-			if g == bank {
+			if channel == "" && g == bank || channel != "" && telemetry.Channels[i] == channel {
 				bankMask |= 1 << uint(i)
 			}
 		}
 	}
 	if bankMask == 0 {
-		return fmt.Errorf("no available channels for this ECU bank")
+		return fmt.Errorf("no available channels for this selection")
 	}
 	next := current & ^bankMask
 	if enabled {

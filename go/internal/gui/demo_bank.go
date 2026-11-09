@@ -8,10 +8,16 @@ import (
 )
 
 func (d *demo) SetBankPetrol(ctx context.Context, bank int, enabled bool) error {
+	return d.setPetrolOverride(ctx, bank, "", enabled)
+}
+func (d *demo) SetChannelPetrol(ctx context.Context, channel string, enabled bool) error {
+	return d.setPetrolOverride(ctx, 0, channel, enabled)
+}
+func (d *demo) setPetrolOverride(ctx context.Context, bank int, channel string, enabled bool) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if bank != 1 && bank != 2 {
+	if channel == "" && bank != 1 && bank != 2 {
 		return fmt.Errorf("choose bank 1 or bank 2")
 	}
 	if d.check.State == "active" && d.check.Kind != "bank" {
@@ -25,7 +31,7 @@ func (d *demo) SetBankPetrol(ctx context.Context, bank int, enabled bool) error 
 	}
 	var mask uint16
 	for i, c := range d.last.Petrol {
-		if c.DisplayGroup == bank && c.Milliseconds != nil {
+		if (channel == "" && c.DisplayGroup == bank || channel != "" && c.Channel == channel) && c.Milliseconds != nil {
 			mask |= 1 << uint(i)
 		}
 	}
@@ -41,6 +47,11 @@ func (d *demo) SetBankPetrol(ctx context.Context, bank int, enabled bool) error 
 		state = "restored"
 	}
 	d.check = telemetry.InjectorStatus{Kind: "bank", Mask: value, Supported: true, State: state}
-	d.actions = append(d.actions, telemetry.ECUAction{Kind: "bank_action", Time: time.Now().UTC(), Operation: "bank_override", Bank: bank, Enabled: enabled, Mask: value, Readback: &value, Result: "verified", Simulated: true})
+	event := telemetry.ECUAction{Kind: "bank_action", Time: time.Now().UTC(), Operation: "bank_override", Bank: bank, Enabled: enabled, Mask: value, Readback: &value, Result: "verified", Simulated: true}
+	if channel != "" {
+		event.Operation = "channel_override"
+		event.Channel = channel
+	}
+	d.actions = append(d.actions, event)
 	return nil
 }
