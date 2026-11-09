@@ -391,6 +391,21 @@
         "web/src/InjectorHeating.svelte",
         "docs/injector-heating.md"
       ]
+    },
+    {
+      "id": "engine_options",
+      "status": "implemented",
+      "controls": [
+        "CheckValvetronik",
+        "CheckMultiAir"
+      ],
+      "description": "Independent native adaptation flags, measured capability gate, staged review, original backup, complete verified restore. Other strategy/camshaft paths remain separate; physical validation pending.",
+      "references": [
+        "internal/config/engine_options.go",
+        "web/src/EngineOptions.svelte",
+        "docs/engine-options.md",
+        "research/engine_options_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

@@ -13,6 +13,7 @@
  import TemperatureSetupPanel,{type TemperatureSettings,type TemperatureChanges,type SensorSettings,type SensorChanges} from './TemperatureSetup.svelte';
  import PressureSetupPanel,{type PressureSettings,type PressureChanges} from './PressureSetup.svelte';
  import BankCorrectionPanel,{type BankSettings} from './BankCorrection.svelte';
+ import EngineOptionsPanel,{type EngineOptions,type EngineOptionChanges} from './EngineOptions.svelte';
  import EngineSetupPanel,{type EngineSettings} from './EngineSetup.svelte';
  import CalibrationMapPanel from './CalibrationMap.svelte';
  import type {CalibrationMap,MapEdit} from './mapData';
@@ -21,9 +22,9 @@
  type Changeover={speed:number;delay:number;temperature?:number};
  type WarmStart={enabled:boolean;temperature:{raw:number;celsius:number;options:TemperatureOption[]};can_edit_temperature:boolean};
  type TemperatureOption={celsius:number;raw:number;actual:number};
- type Configuration={heating?:HeatingSettings;emergency_starts?:{allowed:number;can_edit:boolean};petrol_operation?:PetrolSettings;extra_injections?:ExtraSettings;bank_correction?:BankSettings;start_stop?:{enabled:boolean};changeover_overlap?:{milliseconds:number};cylinder_transition?:{injections:number};calibration_rpm?:number;transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
+ type Configuration={engine_options?:EngineOptions;heating?:HeatingSettings;emergency_starts?:{allowed:number;can_edit:boolean};petrol_operation?:PetrolSettings;extra_injections?:ExtraSettings;bank_correction?:BankSettings;start_stop?:{enabled:boolean};changeover_overlap?:{milliseconds:number};cylinder_transition?:{injections:number};calibration_rpm?:number;transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
  let {session,sample}:{session:State;sample?:Sample}=$props();
- let pane=$state<'setup'|'map'|'corrections'|'calibration'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|'bank'|'extra'|'petrol'|'heating'|null>(null);
+ let pane=$state<'setup'|'map'|'corrections'|'calibration'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|'bank'|'extra'|'petrol'|'heating'|'options'|null>(null);
  let configuration=$state.raw<Configuration|null>(null),busy=$state(false),saving=$state(false),error=$state(''),notice=$state('');
  let startStop=$state(false),emergencyStarts=$state<number|undefined>(undefined);
  let overlapSeconds=$state<number|undefined>(0);
@@ -101,6 +102,7 @@
  async function reviewMap(cells:MapEdit[]):Promise<boolean>{return reviewDraft('map',{cells});}
  function describeBank(bank:BankSettings|undefined){if(!bank)return 'Unavailable';const show=(n:number)=>n>0?`+${n}`:String(n);return bank.uniform===undefined?`Varies (${show(Math.min(...bank.values))} to ${show(Math.max(...bank.values))})`:show(bank.uniform);}
  async function reviewPetrol(desired:PetrolChanges):Promise<boolean>{return reviewDraft('petrol-operation',{desired});}
+ async function reviewOptions(desired:EngineOptionChanges):Promise<boolean>{return reviewDraft('engine-options',{desired});}
  async function reviewHeating(enabled:boolean):Promise<boolean>{return reviewDraft('injector-heating',{enabled});}
  async function reviewExtra(desired:ExtraChanges):Promise<boolean>{return reviewDraft('extra-injections',{desired});}
  async function reviewBank(level:number):Promise<boolean>{return reviewDraft('bank-correction',{level});}
@@ -112,7 +114,7 @@
  async function reviewTransients(desired:TransientChanges):Promise<boolean>{return reviewDraft('transients',{desired});}
  async function reviewDiagnostics(changes:DiagnosticChanges):Promise<boolean>{return reviewDraft('diagnostics',changes);}
  async function reviewInjector(code:number):Promise<boolean>{return reviewDraft('injector',{code});}
- async function reviewDraft(kind:'injector-heating'|'petrol-operation'|'extra-injections'|'bank-correction'|'map'|'engine'|'injector'|'pressure'|'temperature'|'corrections'|'sensors'|'changeover'|'diagnostics'|'transients',changes:object):Promise<boolean>{
+ async function reviewDraft(kind:'engine-options'|'injector-heating'|'petrol-operation'|'extra-injections'|'bank-correction'|'map'|'engine'|'injector'|'pressure'|'temperature'|'corrections'|'sensors'|'changeover'|'diagnostics'|'transients',changes:object):Promise<boolean>{
   if(!configuration||busy)return false;
   const original=configuration,id=++request,sessionId=session.session,wasLive=!!original.session&&original.session===sessionId&&canRead;
   abort?.abort();abort=new AbortController();busy=true;error='';notice='';workingLabel='Reviewing changes…';
@@ -208,6 +210,7 @@
    {#if group.title==='Vehicle setup'&&configuration.injector}<InjectorSetupPanel injector={configuration.injector} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='injector')||!!progress||invalidated} onreview={reviewInjector} onediting={active=>setupEditing=active?'injector':null}/>{/if}
    {#if group.title==='Vehicle setup'&&configuration.bank_correction}<BankCorrectionPanel bank={configuration.bank_correction} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='bank')||!!progress||invalidated} onreview={reviewBank} onediting={active=>setupEditing=active?'bank':null}/>{/if}
    {#if group.title==='Vehicle setup'&&configuration.engine}<EngineSetupPanel engine={configuration.engine} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='engine')||!!progress||invalidated} onreview={reviewEngine} onediting={active=>setupEditing=active?'engine':null}/>{/if}
+   {#if group.title==='Vehicle setup'&&configuration.engine_options}<EngineOptionsPanel options={configuration.engine_options} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='options')||!!progress||invalidated} onreview={reviewOptions} onediting={active=>setupEditing=active?'options':null}/>{/if}
   </section>{/each}
    {#if configuration.pressure}<section class="configuration-card"><h2>Gas pressure</h2><PressureSetupPanel pressure={configuration.pressure} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='pressure')||!!progress||invalidated} onreview={reviewPressure} onediting={active=>setupEditing=active?'pressure':null}/></section>{/if}
    {#if configuration.temperature||configuration.sensors}<section class="configuration-card"><h2>Temperature</h2><TemperatureSetupPanel temperature={configuration.temperature??{}} sensors={configuration.sensors} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='temperature')||!!progress||invalidated} onreview={reviewTemperature} onreviewSensors={reviewSensors} onediting={active=>setupEditing=active?'temperature':null}/></section>{/if}

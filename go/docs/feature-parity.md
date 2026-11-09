@@ -130,6 +130,7 @@ incremental builds; the clean build script additionally installs dependencies.
 ## Focused references
 
 - [Injector/engine setup](injector-setup.md)
+- [Valvetronik and MultiAir](engine-options.md)
 - [Bank 2 correction](bank-correction.md)
 - [Pressure settings](pressure-settings.md)
 - [Temperature limits](temperature-settings.md)

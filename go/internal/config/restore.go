@@ -577,6 +577,25 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				}
 			}
 
+			if ef == nil && et == nil && (from^to)&12 != 0 {
+				settings, err := ReadEngineOptions(a, reads)
+				d.Supported = d.Supported && err == nil && settings.CanEdit
+			}
+			if ef == nil && et == nil && (from^to == 4 || from^to == 8) {
+				d.Label = "Valvetronik"
+				if from^to == 8 {
+					d.Label = "MultiAir"
+				}
+				d.Before = "Off"
+				d.After = "Off"
+				if from&(from^to) != 0 {
+					d.Before = "On"
+				}
+				if to&(from^to) != 0 {
+					d.After = "On"
+				}
+			}
+
 			if ef == nil && et == nil && (from^to)&64 != 0 {
 				settings, err := ReadInjectorHeating(a, reads)
 				d.Supported = d.Supported && err == nil && settings.CanEdit
@@ -627,14 +646,14 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 					d.After = "On"
 				}
 			}
-			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(1|2|64|4096|8192)) == 0 && (from^to)&((from^to)-1) != 0 {
+			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(1|2|4|8|64|4096|8192)) == 0 && (from^to)&((from^to)-1) != 0 {
 				d.Label = "Vehicle options"
 				describe := func(flags uint64) string {
 					var parts []string
 					for _, option := range []struct {
 						mask uint64
 						name string
-					}{{1, "Cut extra injections"}, {2, "Warm start"}, {64, "Injector heating"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}} {
+					}{{1, "Cut extra injections"}, {2, "Warm start"}, {4, "Valvetronik"}, {8, "MultiAir"}, {64, "Injector heating"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}} {
 						if (from^to)&option.mask != 0 {
 							state := "Off"
 							if flags&option.mask != 0 {

@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are56 declarations mapped to
+actions, including form/image interactions. There are58 declarations mapped to
 implemented editors,7 mapped to partial support,4 read-only,12 explicitly OBD
-and282 unreviewed. These are **not feature counts or completion percentages**.
+and280 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -41,7 +41,7 @@ focused investigations outside this primary configuration form.
 
 | Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TabCambio | 16 | 0 | 1 | 1 | 36 |
+| TabCambio | 18 | 0 | 1 | 1 | 34 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
 | TabSensore | 9 | 0 | 3 | 0 | 47 |
@@ -140,3 +140,7 @@ The [heating investigation](injector-heating.md) adds the shared ordinary checkb
 and measured legacy values. Its parameter editor remains unresolved because
 runtime product gates override design-time bounds. Classification of the fitted
 advanced/valve capability bits does not exclude other products from the goal.
+
+The [engine-options investigation](engine-options.md) implements Valvetronik and
+MultiAir with native flags and a measured capability gate. Camshaft RPM and
+injection strategy/turbo remain coupled paths requiring component/preset evidence.

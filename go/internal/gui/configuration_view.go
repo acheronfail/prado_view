@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	EngineOptions      *config.EngineOptions           `json:"engine_options,omitempty"`
 	Heating            *config.InjectorHeating         `json:"heating,omitempty"`
 	EmergencyStarts    *config.EmergencyStartAllowance `json:"emergency_starts,omitempty"`
 	PetrolOperation    *config.PetrolOperation         `json:"petrol_operation,omitempty"`
@@ -204,6 +205,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	} else {
 		view.InjectorError = e.Error()
 	}
+	if options, e := config.ReadEngineOptions(doc, reads); e == nil {
+		view.EngineOptions = &options
+	}
 	if heating, e := config.ReadInjectorHeating(doc, reads); e == nil {
 		view.Heating = &heating
 	}
@@ -379,7 +383,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 			break
 		}
 		data := make([]byte, 30)
-		data[6] = 2 | 1
+		data[6] = 2 | 1 | 128
 		data[7] = 32 | 64
 		data[8] = 32 | 1
 		data[10] = 32

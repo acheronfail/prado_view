@@ -1,0 +1,21 @@
+{
+  "scope": "Minimal retained official194/192 read evidence. Framing and checksum verified; private payloads excluded. Advertised engine options do not identify actual vehicle engine equipment or validate writes.",
+  "source_sha256": "9495303168182bb19bcf7b8cee724711eb3b91d56db7dd3e1ae6fb113b84e1e5",
+  "engine_options_advertised": true,
+  "transactions": [
+    {
+      "time": "2026-11-08T21:15:08.150868Z",
+      "request_hex": "28c0e8",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "5e4af92d1b61923dfb73d2bb1f11c68b0be4b47ac2e0ed8390962c74df7aa6c1"
+    },
+    {
+      "time": "2026-11-08T21:15:08.935773Z",
+      "request_hex": "28c2ea",
+      "status": 83,
+      "payload_bytes": 30,
+      "payload_sha256": "5f4afea0957e2c4f140c460fd567cfcb2038e9a8e903daca80cada033e04e575"
+    }
+  ]
+}
