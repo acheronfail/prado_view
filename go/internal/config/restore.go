@@ -364,6 +364,19 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				}
 			}
 		}
+		if d.Section == "Iniezione" {
+			for point := 0; point < 12; point++ {
+				if d.Key == fmt.Sprintf("CorrSecondaBancata%d", point) {
+					d.Label = fmt.Sprintf("Bank 2 correction · point %d", point+1)
+					if n, e := strconv.Atoi(av[key]); e == nil {
+						d.Before = fmt.Sprintf("%+d", n)
+					}
+					if n, e := strconv.Atoi(bv[key]); e == nil {
+						d.After = fmt.Sprintf("%+d", n)
+					}
+				}
+			}
+		}
 		if d.Section == "Sez0001" {
 			var row, col int
 			if n, _ := fmt.Sscanf(d.Key, "Prt%05d_%d", &row, &col); n == 2 && row >= 0 && row < 2 && col >= 0 && col < 8 {

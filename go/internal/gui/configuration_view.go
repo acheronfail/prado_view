@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	BankCorrection     *config.BankCorrection     `json:"bank_correction,omitempty"`
 	StartStop          *config.StartStopSetup     `json:"start_stop,omitempty"`
 	Overlap            *config.ChangeoverOverlap  `json:"changeover_overlap,omitempty"`
 	CylinderTransition *config.CylinderTransition `json:"cylinder_transition,omitempty"`
@@ -198,6 +199,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 		view.Injector = &injector
 	} else {
 		view.InjectorError = e.Error()
+	}
+	if bank, e := config.ReadBankCorrection(doc, reads); e == nil {
+		view.BankCorrection = &bank
 	}
 	if engine, e := config.ReadEngineSetup(doc, reads); e == nil {
 		view.Engine = &engine

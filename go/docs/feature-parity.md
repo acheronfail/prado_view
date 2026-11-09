@@ -14,14 +14,14 @@ progress; vehicle-dependent items remain explicitly pending.
 | Area | Implemented | Remaining |
 | --- | --- | --- |
 | Calibration map | Native axes/K values, live operating cell, file comparison, staged edits, complete backup/load/readback | Physical map-write validation |
-| Engine setup | Cylinder count3/4/5/6/8, RPM input/strength, dependent sequence reset | Consolidated vehicle validation |
+| Engine setup | Cylinder count3/4/5/6/8, RPM input/strength, dependent sequence reset; signed Bank2 correction with explicit12-point replacement | Vehicle validation; injection strategy and other adaptation controls |
 | Injector setup | Native30-choice preset model, dependent map/parameter reset, indexed hardware/software IDs | Physical preset validation; additional capability profiles |
 | Pressure | Low/working pressure, native15-point dependent curve, correction coefficients and all15 pressure-axis points; MAP presence control with six verified core/component profiles; MAP-absent twelve-point low rail-pressure chart/editor | Physical pressure validation and other sensor controls |
 | Temperature limits | Low-temperature fallback/high diagnosis limits across all21 ordinary sensor combinations, native stored-value previews, representability-aware Off action | Firmware off-sentinel behaviour and physical validation |
 | Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons; pressure and temperature-axis editing | Physical validation |
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
-| Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; cylinder-transition injection count with native dependent reset; petrol/gas overlap in native20ms steps; capability-aware Start & Stop adaptation; saved-file/live review | Other starting and transient extensions |
-| Transient response | Signed acceleration response, idle-entry leaning, Mazda leaning, cut-off return percentage/injection count and petrol after cut-off with native injection-count units; staged files/live review | Physical transient behaviour and other extensions |
+| Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; cylinder-transition injection count with native dependent reset; petrol/gas overlap in native20ms steps; capability-aware Start & Stop adaptation; saved-file/live review | Permanent start-on-gas, emergency/standalone modes and related controls |
+| Transient response | Signed acceleration response, idle-entry leaning, Mazda leaning, cut-off return percentage/injection count and petrol after cut-off with native injection-count units; staged files/live review | Physical behaviour; extra-injection filtering and additional fallback rules |
 | Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit; published per-fault editing handlers audited as inert | Other product profiles; no individual editing workflow in this build |
 | Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; basic Calibrate UI, live charts/RPM with Stop, durable before/after files, guarded owner and recording evidence; installed-product nozzle-fault routing audited; legacy advanced dispatch and operation24 helper recovered, typed runtime-mode guard; internal Reset/Restart/Force-finish wire primitives;233 exact reader, native region parameters and core file exclusion recovered | Fitted217/233 unavailable confirmed from retained capture; basic preflight accepts canonical unavailability with fresh194 proof. Physical command/reply validation pending; advanced lifecycle remains unimplemented for other supported profiles |
 | OBD | Deferred at the user’s request | Outside the active goal |
@@ -105,9 +105,9 @@ native form inventory, exact unresolved control names and investigation order.
 Its361 declarations are not feature counts or percentage completion. The earlier
 1–2 increment estimate was too optimistic for broad configuration parity.
 
-1. Recover bank-correction engineering semantics and fitted availability. The
-   native simple input submits the value at all twelve indices; existing complete restore support
-   must not be mistaken for a dedicated editor or per-cylinder trimming.
+1. Validate the new bank-correction editor during the consolidated vehicle
+   checks. Native signed levels, uniform replacement, original nonuniform backup
+   and complete readback are covered offline; the points are not cylinders.
 2. Investigate extra-injection filtering, petrol fallback/contribution and the
    remaining starting/changeover modes, including their dependent resets.
 3. Investigate the remaining sensor calibration, level, valve/heating and engine/
@@ -127,6 +127,7 @@ incremental builds; the clean build script additionally installs dependencies.
 ## Focused references
 
 - [Injector/engine setup](injector-setup.md)
+- [Bank 2 correction](bank-correction.md)
 - [Pressure settings](pressure-settings.md)
 - [Temperature limits](temperature-settings.md)
 - [Sensor selection and migration](sensor-selection.md)

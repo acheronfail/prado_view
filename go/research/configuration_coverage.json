@@ -1,6 +1,6 @@
 {
   "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
-  "review_baseline": "fae195f24391bf6210be7b89365453e1e50bf0e4",
+  "review_baseline": "fae1ae24b1de084d3b87aefea03e49058b5f43ad",
   "obd_path_segments": [
     "PanelObd"
   ],
@@ -288,15 +288,17 @@
     },
     {
       "id": "bank_correction",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
         "EditCorrBancata2",
         "EditCorrBancata2MP32"
       ],
-      "description": "Signed bank vector is preserved and restorable; no dedicated editor. Native simple control applies the input to all12 indices, not one cylinder.",
+      "description": "Native signed bank correction levels; explicit uniform replacement of twelve points with grouped review, original backup and verified restore. Physical validation pending.",
       "references": [
-        "internal/config/sensor_restore.go",
-        "docs/sensor-selection.md"
+        "internal/config/bank_correction.go",
+        "web/src/BankCorrection.svelte",
+        "docs/bank-correction.md",
+        "research/bank_correction_evidence.json"
       ]
     }
   ],

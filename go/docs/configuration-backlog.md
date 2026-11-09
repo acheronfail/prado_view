@@ -1,7 +1,8 @@
 # Configuration parity backlog
 
 This audit replaces the open-ended “other extensions” entries with native control
-names and an investigation order. The review baseline is `fae195f`. It does not
+names and an investigation order. The base revision for this update is `fae1ae2`; the report retains the referenced
+source hashes, including the new bank editor. It does not
 claim completion of the active goal: vehicle validation remains required, and
 several configuration families still lack a dedicated GasScope editor.
 
@@ -15,8 +16,8 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are32 declarations mapped to
-implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
+actions, including form/image interactions. There are34 declarations mapped to
+implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
 and306 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
@@ -41,9 +42,9 @@ focused investigations outside this primary configuration form.
 | Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | TabCambio | 14 | 1 | 1 | 1 | 37 |
-| TabLambda | 0 | 1 | 0 | 0 | 11 |
+| TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 6 | 1 | 0 | 0 | 52 |
+| TabSensore | 7 | 0 | 0 | 0 | 52 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -69,7 +70,7 @@ GasScope should continue grouping technician tasks into small existing editors.
 
 | Family | Exact native entry points to investigate | Required evidence before an editor |
 | --- | --- | --- |
-| Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Complete engineering scale and availability, native twelve-index update, preserve/review any existing nonuniform curve, full backup/readback |
+| Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Implemented offline: signed native levels, explicit uniform replacement, grouped review, original backup and verified restore. Physical validation pending |
 | Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled toggles/thresholds, units, native defaults and actual fitted records |
 | Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Mode-dependent fields, engineering values, dependent resets and fitted capability; existing cut-off petrol count is already implemented |
 | Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Actual mode routing rather than a zero-RPM guess, stored units, limits, side effects and product gates |
@@ -89,15 +90,17 @@ Both bank-correction inputs bind `EditCorrBancata2KeyPress`, uniquely located at
 its hash in the report. The Enter path starts index0, passes the input to indexed
 setter50a990, repeats through index11, then reads index0 for display. The native
 simple input submits the same requested value to twelve indices. The indexed
-setter still needs tracing to establish the resulting stored values and scale;
-this handler alone does not establish twelve cylinder trims or a percentage unit.
+conversion is now verified by the native execution below. No percentage unit or
+per-cylinder interpretation is established.
 Both DFM widgets declare−20..20 with whole-number steps.
 
-GasScope already preserves and restores the signed bank vector, including
-nonuniform values. A future simple bank editor must explicitly review any replacement of that
-curve after the indexed conversion is established. Getter/setter
-conversion and fitted availability are the next bounded trace; no new bank write
-API or UI has been enabled by this audit.
+The follow-up [bank-correction investigation](bank-correction.md) now executes
+that handler and the complete indexed conversion: every requested native level
+becomes the same signed byte at all twelve indices. The simple editor is
+implemented with explicit nonuniform replacement review and the original curve
+preserved in its backup. No percentage unit or cylinder mapping is inferred.
+Physical validation remains pending. Extra-injection filtering is the next
+unimplemented family in this investigation order.
 
 Another important index finding is that `EditPartenzeEmergenzaKeyPress` has two
 published candidates (`47b45c` and `557670`). Several other event names also repeat

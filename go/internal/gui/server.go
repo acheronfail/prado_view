@@ -547,6 +547,29 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/configuration/bank-correction", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data  []byte `json:"data"`
+			Level *int   `json:"level"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&body); err != nil || body.Level == nil {
+			fail(w, 400, fmt.Errorf("choose a bank correction"))
+			return
+		}
+		data, err := config.EditBankCorrection(body.Data, *body.Level)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		result, err := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/engine", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Data    []byte `json:"data"`

@@ -9,6 +9,7 @@
  import CorrectionsPanel,{type CorrectionCurve,type CorrectionEdit,type PressureAxisEdit,type TemperatureAxisEdit} from './Corrections.svelte';
  import TemperatureSetupPanel,{type TemperatureSettings,type TemperatureChanges,type SensorSettings,type SensorChanges} from './TemperatureSetup.svelte';
  import PressureSetupPanel,{type PressureSettings,type PressureChanges} from './PressureSetup.svelte';
+ import BankCorrectionPanel,{type BankSettings} from './BankCorrection.svelte';
  import EngineSetupPanel,{type EngineSettings} from './EngineSetup.svelte';
  import CalibrationMapPanel from './CalibrationMap.svelte';
  import type {CalibrationMap,MapEdit} from './mapData';
@@ -17,9 +18,9 @@
  type Changeover={speed:number;delay:number;temperature?:number};
  type WarmStart={enabled:boolean;temperature:{raw:number;celsius:number;options:TemperatureOption[]};can_edit_temperature:boolean};
  type TemperatureOption={celsius:number;raw:number;actual:number};
- type Configuration={start_stop?:{enabled:boolean};changeover_overlap?:{milliseconds:number};cylinder_transition?:{injections:number};calibration_rpm?:number;transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
+ type Configuration={bank_correction?:BankSettings;start_stop?:{enabled:boolean};changeover_overlap?:{milliseconds:number};cylinder_transition?:{injections:number};calibration_rpm?:number;transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
  let {session,sample}:{session:State;sample?:Sample}=$props();
- let pane=$state<'setup'|'map'|'corrections'|'calibration'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|null>(null);
+ let pane=$state<'setup'|'map'|'corrections'|'calibration'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|'bank'|null>(null);
  let configuration=$state.raw<Configuration|null>(null),busy=$state(false),saving=$state(false),error=$state(''),notice=$state('');
  let startStop=$state(false);
  let overlapSeconds=$state<number|undefined>(0);
@@ -67,9 +68,10 @@
  const diagnosisDifferences=$derived(activeDifferences.some(d=>d.section==='Generale'&&d.key==='Flag2'&&d.label==='ECU diagnostics')?activeDifferences.filter(d=>d.section==='Diagnosi'&&/^(Abilitazione\d|Azione\d_\d)$/.test(d.key)):[]);
  const pressureChanges=$derived(activeDifferences.filter(d=>d.section==='PressioneDifferenziale'&&/^(RifPressDiff|CoeffPressDiff)\d+$/.test(d.key)&&d.key!=='RifPressDiff0'&&d.key!=='RifPressDiff11'));
  const pressureDifferences=$derived(pressureChanges.length>4?pressureChanges:[]);
+ const bankDifferences=$derived(activeDifferences.filter(d=>d.section==='Iniezione'&&/^CorrSecondaBancata\d+$/.test(d.key)).length>1?activeDifferences.filter(d=>d.section==='Iniezione'&&/^CorrSecondaBancata\d+$/.test(d.key)).sort((a,b)=>Number(a.key.match(/\d+$/)?.[0])-Number(b.key.match(/\d+$/)?.[0])):[]);
  const preservedTemperatures=$derived(activeDifferences.filter(d=>d.dependent&&d.supported));
- const visibleDifferenceCount=$derived(activeDifferences.length-preservedTemperatures.length-sequenceDifferences.length+(sequenceDifferences.length?1:0));
- const supportedDifferences=$derived(activeDifferences.filter(d=>d.label!==d.key&&!preservedTemperatures.includes(d)&&!diagnosisDifferences.includes(d)&&!sequenceDifferences.includes(d)&&!mapDifferences.includes(d)&&!pressureDifferences.includes(d)));
+ const visibleDifferenceCount=$derived(activeDifferences.length-bankDifferences.length+(bankDifferences.length?1:0)-preservedTemperatures.length-sequenceDifferences.length+(sequenceDifferences.length?1:0));
+ const supportedDifferences=$derived(activeDifferences.filter(d=>d.label!==d.key&&!bankDifferences.includes(d)&&!preservedTemperatures.includes(d)&&!diagnosisDifferences.includes(d)&&!sequenceDifferences.includes(d)&&!mapDifferences.includes(d)&&!pressureDifferences.includes(d)));
  const otherDifferences=$derived(activeDifferences.filter(d=>d.label===d.key&&!diagnosisDifferences.includes(d)&&!mapDifferences.includes(d)&&!pressureDifferences.includes(d)));
  $effect(()=>{if(comparison?.session&&comparison.session!==session.session){request++;abort?.abort();comparison=null;busy=false;error='';}});
  async function compareFile(event:Event){
@@ -91,6 +93,8 @@
   finally{if(id===request)busy=false;}
  }
  async function reviewMap(cells:MapEdit[]):Promise<boolean>{return reviewDraft('map',{cells});}
+ function describeBank(bank:BankSettings|undefined){if(!bank)return 'Unavailable';const show=(n:number)=>n>0?`+${n}`:String(n);return bank.uniform===undefined?`Varies (${show(Math.min(...bank.values))} to ${show(Math.max(...bank.values))})`:show(bank.uniform);}
+ async function reviewBank(level:number):Promise<boolean>{return reviewDraft('bank-correction',{level});}
  async function reviewEngine(desired:EngineSettings):Promise<boolean>{return reviewDraft('engine',{desired});}
  async function reviewCorrections(kind:string,edits:CorrectionEdit[],axes:PressureAxisEdit[],temperature_axes:TemperatureAxisEdit[]):Promise<boolean>{return reviewDraft('corrections',{kind,edits,axes,temperature_axes});}
  async function reviewSensors(desired:SensorChanges):Promise<boolean>{return reviewDraft('sensors',{desired});}
@@ -99,7 +103,7 @@
  async function reviewTransients(desired:TransientChanges):Promise<boolean>{return reviewDraft('transients',{desired});}
  async function reviewDiagnostics(changes:DiagnosticChanges):Promise<boolean>{return reviewDraft('diagnostics',changes);}
  async function reviewInjector(code:number):Promise<boolean>{return reviewDraft('injector',{code});}
- async function reviewDraft(kind:'map'|'engine'|'injector'|'pressure'|'temperature'|'corrections'|'sensors'|'changeover'|'diagnostics'|'transients',changes:object):Promise<boolean>{
+ async function reviewDraft(kind:'bank-correction'|'map'|'engine'|'injector'|'pressure'|'temperature'|'corrections'|'sensors'|'changeover'|'diagnostics'|'transients',changes:object):Promise<boolean>{
   if(!configuration||busy)return false;
   const original=configuration,id=++request,sessionId=session.session,wasLive=!!original.session&&original.session===sessionId&&canRead;
   abort?.abort();abort=new AbortController();busy=true;error='';notice='';workingLabel='Reviewing changes…';
@@ -165,7 +169,8 @@
   {#if comparison}<section class="configuration-comparison" aria-label="Configuration comparison">
    <div class="comparison-heading"><h2>{mapDifferences.length||otherDifferences.length?'Configuration changes':activeDifferences.length?`${visibleDifferenceCount} ${visibleDifferenceCount===1?'setting differs':'settings differ'}`:comparison.source==='ecu'?'ECU settings match':'Configurations match'}</h2><button class="edit-button" onclick={()=>comparison=null} disabled={busy}>Close comparison</button></div>
    {#if comparison.comparison.reason}<div class="comparison-warning" role="status">{comparison.comparison.reason}</div>{/if}
-   {#if supportedDifferences.length}<table><thead><tr><th>Setting</th><th>{leftFileName||'Current'}</th><th>{openedFileName||'Saved file'}</th></tr></thead><tbody>{#each supportedDifferences as d}<tr><th>{d.label}{#if !d.supported}<small>Cannot load</small>{/if}{#if d.detail}<small>{d.detail}</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table>{/if}
+   {#if supportedDifferences.length||bankDifferences.length}<table><thead><tr><th>Setting</th><th>{leftFileName||'Current'}</th><th>{openedFileName||'Saved file'}</th></tr></thead><tbody>{#each supportedDifferences as d}<tr><th>{d.label}{#if !d.supported}<small>Cannot load</small>{/if}{#if d.detail}<small>{d.detail}</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}{#if bankDifferences.length}<tr><th>Bank 2 correction{#if bankDifferences.some(d=>!d.supported)}<small>Cannot load</small>{/if}</th><td>{describeBank(comparison.current.bank_correction)}</td><td>{describeBank(comparison.target.bank_correction)}</td></tr>{/if}</tbody></table>{/if}
+   {#if bankDifferences.length}<details class="other-differences"><summary>Bank 2 correction ({bankDifferences.length} changed values)</summary><table><tbody>{#each bankDifferences as d}<tr><th>{d.label}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
    {#if preservedTemperatures.length}<details class="other-differences"><summary>{preservedTemperatures.length} temperatures preserved</summary><table><thead><tr><th>Setting</th><th>{leftFileName||'Current'}</th><th>{openedFileName||'Saved file'}</th></tr></thead><tbody>{#each preservedTemperatures as d}<tr><th>{d.label}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
    {#if mapDifferences.length}<details class="other-differences"><summary>Calibration map ({mapDifferences.length} values)</summary><button class="edit-button" onclick={()=>pane='map'} disabled={busy}>View map</button><table><tbody>{#each mapDifferences as d}<tr><th>{d.label}{#if !d.supported}<small>Cannot load</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
    {#if diagnosisDifferences.length}<details class="other-differences"><summary>Diagnostic detection and responses ({diagnosisDifferences.length} values)</summary><table><tbody>{#each diagnosisDifferences as d}<tr><th>{d.label}{#if !d.supported}<small>Cannot load</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
@@ -191,6 +196,7 @@
     {/if}
     {#if group.title==='Gas changeover'&&editing}<div class="edit-actions"><button class="button secondary" onclick={cancelEdit}>Cancel</button><button class="button primary" onclick={reviewChangeover} disabled={!valid||(!changes.length&&!warmChanged&&!transitionChanged&&!overlapChanged&&!startStopChanged)}>Review changes</button></div>{/if}
    {#if group.title==='Vehicle setup'&&configuration.injector}<InjectorSetupPanel injector={configuration.injector} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='injector')||!!progress||invalidated} onreview={reviewInjector} onediting={active=>setupEditing=active?'injector':null}/>{/if}
+   {#if group.title==='Vehicle setup'&&configuration.bank_correction}<BankCorrectionPanel bank={configuration.bank_correction} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='bank')||!!progress||invalidated} onreview={reviewBank} onediting={active=>setupEditing=active?'bank':null}/>{/if}
    {#if group.title==='Vehicle setup'&&configuration.engine}<EngineSetupPanel engine={configuration.engine} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='engine')||!!progress||invalidated} onreview={reviewEngine} onediting={active=>setupEditing=active?'engine':null}/>{/if}
   </section>{/each}
    {#if configuration.pressure}<section class="configuration-card"><h2>Gas pressure</h2><PressureSetupPanel pressure={configuration.pressure} disabled={busy||saving||editing||(setupEditing!==null&&setupEditing!=='pressure')||!!progress||invalidated} onreview={reviewPressure} onediting={active=>setupEditing=active?'pressure':null}/></section>{/if}
