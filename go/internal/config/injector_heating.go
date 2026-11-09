@@ -7,6 +7,7 @@ import (
 )
 
 type InjectorHeating struct {
+	Advanced           *AdvancedHeating       `json:"advanced,omitempty"`
 	Enabled            bool                   `json:"enabled"`
 	CanEditTemperature bool                   `json:"can_edit_temperature"`
 	CanEditPulse       bool                   `json:"can_edit_pulse"`
@@ -100,6 +101,13 @@ func ReadInjectorHeating(doc Document, reads []ReadResult) (InjectorHeating, err
 				out.TemperatureCelsius = &value
 			}
 		}
+	}
+	if caps := rr[Query{194, -1, -1, true}]; caps.Available && len(caps.Data) == 30 && caps.Data[10]&2 != 0 {
+		advanced, err := readAdvancedHeating(doc, reads)
+		if err != nil {
+			return out, err
+		}
+		out.Advanced = &advanced
 	}
 	heatingParameterOptions(&out, doc, reads)
 	return out, nil

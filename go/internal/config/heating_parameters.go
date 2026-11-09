@@ -8,10 +8,11 @@ import (
 )
 
 type HeatingEdit struct {
-	Enabled     *bool `json:"enabled,omitempty"`
-	Temperature *int  `json:"temperature_celsius,omitempty"`
-	Peak        *int  `json:"peak_microseconds,omitempty"`
-	Period      *int  `json:"period_milliseconds,omitempty"`
+	Advanced    AdvancedHeatingChanges `json:"advanced,omitempty"`
+	Enabled     *bool                  `json:"enabled,omitempty"`
+	Temperature *int                   `json:"temperature_celsius,omitempty"`
+	Peak        *int                   `json:"peak_microseconds,omitempty"`
+	Period      *int                   `json:"period_milliseconds,omitempty"`
 }
 
 func heatingParameterOptions(out *InjectorHeating, doc Document, reads []ReadResult) {
@@ -22,7 +23,7 @@ func heatingParameterOptions(out *InjectorHeating, doc Document, reads []ReadRes
 		caps := rr[Query{194, -1, -1, true}]
 		legacy = caps.Available && len(caps.Data) == 30 && caps.Data[10]&2 == 0
 	}
-	out.CanEditTemperature = out.CanEdit && legacy && out.TemperatureCelsius != nil
+	out.CanEditTemperature = out.CanEdit && out.TemperatureCelsius != nil
 	out.CanEditPulse = out.CanEdit && legacy && out.PeakMicroseconds != nil && out.PeriodMilliseconds != nil
 	code, e := strconv.ParseUint(v["Iniezione.TipoIniettoreSoftware"], 10, 8)
 	out.CanEditPulse = out.CanEditPulse && e == nil && code != 0
@@ -56,12 +57,15 @@ func heatingParameterOptions(out *InjectorHeating, doc Document, reads []ReadRes
 	}
 }
 func EditHeatingSettings(data []byte, edit HeatingEdit) ([]byte, error) {
-	if edit.Enabled == nil && edit.Temperature == nil && edit.Peak == nil && edit.Period == nil {
+	if edit.Enabled == nil && edit.Temperature == nil && edit.Peak == nil && edit.Period == nil && len(edit.Advanced) == 0 {
 		return nil, fmt.Errorf("choose injector-heating changes")
 	}
 	doc, e := OpenDocument(data)
 	if e != nil {
 		return nil, e
+	}
+	if len(edit.Advanced) > 0 && (edit.Peak != nil || edit.Period != nil) {
+		return nil, fmt.Errorf("choose one heating parameter family")
 	}
 	current, e := ReadInjectorHeating(doc, nil)
 	if e != nil {
@@ -80,6 +84,12 @@ func EditHeatingSettings(data []byte, edit HeatingEdit) ([]byte, error) {
 	}
 	v := documentValues(doc)
 	changes := map[string]string{}
+	if len(edit.Advanced) > 0 {
+		changes, e = editAdvancedHeating(doc, edit.Advanced)
+		if e != nil {
+			return nil, e
+		}
+	}
 	if edit.Temperature != nil {
 		if !current.CanEditTemperature {
 			return nil, fmt.Errorf("legacy heating temperature is unavailable")
@@ -173,6 +183,18 @@ func CompareHeatingConfigurations(before, target []byte, reads []ReadResult, edi
 	}
 	if edit.Enabled != nil && !s.CanEdit || edit.Temperature != nil && !s.CanEditTemperature || (edit.Peak != nil || edit.Period != nil) && !s.CanEditPulse {
 		return Comparison{}, fmt.Errorf("fresh heating capabilities or parameter data are unavailable")
+	}
+	if len(edit.Advanced) > 0 {
+		advanced, err := readAdvancedHeating(doc, reads)
+		if err != nil {
+			return Comparison{}, err
+		}
+		if !advanced.CanEdit {
+			return Comparison{}, fmt.Errorf("fresh advanced heating capabilities, limit or data are unavailable")
+		}
+		if peak, ok := edit.Advanced["peak_microseconds"]; ok && peak > float64(advanced.PeakMaximum) {
+			return Comparison{}, fmt.Errorf("heating peak exceeds fresh injector limit")
+		}
 	}
 	return CompareRestoreConfigurations(before, target, reads)
 }

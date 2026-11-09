@@ -2,8 +2,9 @@
 
 Advanced heating is a separate firmware workflow, not a different label for
 legacy219/231 pulse settings. The retained fitted capture does not advertise it.
-This increment establishes native component conversions and dynamic bounds;
-it does not yet add an advanced editor or authorize an ECU write.
+The existing Injector heating card now selects the advanced editor from fresh
+capability evidence. Native conversions, commit routing and dynamic limits are
+verified offline; physical validation remains pending.
 
 ## Fields and units
 
@@ -24,9 +25,8 @@ has no measure-unit conversion; its `us` suffix is a label.
 
 The term `Precision` in native component metadata means a rounding increment,
 not decimal places. For example a requested temperature1°C encodes raw192 with
-the default reducer curve and reads back as2°C. A future editor must preview the
-stored value and preserve an unchanged raw reading, rather than silently
-re-encoding it from a rounded display.
+the default reducer curve and reads back as2°C. The editor accepts representable2°C choices and preserves an unchanged raw
+reading rather than re-encoding it from a rounded display.
 
 The numeric enable threshold `EditTempRiscaldamentoAdvanced` remains distinct:
 its constructor binds231/0, and its later runtime domain is−20..50°C. The earlier
@@ -49,9 +49,10 @@ In the same setup, Flag1 bit0x02 selects a pressure default of2.2bar and maximum
 remain1.0/1.6bar. This result does not admit that other profile to GasScope.
 The following factory reload54f524 is an intercepted boundary in this harness;
 its full state changes are not asserted here. Setup skipped by mode/guard keeps
-the prior declaration/defaults. A live editor therefore needs positive current
-record74 and timer-clock evidence, established setup applicability and a valid
-word-sized result, rather than assuming the setup always ran.
+the prior declaration/defaults. GasScope reads positive current74 and121, checks both timing words against the
+source file, requires the established2560 timebase and computes the injector
+limit directly. Its editor enforces both that limit and unsigned-word width;
+it does not depend on AEB having refreshed its host component metadata.
 
 ## Capability and proof
 
@@ -74,21 +75,55 @@ The default reducer curve is fixed during this conversion sweep. Existing
 sensor-migration and component-restore investigations establish the other
 selected curves; the complete advanced editor still needs its own integration
 coverage with those selections. No application entrypoint, OS, real serial or
-GUI runs. Numeric component transport/commit8ca2c4/8ca470 and the complete widget
-KeyPress path are not executed by this evidence. The original DFM metadata,
+GUI runs. The complete widget KeyPress path is not executed by the conversion harness;
+its Enter branch delegates to AcquireValue, covered separately below. The original DFM metadata,
 code ranges and code hashes are retained in the report.
 
-## Remaining implementation
+## Native commit and implemented transaction
 
-Use the existing Injector heating card, selecting the correct parameter family
-from fresh capability evidence. Establish the actual component commit and indexed
-word transport, then extend named comparison, original backup and verified
-readback to241 indices0/1/3/4. Index11 already has a validated complete-file
-restore path. Require positive matching readings for every edited value and
-recheck capabilities/limits after backup. Keep legacy and advanced targets
-separate, preserve all inactive/sibling settings and reject mixed unrelated
-typed targets. Add ordinary-mode simulation, failed ACK, disappearing capability,
-changed-limit and corrupt-sibling tests before exposing the controls.
+`advanced_heating_write_evidence.py` executes the complete widget AcquireValue
+8d9f8c through native TAebNumber.SetData8ca2c4, SetDataInEcu8ca470, descriptor
+8c84d4, the default validation callback and conversion methods. The original
+component VMT is copied into isolated memory; only the established custom
+conversion ABI shims are substituted. All five components have no declared
+validation/change events. The160 contexts cover four values per field, both
+connection states, both acknowledgement outcomes and the loading guard. The
+same-unit conversion branch executes for temperature and pressure. Text parsing,
+resource/exception scaffolding, subscriber notification, connection/lock and
+transport are explicit modelled boundaries. No real device or native OS runs.
+
+A connected commit emits one indexed descriptor0x2f1, the declared row and one
+word. This maps to the existing legacy body13/f1/index/low/high, the same layout
+already captured for241/11. Only rows0/1/3/4/11 are admitted to the restore
+allowlist. A failed ACK leaves the component cache unchanged. An offline native
+commit returns true after updating only its local cache; that is **not** evidence
+of an ECU write. GasScope requires the serial ACK and complete raw readback.
+
+`HeatingEdit.advanced` selects named fields; unknown fields, invalid steps,
+non-finite numbers, excessive peaks and mixed legacy/advanced pulse targets fail
+before writing. The unchanged displayed value preserves its original raw word.
+Readback formatting uses the same schema and custom tables as complete export.
+The UI selects advanced parameters only when194 byte10 mask02 is positive;
+legacy pulse controls remain on legacy firmware. The shared231 threshold keeps
+its independently proven−20..50°C editor in either family.
+
+Typed review requires matching positive source words for all five parameters,
+positive121/74 and the heating/advanced capability bits. It validates the entire
+target against the recomputed draft and repeats fresh checks after the original
+backup. Complete file restoration additionally supports the four new engineering
+fields, with matching positive indexed words and exact stored-precision checks.
+It keeps its existing raw-file semantics separate from the typed editor's
+dynamic peak gate, so returning a saved original does not rerun an injector
+preset or normalize unrelated fields. Existing241/11 sensor migration remains
+independent. Unrepresented241 indices are never addressed; core/legacy pulse
+siblings survive unchanged.
+
+The editor fits in the existing card's Heating parameters disclosure. Integration
+tests cover stateless HTTP staging, named review, mixed-target rejection, full
+load and original backup return. Serial tests cover a disappearing capability,
+changed74 limit after backup, bad ACK and corruption of untouched219 data. The
+ordinary default demo stays legacy; a separate synthetic advanced profile powers
+the tests and visual pass. No support is inferred for the retained fitted ECU.
 
 Reproduce from the Go module's directory:
 
@@ -97,4 +132,10 @@ python research/native_exports.py /path/to/__out_release_S.exe \
   --match '@TValueEditEx@KeyPress'
 python research/advanced_heating_evidence.py /path/to/__out_release_S.exe \
   --output /tmp/advanced-heating.json
+```
+
+```sh
+python research/advanced_heating_write_evidence.py /path/to/__out_release_S.exe \
+  --output /tmp/advanced-heating-write.json
+go test ./internal/config ./internal/acquisition ./internal/gui -run TestAdvancedHeating
 ```

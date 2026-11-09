@@ -586,6 +586,32 @@
         "web/src/ValvePreactivation.svelte",
         "docs/valve-preactivation.md"
       ]
+    },
+    {
+      "id": "advanced_injector_heating",
+      "status": "implemented",
+      "controls": [
+        "EditTempRiscaldamentoAdvanced",
+        "RiscTempoPicco",
+        "RiscTempoMantenimento",
+        "RiscTempGas",
+        "RiscTempinjBenzMin",
+        "RiscPressGasMax"
+      ],
+      "description": "Ordinary advanced-heating component editor and shared threshold, capability-gated with fresh74/121 limits, native conversion/commit evidence, typed review, original backup and complete verified restore. Alternate profiles and physical validation remain.",
+      "references": [
+        "internal/config/advanced_heating.go",
+        "internal/config/heating_parameters.go",
+        "internal/config/restore.go",
+        "web/src/InjectorHeating.svelte",
+        "docs/advanced-injector-heating.md",
+        "research/advanced_heating_evidence.json",
+        "research/advanced_heating_write_evidence.py",
+        "research/advanced_heating_write_evidence.json",
+        "internal/config/advanced_heating_test.go",
+        "internal/acquisition/advanced_heating_test.go",
+        "internal/gui/advanced_heating_test.go"
+      ]
     }
   ],
   "obd_control_names": [

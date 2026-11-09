@@ -81,3 +81,18 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Confirm a named On/Off comparison, successful complete readback, unchanged
   timings/calibrations and a durable original backup. Return to that backup and
   confirm the original state. Do not substitute a direct valve actuation test.
+
+## Advanced injector heating — supported ECU only
+
+- Confirm the retained fitted ECU continues to show legacy pulse settings; do
+  not infer advanced support from the existence of241 fields in a saved file.
+- On an ordinary2560-timebase ECU advertising194 byte10 mask02 and heating bit6/01,
+  read a fresh configuration and save the original backup. Confirm the Heating
+  parameters disclosure shows peak, hold, gas temperature limit, minimum petrol
+  time and maximum gas pressure; the shared threshold remains separate.
+- Review one small reversible change at a time, then the coupled parameter edit.
+  Confirm named units,2°C gas-temperature steps, the peak limit derived from74,
+  complete readback and unchanged legacy pulse/bank settings. Return to the
+  original backup. Record ECU identification and capability evidence.
+- Physical heating behaviour and alternate firmware/product profiles remain
+  unvalidated; no new injector or valve actuation test is implied by these edits.

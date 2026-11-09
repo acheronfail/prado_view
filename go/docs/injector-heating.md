@@ -5,8 +5,8 @@ duration and pulse period together. The threshold appears when heating is on;
 pulse values remain inside a small **Pulse settings** disclosure. Changes use a
 named review, original complete backup, fresh applicability checks, canonical
 full-file writes, finalisation/reconnect and complete readback. Vehicle validation
-remains pending. Advanced pre-injection/record241 and valve-preactivation editors
-are separate work.
+remains pending. Advanced241 and valve preactivation now have separate
+capability-gated editors and their own offline evidence.
 
 ## Switch and measured data
 
@@ -59,9 +59,10 @@ is enabled by that finding.
 
 ## Fresh applicability and transaction
 
-Parameter editing requires ordinary supported sensor/profile data, available
-heating capability and a clear advanced-heating capability194 byte10 bit2.
-Temperature editing also requires matching complete231 and a calibrated current
+Legacy pulse editing requires ordinary supported sensor/profile data, available
+heating capability and a clear advanced-heating capability194 byte10 mask02.
+The shared threshold editor also supports advanced firmware; it requires matching
+complete231 and a calibrated current
 gas-temperature value. Pulse editing requires matching complete219 plus positive
 148 whose nonzero software type matches the file. File-only staging can use its
 stored known fields; a live review/load independently establishes these facts.
@@ -78,8 +79,8 @@ files retain their established raw-field restoration semantics.
 The retained fitted capture advertises ordinary heating, but neither advanced
 heating nor valve preactivation. Its minimal evidence stores lengths/hashes and
 derived booleans rather than private payloads. This does not classify every ECU.
-Unknown/advanced contexts retain parameter readback without these legacy edits;
-record241 and other product workflows remain in scope for later investigation.
+Unknown contexts retain parameter readback without these legacy edits. Advanced241
+now has its separate typed editor; other product workflows remain research work.
 
 ## Validation and reproduction
 
@@ -103,5 +104,5 @@ of a requested pulse for the fitted injector.
 
 The [advanced-heating investigation](advanced-injector-heating.md) now resolves
 its five241 field mappings, component rounding increments, runtime peak-limit
-dependency on74/121 and advanced-panel capability. Its editor/commit integration
-remains pending; these findings do not enable advanced writes.
+dependency on74/121 and advanced-panel capability. Its capability-gated typed editor, native commit and backup/readback integration
+are implemented offline; physical validation remains pending.

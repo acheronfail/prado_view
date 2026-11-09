@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are79 declarations mapped to
+actions, including form/image interactions. There are85 declarations mapped to
 implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and261 unreviewed. These are **not feature counts or completion percentages**.
+and255 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -44,7 +44,7 @@ focused investigations outside this primary configuration form.
 | TabCambio | 20 | 0 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 28 | 1 | 0 | 0 | 30 |
+| TabSensore | 34 | 1 | 0 | 0 | 24 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -140,8 +140,8 @@ The [heating investigation](injector-heating.md) now adds the three legacy
 parameters to the shared ordinary checkbox editor. Runtime bounds are verified
 across application access levels, separate from ECU capabilities. Named typed
 review, original backup, fresh capability checks and complete verified restore
-are implemented offline. Advanced241, other supported contexts and physical
-validation remain; valve preactivation now has its separate capability-gated editor.
+are implemented offline. Advanced241 and valve preactivation now have capability-gated editors; other
+supported contexts and physical validation remain.
 
 The [engine-options investigation](engine-options.md) implements Valvetronik and
 MultiAir with native flags and a measured capability gate. Camshaft RPM remains a coupled path requiring other-hardware workflow evidence;
@@ -195,5 +195,7 @@ fitted capability remains clear. Advanced heating241 remains research work.
 
 [Advanced heating](advanced-injector-heating.md) now has measured field/unit
 mappings,378 dynamic-bound contexts and5811 conversion cases. The runtime peak
-limit depends on record74 and timer clock121; its editor and component transport
-remain the next increment. No coverage status changes based on research alone.
+limit depends on record74 and timer clock121. The editor, measured native
+component commit, typed review and backup/verified restore are now implemented
+offline. Its six declarations are included in the coverage ledger; physical
+validation remains.

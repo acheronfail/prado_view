@@ -92,7 +92,7 @@ func ValidateRestoreWrite(w protocol.ConfigurationWrite) error {
 	if w.Record == 30 && w.Row == -1 && w.Column == -1 && !w.Vector && len(w.Data) == 2 {
 		return nil
 	}
-	if w.Record == 241 && w.Row == 11 && w.Column == -1 && !w.Vector && len(w.Data) == 2 {
+	if w.Record == 241 && (w.Row == 0 || w.Row == 1 || w.Row == 3 || w.Row == 4 || w.Row == 11) && w.Column == -1 && !w.Vector && len(w.Data) == 2 {
 		return nil
 	}
 	// AEB writes the software then hardware injector IDs as indexed bytes,
@@ -784,7 +784,9 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				}
 			}
 		case preInjectionTemperatureKey:
-			d.Label = "Pre-injection temperature"
+			d.Label = "Heating gas temperature"
+			d.Before = av[key] + " °C"
+			d.After = bv[key] + " °C"
 			_, e = preInjectionRestoreValue(bv)
 			d.Supported = e == nil && (offline || rr[preInjectionTemperatureQuery].Available && len(rr[preInjectionTemperatureQuery].Data) == 2)
 		case "Iniezione.TipoIniettoreSoftware":
@@ -990,6 +992,27 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				}
 			}
 		}
+		for _, field := range advancedHeatingFields {
+			if field.Index == 11 || key != advancedHeatingKey(field) {
+				continue
+			}
+			d.Label = field.Label
+			d.Before = av[key] + " " + field.Unit
+			d.After = bv[key] + " " + field.Unit
+			if offline {
+				n, err := strconv.ParseFloat(bv[key], 64)
+				if err == nil {
+					raw, err := advancedHeatingRaw(field, n, bv)
+					if err == nil {
+						actual, err := advancedHeatingValue(field, raw, bv)
+						d.Supported = err == nil && comparableValue(key, actual) == comparableValue(key, bv[key])
+					}
+				}
+			} else {
+				_, err := advancedHeatingRestoreWrite(field, av, bv, rr)
+				d.Supported = err == nil
+			}
+		}
 		if _, ok := av[key]; !ok {
 			d.Supported = false
 		}
@@ -1062,6 +1085,7 @@ func planRestore(current Readback, target []byte, strategy bool) (RestorePlan, e
 	affected := map[Query]bool{}
 	meta := false
 	notes := false
+	advancedChanged := map[string]bool{}
 	preInjection := false
 	if sensorChange {
 		// Reassert the entire canonical bank vector even when its file values
@@ -1083,6 +1107,17 @@ func planRestore(current Readback, target []byte, strategy bool) (RestorePlan, e
 			continue
 		case "Generale.NoteConfig":
 			notes = true
+			continue
+		}
+		advanced := false
+		for _, f := range advancedHeatingFields {
+			if f.Index != 11 && key == advancedHeatingKey(f) {
+				advancedChanged[key] = true
+				advanced = true
+				break
+			}
+		}
+		if advanced {
 			continue
 		}
 		s, ok := restorableSource(m.Fields[key], m, rr, false)
@@ -1201,6 +1236,18 @@ func planRestore(current Readback, target []byte, strategy bool) (RestorePlan, e
 		copy(data[2:], description)
 		if !bytes.Equal(data, read.Data) {
 			plan.Writes = append(plan.Writes, RestoreWrite{ConfigurationWrite: protocol.ConfigurationWrite{Record: 53, Row: -1, Column: -1, Vector: true, Data: data}, Query: q, Before: append([]byte(nil), read.Data...)})
+		}
+	}
+	for _, field := range advancedHeatingFields {
+		if !advancedChanged[advancedHeatingKey(field)] {
+			continue
+		}
+		w, err := advancedHeatingRestoreWrite(field, av, bv, rr)
+		if err != nil {
+			return RestorePlan{}, err
+		}
+		if !bytes.Equal(w.Data, w.Before) {
+			plan.Writes = append(plan.Writes, w)
 		}
 	}
 	// Native component loading follows the complete core configuration phase.
