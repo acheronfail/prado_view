@@ -438,6 +438,24 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 		// Changing capability/temperature profiles would invalidate the read schema
 		// used to verify this release. These are compatibility gates, not defaults.
 		switch key {
+		case "Accensione-Cambio.Prt00252":
+			d.Label = "Injections between cylinders"
+			describe := func(value string) string {
+				if n, e := strconv.Atoi(value); e == nil {
+					if n == 1 {
+						return "1 injection"
+					}
+					return fmt.Sprintf("%d injections", n)
+				}
+				return value
+			}
+			d.Before = describe(av[key])
+			d.After = describe(bv[key])
+		case "Accensione-Cambio.Prt00250":
+			d.Label = "Changeover transition control"
+			if bv[key] == "0" && av["Accensione-Cambio.Prt00252"] != bv["Accensione-Cambio.Prt00252"] {
+				d.Detail = "AEB clears this control when the injection count changes."
+			}
 		case "Emulazione.SmagrimentoRientroCutoff":
 			d.Label = "Cut-off return correction"
 			if n, e := strconv.Atoi(av[key]); e == nil {

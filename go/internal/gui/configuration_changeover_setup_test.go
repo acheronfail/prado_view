@@ -41,7 +41,7 @@ func TestStagedChangeoverHTTPSelectedCurveAndSavedFileEditing(t *testing.T) {
 				}
 				before = loaded.Configuration
 			}
-			if before.Changeover == nil || before.Changeover.Temperature == nil || len(before.TemperatureOptions) != 161 || fieldValue(before, "Reducer temperature") == nil {
+			if before.CylinderTransition == nil || before.Changeover == nil || before.Changeover.Temperature == nil || len(before.TemperatureOptions) != 161 || fieldValue(before, "Reducer temperature") == nil {
 				t.Fatal("selected-curve changeover controls missing")
 			}
 			h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
@@ -52,16 +52,16 @@ func TestStagedChangeoverHTTPSelectedCurveAndSavedFileEditing(t *testing.T) {
 				h.ServeHTTP(w, r)
 				return w
 			}
-			w := post(map[string]any{"data": before.Data, "desired": map[string]any{"speed": before.Changeover.Speed, "delay": before.Changeover.Delay, "temperature_celsius": 80, "warm_start": map[string]any{"enabled": true, "temperature_celsius": 47}}})
+			w := post(map[string]any{"data": before.Data, "desired": map[string]any{"speed": before.Changeover.Speed, "delay": before.Changeover.Delay, "temperature_celsius": 80, "transition_injections": 9, "warm_start": map[string]any{"enabled": true, "temperature_celsius": 47}}})
 			if w.Code != 200 {
 				t.Fatal(w.Code, w.Body.String())
 			}
 			var candidate configurationView
-			if e = json.Unmarshal(w.Body.Bytes(), &candidate); e != nil || candidate.Changeover == nil || candidate.Changeover.Temperature == nil || candidate.Session != "" || candidate.WarmStart == nil || !candidate.WarmStart.Enabled {
+			if e = json.Unmarshal(w.Body.Bytes(), &candidate); e != nil || candidate.CylinderTransition == nil || candidate.CylinderTransition.Injections != 9 || candidate.Changeover == nil || candidate.Changeover.Temperature == nil || candidate.Session != "" || candidate.WarmStart == nil || !candidate.WarmStart.Enabled {
 				t.Fatal("saved-file changeover editor missing", e)
 			}
 			fresh, e := c.InspectConfiguration(context.Background(), state.Session)
-			if e != nil || *fresh.Changeover.Temperature != *before.Changeover.Temperature || fresh.WarmStart == nil || fresh.WarmStart.Enabled != before.WarmStart.Enabled {
+			if e != nil || fresh.CylinderTransition == nil || fresh.CylinderTransition.Injections != before.CylinderTransition.Injections || *fresh.Changeover.Temperature != *before.Changeover.Temperature || fresh.WarmStart == nil || fresh.WarmStart.Enabled != before.WarmStart.Enabled {
 				t.Fatal("staging changed live settings", e)
 			}
 			cmp, e := c.CompareConfiguration(context.Background(), state.Session, candidate.Data)
@@ -72,11 +72,11 @@ func TestStagedChangeoverHTTPSelectedCurveAndSavedFileEditing(t *testing.T) {
 			for _, d := range cmp.Comparison.Differences {
 				labels[d.Label] = true
 			}
-			if !labels["Start on gas when warm"] || !labels["Warm-start temperature"] {
+			if !labels["Injections between cylinders"] || !labels["Start on gas when warm"] || !labels["Warm-start temperature"] {
 				t.Fatal("warm-start review labels missing")
 			}
 			loaded, e := c.RestoreConfiguration(context.Background(), state.Session, cmp.Current.Data, candidate.Data)
-			if e != nil || fieldValue(loaded.Configuration, "Reducer temperature") == nil || *loaded.Configuration.Changeover.Temperature != *candidate.Changeover.Temperature || loaded.Configuration.WarmStart == nil || loaded.Configuration.WarmStart.Temperature.Raw != candidate.WarmStart.Temperature.Raw || !loaded.Configuration.WarmStart.Enabled {
+			if e != nil || loaded.Configuration.CylinderTransition == nil || loaded.Configuration.CylinderTransition.Injections != 9 || fieldValue(loaded.Configuration, "Reducer temperature") == nil || *loaded.Configuration.Changeover.Temperature != *candidate.Changeover.Temperature || loaded.Configuration.WarmStart == nil || loaded.Configuration.WarmStart.Temperature.Raw != candidate.WarmStart.Temperature.Raw || !loaded.Configuration.WarmStart.Enabled {
 				t.Fatal("selected changeover readback differs", e)
 			}
 			backup, e := os.ReadFile(filepath.Join(c.options.ExportDir, loaded.Backup))
@@ -90,7 +90,7 @@ func TestStagedChangeoverHTTPSelectedCurveAndSavedFileEditing(t *testing.T) {
 			if _, e = c.RestoreConfiguration(context.Background(), state.Session, cmp.Current.Data, backup); e != nil {
 				t.Fatal("baseline not restored", e)
 			}
-			for _, desired := range []any{map[string]any{"speed": 1600, "delay": 30, "warm_start": map[string]any{"enabled": true, "temperature_celsius": 71}}, map[string]any{"speed": 1600, "delay": 30, "warm_start": map[string]any{"enabled": false, "temperature_celsius": 47}}, map[string]any{"speed": 1600, "delay": 30, "warm_start": map[string]any{}}, nil, map[string]any{}, map[string]any{"speed": 1600, "delay": 30, "temperature_celsius": 121}, map[string]any{"speed": 1600, "delay": 30, "temperature_celsius": -41}, map[string]any{"speed": 1600, "delay": 30, "temperature_celsius": 80, "unknown": true}} {
+			for _, desired := range []any{map[string]any{"speed": 1600, "delay": 30, "transition_injections": -1}, map[string]any{"speed": 1600, "delay": 30, "transition_injections": 16}, map[string]any{"speed": 1600, "delay": 30, "transition_injections": 1.5}, map[string]any{"speed": 1600, "delay": 30, "warm_start": map[string]any{"enabled": true, "temperature_celsius": 71}}, map[string]any{"speed": 1600, "delay": 30, "warm_start": map[string]any{"enabled": false, "temperature_celsius": 47}}, map[string]any{"speed": 1600, "delay": 30, "warm_start": map[string]any{}}, nil, map[string]any{}, map[string]any{"speed": 1600, "delay": 30, "temperature_celsius": 121}, map[string]any{"speed": 1600, "delay": 30, "temperature_celsius": -41}, map[string]any{"speed": 1600, "delay": 30, "temperature_celsius": 80, "unknown": true}} {
 				if w := post(map[string]any{"data": before.Data, "desired": desired}); w.Code != 400 {
 					t.Fatal("invalid staged changeover accepted", w.Code, w.Body.String())
 				}

@@ -28,22 +28,23 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
-	CalibrationRPM     *uint16                  `json:"calibration_rpm,omitempty"`
-	Transients         *config.TransientSetup   `json:"transients,omitempty"`
-	Diagnostics        *config.DiagnosticSetup  `json:"diagnostics,omitempty"`
-	WarmStart          *config.WarmStartSetup   `json:"warm_start,omitempty"`
-	Sensors            *config.SensorSetup      `json:"sensors,omitempty"`
-	Corrections        []config.CorrectionCurve `json:"corrections,omitempty"`
-	Temperature        *config.TemperatureSetup `json:"temperature,omitempty"`
-	TemperatureError   string                   `json:"temperature_error,omitempty"`
-	Pressure           *config.PressureSetup    `json:"pressure,omitempty"`
-	PressureError      string                   `json:"pressure_error,omitempty"`
-	Injector           *config.InjectorSetup    `json:"injector,omitempty"`
-	InjectorError      string                   `json:"injector_error,omitempty"`
-	Engine             *config.EngineSetup      `json:"engine,omitempty"`
-	EngineError        string                   `json:"engine_error,omitempty"`
-	Map                *config.CalibrationMap   `json:"map,omitempty"`
-	MapError           string                   `json:"map_error,omitempty"`
+	CylinderTransition *config.CylinderTransition `json:"cylinder_transition,omitempty"`
+	CalibrationRPM     *uint16                    `json:"calibration_rpm,omitempty"`
+	Transients         *config.TransientSetup     `json:"transients,omitempty"`
+	Diagnostics        *config.DiagnosticSetup    `json:"diagnostics,omitempty"`
+	WarmStart          *config.WarmStartSetup     `json:"warm_start,omitempty"`
+	Sensors            *config.SensorSetup        `json:"sensors,omitempty"`
+	Corrections        []config.CorrectionCurve   `json:"corrections,omitempty"`
+	Temperature        *config.TemperatureSetup   `json:"temperature,omitempty"`
+	TemperatureError   string                     `json:"temperature_error,omitempty"`
+	Pressure           *config.PressureSetup      `json:"pressure,omitempty"`
+	PressureError      string                     `json:"pressure_error,omitempty"`
+	Injector           *config.InjectorSetup      `json:"injector,omitempty"`
+	InjectorError      string                     `json:"injector_error,omitempty"`
+	Engine             *config.EngineSetup        `json:"engine,omitempty"`
+	EngineError        string                     `json:"engine_error,omitempty"`
+	Map                *config.CalibrationMap     `json:"map,omitempty"`
+	MapError           string                     `json:"map_error,omitempty"`
 	reads              []config.ReadResult
 	TemperatureOptions []temperatureOption  `json:"temperature_options,omitempty"`
 	Name               string               `json:"name"`
@@ -211,6 +212,7 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	if settings, e := config.ReadChangeoverSetup(doc, reads); e == nil && settings.Speed != 0 {
 		view.Changeover = &config.Changeover{Speed: settings.Speed, Delay: settings.Delay}
+		view.CylinderTransition = settings.Transition
 		if settings.Temperature != nil {
 			raw := settings.Temperature.Raw
 			view.Changeover.Temperature = &raw
@@ -294,6 +296,10 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 			return []byte{100, 99, 99, 100, 101, 103, 105, 108, 112}, nil
 		}
 		return []byte{100, 100, 101, 102, 103, 104, 105, 107, 110}, nil
+	case 226:
+		if vector {
+			return []byte{0, 0, 225, 16, 4, 0, 210, 4}, nil
+		}
 	case 136:
 		if !vector {
 			return []byte{100}, nil

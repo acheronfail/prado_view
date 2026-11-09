@@ -13,15 +13,17 @@ type ChangeoverTemperature struct {
 	Options []GasTemperatureOption `json:"options"`
 }
 type ChangeoverSetup struct {
+	Transition  *CylinderTransition
 	Speed       uint16
 	Delay       uint16
 	Temperature *ChangeoverTemperature
 }
 type ChangeoverEdit struct {
-	WarmStart   *WarmStartEdit `json:"warm_start,omitempty"`
-	Speed       uint16         `json:"speed"`
-	Delay       uint16         `json:"delay"`
-	Temperature *int           `json:"temperature_celsius,omitempty"`
+	TransitionInjections *int           `json:"transition_injections,omitempty"`
+	WarmStart            *WarmStartEdit `json:"warm_start,omitempty"`
+	Speed                uint16         `json:"speed"`
+	Delay                uint16         `json:"delay"`
+	Temperature          *int           `json:"temperature_celsius,omitempty"`
 }
 
 func changeoverCurve(values map[string]string) (temperature.Curve, error) {
@@ -52,6 +54,7 @@ func ReadChangeoverSetup(doc Document, reads []ReadResult) (ChangeoverSetup, err
 	if _, e := ReadSensorSetup(doc, reads); e != nil {
 		return out, e
 	}
+	out.Transition, _ = readCylinderTransition(doc, reads)
 	values := documentValues(doc)
 	n, e := strconv.ParseUint(values["Accensione-Cambio.GiriPerCambio"], 10, 16)
 	if e != nil {
@@ -128,6 +131,19 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 	}
 	values := documentValues(doc)
 	changes := map[string]string{"Accensione-Cambio.GiriPerCambio": strconv.Itoa(int(edit.Speed)), "Accensione-Cambio.RitardoMinimoCambio": strconv.Itoa(int(edit.Delay))}
+	if edit.TransitionInjections != nil {
+		if before.Transition == nil {
+			return nil, fmt.Errorf("cylinder transition is unavailable")
+		}
+		n := *edit.TransitionInjections
+		if n != before.Transition.Injections {
+			if n < 0 || n > 15 {
+				return nil, fmt.Errorf("choose cylinder transition from 0 to 15 injections")
+			}
+			changes["Accensione-Cambio.Prt00250"] = "0"
+			changes["Accensione-Cambio.Prt00252"] = strconv.Itoa(n)
+		}
+	}
 	if edit.Temperature != nil {
 		if before.Temperature == nil {
 			return nil, fmt.Errorf("changeover temperature profile is unavailable")

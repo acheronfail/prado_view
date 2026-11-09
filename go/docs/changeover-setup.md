@@ -1,6 +1,7 @@
 # Staged changeover setup
 
-The Gas changeover card stages speed/mode, petrol-to-gas delay and temperature
+The Gas changeover card stages speed/mode, petrol-to-gas delay, temperature and
+the cylinder-transition injection count
 through the same complete-configuration comparison and loading flow as the other
 editors. It works with fresh ECU reads and saved files on the21 known ordinary
 sensor combinations of the existing ECU0x38/legacy0 profile. The legacy direct
@@ -88,3 +89,45 @@ no-op ADC preservation, changed/unchanged threshold plans and complete readback.
 HTTP/demo tests cover warm-start staging, named comparison rows, backup,
 combined changeover loading, return to baseline and invalid nested requests.
 Vehicle warm-restart behaviour remains unvalidated; use the consolidated checklist.
+
+## Injections between cylinders
+
+The existing Edit action includes one additional numeric field, Injections between
+cylinders, when complete record226 is available and matches the configuration.
+The field uses0..15 whole injections. No duration, instantaneous mode or physical
+firing order is inferred from the count. Missing, short or stale226 evidence
+withholds this field while the established changeover controls remain usable.
+Saved supported-profile files can be inspected and edited offline.
+
+The installed `EditIstantaneoValueKeyPress` handler47be10 calls indexed engineering
+setter50a990 twice:226/index0=0, then226/index2=requested count. Getter50905c reads
+index2 unchanged. The DFM sets whole precision and maximum15; translation775
+labels the number of injections between cylinder changeovers. Record226 is a
+four-word unsigned vector, serialized as `Accensione-Cambio.Prt00250..3`.
+
+GasScope changes words0/2 and preserves words1/3 exactly. A nonzero word0 reset
+appears as Changeover transition control in comparison, with its numeric values
+and an explanation that AEB clears it when the count changes. The physical meaning
+of every possible control word has not been established. The ordinary manufacturer
+flag follows the shared editor policy. Explicit unchanged counts preserve the
+complete original file, including a custom control word or count outside the
+editor range. Changed counts use the native reset. Review alone never writes.
+The full-vector restore uses a fresh baseline, automatic complete backup and
+verified raw/file readback. No new engine-stop software gate is introduced.
+
+`research/cylinder_transition_evidence.py` hash-checks the installed executable
+and executes the complete Enter handler for288 synthetic cases: six ordinary
+MAP/diagnosis profiles, every0..15 input and three initial control values
+(0/1/65535). Only numeric-widget input/display calls are simulated; native indexed
+setters/getter run, all transport is intercepted and no actual GUI/OS/ECU is
+accessed. The artifact retains exact write descriptors, untouched sibling words
+and routine fingerprints. It does not establish firmware changeover behaviour.
+
+Go tests compare the cases, preserve custom no-ops, exercise representative
+complete plans/readback and check missing/malformed/stale vectors. HTTP/demo
+tests combine the count with selected-curve temperatures and warm start, stage
+without writing, retain the original complete backup, load/read back and return
+to baseline. Transport-owner tests check backup before writes, whole226 then
+date ordering, the control reset and siblings, and corrupted readback rejection.
+Visual validation checks limits, named injection-unit comparison and simulated
+loading. Physical validation remains in the consolidated checklist.
