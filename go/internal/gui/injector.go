@@ -87,6 +87,10 @@ func (c *Controller) queueAction(ctx context.Context, session string, q injector
 }
 
 func (c *Controller) saveInjector(r reader, enc *json.Encoder) error {
+	return c.saveInjectorAndSync(r, enc, nil)
+}
+
+func (c *Controller) saveInjectorAndSync(r reader, enc *json.Encoder, sync func() error) error {
 	ir, ok := r.(injectorReader)
 	if !ok {
 		return nil
@@ -97,6 +101,11 @@ func (c *Controller) saveInjector(r reader, enc *json.Encoder) error {
 	for _, a := range events {
 		if err := enc.Encode(a); err != nil {
 			return fmt.Errorf("save injector action: %w", err)
+		}
+	}
+	if sync != nil {
+		if err := sync(); err != nil {
+			return err
 		}
 	}
 	c.mu.Lock()
@@ -262,9 +271,14 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 	} else {
 		err = ir.StartInjectorCheck(ctx, q.channel)
 	}
-	persistErr := c.saveInjector(r, enc)
-	if q.calibration != nil && persistErr == nil {
-		persistErr = sync()
+	var persistErr error
+	if q.calibration != nil {
+		persistErr = c.saveInjectorAndSync(r, enc, sync)
+	} else {
+		persistErr = c.saveInjector(r, enc)
+	}
+	if q.calibration != nil && persistErr != nil {
+		q.calibration.persistenceErr = errors.Join(q.calibration.persistenceErr, persistErr)
 	}
 	q.reply <- errors.Join(err, persistErr)
 	var fatal *acquisition.FatalError

@@ -58,25 +58,43 @@ func (d *demo) RunBasicCalibration(ctx context.Context, expected []byte, preserv
 	event.Started = true
 	event.Acknowledged = true
 	event.CalibrationCommands = append(event.CalibrationCommands, telemetry.CalibrationCommand{Operation: "start", Time: time.Now().UTC(), Acknowledged: true})
+sampling:
 	for _, stage := range []byte{0, 2, 3, 6, 10, 12} {
-		status, _ := autocalibration.DecodeStatus([]byte{stage, 0, 0, 0, 0})
-		event.CalibrationPolls = append(event.CalibrationPolls, telemetry.CalibrationPoll{Time: time.Now().UTC(), Hex: hex.EncodeToString(status.Raw[:])})
-		if progress != nil {
-			progress(acquisition.CalibrationProgress{Stage: "Calibrating", Percent: status.Progress, Status: &status})
-		}
-		if stage == 12 {
-			break
-		}
-		timer := time.NewTimer(650 * time.Millisecond)
-		select {
-		case <-ctx.Done():
-			timer.Stop()
-		case <-timer.C:
-		}
-		if ctx.Err() != nil {
-			break
+		for round := 0; round < 3; round++ {
+			sample, e := d.Next(ctx)
+			if e != nil {
+				if ctx.Err() != nil {
+					break sampling
+				}
+				event.Result = "unverified"
+				return result, e
+			}
+			if progress != nil {
+				progress(acquisition.CalibrationProgress{Sample: &sample})
+			}
+			if ctx.Err() != nil {
+				break sampling
+			}
+			status, _ := autocalibration.DecodeStatus([]byte{stage, 0, 0, 0, 0})
+			event.CalibrationPolls = append(event.CalibrationPolls, telemetry.CalibrationPoll{Time: time.Now().UTC(), Hex: hex.EncodeToString(status.Raw[:])})
+			if progress != nil {
+				progress(acquisition.CalibrationProgress{Stage: "Calibrating", Percent: status.Progress, Status: &status})
+			}
+			if stage == 12 {
+				break sampling
+			}
+			timer := time.NewTimer(200 * time.Millisecond)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+			case <-timer.C:
+			}
+			if ctx.Err() != nil {
+				break sampling
+			}
 		}
 	}
+
 	operation := "finalise"
 	if ctx.Err() != nil {
 		operation = "stop"

@@ -4,6 +4,7 @@ import (
 	"aeb.local/client/internal/autocalibration"
 	"bytes"
 	"context"
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"strings"
@@ -28,6 +29,9 @@ type calibrationPeer struct {
 	unstable        bool
 	postReads       int
 	onFinalise      func()
+	failPacket      byte
+	afterPacket     func(byte)
+	stream          []string
 }
 
 func (p *calibrationPeer) reply(b, payload []byte) (int, error) {
@@ -36,9 +40,38 @@ func (p *calibrationPeer) reply(b, payload []byte) (int, error) {
 	return len(b), nil
 }
 func (p *calibrationPeer) Write(b []byte) (int, error) {
+	if b[0] == 0x48 {
+		p.stream = append(p.stream, fmt.Sprintf("packet%d", b[1]))
+		if p.failPacket == b[1] && len(p.commands) > 0 {
+			return len(b), nil
+		}
+		payload := make([]byte, 20)
+		if b[1] == 1 {
+			payload = make([]byte, 30)
+			binary.LittleEndian.PutUint16(payload, p.rpm)
+			payload[11] = 0x90
+		} else {
+			for i := range payload {
+				payload[i] = 0xff
+			}
+			for _, i := range []int{0, 1, 2, 4, 5, 6} {
+				raw := uint16(1000 + i*10)
+				if b[1] == 5 {
+					raw += 1000
+				}
+				binary.LittleEndian.PutUint16(payload[i*2:], raw)
+			}
+		}
+		n, err := p.reply(b, payload)
+		if p.afterPacket != nil && len(p.commands) > 0 {
+			p.afterPacket(b[1])
+		}
+		return n, err
+	}
 	if b[0] == 0 && b[1] >= 0x13 && b[1] <= 0x15 {
 		op := map[byte]string{0x13: "start", 0x14: "poll", 0x15: "stop"}[b[1]]
 		p.commands = append(p.commands, op)
+		p.stream = append(p.stream, op)
 		if p.lose == op {
 			return len(b), nil
 		}
@@ -345,5 +378,78 @@ func TestBasicCalibrationProgressCannotMutateControlDecisions(t *testing.T) {
 	})
 	if err != nil || p.polls != 3 {
 		t.Fatal(err, p.polls)
+	}
+}
+
+func TestBasicCalibrationSamplesShareSerialOwnerAndTimingScale(t *testing.T) {
+	s, p, before := basicCalibrationSession(t)
+	p.rpm = 1200
+	var samples []telemetry.Snapshot
+	_, err := s.RunBasicCalibration(context.Background(), before, func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil }, func(progress CalibrationProgress) {
+		if progress.Sample != nil {
+			samples = append(samples, *progress.Sample)
+		}
+	})
+	if err != nil || len(samples) != 3 {
+		t.Fatal(err, len(samples))
+	}
+	for _, sample := range samples {
+		if sample.Main.RPM != 1200 || sample.Timebase != 2560 || len(sample.Packets) != 3 || sample.Petrol[0].Milliseconds == nil || *sample.Petrol[0].Milliseconds != 2.56 || sample.Gas[0].Milliseconds == nil || *sample.Gas[0].Milliseconds != 5.12 {
+			t.Fatal("incomplete or wrongly scaled sample", sample)
+		}
+		for i, id := range []byte{1, 4, 5} {
+			if sample.Packets[i].Record != id {
+				t.Fatal(sample.Packets)
+			}
+		}
+	}
+	start := 0
+	for i, event := range p.stream {
+		if event == "start" {
+			start = i
+			break
+		}
+	}
+	if got := strings.Join(p.stream[start:], ","); got != "start,packet1,packet4,packet5,poll,packet1,packet4,packet5,poll,packet1,packet4,packet5,poll" {
+		t.Fatal("interleaved or missing reads", got)
+	}
+}
+
+func TestBasicCalibrationTelemetryFailureStopsWithoutAnotherCommand(t *testing.T) {
+	for _, id := range []byte{1, 4, 5} {
+		s, p, before := basicCalibrationSession(t)
+		p.failPacket = id
+		published := 0
+		_, err := s.RunBasicCalibration(context.Background(), before, func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil }, func(progress CalibrationProgress) {
+			if progress.Sample != nil {
+				published++
+			}
+		})
+		if err == nil || s.streamUsable || published != 0 || strings.Join(p.commands, ",") != "start" {
+			t.Fatal(id, err, s.streamUsable, p.commands, published)
+		}
+		if a := s.DrainInjectorActions()[0]; a.Result != "unverified" {
+			t.Fatal(a.Result)
+		}
+	}
+}
+
+func TestBasicCalibrationCancellationBetweenTelemetryPacketsIsAligned(t *testing.T) {
+	s, p, before := basicCalibrationSession(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	p.afterPacket = func(id byte) {
+		if id == 4 {
+			cancel()
+		}
+	}
+	published := 0
+	_, err := s.RunBasicCalibration(ctx, before, func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil }, func(progress CalibrationProgress) {
+		if progress.Sample != nil {
+			published++
+		}
+	})
+	if !errors.Is(err, context.Canceled) || !s.streamUsable || published != 0 || strings.Join(p.commands, ",") != "start,stop" {
+		t.Fatal(err, s.streamUsable, p.commands, published)
 	}
 }

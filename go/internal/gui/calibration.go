@@ -14,17 +14,19 @@ import (
 )
 
 type CalibrationState struct {
-	ECUStage *int8    `json:"ecu_stage,omitempty"`
-	ID       string   `json:"id"`
-	Active   bool     `json:"active"`
-	Stage    string   `json:"stage"`
-	Percent  int      `json:"percent"`
-	CanStop  bool     `json:"can_stop"`
-	Result   string   `json:"result,omitempty"`
-	Error    string   `json:"error,omitempty"`
-	Backup   string   `json:"backup,omitempty"`
-	After    string   `json:"after,omitempty"`
-	Problems []string `json:"problems,omitempty"`
+	TargetRPM *uint16  `json:"target_rpm,omitempty"`
+	RPM       *uint16  `json:"rpm,omitempty"`
+	ECUStage  *int8    `json:"ecu_stage,omitempty"`
+	ID        string   `json:"id"`
+	Active    bool     `json:"active"`
+	Stage     string   `json:"stage"`
+	Percent   int      `json:"percent"`
+	CanStop   bool     `json:"can_stop"`
+	Result    string   `json:"result,omitempty"`
+	Error     string   `json:"error,omitempty"`
+	Backup    string   `json:"backup,omitempty"`
+	After     string   `json:"after,omitempty"`
+	Problems  []string `json:"problems,omitempty"`
 }
 
 type calibrationJob struct {
@@ -33,12 +35,13 @@ type calibrationJob struct {
 		CanChangeFuel, CanClearFaults, CanSaveConfiguration bool
 		Injector                                            telemetry.InjectorStatus
 	}
-	id, session   string
-	cancel        context.CancelFunc
-	expected      []byte
-	data          config.Readback
-	backup, after string
-	simulated     bool
+	id, session    string
+	cancel         context.CancelFunc
+	expected       []byte
+	data           config.Readback
+	backup, after  string
+	simulated      bool
+	persistenceErr error
 }
 
 type calibrationRunner interface {
@@ -96,7 +99,7 @@ func (c *Controller) StartCalibration(session string, expected []byte) error {
 			state.After = ""
 		}
 		switch {
-		case errors.Is(err, context.Canceled):
+		case errors.Is(err, context.Canceled) && job.persistenceErr == nil:
 			state.Result = "cancelled"
 			state.Stage = "Stopped"
 			state.Percent = 0
@@ -104,6 +107,9 @@ func (c *Controller) StartCalibration(session string, expected []byte) error {
 			state.Result = "failed"
 			state.Stage = "Calibration stopped"
 			state.Error = err.Error()
+			if job.persistenceErr != nil {
+				state.Error = "Could not save calibration results: " + job.persistenceErr.Error()
+			}
 		default:
 			state.Result = "verified"
 			state.Stage = "Completed"
@@ -140,22 +146,42 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 		return fmt.Errorf("calibration is unavailable for this source"), nil
 	}
 	var storageErr error
+	defer func() { job.persistenceErr = storageErr }()
 	publish := func(p acquisition.CalibrationProgress) {
+		if p.Sample != nil && storageErr == nil {
+			storageErr = enc.Encode(*p.Sample)
+			if storageErr != nil {
+				job.cancel()
+				return
+			}
+		}
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		if c.calibrationJob != job || c.state.Session != job.session {
 			return
 		}
 		state := *c.state.Calibration
-		state.Stage = p.Stage
-		state.Percent = p.Percent
-		state.Problems = nil
-		state.ECUStage = nil
-		if p.Status != nil {
-			stage := p.Status.Stage
-			state.ECUStage = &stage
-			for _, problem := range p.Status.Problems() {
-				state.Problems = append(state.Problems, problem.Message)
+		if p.Sample != nil && storageErr == nil {
+			sample := view(*p.Sample)
+			c.addLocked(sample)
+			if c.state.Recording {
+				c.state.RecordingCount++
+			}
+			rpm := sample.RPM
+			state.RPM = &rpm
+			c.sendLocked("sample", sample)
+		}
+		if p.Stage != "" {
+			state.Stage = p.Stage
+			state.Percent = p.Percent
+			state.Problems = nil
+			state.ECUStage = nil
+			if p.Status != nil {
+				stage := p.Status.Stage
+				state.ECUStage = &stage
+				for _, problem := range p.Status.Problems() {
+					state.Problems = append(state.Problems, problem.Message)
+				}
 			}
 		}
 		if p.Stage == "Saving calibration" || p.Stage == "Stopping calibration" || p.Stage == "Reconnecting to ECU" || p.Stage == "Verifying configuration" || p.Stage == "Completed" {
@@ -166,7 +192,12 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 			state.Stage = "Saving results"
 		}
 		c.state.Calibration = &state
-		c.sendLocked("state", c.state)
+		// Sample/progress updates are frequent. Avoid retransmitting the entire
+		// action history with every live RPM update.
+		c.sendLocked("calibration", struct {
+			Session     string            `json:"session"`
+			Calibration *CalibrationState `json:"calibration"`
+		}{job.session, &state})
 	}
 	preserve := func(before config.Readback, event telemetry.ECUAction) (string, error) {
 		prefix := "GasScope-before-calibration-"
@@ -185,10 +216,16 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 		if storageErr = sync(); storageErr != nil {
 			return path, storageErr
 		}
+		source := "ecu"
+		if job.simulated {
+			source = "demo"
+		}
+		projection, _ := projectConfiguration(before.Data, filepath.Base(path), source, job.session, before.Reads)
 		c.mu.Lock()
 		if c.calibrationJob == job && c.state.Session == job.session {
 			state := *c.state.Calibration
 			state.Backup = filepath.Base(path)
+			state.TargetRPM = projection.CalibrationRPM
 			c.state.Calibration = &state
 			c.sendLocked("state", c.state)
 		}
@@ -202,12 +239,14 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 		if job.simulated {
 			prefix = "GasScope-demo-after-calibration-"
 		}
-		job.after, storageErr = c.saveConfigurationBytes(prefix+job.id+".ml8", data.Data)
-		if storageErr != nil {
-			return fmt.Errorf("could not save calibration readback: %w", storageErr), storageErr
+		var fileErr error
+		job.after, fileErr = c.saveConfigurationBytes(prefix+job.id+".ml8", data.Data)
+		storageErr = errors.Join(storageErr, fileErr)
+		if fileErr != nil {
+			return errors.Join(err, fmt.Errorf("could not save calibration readback: %w", fileErr), storageErr), storageErr
 		}
 	}
-	return err, storageErr
+	return errors.Join(err, storageErr), storageErr
 }
 
 func (c *Controller) CalibrationResult() (configurationView, error) {

@@ -4,9 +4,12 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -223,6 +226,216 @@ func TestCalibrationRPMInstructionRequiresFreshMatchingRead(t *testing.T) {
 			}
 		} else if view.CalibrationRPM != nil {
 			t.Fatal(kind, "promoted an unverified RPM target")
+		}
+	}
+}
+
+func TestCalibrationKeepsLiveTimingsAndOptionalRecording(t *testing.T) {
+	for _, recording := range []bool{false, true} {
+		c := testController(t)
+		if err := c.Connect("demo", ""); err != nil {
+			t.Fatal(err)
+		}
+		session := waitLive(t, c).Session
+		before, err := c.InspectConfiguration(context.Background(), session)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if recording {
+			if err := c.SetRecording(context.Background(), session, true); err != nil {
+				t.Fatal(err)
+			}
+		}
+		initial := c.State()
+		began := time.Now().UTC()
+		if err := c.StartCalibration(session, before.Data); err != nil {
+			t.Fatal(err)
+		}
+		awaitCalibration(t, c, func(s *CalibrationState) bool { return s.Active && s.Percent >= 15 && s.RPM != nil })
+		live := c.State()
+		if live.Count < initial.Count+3 || live.Calibration.RPM == nil || *live.Calibration.RPM == 0 {
+			t.Fatal("live telemetry stalled", initial.Count, live.Count, live.Calibration)
+		}
+		if recording && live.RecordingCount < initial.RecordingCount+3 {
+			t.Fatal("recording stalled", live.RecordingCount)
+		}
+		if err := c.StopCalibration(session); err != nil {
+			t.Fatal(err)
+		}
+		awaitCalibration(t, c, func(s *CalibrationState) bool { return !s.Active })
+		if recording {
+			ended := time.Now().UTC()
+			if err := c.SetRecording(context.Background(), session, false); err != nil {
+				t.Fatal(err)
+			}
+			c.mu.Lock()
+			path := c.file
+			c.mu.Unlock()
+			b, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			count := 0
+			for _, line := range bytes.Split(b, []byte{'\n'}) {
+				if len(line) == 0 {
+					continue
+				}
+				action, err := telemetry.RecordingAction(line)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if action != nil {
+					continue
+				}
+				var sample telemetry.Snapshot
+				if err := json.Unmarshal(line, &sample); err != nil {
+					t.Fatal(err)
+				}
+				if sample.Time.After(began) && sample.Time.Before(ended) {
+					if len(sample.Packets) != 3 || len(sample.Petrol) != 10 || len(sample.Gas) != 10 {
+						t.Fatal("incomplete recorded sample")
+					}
+					count++
+				}
+			}
+			if count < 3 {
+				t.Fatal("calibration samples missing from recording", count)
+			}
+		} else {
+			files, _ := filepath.Glob(filepath.Join(c.options.DataDir, "sessions", "*.jsonl"))
+			if len(files) > 0 || c.State().HasRecording {
+				t.Fatal("live-only calibration created a telemetry recording", files)
+			}
+		}
+		c.Close()
+	}
+}
+
+type calibrationSampleFailure struct{}
+
+type calibrationSampleCancellation struct{ cancel context.CancelFunc }
+
+func (w calibrationSampleCancellation) Write(b []byte) (int, error) {
+	var tag struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(b, &tag); err != nil {
+		return 0, err
+	}
+	if tag.Kind == "" && w.cancel != nil {
+		w.cancel()
+	}
+	return len(b), nil
+}
+
+type calibrationAuditCapture struct {
+	*demo
+	events []telemetry.ECUAction
+}
+
+func (r *calibrationAuditCapture) DrainInjectorActions() []telemetry.InjectorAction {
+	events := r.demo.DrainInjectorActions()
+	r.events = append(r.events, events...)
+	return events
+}
+
+func (calibrationSampleFailure) Write(b []byte) (int, error) {
+	var tag struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(b, &tag); err != nil {
+		return 0, err
+	}
+	if tag.Kind == "" {
+		return 0, fmt.Errorf("sample disk full")
+	}
+	return len(b), nil
+}
+
+func TestCalibrationSampleStorageFailureCancelsBeforeFinalise(t *testing.T) {
+	c := testController(t)
+	d := &calibrationAuditCapture{demo: newDemo()}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	before, err := d.InspectConfiguration(ctx, "demo.ml8")
+	if err != nil {
+		t.Fatal(err)
+	}
+	job := &calibrationJob{id: "sample-failure", session: "test", expected: before.Data, cancel: cancel, simulated: true}
+	c.state.Session = "test"
+	c.state.Status = "live"
+	c.state.Calibration = &CalibrationState{ID: job.id, Active: true, CanStop: true}
+	c.calibrationJob = job
+	q := injectorRequest{ctx: ctx, calibration: job, reply: make(chan error, 1)}
+	err = c.runInjector(context.Background(), q, d, json.NewEncoder(calibrationSampleFailure{}), func() error { return nil })
+	if err == nil || !strings.Contains(err.Error(), "sample disk full") || job.persistenceErr == nil {
+		t.Fatal("sample failure lost", err, job.persistenceErr)
+	}
+	if reply := <-q.reply; reply == nil || !errors.Is(reply, context.Canceled) || !strings.Contains(reply.Error(), "sample disk full") {
+		t.Fatal(reply)
+	}
+	if c.State().Count != 0 || c.State().Calibration.Percent >= 100 {
+		t.Fatal("failed sample published")
+	}
+	found := false
+	// Encoder errors are sticky: the final audit cannot be persisted or
+	// published as successful. Inspect the owner's drained command evidence.
+	for _, a := range d.events {
+		if a.Kind == "calibration_action" {
+			found = true
+		}
+		if a.Kind == "calibration_action" && (a.Finalized || a.Result == "verified" || len(a.CalibrationCommands) != 2 || a.CalibrationCommands[1].Operation != "stop") {
+			t.Fatal("finalised after storage failure", a.Result)
+		}
+	}
+	if !found {
+		t.Fatal("missing calibration failure audit")
+	}
+}
+
+func TestCalibrationFinalSyncFailureCannotPublishCompletionOrHideBehindCancel(t *testing.T) {
+	for _, stop := range []bool{false, true} {
+		c := testController(t)
+		d := &calibrationAuditCapture{demo: newDemo()}
+		ctx, cancel := context.WithCancel(context.Background())
+		before, err := d.InspectConfiguration(ctx, "demo.ml8")
+		if err != nil {
+			t.Fatal(err)
+		}
+		job := &calibrationJob{id: fmt.Sprintf("sync-failure-%t", stop), session: "test", expected: before.Data, cancel: cancel, simulated: true}
+		c.state.Session = "test"
+		c.state.Status = "live"
+		c.state.Calibration = &CalibrationState{ID: job.id, Active: true, CanStop: true}
+		c.calibrationJob = job
+		var onSample context.CancelFunc
+		if stop {
+			onSample = cancel
+		}
+		enc := json.NewEncoder(calibrationSampleCancellation{cancel: onSample})
+		q := injectorRequest{ctx: ctx, calibration: job, reply: make(chan error, 1)}
+		syncs := 0
+		err = c.runInjector(context.Background(), q, d, enc, func() error {
+			syncs++
+			if syncs == 2 {
+				return fmt.Errorf("final audit sync failed")
+			}
+			return nil
+		})
+		cancel()
+		if err == nil || !strings.Contains(err.Error(), "final audit sync failed") || job.persistenceErr == nil || job.after == "" {
+			t.Fatal(stop, err, job.persistenceErr, job.after)
+		}
+		if len(c.State().Actions) != 0 || c.State().Calibration.Percent >= 100 {
+			t.Fatal("unsynced outcome published", stop)
+		}
+		if len(d.events) != 1 {
+			t.Fatal("missing owner outcome", d.events)
+		}
+		if stop && d.events[0].Result != "cancelled" || !stop && d.events[0].Result != "verified" {
+			t.Fatal(d.events[0].Result)
+		}
+		if reply := <-q.reply; reply == nil || !strings.Contains(reply.Error(), "final audit sync failed") {
+			t.Fatal(reply)
 		}
 	}
 }

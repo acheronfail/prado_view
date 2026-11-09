@@ -23,7 +23,7 @@ progress; vehicle-dependent items remain explicitly pending.
 | Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; saved-file/live review | Other starting and transient extensions |
 | Transient response | Signed acceleration response and idle-entry leaning; staged files/live review | Cutoff-return unit/semantics, Mazda-specific and other transient extensions |
 | Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit | Per-fault editing bindings; other product profiles |
-| Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; basic Calibrate UI with progress/stop, durable before/after files, guarded owner and recording evidence | Live timing/RPM sampling during calibration; physical mode/reply validation; advanced acquisition/product warnings |
+| Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; basic Calibrate UI, live charts/RPM with Stop, durable before/after files, guarded owner and recording evidence | Physical mode/reply validation; advanced acquisition/product warnings |
 | OBD | Deferred at the user’s request | Outside the active goal |
 
 All new write controls use staged review and the existing exclusive acquisition

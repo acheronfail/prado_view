@@ -213,6 +213,9 @@ not imply that the after file matches the original backup. The configuration
 workspace refreshes from the saved, verified result automatically.
 
 The UI caps progress below100 while saving results and syncing the final audit.
+The final audit must sync before its completion action is published. A sync
+failure remains a storage failure even when the technician also pressed Stop;
+it cannot appear as a successful completion or an ordinary cancellation.
 Verified recordings include a completion timestamp; charts place the calibration
 marker at that time, not at the original Start click. Cancelled, failed and
 unverified runs do not produce a completion marker.
@@ -224,10 +227,27 @@ failure and immediate cancellation. Race-detector checks pass. Browser review
 verified preparation, progress, completion and cancellation with result links;
 no serial adapter was opened during these checks.
 
-Ordinary injector-timing acquisition currently pauses while the calibration
-owner runs. The charts resume with a sampling gap afterwards. Continuing timing
-and RPM sampling within that same owner is the next integration item; the
-calibration progress display must not be mistaken for live injector samples.
+During calibration collection, the same owner reads live packets1/4/5 before
+each status poll using the established `Session.Next` decoder and diagnosis
+cadence. Both bank timings, RPM and sensor data continue to reach the live charts.
+The ordinary recording writer also receives these complete raw snapshots when
+recording is enabled; live-only use still creates no telemetry recording.
+
+The Live view retains a compact calibration status and Stop control beside the
+charts. It uses the same backed-up RPM target and phase instructions as the
+configuration panel. That panel additionally shows the observed live RPM during
+collection. Backup, disconnect/reconnect and final complete readback can still
+produce sampling gaps; those gaps are retained rather than interpolated.
+
+Frequent RPM/progress updates use a compact session-bound SSE event, avoiding
+retransmission of the entire action history per sample. Telemetry failures end
+serial use without another calibration command. A sample-storage failure cancels
+through the aligned stop path, preserves the persistence error even if saving the
+after file succeeds, and prevents a successful UI outcome.
+
+Tests verify packet ordering and timing scale, failures at each live packet,
+cancellation between packets, live counts and recorded raw snapshots during
+calibration, live-only recording semantics and storage failures before finalise.
 
 ## Newer workflow distinction
 
@@ -241,8 +261,6 @@ engineering defaults only, not permission to start that acquisition workflow.
 
 ## Work still required
 
-- Keep timing/RPM acquisition and recording live during calibration under the
-  same owner, without introducing concurrent serial access.
 
 - Establish native capability routing for the fitted ECU, including the advanced
   checkbox branch; do not infer this from file sections or receive capacity.

@@ -16,13 +16,14 @@ import (
 )
 
 type CalibrationProgress struct {
+	Sample  *telemetry.Snapshot     `json:"-"`
 	Stage   string                  `json:"stage"`
 	Percent int                     `json:"percent"`
 	Status  *autocalibration.Status `json:"status,omitempty"`
 }
 
 // RunBasicCalibration runs synchronously on the exclusive acquisition owner.
-// It is not yet exposed by HTTP/CLI. Advanced acquisition is deliberately a
+// The GUI queues this workflow; it never opens a second reader. Advanced acquisition is a
 // separate workflow. No restart, reset, rollback or uncertain command retry is
 // inferred from AEB's error messages or percentage display.
 func (s *Session) RunBasicCalibration(ctx context.Context, expected []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), progress func(CalibrationProgress)) (result config.Readback, err error) {
@@ -49,7 +50,7 @@ func (s *Session) RunBasicCalibration(ctx context.Context, expected []byte, pres
 				observed := *status
 				status = &observed
 			}
-			progress(CalibrationProgress{stage, percent, status})
+			progress(CalibrationProgress{Stage: stage, Percent: percent, Status: status})
 		}
 	}
 	if !s.CanSaveConfiguration() || preserve == nil {
@@ -123,6 +124,22 @@ func (s *Session) RunBasicCalibration(ctx context.Context, expected []byte, pres
 				err = e
 			}
 			return
+		}
+		// AEB's display timer reads live packets before its calibration-status
+		// poll. Keep the same reader on this owner, including existing diagnosis
+		// cadence and engineering conversions; never create a parallel sampler.
+		sample, e := s.Next(ctx)
+		if e != nil {
+			if (e == context.Canceled || e == context.DeadlineExceeded) && s.streamUsable {
+				continue
+			}
+			return result, s.failControl(e)
+		}
+		if progress != nil {
+			progress(CalibrationProgress{Sample: &sample})
+		}
+		if ctx.Err() != nil {
+			continue
 		}
 		raw, e := s.client.ReadCalibrationStatus()
 		if e != nil {

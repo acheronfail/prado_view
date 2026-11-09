@@ -2,6 +2,8 @@
  import {onMount,tick} from 'svelte';
  import Chart from './Chart.svelte';
  import Configuration from './Configuration.svelte';
+ import CalibrationLive from './CalibrationLive.svelte';
+ import {calibrationOutcome} from './calibration';
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
@@ -56,7 +58,9 @@
  function notify(s:string){toast=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast='',7000);}
  function applyState(s:State){
   if(s.session!==lastSession){lastSession=s.session;samples=[];painted=[];definitions=[];paused=false;zoom=null;visible=new Set();knownIds=new Set();}
+  const outcome=calibrationOutcome(session.calibration,s.calibration);
   const {history,...metadata}=s;session=metadata;
+  if(page==='live'&&outcome){if(outcome.error)error=outcome.message;else notify(outcome.message);}
   if(history){samples=history;const map=new Map<string,Channel>();for(const sample of samples)for(const c of sample.channels)if(c.petrol!==null||c.gas!==null){map.set(c.id,c);visible.add(c.id);knownIds.add(c.id);}definitions=[...map.values()];visible=new Set(visible);painted=samples;}
   if(!active(s.status))painted=samples;
   if(s.source)source=s.source;
@@ -66,6 +70,7 @@
   stream.onopen=()=>connected=true;
   stream.onerror=()=>connected=false;
   stream.addEventListener('state',(e)=>{applyState(JSON.parse((e as MessageEvent).data));connected=true;});
+  stream.addEventListener('calibration',(e)=>{const update=JSON.parse((e as MessageEvent).data);if(update.session===session.session)session={...session,calibration:update.calibration};});
   stream.addEventListener('sample',(e)=>{
    const s:Sample=JSON.parse((e as MessageEvent).data);if(samples.length&&Date.parse(s.time)<=Date.parse(samples[samples.length-1].time))return;
    for(const c of s.channels)if(!knownIds.has(c.id)&&(c.petrol!==null||c.gas!==null)){knownIds.add(c.id);definitions=[...definitions,c];visible=new Set([...visible,c.id]);}
@@ -126,6 +131,7 @@
   {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
   {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
   <div hidden={page!=='live'}>
+  <CalibrationLive {session}/>
   {#if !samples.length&&!isActive}
    <section class="empty-screen">
     <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="#e4e9ee"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="#12856b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="#3976d2" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
