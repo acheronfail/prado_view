@@ -1,7 +1,8 @@
 # Correction workspace
 
 Configuration → Corrections displays gas pressure, gas temperature and reducer
-temperature curves. Only actual available live tables are projected; opening an
+temperature curves, plus Low rail pressure when MAP is configured absent and its
+complete table is available. Only actual available live tables are projected; opening an
 AEB file uses its stored values. Missing, unsupported or malformed temperature
 axes do not become measured zero curves. All21 established ordinary reducer/gas
 sensor combinations are supported on the existing ECU0x38/legacy0 profile;
@@ -12,6 +13,7 @@ unknown/custom selectors remain excluded.
 | Differential gas pressure | 123, 15 unsigned words | 124, 15 signed words | Axis /1000 bar; coefficient /100 percent |
 | Gas temperature | 92, 10 bytes | 93, 9 bytes | Selected reducer curve through native505ff8; coefficient minus100 percent |
 | Reducer temperature | 42, 10 bytes | 43, 9 bytes | Selected gas curve through native5060ec; coefficient minus100 percent |
+| Low rail pressure (MAP absent) | 55, 12 unsigned timing words; scale121 | 189, 12 unsigned pressure words | Timing ×2560/1e6 ms; threshold /1000 bar |
 
 Temperature columns follow AEB's stored indices8..1, then0. Index0 is the
 **Over** correction, confirmed by native draw handler458545 and LANG_MAIN entry293
@@ -180,3 +182,21 @@ staging without writes, combined review, automatic backups and return to baselin
 Frontend tests independently compare the same5,356 native grid cases and reject
 fractional, missing, colliding and out-of-range inputs. Vehicle checks remain in
 the consolidated checklist.
+
+## Low rail-pressure thresholds
+
+The conditional Low rail pressure tab uses the same chart/table workspace, with
+Edit thresholds, bar values and twelve read-only petrol-injection headings. Each
+threshold is independent; no increasing-pressure constraint is imposed. New
+values must be finite and within0..12 bar. The native setter truncates bar×1000;
+the draft chart and review use the actual stored millibar, with a preview when
+it differs from the input. Explicitly unchanged values preserve their original
+raw word, including noncanonical round trips and existing custom values.
+
+Editing writes the whole189 vector while retaining every unedited sibling.
+Review, fresh comparison, complete automatic backup and readback reuse the
+existing restore flow. A changed timing heading between review and loading aborts
+before writing. Fresh records3/120/121/55/189 must agree with the document;
+missing evidence hides the live table. File views use stored values within the
+supported profile. See [pressure settings](pressure-settings.md) for native
+evidence and the distinction between product UI visibility and data availability.

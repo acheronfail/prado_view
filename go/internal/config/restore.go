@@ -289,6 +289,20 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			d.After = describe(engineAfter)
 		}
 		for _, curve := range correctionCurves {
+			if curve.Kind == "rail_pressure" {
+				for _, point := range curve.Points {
+					if d.Section == "Accensione-Cambio" && d.Key == "Prt0019"+strconv.Itoa(point.Index) {
+						d.Label = "Low rail pressure · " + point.Label
+						if n, e := strconv.Atoi(av[key]); e == nil {
+							d.Before = fmt.Sprintf("%.3f bar", float64(n)/1000)
+						}
+						if n, e := strconv.Atoi(bv[key]); e == nil {
+							d.After = fmt.Sprintf("%.3f bar", float64(n)/1000)
+						}
+					}
+				}
+				continue
+			}
 			if curve.Kind == "gas_pressure" {
 				continue
 			}

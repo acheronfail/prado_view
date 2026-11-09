@@ -340,6 +340,17 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 			data[2*i+1] = byte(v >> 8)
 		}
 		return data, nil
+	case 189:
+		if !vector {
+			break
+		}
+		data := make([]byte, 24)
+		for i := 0; i < 12; i++ {
+			value := uint16(400 + i*30)
+			data[2*i] = byte(value)
+			data[2*i+1] = byte(value >> 8)
+		}
+		return data, nil
 	case 121:
 		return []byte{0, 10}, nil
 	case 3:

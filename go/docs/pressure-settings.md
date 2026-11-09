@@ -150,3 +150,34 @@ owner tests cover the successful native-shaped sequence, post-backup calibration
 races and unrelated final calibration corruption. Visual review confirmed the
 single checkbox and Fitted/Not fitted comparison, then both simulated loads.
 Physical validation is pending in the consolidated vehicle checklist.
+
+## Low rail pressure without MAP
+
+AEB stores twelve independent low rail-pressure thresholds in unsigned-word
+vector189, fields `Accensione-Cambio.Prt00190` through `Prt001911`. Getter505dd0
+divides by1000 bar; setter505e0c clamps to0..12 bar and truncates bar×1000 using
+53-bit arithmetic. GasScope rejects out-of-range requests instead of silently
+clamping. Existing unedited raw values remain unchanged.
+
+DrawGridRailLowPressDrawCell4895bc obtains its read-only petrol timing headings
+from501c64: the twelve timing words in55, scaled by2560/1e6 ms. The editor489c58
+skips row0 and invokes505e0c for row1; Enter489e58 uses the same editor. Editing
+a threshold preserves all timing words and every other threshold.
+
+The original PanelMapNotPresent refresh48936c also has a personalization gate
+through432b30; the installed product selector does not establish unconditional
+panel visibility. GasScope exposes its tab only for the verified MAP-absent
+profile and complete matching live3/120/121/55/189 evidence, including timing
+scale2560 and twelve increasing headings. Saved defaults alone do not establish
+ECU support. File views can inspect stored supported-profile values.
+
+`research/rail_pressure_evidence.py` hash-checks the installed executable and
+executes isolated native setters/getters with synthetic inputs and all transport
+intercepted. The retained compact `rail_pressure_evidence.json` contains13,137
+cases across all twelve indices, three MAP modes, two diagnosis states, bounds,
+truncation and a full millibar sweep, plus twelve timing headings. It establishes
+native arithmetic and field bindings, not product availability or vehicle
+behaviour. Go/frontend tests compare the native cases. Owner tests verify
+vector189 before date finalization, pre-write timing-race rejection and fatal
+readback corruption; HTTP/demo tests cover review, backup, load and restoration.
+Physical validation remains pending in the consolidated checklist.

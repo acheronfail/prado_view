@@ -65,7 +65,7 @@ func TestMAPPresenceHTTPReviewBackupLoadAndReturn(t *testing.T) {
 		if err != nil || result.Configuration.Pressure == nil || result.Configuration.Pressure.MAP == nil || result.Configuration.Pressure.MAP.Present != present {
 			t.Fatal("MAP complete readback failed", err)
 		}
-		if result.Configuration.Injector == nil || result.Configuration.Engine == nil || result.Configuration.Map == nil || len(result.Configuration.Corrections) != 3 || result.Configuration.Transients == nil {
+		if result.Configuration.Injector == nil || result.Configuration.Engine == nil || result.Configuration.Map == nil || len(result.Configuration.Corrections) != mapCurveCount(present) || result.Configuration.Transients == nil {
 			t.Fatal("MAP mode hid existing workspaces")
 		}
 		if (len(result.Configuration.Injector.Options) > 0) != present {
@@ -90,4 +90,11 @@ func TestMAPPresenceHTTPReviewBackupLoadAndReturn(t *testing.T) {
 			t.Fatal("invalid MAP request accepted", w.Code)
 		}
 	}
+}
+
+func mapCurveCount(present bool) int {
+	if present {
+		return 3
+	}
+	return 4
 }

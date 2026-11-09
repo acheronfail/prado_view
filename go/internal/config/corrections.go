@@ -21,6 +21,7 @@ type CorrectionCurve struct {
 	Min        float64                `json:"min"`
 	Max        float64                `json:"max"`
 	Points     []CorrectionPoint      `json:"points"`
+	ValueUnit  string                 `json:"value_unit,omitempty"`
 	AxisValues []TemperatureAxisValue `json:"axis_values,omitempty"`
 }
 type CorrectionEdit struct {
@@ -46,6 +47,9 @@ func ReadCorrectionCurves(doc Document, reads []ReadResult) []CorrectionCurve {
 		if c, e := readTemperatureCorrection(doc, reads, kind); e == nil {
 			out = append(out, c)
 		}
+	}
+	if curve, err := readRailPressure(doc, reads); err == nil {
+		out = append(out, curve)
 	}
 	return out
 }
@@ -134,6 +138,12 @@ func correctionStoredValue(kind string, value float64) (int, error) {
 	if math.IsNaN(value) || math.IsInf(value, 0) {
 		return 0, fmt.Errorf("choose a finite correction")
 	}
+	if kind == "rail_pressure" {
+		if value < 0 || value > 12 {
+			return 0, fmt.Errorf("choose a low rail-pressure threshold from0 to12 bar")
+		}
+		return int(float64(value * 1000)), nil // native505e0c: millibar, truncation toward zero
+	}
 	if kind == "gas_pressure" {
 		if value < -99.9 || value > 99.9 {
 			return 0, fmt.Errorf("choose a pressure correction from −99.9 to 99.9%%")
@@ -172,11 +182,16 @@ func EditCorrections(data []byte, kind string, edits []CorrectionEdit) ([]byte, 
 	if kind == "reducer_temperature" {
 		prefix = "Temperatura.Coeff"
 	}
+	if kind == "rail_pressure" {
+		prefix = "Accensione-Cambio.Prt0019"
+	}
 	for _, edit := range edits {
 		found := false
+		unchanged := false
 		for _, p := range curve.Points {
 			if p.Index == edit.Index {
 				found = true
+				unchanged = edit.Value == p.Value
 				break
 			}
 		}
@@ -184,6 +199,9 @@ func EditCorrections(data []byte, kind string, edits []CorrectionEdit) ([]byte, 
 			return nil, fmt.Errorf("choose each correction point once")
 		}
 		seen[edit.Index] = true
+		if unchanged {
+			continue
+		}
 		raw, e := correctionStoredValue(kind, edit.Value)
 		if e != nil {
 			return nil, e
