@@ -21,7 +21,7 @@ func TestTransientHTTPReviewBackupAndSignedRestore(t *testing.T) {
 	}
 	state := waitLive(t, c)
 	before, err := c.InspectConfiguration(context.Background(), state.Session)
-	if err != nil || before.Transients == nil || before.Transients.Acceleration == nil || before.Transients.IdleLeaning == nil || before.Transients.CutoffPetrol == nil {
+	if err != nil || before.Transients == nil || before.Transients.Acceleration == nil || before.Transients.IdleLeaning == nil || before.Transients.CutoffPetrol == nil || before.Transients.MazdaLeaning == nil {
 		t.Fatal("demo transient controls unavailable", err)
 	}
 	h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
@@ -32,12 +32,12 @@ func TestTransientHTTPReviewBackupAndSignedRestore(t *testing.T) {
 		h.ServeHTTP(w, req)
 		return w
 	}
-	w := post(map[string]any{"acceleration_response": -10, "idle_leaning_enabled": true, "idle_leaning_percent": 12, "cutoff_petrol_enabled": true, "cutoff_petrol_injections": 7})
+	w := post(map[string]any{"mazda_leaning": 7, "acceleration_response": -10, "idle_leaning_enabled": true, "idle_leaning_percent": 12, "cutoff_petrol_enabled": true, "cutoff_petrol_injections": 7})
 	if w.Code != 200 {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	var candidate configurationView
-	if err = json.Unmarshal(w.Body.Bytes(), &candidate); err != nil || candidate.Transients == nil || candidate.Session != "" || *candidate.Transients.Acceleration != -10 || *candidate.Transients.IdleLeaning != 12 || candidate.Transients.CutoffPetrol == nil || *candidate.Transients.CutoffPetrol != 7 {
+	if err = json.Unmarshal(w.Body.Bytes(), &candidate); err != nil || candidate.Transients == nil || candidate.Transients.MazdaLeaning == nil || *candidate.Transients.MazdaLeaning != 7 || candidate.Session != "" || *candidate.Transients.Acceleration != -10 || *candidate.Transients.IdleLeaning != 12 || candidate.Transients.CutoffPetrol == nil || *candidate.Transients.CutoffPetrol != 7 {
 		t.Fatal("invalid transient draft", err)
 	}
 	fresh, err := c.InspectConfiguration(context.Background(), state.Session)
@@ -52,7 +52,7 @@ func TestTransientHTTPReviewBackupAndSignedRestore(t *testing.T) {
 	for _, d := range cmp.Comparison.Differences {
 		labels[d.Label] = true
 	}
-	if !labels["Acceleration response"] || !labels["Idle-entry leaning"] || !labels["Petrol after cut-off"] {
+	if !labels["Mazda leaning"] || !labels["Acceleration response"] || !labels["Idle-entry leaning"] || !labels["Petrol after cut-off"] {
 		t.Fatal("review labels missing")
 	}
 	loaded, err := c.RestoreConfiguration(context.Background(), state.Session, cmp.Current.Data, candidate.Data)
@@ -79,7 +79,7 @@ func TestTransientHTTPReviewBackupAndSignedRestore(t *testing.T) {
 	if err != nil || !reflect.DeepEqual(result.Configuration.Transients, before.Transients) {
 		t.Fatal("transient baseline not restored", err)
 	}
-	for _, bad := range []any{nil, map[string]any{}, map[string]any{"acceleration_response": -51}, map[string]any{"acceleration_response": 2.5}, map[string]any{"idle_leaning_enabled": false, "idle_leaning_percent": 6}, map[string]any{"idle_leaning_enabled": true, "idle_leaning_percent": 100}, map[string]any{"acceleration_response": 5, "unknown": true}, map[string]any{"cutoff_petrol_enabled": false, "cutoff_petrol_injections": 1}, map[string]any{"cutoff_petrol_enabled": true, "cutoff_petrol_injections": 0}, map[string]any{"cutoff_petrol_enabled": true, "cutoff_petrol_injections": 256}, map[string]any{"cutoff_petrol_injections": 1.5}, map[string]any{"cutoff_petrol_enabled": nil}} {
+	for _, bad := range []any{map[string]any{"mazda_leaning": -1}, map[string]any{"mazda_leaning": 51}, map[string]any{"mazda_leaning": 1.5}, map[string]any{"mazda_leaning": nil}, nil, map[string]any{}, map[string]any{"acceleration_response": -51}, map[string]any{"acceleration_response": 2.5}, map[string]any{"idle_leaning_enabled": false, "idle_leaning_percent": 6}, map[string]any{"idle_leaning_enabled": true, "idle_leaning_percent": 100}, map[string]any{"acceleration_response": 5, "unknown": true}, map[string]any{"cutoff_petrol_enabled": false, "cutoff_petrol_injections": 1}, map[string]any{"cutoff_petrol_enabled": true, "cutoff_petrol_injections": 0}, map[string]any{"cutoff_petrol_enabled": true, "cutoff_petrol_injections": 256}, map[string]any{"cutoff_petrol_injections": 1.5}, map[string]any{"cutoff_petrol_enabled": nil}} {
 		if w := post(bad); w.Code != 400 {
 			t.Fatal("invalid transient request accepted", w.Code)
 		}

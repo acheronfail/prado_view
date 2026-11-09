@@ -438,6 +438,8 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 		// Changing capability/temperature profiles would invalidate the read schema
 		// used to verify this release. These are compatibility gates, not defaults.
 		switch key {
+		case "MappaCoefficientiK.SmagrimentoExtra":
+			d.Label = "Mazda leaning"
 		case "Sez0003.Prt0003":
 			d.Label = "Acceleration response"
 			if n, e := strconv.Atoi(av[key]); e == nil {

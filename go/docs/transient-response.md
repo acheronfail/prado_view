@@ -1,7 +1,7 @@
 # Transient response settings
 
 Configuration → Transient response exposes acceleration response and idle-entry
-leaning plus petrol after cut-off through the shared draft/review/backup/load/readback workflow. Neither
+leaning, Mazda leaning and petrol after cut-off through the shared draft/review/backup/load/readback workflow. Neither
 staging nor review writes to an ECU. No new engine-stop software gate is added.
 
 ## Acceleration response
@@ -29,7 +29,7 @@ getter507eac preserve the integer directly in this ordinary branch. The field is
 percentage can follow the native6% initial value in the same draft.
 
 The UI exposes each setting independently only when its actual record is available.
-It checks fresh profile3 and exact106/116/180 bytes against the assembled configuration;
+It checks fresh profile3 and exact22/106/116/180 bytes against the assembled configuration;
 file defaults do not establish live support. Supported ordinary flags include both
 master-diagnosis states137/129. Unknown profiles and malformed live payloads fail.
 Only requested scalar values and the native manufacturer flag change; maps,
@@ -91,6 +91,39 @@ original backup and return to baseline. Visual review checks the compact editor.
 
 ## Further recovery
 
-Mazda-specific leaning, cutoff leaning and additional transient tables remain
+Cutoff leaning and additional transient tables remain
 separate increments. Other protocol branches can scale106 differently and are
 not covered by the ordinary-profile editor.
+
+## Mazda leaning
+
+The Transient response card includes a single numeric Mazda leaning field when
+scalar22 is actually available. AEB's manual p.24 describes compensation for
+certain Mazda petrol ECUs changing from sequential to paired injection during
+acceleration. The setting is retained as a plain native level; neither a percent
+nor a time unit is established by the installed control or engineering dispatch.
+
+`EditSmagrimento` has whole-number precision and maximum50. Constructor4344d1
+binds it to engineering enum22; refresh44d78d..44d7ae reads that same enum.
+The shared Enter handler44dd4c uses509760 and then507eac. File field
+`MappaCoefficientiK.SmagrimentoExtra` is unsigned scalar22. Its engineering
+setter/getter preserve the byte directly. New edits accept0..50; unchanged
+custom byte values are preserved. No separate toggle or speculative dependency
+is introduced. The original refresh has a special panel-hiding case for ECU0x5d;
+that model is outside the ordinary0x38 profile supported here.
+
+`research/mazda_leaning_evidence.py` hash-checks the installed EXE and executes
+1,536 complete setter/getter cases: all256 raw byte values across the three
+verified MAP modes and two diagnosis states. It checks the constructor/refresh
+bindings, DFM bounds and translated label474. All transport is intercepted; no
+GUI, OS, entrypoint or vehicle behaviour executes. Retained fingerprints and
+compact cases are in `mazda_leaning_evidence.json`.
+
+Go tests compare all cases, preserve custom no-ops and unrelated fields, exercise
+representative single22 write plans and complete readback on all six profiles,
+reject stale/malformed replies and check independent availability. HTTP/demo
+tests combine the four transient controls, review without writing, load with an
+automatic complete backup, verify the result and restore the original file.
+The visual pass checked invalid-input rejection, named numeric review and a
+successful simulated load. Physical validation remains pending; successful
+readback does not establish the correct level for a particular vehicle.

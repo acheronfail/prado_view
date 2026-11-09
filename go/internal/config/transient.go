@@ -7,11 +7,13 @@ import (
 )
 
 type TransientSetup struct {
+	MazdaLeaning *int `json:"mazda_leaning,omitempty"`
 	Acceleration *int `json:"acceleration_response,omitempty"`
 	IdleLeaning  *int `json:"idle_leaning_percent,omitempty"`
 	CutoffPetrol *int `json:"cutoff_petrol_injections,omitempty"`
 }
 type TransientEdit struct {
+	MazdaLeaning     *int  `json:"mazda_leaning,omitempty"`
 	Acceleration     *int  `json:"acceleration_response,omitempty"`
 	IdleEnabled      *bool `json:"idle_leaning_enabled,omitempty"`
 	IdlePercent      *int  `json:"idle_leaning_percent,omitempty"`
@@ -39,7 +41,7 @@ func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error
 		record   uint16
 		min, max int
 		target   **int
-	}{{"Sez0003.Prt0003", 116, -128, 127, &out.Acceleration}, {"Emulazione.SmagrimentoMin", 180, 0, 255, &out.IdleLeaning}, {"Emulazione.Prt0012", 106, 0, 255, &out.CutoffPetrol}} {
+	}{{"Sez0003.Prt0003", 116, -128, 127, &out.Acceleration}, {"Emulazione.SmagrimentoMin", 180, 0, 255, &out.IdleLeaning}, {"Emulazione.Prt0012", 106, 0, 255, &out.CutoffPetrol}, {"MappaCoefficientiK.SmagrimentoExtra", 22, 0, 255, &out.MazdaLeaning}} {
 		n, e := strconv.Atoi(v[f.key])
 		if e != nil || n < f.min || n > f.max {
 			continue
@@ -56,13 +58,13 @@ func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error
 		value := n
 		*f.target = &value
 	}
-	if out.Acceleration == nil && out.IdleLeaning == nil && out.CutoffPetrol == nil {
+	if out.Acceleration == nil && out.IdleLeaning == nil && out.CutoffPetrol == nil && out.MazdaLeaning == nil {
 		return out, fmt.Errorf("transient settings are unavailable")
 	}
 	return out, nil
 }
 func EditTransientSetup(data []byte, edit TransientEdit) ([]byte, error) {
-	if edit.Acceleration == nil && edit.IdleEnabled == nil && edit.IdlePercent == nil && edit.CutoffEnabled == nil && edit.CutoffInjections == nil {
+	if edit.MazdaLeaning == nil && edit.Acceleration == nil && edit.IdleEnabled == nil && edit.IdlePercent == nil && edit.CutoffEnabled == nil && edit.CutoffInjections == nil {
 		return nil, fmt.Errorf("choose transient changes")
 	}
 	doc, err := OpenDocument(data)
@@ -74,6 +76,17 @@ func EditTransientSetup(data []byte, edit TransientEdit) ([]byte, error) {
 		return nil, err
 	}
 	changes := map[string]string{}
+	if edit.MazdaLeaning != nil {
+		if before.MazdaLeaning == nil {
+			return nil, fmt.Errorf("Mazda leaning is unavailable")
+		}
+		if *edit.MazdaLeaning != *before.MazdaLeaning {
+			if *edit.MazdaLeaning < 0 || *edit.MazdaLeaning > 50 {
+				return nil, fmt.Errorf("choose Mazda leaning from 0 to 50")
+			}
+			changes["MappaCoefficientiK.SmagrimentoExtra"] = strconv.Itoa(*edit.MazdaLeaning)
+		}
+	}
 	if edit.Acceleration != nil {
 		if before.Acceleration == nil {
 			return nil, fmt.Errorf("acceleration response is unavailable")

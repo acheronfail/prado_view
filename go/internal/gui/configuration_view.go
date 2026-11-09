@@ -294,7 +294,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 			return []byte{100, 99, 99, 100, 101, 103, 105, 108, 112}, nil
 		}
 		return []byte{100, 100, 101, 102, 103, 104, 105, 107, 110}, nil
-	case 106, 116, 180:
+	case 22, 106, 116, 180:
 		if !vector {
 			return []byte{0}, nil
 		}
