@@ -95,3 +95,37 @@ The live read/chart path is now exercised on the vehicle. Hardware validation of
 Go injector substitution/restoration and fault clearing, physical cylinder mapping,
 and native Windows/Linux runtime checks remain open. No maintenance write was
 sent by Go during this validation session.
+
+## Fuel controls, bank overrides and configuration backup
+
+A second supervised test on 2026-11-09 (Australia/Adelaide) exercised the new
+controls with the engine idling. Private evidence is retained under ignored
+`captures/2026-11-09-controls/`: the session JSONL contains 671 samples and seven
+action records, including raw parameter/packet reads, writes and readbacks.
+`validation.json` records the outcome and backup hash.
+
+- Fresh configuration backup completed in 6.9 seconds: 47,417 bytes, 34 sections,
+  2,340 settings. Independent Resources.dll key extraction decoded the new file;
+  ordered serialization and the standalone production encoder reproduced every
+  byte (SHA-256 e03b85bc63d0757d8010cc42ad2b72c8ea26996c88c96d5a6e5cbc2b55520bf8).
+  Polling resumed after a 6.925-second sampling gap without error. This validates
+  real ECU acquisition and codec consistency; opening/restoring the backup in
+  original AEB has not been tested. The protocol0 module0 fallback is deliberate,
+  accounting for 24 fewer settings than the older host-cached module4 file.
+- Petrol selection from waiting passed. Gas selection passed command/readback and
+  initially reported waiting; the user's usual throttle input produced gas idle.
+  The final switch from gas operation to petrol passed, including observed mode.
+- Bank1 override read back mask0x0007: A/B/C gas times became zero, while A'/B'/C'
+  continued on gas. Restoration read back zero and all six gas times returned.
+- Bank2 override read back mask0x0070: A'/B'/C' gas times became zero while A/B/C
+  continued on gas. Restoration again read back zero and restored all six.
+- No ECU faults were reported during these checks. The user reported no unexpected
+  behaviour. Final mode was petrol with override mask zero; recording stopped
+  without error, the app closed, and the user stopped the engine/disconnected.
+
+The native screen showed live labels and controls, but macOS automation repeatedly
+refused clicks with a changed-bundle error. Commands used the same local HTTP
+endpoints as the buttons. End-to-end pointer interaction on the car is therefore
+not claimed. Single-injector timed checks, clear-fault writes, simultaneous bank
+overrides and stop-during-active-override restoration were not exercised here.
+Physical cylinder/left-right bank wiring remains unverified.

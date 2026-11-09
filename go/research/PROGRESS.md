@@ -9,6 +9,19 @@ troubleshooting work is tracked in `docs/troubleshooting.md`, including manual
 sources, ordered milestones, validation gates and an efficiency policy. Online
 changes remain unauthorized. No new branch was needed.
 
+## Supervised vehicle controls and backup validation — 2026-11-09
+
+Completed read-only full backup (6.9s,47417bytes,34sections,2340settings), verified
+using independent DLL-key decode and byte-exact production re-encoding. Fuel
+petrol/gas selection and individual bank1(mask7)/bank2(mask112) petrol overrides
+passed with fresh readbacks and expected timing changes; both restored to0.
+671samples/7actions retained privately in captures/2026-11-09-controls. Final
+petrol/zerooverride/no faults; capture stopped cleanly and native app exited. User
+confirmed engine stopped, cable disconnected and no unexpected behaviour.
+See docs/hardware-validation.md for exact scope. Original AEB offline file opening,
+restore, timed single-injector check, clear faults and active-stop restoration
+are not claimed. No production code changes were needed.
+
 ## Active revised application goal
 
 User updated/resumed the formal goal on2026-11-09 and authorized commits at good

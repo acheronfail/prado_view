@@ -68,8 +68,8 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   and similar manifold pressure. Missing, short or mismatched intervals produce
   a reason instead of a result. Values are observations, not a mechanical verdict.
   Results use retained chart history and are recomputed from raw data on replay.
-  The demo begins at steady idle before its variable-load examples. Read/chart validation has now passed on the vehicle; actuator validation
-  remains pending.
+  The demo begins at steady idle before its variable-load examples. Read/chart, fuel selection and bank override validation have passed on the
+  vehicle. The timed one-injector check remains unvalidated on hardware.
 - **Checks → Compare fuels** compares petrol injection times while running on
   petrol versus gas. It finds steady periods at similar RPM and manifold
   pressure in retained history and shows each channel's measured change.
@@ -95,11 +95,11 @@ also display the other recovered channels when an ECU supplies them.
 
 The current ECU's identification, timing scale and calibration profile are
 supported. Direct read/live-chart validation passed on2026-11-09; see
-hardware-validation.md. Injector/fault-clear writes remain unvalidated on the
-vehicle. Read-only serial
+hardware-validation.md. Fuel selection, individual bank overrides and configuration backup passed on
+the vehicle. Timed single-injector checks and fault clearing remain unvalidated. Read-only serial
 requests still require an available, powered ECU; identification and polling do
-not start the engine or enable gas. Exposed writes are the deliberate one-channel petrol-substitution check and
-fault clearing. Calibration editing, operating-hour resets and firmware operations
+not start the engine or enable gas. Exposed writes include fuel selection, bank overrides, the one-channel
+petrol-substitution check and fault clearing. Calibration editing, operating-hour resets and firmware operations
 are not exposed.
 
 ## Build
@@ -230,4 +230,5 @@ Restore gas for a selected bank. The individual20-second injector check remains
 separate. Fuel switching/fault clearing are disabled while an override is owned.
 External masks are refused, not overwritten. These groups do not establish physical
 left/right banks or cylinder numbers. Actions survive recording reopen/export.
-Offline and demo tests pass; these new Go writes still need supervised car tests.
+Supervised car tests passed for fuel selection and each bank override, with
+verified restoration. See hardware-validation.md for exact scope and retained evidence.
