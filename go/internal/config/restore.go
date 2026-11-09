@@ -451,6 +451,16 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			}
 			d.Before = describe(av[key])
 			d.After = describe(bv[key])
+		case "Accensione-Cambio.TempoSovrapposizione":
+			d.Label = "Petrol/gas overlap"
+			describe := func(value string) string {
+				if n, e := strconv.Atoi(value); e == nil {
+					return fmt.Sprintf("%.2f s", float64(n)/50)
+				}
+				return value
+			}
+			d.Before = describe(av[key])
+			d.After = describe(bv[key])
 		case "Accensione-Cambio.Prt00250":
 			d.Label = "Changeover transition control"
 			if bv[key] == "0" && av["Accensione-Cambio.Prt00252"] != bv["Accensione-Cambio.Prt00252"] {

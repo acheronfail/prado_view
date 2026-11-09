@@ -13,12 +13,14 @@ type ChangeoverTemperature struct {
 	Options []GasTemperatureOption `json:"options"`
 }
 type ChangeoverSetup struct {
+	Overlap     *ChangeoverOverlap
 	Transition  *CylinderTransition
 	Speed       uint16
 	Delay       uint16
 	Temperature *ChangeoverTemperature
 }
 type ChangeoverEdit struct {
+	OverlapMilliseconds  *int           `json:"overlap_milliseconds,omitempty"`
 	TransitionInjections *int           `json:"transition_injections,omitempty"`
 	WarmStart            *WarmStartEdit `json:"warm_start,omitempty"`
 	Speed                uint16         `json:"speed"`
@@ -55,6 +57,7 @@ func ReadChangeoverSetup(doc Document, reads []ReadResult) (ChangeoverSetup, err
 		return out, e
 	}
 	out.Transition, _ = readCylinderTransition(doc, reads)
+	out.Overlap, _ = readChangeoverOverlap(doc, reads)
 	values := documentValues(doc)
 	n, e := strconv.ParseUint(values["Accensione-Cambio.GiriPerCambio"], 10, 16)
 	if e != nil {
@@ -131,6 +134,18 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 	}
 	values := documentValues(doc)
 	changes := map[string]string{"Accensione-Cambio.GiriPerCambio": strconv.Itoa(int(edit.Speed)), "Accensione-Cambio.RitardoMinimoCambio": strconv.Itoa(int(edit.Delay))}
+	if edit.OverlapMilliseconds != nil {
+		n := *edit.OverlapMilliseconds
+		if before.Overlap == nil {
+			return nil, fmt.Errorf("changeover overlap is unavailable")
+		}
+		if n != before.Overlap.Milliseconds {
+			if n < 0 || n > 2000 || n%20 != 0 {
+				return nil, fmt.Errorf("choose overlap from 0 to 2 seconds in steps of 0.02")
+			}
+			changes["Accensione-Cambio.TempoSovrapposizione"] = strconv.Itoa(n / 20)
+		}
+	}
 	if edit.TransitionInjections != nil {
 		if before.Transition == nil {
 			return nil, fmt.Errorf("cylinder transition is unavailable")

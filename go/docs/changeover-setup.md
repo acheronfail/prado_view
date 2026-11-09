@@ -131,3 +131,30 @@ to baseline. Transport-owner tests check backup before writes, whole226 then
 date ordering, the control reset and siblings, and corrupted readback rejection.
 Visual validation checks limits, named injection-unit comparison and simulated
 loading. Physical validation remains in the consolidated checklist.
+
+## Petrol/gas overlap
+
+The Gas changeover card includes Petrol/gas overlap when actual scalar109 is
+available and matches the complete file. One numeric input uses seconds with
+0.02-second steps from0 to2, matching AEB's EditSovrapposizione widget. Field
+`Accensione-Cambio.TempoSovrapposizione` stores twenty-millisecond ticks. The
+staged API uses integer milliseconds and rejects values outside0..2000 or off
+that grid. Existing custom byte values remain readable and exact on no-op edits.
+Missing, short or stale109 withholds this field without disabling other settings.
+
+Constructor43452b binds the numeric widget to engineering enum109; it uses the
+shared Enter handler. `research/changeover_overlap_evidence.py` hash-checks the
+EXE and executes606 complete setter/getter conversions: every UI step on six
+ordinary MAP/diagnosis profiles. Transport is intercepted and no UI/OS/vehicle
+code runs. The retained November8 vehicle capture includes scalar109 reply00,
+so actual availability on the fitted ECU is established independently of file
+defaults. This does not establish its physical changeover effects.
+
+The existing complete-configuration owner performs fresh baseline checks,
+automatic backup, ordered writes and full file/raw readback. Owner tests verify
+109 before the programming date, no writes after a backup-time109 change, and
+fatal rejection of corrupted final readback. Go option tests compare all native
+cases, unrelated fields, custom no-ops and independent availability. HTTP/demo
+checks combine overlap with the other changeover edits, review without writes,
+load with an original backup and return to baseline. Physical validation remains
+on the consolidated checklist; no engine-stop software gate is introduced.

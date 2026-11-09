@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	Overlap            *config.ChangeoverOverlap  `json:"changeover_overlap,omitempty"`
 	CylinderTransition *config.CylinderTransition `json:"cylinder_transition,omitempty"`
 	CalibrationRPM     *uint16                    `json:"calibration_rpm,omitempty"`
 	Transients         *config.TransientSetup     `json:"transients,omitempty"`
@@ -213,6 +214,7 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	if settings, e := config.ReadChangeoverSetup(doc, reads); e == nil && settings.Speed != 0 {
 		view.Changeover = &config.Changeover{Speed: settings.Speed, Delay: settings.Delay}
 		view.CylinderTransition = settings.Transition
+		view.Overlap = settings.Overlap
 		if settings.Temperature != nil {
 			raw := settings.Temperature.Raw
 			view.Changeover.Temperature = &raw
@@ -304,7 +306,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		if !vector {
 			return []byte{100}, nil
 		}
-	case 22, 106, 116, 137, 180:
+	case 22, 106, 109, 116, 137, 180:
 		if !vector {
 			return []byte{0}, nil
 		}
