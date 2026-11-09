@@ -819,6 +819,29 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/configuration/injection-filter", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte                         `json:"data"`
+			Desired *config.InjectionFilterChanges `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&body); err != nil || body.Desired == nil {
+			fail(w, 400, fmt.Errorf("choose injection filter changes"))
+			return
+		}
+		data, err := config.EditInjectionFilter(body.Data, *body.Desired)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		result, err := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/bank-correction", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Data  []byte `json:"data"`

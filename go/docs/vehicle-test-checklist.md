@@ -132,7 +132,7 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Extended delay445 requires an advertised compatible protocol/profile and its
   independent backup/readback path; it is absent from the captured legacy ECU.
 
-## Petrol injection filter — read-only viewer
+## Petrol injection filter — staged editor
 
 - Read the ECU and open Corrections → Petrol injection filter. Compare all12×12
   displayed cells with AEB, keeping row/column order and shared RPM61 headings.
@@ -140,4 +140,10 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   (AEB precision0.02ms). Do not assume the unitless cells are percentages.
 - Open a saved configuration and compare Before/After values with the live read.
   Confirm unavailable filter replies do not expose exporter defaults as live data.
-- No filter editing controls or new writes are included in this increment.
+- Stage one cell, one time heading, one release point and maximum time. Check
+  named review, native stored-time preview, exact original backup, full readback
+  and AEB display agreement. Return to the original backup and compare every field.
+- Test invalid/missing input and time-heading collisions; Review must be disabled.
+  Check selecting bottom-row cells keeps the value input and Review/Cancel visible.
+- Confirm untouched113 cells,114/115 siblings and all seven other152 words remain
+  exact. Separate stored-value validation from physical injection behaviour.

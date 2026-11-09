@@ -682,19 +682,20 @@
     },
     {
       "id": "petrol_injection_filter",
-      "status": "read_only",
+      "status": "implemented",
       "controls": [
         "DrawGridFiltro",
         "DrawGridSgancio",
         "EditTInjSup22"
       ],
-      "description": "Ordinary12x12 native-scaled filter matrix, shared RPM/time axes, release and maximum-time viewer with matching positive reads. Staged editing and complete product/role routing remain.",
+      "description": "Ordinary12x12 staged native-scaled filter editor, strict matching reads, named review, original backup and complete verified restore. Shared RPM headings remain in the K map. Wider product-role routing and physical validation remain.",
       "references": [
         "internal/config/injection_filter.go",
         "web/src/InjectionFilter.svelte",
         "docs/injection-filter.md",
         "research/injection_filter_evidence.json",
-        "research/injection_filter_capture_evidence.json"
+        "research/injection_filter_capture_evidence.json",
+        "internal/config/injection_filter_edit.go"
       ]
     }
   ],

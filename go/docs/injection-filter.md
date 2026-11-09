@@ -1,10 +1,18 @@
 # Petrol injection filter
 
-GasScope now has a read-only filter workspace under Configuration → Corrections.
-It shows the native matrix, time axis and shared RPM axis, with release/time-limit
-values inside a second disclosure. Saved-file comparisons have Before/After
-views. This increment adds no ECU writes or editing endpoint. The next increment
-is a staged editor with named review, original backup and verified restore.
+GasScope has a staged filter editor under Configuration → Corrections. It shows
+native matrix/time/shared RPM axes, with release/time-limit values in a second
+disclosure. Select a matrix cell and enter its value in the single selected-value
+input. Time headings are editable beside the map; RPM headings remain shared with
+the K map and are read-only here. Review/Cancel and the selected-value input stay
+visible while scrolling the editor. Saved comparisons have Before/After views.
+
+Review stages a complete file without ECU I/O. The existing owner performs fresh
+comparison, durable original backup, a second preflight, native bulk restore and
+complete verified readback. Missing filter evidence blocks the requested restore
+rather than silently omitting filter differences. Seven152 timer siblings and all
+unselected cells/axes/other configuration fields remain exact. No independent
+filter transport or finalisation sequence is introduced.
 
 ## Recovered records and display scale
 
@@ -54,7 +62,8 @@ result, retain unchanged raw words and check strict neighbour ordering after
 quantisation. The axis dialog473cf4 checks neighbours across12 indices. Matrix
 setter quantisation is0.2, with byte saturation; release setter truncates to a
 byte. The maximum input is0.02..30 ms in0.02 steps and updates only152/6.
-These findings are preparation for editing, not an exposed mutation workflow.
+The staged editor enforces these bounds and final stored neighbour ordering;
+complete-file backup restoration retains custom raw values outside widget ranges.
 
 ## Retained vehicle evidence and offline checks
 
@@ -66,7 +75,15 @@ acceptance or physical filtering behaviour.
 
 Go tests check the native conversion tables, row/column mapping, matching file
 and live projections, and rejection of unavailable, malformed and stale evidence.
-The panel has been visually checked against explicit synthetic demo data.
+The editor has been visually checked against explicit synthetic demo data.
+Go and JavaScript previews match the retained full native numeric input domains.
+Tests cover exact no-ops (including raw1001), sibling preservation, invalid/null
+JSON, timing collisions after storage, named review and backup/load/return.
+Simulated acquisition tests reject clock/untouched-cell races after backup, bad
+acknowledgements and corrupted final readback. Native app-role predicates are
+not firmware capabilities: the separate disclosure organises advanced settings;
+it does not claim to reproduce AEB login or product routing. That wider routing
+investigation and physical vehicle behaviour remain pending.
 
 ```sh
 python3 go/research/injection_filter_evidence.py /path/to/__out_release_S.exe \

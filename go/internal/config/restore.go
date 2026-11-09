@@ -271,6 +271,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	cmp.Unavailable = 0
 	cmp.CanRestore = false
 	cmp.Reason = ""
+	filterBefore, filterBeforeError := ReadInjectionFilter(a, reads)
+	filterAfter, filterAfterError := ReadInjectionFilter(b, nil)
 	mapGrid, mapError := ReadCalibrationMap(b, nil)
 	engineBefore, eb := ReadEngineSetup(a, nil)
 	engineAfter, ea := ReadEngineSetup(b, nil)
@@ -466,7 +468,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			continue
 		}
 		if f, ok := m.Fields[key]; ok {
-			if !offline && nativeUnavailable(f, rr) && !startingRequired {
+			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) {
 				d.Unavailable = true
 				cmp.Unavailable++
 				continue
@@ -1084,6 +1086,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				d.Detail = "Stored value changes from " + av[key] + " to " + bv[key] + "."
 			}
 		}
+		describeInjectionFilter(d, key, filterBefore, filterAfter, filterBeforeError == nil && filterAfterError == nil)
 		if _, ok := av[key]; !ok {
 			d.Supported = false
 		}

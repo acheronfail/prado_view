@@ -40,7 +40,7 @@ func (p *strategyRestorePeer) Write(b []byte) (int, error) {
 			start = 3
 		}
 		value := bytes.Clone(b[start : len(b)-1])
-		if q.Record == 84 {
+		if q.Record == 84 || q.Record == 113 {
 			q.Row = int(value[0])
 			value = value[1:]
 		}
