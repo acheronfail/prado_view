@@ -1,0 +1,72 @@
+{
+  "scope": "Positive official legacy reads of flag vector3, monofuel temperature vector104, limit vector105, priming110, filter48/98/108 and clock121. Shapes, requests and checksums checked; response framing checked when retained by the source. Payloads stay private. Read support and the saved mode do not prove write acceptance or physical behaviour.",
+  "source_sha256": "80de712159923bc836597625e0beeaf8f9082cf827613c86f9a730258f97dc23",
+  "observed_monofuel_enabled": false,
+  "timebase2560_supported": true,
+  "transactions": [
+    {
+      "record": 121,
+      "time": "2026-11-08T21:15:08.167057Z",
+      "request_hex": "087981",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "67ebbd370daa02ba9aadd05d8e091e862d0d8bcadafdf2a22360240a42fe922e"
+    },
+    {
+      "record": 48,
+      "time": "2026-11-08T21:15:10.648745Z",
+      "request_hex": "083038",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "96a296d224f285c67bee93c30f8a309157f0daa35dc5b87e410b78630a09cfc7"
+    },
+    {
+      "record": 98,
+      "time": "2026-11-08T21:15:11.240958Z",
+      "request_hex": "08626a",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "71e35e5ca88b67231aa95befa5f45ef0451c7567378514ef8ce35482f7821962"
+    },
+    {
+      "record": 108,
+      "time": "2026-11-08T21:15:11.449296Z",
+      "request_hex": "086c74",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d"
+    },
+    {
+      "record": 3,
+      "time": "2026-11-08T21:15:05.782741Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 104,
+      "time": "2026-11-08T21:15:11.368972Z",
+      "request_hex": "286890",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "97acfcb94306f4d8d38ef5f8fc9e7d09b01cd831c1ffb09e14d25cbf27e295f1"
+    },
+    {
+      "record": 105,
+      "time": "2026-11-08T21:15:11.400952Z",
+      "request_hex": "286991",
+      "status": 83,
+      "payload_bytes": 8,
+      "payload_sha256": "2244e18f0afe084e9255af45e6eb46cb646de21c6197e2a8a805e9b5ce38e6c5"
+    },
+    {
+      "record": 110,
+      "time": "2026-11-08T21:15:11.481247Z",
+      "request_hex": "086e76",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "86be9a55762d316a3026c2836d044f5fc76e34da10e1b45feee5f18be7edb177"
+    }
+  ]
+}

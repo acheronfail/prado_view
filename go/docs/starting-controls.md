@@ -86,17 +86,25 @@ the parameter is freshly available, independently of form visibility. The native
 core writes213 even when the form gate is absent; this increment does not add a
 new capability restriction to established complete-file restores.
 
-## Priming and other starting extensions
+## Monofuel, priming and starting-filter extensions
 
-`EditCicchetto` is bound by43453d to scalar110, saved as
-`Accensione-Cambio.TempoCicchetto`. Its translated label is **Priming time**.
-The native refresh451324 gates it on bool enum0, which sets Flag1 mask0x100.
-That special flag is explicitly cleared by the ordinary three-mode path and is
-outside the current audited ordinary profile. Ordinary Start on gas therefore
-must not automatically expose or enable priming. The existing110 value remains
-read/backed-up/restorable; these controls do not change it. Its special-product
-routing and mode compatibility still need investigation before a priming editor.
-Monofuel, injector heating and valve preactivation remain separate backlog items.
+The [focused Monofuel investigation](monofuel-starting.md) now resolves the fourth
+runtime changeover choice (Flag1 mask0x100), all ten parameter controls across
+both panels, their native codecs and original complete-file keys. Ordinary Start
+on gas remains distinct; the radio pair only switches local panels. All192 native
+core profiles and48 component contexts retain their existing layouts.
+
+The retained fitted capture has positive reads for the required parameter
+records, with Monofuel currently off. Remaining panel/application-role routing,
+editor/restore integration and physical validation are explicit follow-up work.
+No production profile gate or UI was loosened by the research. The temperature
+limits use the gas-family codec despite their water-temperature label; advanced
+heating's reducer-family codec must not be reused for these fields.
+
+The same investigation identifies78 as the used-start counter reset, separate
+from the editable allowance213. That maintenance action remains independent of
+saved configuration restoration. Injector heating and valve preactivation now
+have their own implemented, capability-gated workflows.
 
 ## Validation and reproduction
 

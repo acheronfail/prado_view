@@ -96,3 +96,15 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   original backup. Record ECU identification and capability evidence.
 - Physical heating behaviour and alternate firmware/product profiles remain
   unvalidated; no new injector or valve actuation test is implied by these edits.
+
+## Monofuel, priming and starting filter — implementation pending
+
+- The native investigation and retained positive reads are complete, but the
+  editor and applicability routing remain pending. No new GasScope control is
+  exposed by that research.
+- After implementation, validate the distinct Monofuel mode on an appropriately
+  configured vehicle, preserving ordinary RPM/delay/temperature and inactive
+  limits. Verify all ten parameters, timer quantisation, selected temperature
+  codec, named comparison, original backup and exact readback/return.
+- Test used-start counter78 separately from allowance213 and configuration load;
+  verify its recorded before/after values when that explicit action is implemented.

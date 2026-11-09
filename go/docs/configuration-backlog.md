@@ -199,3 +199,10 @@ limit depends on record74 and timer clock121. The editor, measured native
 component commit, typed review and backup/verified restore are now implemented
 offline. Its six declarations are included in the coverage ledger; physical
 validation remains.
+
+[Monofuel, priming and starting filters](monofuel-starting.md) now have all ten
+parameter mappings, native codecs and complete core/component compatibility
+evidence. The radio controls are local navigation; they are not persisted mode
+choices. Production mode-aware editing and remaining panel routing are still
+pending, so this research does not change coverage counts. Used-start counter78
+is a separate future maintenance action, distinct from the saved213 allowance.
