@@ -10,10 +10,11 @@ import (
 const mapModeMask = uint64(0x2010)
 
 // ordinaryFlag1 retains the established fuel-state bits and exactly the three
-// MAP modes verified by native core and component audits. Both MAP bits together
+// MAP modes and either extra-injection sensitivity state verified by native core
+// and component audits. Both MAP bits together
 // are not a supported mode, even though the native checkbox can normalise them.
 func ordinaryFlag1(flags uint64) bool {
-	return flags <= 65535 && flags & ^uint64(0x3810) == 0x480 && flags&mapModeMask != mapModeMask
+	return flags <= 65535 && flags & ^uint64(0x3a10) == 0x480 && flags&mapModeMask != mapModeMask
 }
 
 type MAPPresence struct {
@@ -117,8 +118,8 @@ func mapRestoreChange(before, after Document, reads []ReadResult) error {
 	}
 	a, _, _, _ := mapPressureCalibration(before)
 	b, _, calibration, _ := mapPressureCalibration(after)
-	if (a^b) & ^(mapModeMask|0x1800) != 0 {
-		return fmt.Errorf("only the recovered MAP mode can change")
+	if (a^b) & ^(mapModeMask|0x1800|extraInjectionDisabledMask) != 0 {
+		return fmt.Errorf("only recovered MAP and extra-injection flags can change")
 	}
 	if b&mapModeMask != nativeMAPMode(to.Present, calibration) {
 		return fmt.Errorf("MAP mode does not match the saved pressure sensor calibration")

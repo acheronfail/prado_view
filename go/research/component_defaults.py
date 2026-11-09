@@ -11,7 +11,10 @@ from unicorn import Uc,UC_ARCH_X86,UC_MODE_32,UC_HOOK_CODE,UC_HOOK_MEM_READ
 from unicorn.x86_const import *
 from capstone import Cs,CS_ARCH_X86,CS_MODE_32,CS_OP_IMM,CS_OP_MEM
 from extract_dfm import extract
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('autocal_defaults',type=Path);p.add_argument('--output',required=True,type=Path);p.add_argument('--custom-tables',action='store_true');p.add_argument('--map-profile-audit',action='store_true',help='compare module0 component defaults under six MAP/diagnosis flag contexts');a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('exe',type=Path);p.add_argument('autocal_defaults',type=Path);p.add_argument('--output',required=True,type=Path);p.add_argument('--custom-tables',action='store_true');p.add_argument('--map-profile-audit',action='store_true',help='compare module0 component defaults under six MAP/diagnosis flag contexts');p.add_argument('--extra-injection-profile-audit',action='store_true',help='compare module0 defaults with the sensitivity-disable flag set across the six MAP/diagnosis contexts');a=p.parse_args()
+if a.extra_injection_profile_audit:
+ if a.map_profile_audit:p.error('choose one profile audit')
+ a.map_profile_audit=True
 b=a.exe.read_bytes();digest=hashlib.sha256(b).hexdigest();runtime=json.loads(a.autocal_defaults.read_text())
 if digest!='714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433' or runtime['binary_sha256']!=digest:p.error('unsupported inputs')
 root=Path(__file__).resolve().parents[1]
@@ -84,7 +87,8 @@ if a.map_profile_audit:
  w(0xc30608,ecu);w(0xc2ee28,ecu+0x8000);w(ecu+0x8000,ecu)
  def observe_flags(u,access,address,size,value,_):flag_reads.append([address-ecu,size])
  u.hook_add(UC_HOOK_MEM_READ,observe_flags,begin=ecu+0x235c,end=ecu+0x2363)
-contexts=[(None,None)]if not a.map_profile_audit else [(f1,f2)for f1 in [9344,1152,1168]for f2 in [137,129]]
+profile_flags=[9856,1664,1680]if a.extra_injection_profile_audit else [9344,1152,1168]
+contexts=[(None,None)]if not a.map_profile_audit else [(f1,f2)for f1 in profile_flags for f2 in [137,129]]
 for profile,context in [(p,c)for p in runtime['profiles']for c in contexts if not a.map_profile_audit or p['module_selector']==0]:
  if a.map_profile_audit:w(ecu+0x235c,context[0]);w(ecu+0x2360,context[1])
  module=profile['module_selector'];overrides={x['name']:x for x in profile['fields']};entries=[]
@@ -140,7 +144,7 @@ if a.map_profile_audit:
  assert len(profiles)==6 and not flag_reads
  assert all(p['entries']==profiles[0]['entries']for p in profiles)
  fingerprint=lambda x:hashlib.sha256(json.dumps(x,sort_keys=True,separators=(',',':')).encode()).hexdigest()
- report=dict(binary_sha256=digest,scope='Native module0 component default encode/decode wrappers under six synthetic MAP/diagnosis flag contexts. DFM/factory metadata and default temperature curve are held fixed. All external calls whitelisted, no native UI/import/OS/serial. This does not establish arbitrary metadata, firmware or vehicle behaviour.',component_entries=len(profiles[0]['entries']),entries_sha256=fingerprint(profiles[0]['entries']),observed_flag_word_reads=flag_reads,profiles=[dict(flag1=p['flag1'],flag2=p['flag2'],entries_sha256=fingerprint(p['entries']))for p in profiles])
+ report=dict(binary_sha256=digest,scope='Native module0 component default encode/decode wrappers under six synthetic MAP/diagnosis flag contexts. DFM/factory metadata and default temperature curve are held fixed. All external calls whitelisted, no native UI/import/OS/serial. This does not establish arbitrary metadata, firmware or vehicle behaviour.',**({'sensitivity_disabled':True}if a.extra_injection_profile_audit else {}),component_entries=len(profiles[0]['entries']),entries_sha256=fingerprint(profiles[0]['entries']),observed_flag_word_reads=flag_reads,profiles=[dict(flag1=p['flag1'],flag2=p['flag2'],entries_sha256=fingerprint(p['entries']))for p in profiles])
  with a.output.open('x')as f:json.dump(report,f,indent=2);f.write('\n')
  print('Verified',report['component_entries'],'identical native component encode/decode entries in six contexts; no flag-word reads')
 else:

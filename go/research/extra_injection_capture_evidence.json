@@ -1,0 +1,34 @@
+{
+  "scope": "Minimal physical read availability evidence from the retained official November8 AEB capture. Payloads remain private; only lengths, checksums verified during extraction, and hashes are retained. This proves read availability, not acceptance or effects of new control writes.",
+  "source_sha256": "a24330e5238075366b901d94f3408d70406168477674572812f0433d5667b930",
+  "transactions": [
+    {
+      "time": "2026-11-08T10:48:40.062832Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "time": "2026-11-08T10:48:42.358319Z",
+      "request_hex": "28c0e8",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "5e4af92d1b61923dfb73d2bb1f11c68b0be4b47ac2e0ed8390962c74df7aa6c1"
+    },
+    {
+      "time": "2026-11-08T10:48:47.110403Z",
+      "request_hex": "289bc3",
+      "status": 83,
+      "payload_bytes": 6,
+      "payload_sha256": "d3a6662947d8dcabe9e5a5631afe9ca1ad22f33a5589448aa2e73153fd130d66"
+    },
+    {
+      "time": "2026-11-08T10:48:47.126349Z",
+      "request_hex": "089ca4",
+      "status": 83,
+      "payload_bytes": 2,
+      "payload_sha256": "a1a89abb80224a64729f04d739004c5183f9039be20850582193e493569e5bf3"
+    }
+  ]
+}

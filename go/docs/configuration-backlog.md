@@ -1,8 +1,8 @@
 # Configuration parity backlog
 
 This audit replaces the open-ended “other extensions” entries with native control
-names and an investigation order. The base revision for this update is `fae1ae2`; the report retains the referenced
-source hashes, including the new bank editor. It does not
+names and an investigation order. The base revision for this update is `fae11be`; the report retains the referenced
+source hashes, including bank editing and extra-injection compatibility. It does not
 claim completion of the active goal: vehicle validation remains required, and
 several configuration families still lack a dedicated GasScope editor.
 
@@ -17,8 +17,8 @@ candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
 actions, including form/image interactions. There are34 declarations mapped to
-implemented editors,8 mapped to partial support,1 read-only,12 explicitly OBD
-and306 unreviewed. These are **not feature counts or completion percentages**.
+implemented editors,15 mapped to partial support,1 read-only,12 explicitly OBD
+and299 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -55,7 +55,7 @@ focused investigations outside this primary configuration form.
 | TabFiltroBenzina | 0 | 0 | 0 | 0 | 3 |
 | TabIniezione | 0 | 0 | 0 | 0 | 19 |
 | TabTaratura | 0 | 0 | 0 | 0 | 11 |
-| TabAutoTar | 2 | 0 | 0 | 11 | 18 |
+| TabAutoTar | 2 | 7 | 0 | 11 | 11 |
 | TabTest | 0 | 0 | 0 | 0 | 13 |
 | TabAutocalibrazione | 0 | 6 | 0 | 0 | 28 |
 | TabAutoCalNew | 0 | 0 | 0 | 0 | 10 |
@@ -71,7 +71,7 @@ GasScope should continue grouping technician tasks into small existing editors.
 | Family | Exact native entry points to investigate | Required evidence before an editor |
 | --- | --- | --- |
 | Bank correction | `EditCorrBancata2`, `EditCorrBancata2MP32`; handler470a90 | Implemented offline: signed native levels, explicit uniform replacement, grouped review, original backup and verified restore. Physical validation pending |
-| Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Coupled toggles/thresholds, units, native defaults and actual fitted records |
+| Extra-injection filtering | `CheckExtraInj`, `TrackBarExtraInj`, `CheckTagliaExtraIniettate`, `EditRiconoscimentoExtrainiettate`, `EditTempoExtrainiettate` | Flags, exact records/units and12 compatibility contexts recovered; complete file review/restore supports sensitivity changes. Dedicated coupled editor and physical validation remain |
 | Petrol fallback and contribution | `RadioGas`, `RadioRientro`, `RadioBenzina`, high-RPM radio controls, `CheckGoToPetrolWhenTGasMin`, `CheckIniezioneContinua`, `CheckSplitFuel` | Mode-dependent fields, engineering values, dependent resets and fitted capability; existing cut-off petrol count is already implemented |
 | Starting and changeover | Third `ComboCambio` choice, `EditPartenzeEmergenza`, `EditCicchetto`, monofuel controls, injector heating and valve preactivation | Actual mode routing rather than a zero-RPM guess, stored units, limits, side effects and product gates |
 | Pressure, temperature and level sensors | `ComboSensorePressione`, `ComboSensoreMap`, offset/slope controls, `ComboSensore`, level thresholds, `DrawGridPressColl`, custom temperature controls | Calibration dependencies, units, product/profile migration and measured availability; current pressure/temperature correction editors remain independent |
@@ -99,8 +99,9 @@ that handler and the complete indexed conversion: every requested native level
 becomes the same signed byte at all twelve indices. The simple editor is
 implemented with explicit nonuniform replacement review and the original curve
 preserved in its backup. No percentage unit or cylinder mapping is inferred.
-Physical validation remains pending. Extra-injection filtering is the next
-unimplemented family in this investigation order.
+Physical validation remains pending. Extra-injection flags, timing conversion and complete-file compatibility are now
+recovered in the [focused investigation](extra-injection-filtering.md). A dedicated
+coupled editor remains the next implementation step.
 
 Another important index finding is that `EditPartenzeEmergenzaKeyPress` has two
 published candidates (`47b45c` and `557670`). Several other event names also repeat

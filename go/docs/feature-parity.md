@@ -22,6 +22,7 @@ progress; vehicle-dependent items remain explicitly pending.
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
 | Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; cylinder-transition injection count with native dependent reset; petrol/gas overlap in native20ms steps; capability-aware Start & Stop adaptation; saved-file/live review | Permanent start-on-gas, emergency/standalone modes and related controls |
 | Transient response | Signed acceleration response, idle-entry leaning, Mazda leaning, cut-off return percentage/injection count and petrol after cut-off with native injection-count units; staged files/live review | Physical behaviour; extra-injection filtering and additional fallback rules |
+| Extra-injection filtering | Native sensitivity/cut flags and timing conversions recovered; twelve core profiles and553 component entries audited; complete reads, named file comparison and verified restore across sensitivity states | Dedicated coupled editor, visual pass and physical validation |
 | Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit; published per-fault editing handlers audited as inert | Other product profiles; no individual editing workflow in this build |
 | Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; basic Calibrate UI, live charts/RPM with Stop, durable before/after files, guarded owner and recording evidence; installed-product nozzle-fault routing audited; legacy advanced dispatch and operation24 helper recovered, typed runtime-mode guard; internal Reset/Restart/Force-finish wire primitives;233 exact reader, native region parameters and core file exclusion recovered | Fitted217/233 unavailable confirmed from retained capture; basic preflight accepts canonical unavailability with fresh194 proof. Physical command/reply validation pending; advanced lifecycle remains unimplemented for other supported profiles |
 | OBD | Deferred at the user’s request | Outside the active goal |
@@ -136,6 +137,7 @@ incremental builds; the clean build script additionally installs dependencies.
 - [Staged changeover setup](changeover-setup.md)
 - [Diagnostic configuration](diagnostic-settings.md)
 - [Transient response](transient-response.md)
+- [Extra-injection filtering](extra-injection-filtering.md)
 - [Automatic calibration investigation](automatic-calibration.md)
 - [Configuration workspace](configuration.md)
 - [Vehicle test checklist](vehicle-test-checklist.md)

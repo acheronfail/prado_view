@@ -640,26 +640,45 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				d.Detail = sensorError.Error()
 			}
 		case "Generale.Flag1":
-			d.Label = "MAP sensor"
-			err := mapRestoreChange(a, b, reads)
-			d.Supported = d.Supported && err == nil
+			from, ef := strconv.ParseUint(av[key], 10, 16)
+			to, et := strconv.ParseUint(bv[key], 10, 16)
+			err := flag1RestoreChange(a, b, reads)
+			d.Supported = d.Supported && ef == nil && et == nil && err == nil
 			if err != nil {
 				d.Detail = err.Error()
 			}
-			describe := func(values map[string]string) string {
-				n, e := strconv.ParseUint(values["Generale.Flag1"], 10, 16)
-				if e != nil {
-					return "Unknown"
-				}
-				if n&mapModeMask != 0 {
+			mapChanged := (from^to)&mapModeMask != 0
+			sensitivityChanged := (from^to)&extraInjectionDisabledMask != 0
+			describeMap := func(flags uint64) string {
+				if flags&mapModeMask != 0 {
 					return "Fitted"
 				}
 				return "Not fitted"
 			}
-			d.Before, d.After = describe(av), describe(bv)
-			if d.Before == d.After && err == nil {
+			describeSensitivity := func(flags uint64) string {
+				if flags&extraInjectionDisabledMask != 0 {
+					return "Off"
+				}
+				return "On"
+			}
+			switch {
+			case sensitivityChanged && !mapChanged:
+				d.Label = "Extra-injection sensitivity"
+				d.Before = describeSensitivity(from)
+				d.After = describeSensitivity(to)
+			case sensitivityChanged && mapChanged:
+				d.Label = "MAP / extra-injection sensitivity"
+				d.Before = "MAP: " + describeMap(from) + " · Sensitivity: " + describeSensitivity(from)
+				d.After = "MAP: " + describeMap(to) + " · Sensitivity: " + describeSensitivity(to)
+			default:
+				d.Label = "MAP sensor"
+				d.Before = describeMap(from)
+				d.After = describeMap(to)
+			}
+			if mapChanged && describeMap(from) == describeMap(to) && err == nil {
 				d.Detail = "Pressure mode changes to match the saved sensor calibration."
 			}
+
 		case "Generale.Flag2":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
