@@ -6,7 +6,7 @@ Positive official reads of both are retained as hashes/lengths in
 `research/level_sensor_capture_evidence.json`. The dedicated level-sensor editor is
 implemented offline in Setup, with native preset resets, custom counts, named
 review, original backup and complete verified load. Vehicle validation remains.
-MIN/MAX/FIND and full-tank recognition remain separate work.
+MIN/MAX/FIND and full-tank recognition have separate verified workflows, linked below; physical validation remains pending.
 
 ## Native encodings, reset and scale
 
@@ -112,15 +112,11 @@ feedback, cancellation, review and successful demo loading.
 
 ## Remaining work and vehicle validation
 
-MIN/MAX/FIND and full-tank recognition are separate workflows; their controls are
-not implied by the threshold codec. Full-tank checkbox48a9fc uses5015cc enum6, a
-different flag family from the engine options. Alternate product lists remain
-research work. Compare current sensor and displayed counts with AEB; then use a
-complete original backup for a reversible supported edit/load/readback/restore
-and restore the fitted sensor before running. Positive36/37 reads and protocol
-readback do not establish the accuracy of the physical tank gauge.
-
-The [endpoint/FIND backend investigation](level-range.md) now recovers native18
-capture persistence, live guards and rounded calculation. Verified acquisition
-capture and staged calculation helpers exist; guided UI dispatch and final FIND
-clear/readback integration remain unfinished.
+[MIN/MAX/FIND](level-range.md) and [full-tank recognition](full-tank-recognition.md)
+are implemented offline as separate workflows; neither is implied by the threshold
+codec. Full-tank recognition uses Flag5/vector250 and194 byte15, distinct from
+engine options. The fitted capture lacks both capability and250 availability,
+so its control remains absent. Alternate product lists remain research work.
+Compare current sensor and displayed counts with AEB; use a complete original
+backup for a reversible supported edit/load/readback/restore. Positive36/37 reads
+and protocol readback do not establish physical tank-gauge accuracy.

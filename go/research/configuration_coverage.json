@@ -445,6 +445,25 @@
         "docs/level-range.md",
         "research/level_range_evidence.json"
       ]
+    },
+    {
+      "id": "full_tank_recognition",
+      "status": "implemented",
+      "controls": [
+        "CheckRiconoscimentoPieno"
+      ],
+      "description": "Flag5/vector250 full-tank enable with native capability194 byte15 gating, existing level editor, named review and full backup/verified restore. Retained fitted ECU lacks capability and250; no forced fitted control. Physical supported-vehicle behavior unverified.",
+      "references": [
+        "internal/config/full_tank.go",
+        "internal/config/level_sensor.go",
+        "internal/acquisition/restore.go",
+        "web/src/LevelSensor.svelte",
+        "docs/full-tank-recognition.md",
+        "research/full_tank_evidence.json",
+        "research/full_tank_capture_evidence.json",
+        "research/full_tank_evidence.py",
+        "internal/config/native_model2568d.json"
+      ]
     }
   ],
   "obd_control_names": [

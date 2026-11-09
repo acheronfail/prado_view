@@ -13,15 +13,17 @@ type LevelSensorOption struct {
 	Defaults []int  `json:"defaults,omitempty"`
 }
 type LevelSensor struct {
-	References *LevelRange         `json:"references,omitempty"`
-	Code       byte                `json:"code"`
-	Name       string              `json:"name"`
-	Thresholds [4]int              `json:"thresholds"`
-	Custom     bool                `json:"custom"`
-	CanEdit    bool                `json:"can_edit"`
-	Options    []LevelSensorOption `json:"options"`
+	FullTank   *FullTankRecognition `json:"full_tank,omitempty"`
+	References *LevelRange          `json:"references,omitempty"`
+	Code       byte                 `json:"code"`
+	Name       string               `json:"name"`
+	Thresholds [4]int               `json:"thresholds"`
+	Custom     bool                 `json:"custom"`
+	CanEdit    bool                 `json:"can_edit"`
+	Options    []LevelSensorOption  `json:"options"`
 }
 type LevelSensorEdit struct {
+	FullTank   *bool       `json:"full_tank,omitempty"`
 	Range      *LevelRange `json:"range,omitempty"`
 	Sensor     *int        `json:"sensor,omitempty"`
 	Reset      bool        `json:"reset,omitempty"`
@@ -95,6 +97,9 @@ func ReadLevelSensor(doc Document, reads []ReadResult) (LevelSensor, error) {
 			out.References = &refs
 		}
 	}
+	if full, e := ReadFullTankRecognition(doc, reads); e == nil {
+		out.FullTank = &full
+	}
 	out.Options = levelSensorOptions(cartesio)
 	option, known := levelSensorOption(out.Code)
 	out.Name = "Other sensor"
@@ -110,7 +115,7 @@ func ReadLevelSensor(doc Document, reads []ReadResult) (LevelSensor, error) {
 // a preset resets its points; selecting a custom type retains stored raw points.
 // Reset explicitly reapplies a current preset. Ordinary unchanged drafts do not.
 func EditLevelSensor(data []byte, edit LevelSensorEdit) ([]byte, error) {
-	if edit.Sensor == nil && !edit.Reset && edit.Thresholds == nil && edit.Range == nil {
+	if edit.Sensor == nil && !edit.Reset && edit.Thresholds == nil && edit.Range == nil && edit.FullTank == nil {
 		return nil, fmt.Errorf("choose a level sensor change")
 	}
 	doc, e := OpenDocument(data)
@@ -187,6 +192,17 @@ func EditLevelSensor(data []byte, edit LevelSensorEdit) ([]byte, error) {
 	changes := map[string]string{"SensoreDiLivello.TipoSensore": strconv.Itoa(int(code))}
 	for i, n := range points {
 		changes[fmt.Sprintf("SensoreDiLivello.RifSensore%d", i)] = strconv.Itoa(levelDisplay(code, n))
+	}
+	if edit.FullTank != nil {
+		if before.FullTank == nil || !before.FullTank.CanEdit {
+			return nil, fmt.Errorf("full-tank recognition is unavailable")
+		}
+		flags, _ := strconv.ParseUint(values["Generale.Flag5"], 10, 16)
+		flags &^= 4096
+		if *edit.FullTank {
+			flags |= 4096
+		}
+		changes["Generale.Flag5"] = strconv.FormatUint(flags, 10)
 	}
 	changed := false
 	for key, value := range changes {

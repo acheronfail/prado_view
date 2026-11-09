@@ -395,6 +395,10 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		if !vector {
 			return []byte{255}, nil
 		}
+	case 250:
+		if vector {
+			return []byte{0, 0, 0xab, 0xcd}, nil
+		}
 	case 194:
 		if !vector {
 			break
@@ -403,6 +407,7 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		data[6] = 2 | 1 | 128
 		data[7] = 32 | 64
 		data[8] = 32 | 1 | 4
+		data[15] = 16 // Synthetic full-tank recognition capability.
 		data[10] = 32
 		return data, nil
 	case 81:

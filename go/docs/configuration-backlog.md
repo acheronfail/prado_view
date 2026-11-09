@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are67 declarations mapped to
+actions, including form/image interactions. There are68 declarations mapped to
 implemented editors,7 mapped to partial support,4 read-only,12 explicitly OBD
-and271 unreviewed. These are **not feature counts or completion percentages**.
+and270 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -44,7 +44,7 @@ focused investigations outside this primary configuration form.
 | TabCambio | 18 | 0 | 1 | 1 | 34 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 18 | 0 | 3 | 0 | 38 |
+| TabSensore | 19 | 0 | 3 | 0 | 37 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -148,13 +148,16 @@ injection strategy/turbo remain coupled paths requiring component/preset evidenc
 The [level-sensor investigation](level-sensor.md) establishes19 selector codes,
 preset resets (including same-selection resets),2048 native threshold conversions
 and12 Confirm guards. The installed DLL/dropdown and capability gates are now verified and the staged
-preset/custom editor and MIN/MAX/FIND workflow are implemented offline. Full-tank recognition,
-alternate products and vehicle validation remain.
+preset/custom editor and MIN/MAX/FIND workflow are implemented offline. Full-tank recognition is capability-gated and implemented offline; alternate products and vehicle validation remain.
 Camshaft249 binding and fitted unavailability are now retained explicitly in
 `engine-options.md`; the other-hardware coupled workflow remains research work.
 
 The [MIN/MAX/FIND workflow](level-range.md) has192 native capture cases,528
 complete FIND cases, verified owner capture/load/clear and a visually reviewed
 guided panel. Endpoints live in native18, outside .ml8; original references are
-saved in a linked JSON sidecar before mutation. Physical validation, full-tank
-recognition and alternate-product applicability remain.
+saved in a linked JSON sidecar before mutation. Physical validation and alternate-product applicability remain.
+
+[Full-tank recognition](full-tank-recognition.md) is implemented with native
+Flag5/vector250 mapping,194 byte15 gating, a compact existing-editor checkbox,
+named review and complete backup/readback. The retained fitted ECU does not
+advertise it and250 is unavailable; its UI remains absent on that profile.

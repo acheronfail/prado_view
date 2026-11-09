@@ -605,6 +605,24 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				}
 			}
 
+		case "Generale.Flag5":
+			from, ef := strconv.ParseUint(av[key], 10, 16)
+			to, et := strconv.ParseUint(bv[key], 10, 16)
+			if ef == nil && et == nil && (from^to)&4096 != 0 {
+				full, err := ReadFullTankRecognition(a, reads)
+				d.Supported = d.Supported && err == nil && full.CanEdit
+			}
+			if ef == nil && et == nil && from^to == 4096 {
+				d.Label = "Full-tank recognition"
+				d.Before = "Off"
+				d.After = "Off"
+				if from&4096 != 0 {
+					d.Before = "On"
+				}
+				if to&4096 != 0 {
+					d.After = "On"
+				}
+			}
 		case "Generale.Flag3":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)

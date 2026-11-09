@@ -3,7 +3,8 @@
 The native MIN/MAX/FIND behaviour is recovered and implemented offline, including
 owner-queued capture, a compact guided GUI, durable endpoint backup, calculated
 threshold review, verified loading and the final reference clear. Vehicle
-validation remains pending; full-tank recognition is a separate investigation.
+validation remains pending; [full-tank recognition](full-tank-recognition.md) is
+implemented separately with its own capability gate.
 
 ## Native state and capture
 
@@ -109,4 +110,4 @@ thresholds, post-backup races, changed references after reconnect, rejected clea
 corrupt clear/settings, linked backups and action replay. The GUI was visually
 checked through capture, calculated review and successful simulated load with
 cleared endpoints. Physical empty/full calibration and full-tank recognition
-remain separate checks; no fuel volume or gauge accuracy is inferred offline.
+remain separate vehicle checks; no fuel volume or gauge accuracy is inferred offline.

@@ -122,6 +122,29 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 	if err = unchangedConfiguration(before.Data, fresh.Data); err != nil {
 		return
 	}
+	// Capabilities are runtime evidence, outside the saved file. Revalidate
+	// them after backup as well as the file, before entering programming mode.
+	freshComparison, e := config.CompareRestoreConfigurations(fresh.Data, target, fresh.Reads)
+	if e != nil {
+		return result, e
+	}
+	if freshComparison.Blocked > 0 {
+		return result, fmt.Errorf("ECU capabilities changed during backup; compare again")
+	}
+	freshReads := map[config.Query]config.ReadResult{}
+	for _, read := range fresh.Reads {
+		freshReads[read.Query] = read
+	}
+	for _, w := range plan.Writes {
+		if w.Record == 30 {
+			continue
+		} // Separate native programming-date read.
+		read := freshReads[w.Query]
+		value, e := w.ReadValue(read.Data)
+		if !read.Available || e != nil || !bytes.Equal(value, w.Before) {
+			return result, fmt.Errorf("configuration record %d changed or became unavailable during backup", w.Record)
+		}
+	}
 	if levelRange != nil {
 		if err = s.checkLevelRange(fresh, *levelRange); err != nil {
 			return
