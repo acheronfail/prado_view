@@ -3,7 +3,8 @@
 Configuration → Gas pressure displays the preset matched by the stored
 calibration pair and offers AEB013, AEB025 and AEB5P5 through a staged editor.
 These are the installed AEB edition's choices, not detection of physical hardware.
-Unknown pairs display Custom; custom coefficient editing is not exposed yet.
+Unknown pairs display Custom. Selecting Custom reveals offset/slope inputs;
+MAP calibration offers Standard or Custom in the same editor.
 Editing retains the audited three MAP modes, Flag2=129/137 and the21 known
 ordinary temperature selectors; other profiles keep measured readback only.
 All edits use the existing reviewed full-file loader, original automatic backup,
@@ -53,8 +54,8 @@ correction tables and unrelated data remain unchanged.
 
 The MAP combo471b30 separately resets external offset/slope to100/500 for Standard;
 Custom enables numeric inputs without changing those words. Other indices have no
-calibration writes. Its standalone/custom editing workflow and numeric bounds
-remain research work.
+calibration writes. The staged editor now supports Standard and custom numeric
+values. As in AEB, the MAP selector is disabled while AEB013 is selected.
 
 ## Serialization and restore
 
@@ -100,3 +101,47 @@ python research/component_defaults.py /path/to/__out_release_S.exe \
 Every native serial operation is intercepted. No application/DLL entrypoint,
 window, import, OS operation or real serial access runs. See the consolidated
 vehicle checklist for actual ECU validation.
+
+## Custom pressure and MAP calibration
+
+`EditOffsetKeyPress`454cb4 obtains the numeric widget's integer value and passes
+its Tag to503860, then reads it back for display and finalises. Tags2/3 are
+external MAP offset/slope;4/5 are differential offset/slope. Tags0/1/internal MAP
+remain untouched. Each accepted edit clears the manufacturer-configuration marker;
+it does not change flags, sensor curves, axes, trims or injector setup.
+
+`pressure_calibration_evidence.py` executes the numeric setter through its stored
+double, the actual integer getter8c1a5c, and48 complete indexed-handler cases.
+All13,004 integer inputs in the installed DFM domains are checked: offsets−2000..2000,
+MAP slope0..2000 and pressure slope0..3000, with unit steps. Missing DFM MinValue
+is interpreted as zero; the audit does not claim unexecuted widget error dialogs.
+The getter truncates(value+0.5), so a newly entered negative integer stores one
+unit higher. GasScope previews that stored value, rejects out-of-range/fractional
+requests and preserves untouched values exactly. Requests encoding the existing
+word produce no write. An unchanged out-of-range saved value can be retained
+while another field is edited; a new request must satisfy the editor bounds.
+
+Custom is not a separately stored sensor ID. Revealing custom inputs alone does
+not mutate configuration or reset MAP values; only explicit numeric edits and
+Standard selection stage changes. A preset change still performs its existing
+coupled reset first. Selecting Standard stages100/500; selecting Custom alone
+only reveals fields. A saved100/500 pair therefore reopens as Standard. AEB's
+optional Custom list item has an application-string gate; GasScope's file-backed
+numeric editor does not claim a newly discovered ECU capability or command.
+Connected use requires the same audited profile and a complete matching positive
+vector120 as preset editing, and the full loader rechecks it after backup.
+
+The shared review identifies pressure and MAP calibration separately, includes
+custom values with units, and retains raw words in an expandable section. Go and
+frontend previews both compare every native numeric case. Config tests verify
+siblings/no-ops/bounds and full-vector load/return. Owner and HTTP/demo tests
+verify original backups, no writes during drafting, unchanged internal MAP,
+flags and temperature selection, post-backup races, bad ACK and corrupted final
+readback. Physical pressure accuracy remains a separate vehicle check.
+
+Reproduce the new arithmetic/handler evidence with:
+
+```sh
+python research/pressure_calibration_evidence.py /path/to/__out_release_S.exe \
+  --output /tmp/pressure-calibration.json
+```

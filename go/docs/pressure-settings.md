@@ -187,4 +187,6 @@ Physical validation remains pending in the consolidated checklist.
 The [pressure-sensor setup](pressure-sensor-setup.md) now stages the installed
 AEB013/AEB025/AEB5P5 presets with their calibration, MAP mode and reducer-curve
 dependencies. Review, original backup and complete verified restore are implemented
-offline. Custom coefficients and other personalisations remain separate work.
+offline. Custom differential/external MAP calibration and the Standard MAP reset are
+now implemented in that editor. Other personalisations and physical validation
+remain separate work.

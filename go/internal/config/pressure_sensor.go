@@ -14,7 +14,11 @@ type PressureSensorOption struct {
 }
 type PressureSensorSetup struct {
 	PressureSensorOption
-	Options []PressureSensorOption `json:"options"`
+	Offset    int                    `json:"offset_mbar"`
+	Slope     int                    `json:"slope_mbar_v"`
+	MAPOffset int                    `json:"map_offset_mbar"`
+	MAPSlope  int                    `json:"map_slope_mbar_v"`
+	Options   []PressureSensorOption `json:"options"`
 }
 type pressurePreset struct {
 	name          string
@@ -36,7 +40,7 @@ func ReadPressureSensor(doc Document, reads []ReadResult) (PressureSensorSetup, 
 	if _, err = ReadMAPPresence(doc, reads); err != nil {
 		return PressureSensorSetup{}, err
 	}
-	out := PressureSensorSetup{PressureSensorOption: PressureSensorOption{-1, "Custom"}}
+	out := PressureSensorSetup{PressureSensorOption: PressureSensorOption{-1, "Custom"}, Offset: calibration[4], Slope: calibration[5], MAPOffset: calibration[2], MAPSlope: calibration[3]}
 	for i, p := range pressurePresets {
 		if calibration[4] == p.offset && calibration[5] == p.slope {
 			out.PressureSensorOption = PressureSensorOption{i, p.name}

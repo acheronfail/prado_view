@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are70 declarations mapped to
+actions, including form/image interactions. There are75 declarations mapped to
 implemented editors,8 mapped to partial support,4 read-only,12 explicitly OBD
-and267 unreviewed. These are **not feature counts or completion percentages**.
+and262 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -44,7 +44,7 @@ focused investigations outside this primary configuration form.
 | TabCambio | 20 | 0 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 19 | 1 | 3 | 0 | 36 |
+| TabSensore | 24 | 1 | 3 | 0 | 31 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -176,6 +176,13 @@ or widen every legacy typed editor.
 three-preset dropdown with MAP-calibration reset, native mode bits and reducer
 migration. Seven handler presets/core/component profiles are researched, but the
 installed personalisation gate offers only AEB013/AEB025/AEB5P5. The declaration
-remains partial because custom calibration, numeric input bounds and alternate
-personalisation workflows remain. Offline backup/load/return and failure tests
+remains partial because alternate personalisation workflows remain. Custom
+calibration and numeric bounds are now established and implemented. Offline backup/load/return and failure tests
 pass; physical validation is pending.
+
+Custom differential/external MAP calibration now shares the pressure sensor
+editor, with native numeric conversion, stored-value previews, Standard reset,
+review and original backup/verified restore. Its four numeric inputs and MAP
+combo are mapped to implemented offline workflows. Positive calibration evidence
+and existing profile gates remain; alternate products and physical accuracy are
+not inferred from a successful stored-word transaction.

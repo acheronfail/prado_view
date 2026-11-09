@@ -711,16 +711,23 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/pressure-sensor", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Data []byte `json:"data"`
-			Code *int   `json:"code"`
+			Data    []byte                     `json:"data"`
+			Desired *config.PressureSensorEdit `json:"desired,omitempty"`
+			Code    *int                       `json:"code"`
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
 		dec.DisallowUnknownFields()
-		if err := dec.Decode(&body); err != nil || body.Code == nil {
+		if err := dec.Decode(&body); err != nil || (body.Code == nil && body.Desired == nil) || (body.Code != nil && body.Desired != nil) {
 			fail(w, 400, fmt.Errorf("choose a supported pressure sensor"))
 			return
 		}
-		data, err := config.EditPressureSensor(body.Data, *body.Code)
+		var data []byte
+		var err error
+		if body.Desired != nil {
+			data, err = config.EditPressureSensorSettings(body.Data, *body.Desired)
+		} else {
+			data, err = config.EditPressureSensor(body.Data, *body.Code)
+		}
 		if err != nil {
 			fail(w, 400, err)
 			return
