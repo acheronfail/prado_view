@@ -48,12 +48,14 @@
       "controls": [
         "ComboCambio"
       ],
-      "description": "All three ordinary native choices, including backed-up start-on-gas configuration, inactive-setting preservation and verified readback. Special priming/monofuel modes remain separate.",
+      "description": "All four runtime choices including Monofuel, native inactive-setting preservation and verified backup/load/return. Physical starting validation remains.",
       "references": [
         "internal/config/changeover_setup.go",
         "web/src/Configuration.svelte",
         "docs/starting-controls.md",
-        "research/starting_evidence.json"
+        "research/starting_evidence.json",
+        "internal/config/monofuel.go",
+        "docs/monofuel-starting.md"
       ]
     },
     {
@@ -611,6 +613,34 @@
         "internal/config/advanced_heating_test.go",
         "internal/acquisition/advanced_heating_test.go",
         "internal/gui/advanced_heating_test.go"
+      ]
+    },
+    {
+      "id": "monofuel_starting_parameters",
+      "status": "implemented",
+      "controls": [
+        "EditCicchetto",
+        "EditIniettateMinMonofuel",
+        "EditIniettateMaxMonofuel",
+        "EditTempoMinMonofuel",
+        "EditTempoMaxMonofuel",
+        "EditTempMinMonofuel",
+        "EditTempMaxMonofuel",
+        "EditGiriFiltro",
+        "EditTempoFiltro",
+        "EditAttivitaFiltro",
+        "RadioMonofuel1",
+        "RadioMonofuel2"
+      ],
+      "description": "Ten native starting parameters with fresh matching profile/flags/clock/read gates, named review and original backup/verified restore. The two native navigation radios are represented by local disclosures, not persisted modes. Physical validation remains.",
+      "references": [
+        "internal/config/monofuel.go",
+        "internal/config/monofuel_test.go",
+        "internal/acquisition/monofuel_test.go",
+        "internal/gui/configuration_monofuel_test.go",
+        "web/src/MonofuelFields.svelte",
+        "docs/monofuel-starting.md",
+        "research/monofuel_panel_evidence.json"
       ]
     }
   ],

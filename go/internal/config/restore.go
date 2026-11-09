@@ -290,6 +290,14 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	for i := range cmp.Differences {
 		d := &cmp.Differences[i]
 		key := d.Section + "." + d.Key
+		// Never skip a missing starting record and apply only the remaining
+		// differences of a requested mode/parameter transaction.
+		startingRequired := key == "Generale.Flag1" && monofuelMode(av) != monofuelMode(bv)
+		if monofuelMode(av) || monofuelMode(bv) {
+			for _, f := range monofuelFields {
+				startingRequired = startingRequired || key == monofuelKey(f)
+			}
+		}
 		d.Supported = false
 		if key == "Accensione-Cambio.NumeroCilindri" && eb == nil && ea == nil {
 			d.Label = "RPM input / signal"
@@ -453,7 +461,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			continue
 		}
 		if f, ok := m.Fields[key]; ok {
-			if !offline && nativeUnavailable(f, rr) {
+			if !offline && nativeUnavailable(f, rr) && !startingRequired {
 				d.Unavailable = true
 				cmp.Unavailable++
 				continue
@@ -1011,6 +1019,57 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			} else {
 				_, err := advancedHeatingRestoreWrite(field, av, bv, rr)
 				d.Supported = err == nil
+			}
+		}
+		if key == "Generale.Flag1" {
+			from, _ := strconv.ParseUint(av[key], 10, 16)
+			to, _ := strconv.ParseUint(bv[key], 10, 16)
+			if (from^to)&monofuelMask != 0 {
+				state := func(n uint64) string {
+					if n&monofuelMask != 0 {
+						return "On"
+					}
+					return "Off"
+				}
+				if (from^to)&^uint64(monofuelMask|0x1800) == 0 {
+					d.Label = "Monofuel starting"
+					d.Before = state(from)
+					d.After = state(to)
+				} else {
+					d.Label += " / Monofuel"
+					d.Before += " · Monofuel " + state(from)
+					d.After += " · Monofuel " + state(to)
+				}
+			}
+		}
+		for _, f := range monofuelFields {
+			if key != monofuelKey(f) {
+				continue
+			}
+			d.Label = f.Label
+			if reads != nil && (monofuelMode(av) || monofuelMode(bv)) {
+				settings, err := ReadMonofuelSetup(a, reads)
+				d.Supported = d.Supported && err == nil && settings.CanEdit
+			}
+			describe := func(values map[string]string) string {
+				n, err := strconv.ParseUint(values[key], 10, 8*f.Width)
+				if err != nil {
+					return values[key]
+				}
+				value, err := monofuelValue(f, uint16(n), values)
+				if err != nil {
+					return values[key]
+				}
+				text := strconv.FormatFloat(value, 'f', -1, 64)
+				if f.Unit != "" {
+					text += " " + f.Unit
+				}
+				return text
+			}
+			d.Before = describe(av)
+			d.After = describe(bv)
+			if d.Before == d.After {
+				d.Detail = "Stored value changes from " + av[key] + " to " + bv[key] + "."
 			}
 		}
 		if _, ok := av[key]; !ok {

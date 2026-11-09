@@ -43,7 +43,7 @@ func TestExtraInjectionProfilesMatchNativeCoreAndComponents(t *testing.T) {
 				t.Fatal("fuel state lost")
 			}
 		}
-		for _, unknown := range []uint64{1, 4, 0x100, 0x4000, 0x10000} {
+		for _, unknown := range []uint64{1, 4, 0x8000, 0x4000, 0x10000} {
 			if ordinaryFlag1(p.F1 | unknown) {
 				t.Fatal("unproven bit accepted", p, unknown)
 			}

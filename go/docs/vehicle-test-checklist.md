@@ -97,12 +97,11 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Physical heating behaviour and alternate firmware/product profiles remain
   unvalidated; no new injector or valve actuation test is implied by these edits.
 
-## Monofuel, priming and starting filter — implementation pending
+## Monofuel, priming and starting filter — offline implementation complete
 
-- The native investigation and retained positive reads are complete, but the
-  editor and applicability routing remain pending. No new GasScope control is
-  exposed by that research.
-- After implementation, validate the distinct Monofuel mode on an appropriately
+- Native routing, parameter codecs, fresh evidence gates, review/backup/verified
+  restore and original-return simulation are complete. Physical validation remains.
+- Validate the distinct Monofuel mode on an appropriately
   configured vehicle, preserving ordinary RPM/delay/temperature and inactive
   limits. Verify all ten parameters, timer quantisation, selected temperature
   codec, named comparison, original backup and exact readback/return.

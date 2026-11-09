@@ -1,7 +1,7 @@
 # Starting controls
 
 Configuration → Setup → **Gas changeover** now offers Acceleration,
-Deceleration and **Start on gas**, plus the optional **Emergency starts allowed**
+Deceleration, **Start on gas** and **Monofuel**, plus the optional **Emergency starts allowed**
 input. All edits use the existing complete-file draft, named review, original
 backup and verified restore workflow. They configure starting behaviour; none is
 an engine-start command. No car operation was performed in this increment.
@@ -30,7 +30,8 @@ so it presents the verified1600rpm default for a return to normal changeover.
 
 The native helper writes16 and official state53; the ordinary combo path also
 submits unchanged flags3 while clearing the already-clear special enum0 bit.
-The supported profile excludes that special flag. GasScope's normal restore
+The ordinary three-mode investigation excluded that special flag; its dedicated
+Monofuel investigation now admits the audited profile. GasScope's normal restore
 planner writes only changed values, preserving all unrelated settings.
 
 `starting_evidence.py` checks2160 ordinary combo write paths across48 supported
@@ -95,11 +96,12 @@ on gas remains distinct; the radio pair only switches local panels. All192 nativ
 core profiles and48 component contexts retain their existing layouts.
 
 The retained fitted capture has positive reads for the required parameter
-records, with Monofuel currently off. Remaining panel/application-role routing,
-editor/restore integration and physical validation are explicit follow-up work.
-No production profile gate or UI was loosened by the research. The temperature
-limits use the gas-family codec despite their water-temperature label; advanced
-heating's reducer-family codec must not be reused for these fields.
+records, with Monofuel currently off. Panel/product/role routing is now resolved
+separately from ECU capability. The mode-aware editor and complete verified
+restore are implemented offline, with fresh matching flags/clock/parameter gates,
+named comparison and original backup/return. Physical validation remains.
+The temperature limits use the gas-family codec despite their water-temperature
+label; advanced heating's reducer-family codec must not be reused for these fields.
 
 The same investigation identifies78 as the used-start counter reset, separate
 from the editable allowance213. That maintenance action remains independent of

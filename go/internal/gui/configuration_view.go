@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	Monofuel           *config.MonofuelSetup           `json:"monofuel,omitempty"`
 	ValvePreactivation *config.ValvePreactivation      `json:"valve_preactivation,omitempty"`
 	Strategy           *config.StrategySetup           `json:"strategy,omitempty"`
 	LevelSensor        *config.LevelSensor             `json:"level_sensor,omitempty"`
@@ -132,6 +133,10 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 		}),
 	}}
 	mode := func(n int) string {
+		flags, _ := strconv.ParseUint(values["Generale.Flag1"], 10, 16)
+		if flags&256 != 0 {
+			return "Monofuel"
+		}
 		if n == 0 {
 			return "Start on gas"
 		}
@@ -178,6 +183,12 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
 	view.reads = reads
+	if mono, e := config.ReadMonofuelSetup(doc, reads); e == nil {
+		view.Monofuel = &mono
+	} else {
+		flags, _ := strconv.ParseUint(values["Generale.Flag1"], 10, 16)
+		view.Monofuel = &config.MonofuelSetup{Enabled: flags&256 != 0, Values: map[string]float64{}, Raw: map[string]uint16{}}
+	}
 	if !fileSource {
 		for _, read := range reads {
 			if read.Record == 150 && read.Available && !read.Vector && read.Row == -1 && read.Column == -1 && len(read.Data) == 2 {
@@ -314,6 +325,31 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		return nil, &protocol.StatusError{Status: 0xca, Payload: []byte{0x10}}
 	}
 	switch code {
+	case 104:
+		if vector {
+			return []byte{141, 88}, nil
+		}
+	case 105:
+		if vector {
+			return []byte{4, 0, 8, 0, 148, 4, 80, 18}, nil
+		}
+	case 110:
+		if !vector {
+			return []byte{25}, nil
+		}
+	case 48:
+		if !vector {
+			return []byte{196, 9}, nil
+		}
+	case 98:
+		if !vector {
+			return []byte{161, 7}, nil
+		}
+	case 108:
+		if !vector {
+			return []byte{4}, nil
+		}
+
 	case 55, 61:
 		if !vector {
 			break

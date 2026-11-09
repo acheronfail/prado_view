@@ -1,10 +1,11 @@
 # Monofuel, priming and starting-filter investigation
 
-The protocol investigation now covers the Monofuel choice, both of its native
-parameter panels and priming. Application behaviour is unchanged by this
-research increment: the ordinary profile still excludes Flag1 bit0x100, and no
-new engine controls are exposed. The editor and live transaction integration
-remain the next implementation step. OBD is outside scope.
+GasScope now implements the fourth changeover choice and all ten starting
+parameters in the existing Gas changeover editor. Named review, original backup,
+fresh comparison, acknowledgement checks and complete raw readback use the
+existing restore owner. The ordinary profile includes the audited Flag1 bit0x100.
+This is offline-validated functionality; physical starting behaviour remains
+unvalidated. OBD is outside scope.
 
 ## Mode and navigation
 
@@ -29,12 +30,23 @@ PanelMonofuel and hides PanelMonofuel2; tag1 does the opposite. Tag2 hides both.
 These are local stand-alone/filter views, not a persisted two-mode selector.
 A GasScope implementation must not invent a filter activation bit from them.
 
-The parent panel/radio refresh also contains dynamic GetKeyPass and application
-role/string routing (44f0cd..44f161 and4513bf..45149f). Those complete routing
-paths have not executed in this investigation. No new194 capability bit has been
-established for Monofuel. Positive reads and compatible layouts are evidence for
-transport/profile compatibility, not a substitute for the remaining applicability
-review or a physical starting test. No real login/access operation was attempted.
+The remaining panel routing is retained in `monofuel_panel_evidence.json`.
+The loader at433615..433629 resolves **_GetPersData** to slotb5d240; an earlier
+research note incorrectly called that slot GetKeyPass. The latter uses a different
+slot. Real DLL _GetPersData4017e4 and substring422944 execute in a separate
+emulator. Its runtime personalization buffer is explicitly synthetic; DLL startup
+and actual credentials/login are never executed. Sixteen refresh contexts show
+that a matching product exposes the panel/radios according to Flag1 bit0x100;
+a mismatch leaves previous visibility unchanged. Twenty-four after-mode contexts
+execute the real application role/substring predicate with synthetic role/suffix
+combinations; role2 plus the mode flag exposes the panels in this audit.
+
+These are application product/access gates, not a recovered ECU194 capability
+bit. GasScope uses supported configuration identity/profile plus fresh matching
+flags, sensor selection, timer121=2560 and all parameter reads for entry/editing.
+It does not recreate AEB's personalization UI. Missing data is not a live default;
+stale or malformed data blocks changes. An active mode may be left when optional
+parameters are unavailable, provided its flags/clock remain established.
 
 ## Ten parameter controls
 
@@ -63,8 +75,8 @@ Priming stores seconds×50 directly. Injection-count105 words, RPM48 and activit
 seconds108 are identity conversions. Both injection-time105 words and filter
 scalar98 use the established2560 timer scale:2.56µs per stored tick, with the
 native inverse rounding. A request of50ms for98 stores19531 ticks and its raw
-engineering readback is49.99936ms before widget presentation. A future editor
-must preserve unchanged raw values and preview quantisation where needed.
+engineering readback is49.99936ms before widget presentation. The editor preserves unchanged displayed values with their exact original raw
+encoding and previews temperature quantisation.
 
 The temperature labels in the original panel say **Temperatura acqua** (water
 temperature). Their codec nevertheless uses the selected **gas-family** native
@@ -106,7 +118,8 @@ new write acceptance or physical operation.
 
 `TestMonofuelParameterEvidenceUsesExistingCodecs` independently compares all
 reported parameter cases with the existing Go timer and selected-curve codecs.
-This is intentionally separate from allowing the new profile in production.
+Production tests additionally cover mode projection, compound staging, named
+comparison, missing/stale/malformed reads and exact raw/no-op preservation.
 
 ## Separate maintenance action
 
@@ -118,23 +131,26 @@ separate explicit maintenance action, a fresh before/readback count and a record
 result; it must never become a side effect of configuration loading. Neither that
 action nor its full UI event is implemented here.
 
-## Implementation contract still to complete
+## Implemented offline workflow
 
-- Resolve the remaining panel/role/product routing and establish live eligibility
-  from supported identity plus positive matching flags, clock and parameter reads.
-- Integrate the fourth changeover choice with mode-aware projection and editing.
-  Preserve record16 on entry to Monofuel; keep ordinary Start on gas separate.
-  Do not merely loosen ordinaryFlag1 while the view still mislabels that mode.
-- Add all ten inputs in compact task groups within Gas changeover, preserving
-  inactive/raw values. Stand-alone/filter navigation should remain local UI.
-- Extend named comparison for flag transitions and parameter fields, then use the
-  existing original-backup/fresh-check/complete-raw-readback owner. Existing core
-  file layouts already cover the parameter records; no speculative addresses or
-  generic raw write endpoint are needed.
-- Test capability/data races, failed ACK, untouched sibling corruption, compound
-  review and original backup return. Visually inspect the combined editor.
-- Keep78 counter reset independent and add its own recorded maintenance workflow.
-- Perform supported-vehicle validation from the consolidated checklist later.
+- Four changeover choices, preserving16 on Monofuel entry and keeping ordinary
+  Start on gas separate. Ordinary departure accepts its explicit speed, using
+  the established1600rpm UI fallback when the stored speed is zero.
+- Priming plus two collapsible task groups; the native radios are navigation,
+  represented by disclosures rather than a fictitious saved mode.
+- All ten engineering-unit inputs, independent native domains, unchanged raw
+  preservation and vector-sibling preservation. No unproven min/max coupling.
+- Named comparison, original backup, repeated live eligibility after backup,
+  per-write ACK/readback, finalization and complete post-reconnect verification.
+  Requested mode/active-parameter differences cannot be silently skipped as
+  unavailable while other differences load.
+- Simulated owner tests reject clock/sibling races before writes, failed ACK and
+  unrelated final-readback corruption. API/demo tests stage without writes,
+  load and return the original backup. Visual checks cover editor and review.
+
+Used-start counter78 remains a separate maintenance increment. Physical Monofuel
+mode/starting and all parameter writes need the consolidated vehicle checks on an
+appropriate configuration; positive reads alone do not prove physical behaviour.
 
 Reproduce from the Go module directory:
 
@@ -148,5 +164,7 @@ python research/component_defaults.py /path/to/__out_release_S.exe \
   --output /tmp/monofuel-components.json
 python research/monofuel_capture_evidence.py /path/to/private-transactions.jsonl \
   --output /tmp/monofuel-capture.json
-go test ./internal/config -run TestMonofuelParameterEvidence
+python research/monofuel_panel_evidence.py /path/to/__out_release_S.exe \
+  --dll /path/to/Resources.dll --output /tmp/monofuel-panels.json
+go test ./internal/config ./internal/acquisition ./internal/gui -run TestMonofuel
 ```

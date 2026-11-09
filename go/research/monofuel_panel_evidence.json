@@ -1,0 +1,355 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "scope": "Complete bounded monofuel panel refresh44f0cd..44f161 and after-mode4513bf..45149f. Real native role predicate executes with synthetic internal role/suffix contexts; string/widget/exception scaffolding explicitly modelled. Real Resources.dll _GetPersData4017e4 and substring422944 execute in an independent emulator; no host library/native OS/ECU/login calls. DLL runtime personalization marker is synthetic; DLL startup is not executed. Actual product/role tokens omitted. No firmware capability is inferred from UI personalization.",
+  "import_slot": {
+    "address": "0xb5d240",
+    "name": "_GetPersData",
+    "loader": "0x433615..0x433629",
+    "name_offset": "0xb5d526"
+  },
+  "dll_product_needle_sha256": "23f96a33cc9b78d42979b4be94b03ce041ae1079ecac38394f5a1376000b8225",
+  "dll_cases": [
+    [
+      0,
+      false
+    ],
+    [
+      1,
+      false
+    ],
+    [
+      2,
+      true
+    ],
+    [
+      3,
+      true
+    ]
+  ],
+  "refresh_columns": [
+    "product_case",
+    "monofuel",
+    "initial_visible",
+    "personalization_match",
+    "result_visible"
+  ],
+  "refresh": [
+    [
+      0,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      0,
+      false,
+      true,
+      false,
+      true
+    ],
+    [
+      0,
+      true,
+      false,
+      false,
+      false
+    ],
+    [
+      0,
+      true,
+      true,
+      false,
+      true
+    ],
+    [
+      1,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      1,
+      false,
+      true,
+      false,
+      true
+    ],
+    [
+      1,
+      true,
+      false,
+      false,
+      false
+    ],
+    [
+      1,
+      true,
+      true,
+      false,
+      true
+    ],
+    [
+      2,
+      false,
+      false,
+      true,
+      false
+    ],
+    [
+      2,
+      false,
+      true,
+      true,
+      false
+    ],
+    [
+      2,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      2,
+      true,
+      true,
+      true,
+      true
+    ],
+    [
+      3,
+      false,
+      false,
+      true,
+      false
+    ],
+    [
+      3,
+      false,
+      true,
+      true,
+      false
+    ],
+    [
+      3,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      3,
+      true,
+      true,
+      true,
+      true
+    ]
+  ],
+  "after_columns": [
+    "role_index",
+    "suffix_present",
+    "current_role_has_suffix",
+    "monofuel",
+    "visible"
+  ],
+  "after_mode": [
+    [
+      0,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      0,
+      false,
+      false,
+      true,
+      false
+    ],
+    [
+      0,
+      false,
+      true,
+      false,
+      false
+    ],
+    [
+      0,
+      false,
+      true,
+      true,
+      false
+    ],
+    [
+      0,
+      true,
+      false,
+      false,
+      false
+    ],
+    [
+      0,
+      true,
+      false,
+      true,
+      false
+    ],
+    [
+      0,
+      true,
+      true,
+      false,
+      false
+    ],
+    [
+      0,
+      true,
+      true,
+      true,
+      false
+    ],
+    [
+      1,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      1,
+      false,
+      false,
+      true,
+      false
+    ],
+    [
+      1,
+      false,
+      true,
+      false,
+      false
+    ],
+    [
+      1,
+      false,
+      true,
+      true,
+      false
+    ],
+    [
+      1,
+      true,
+      false,
+      false,
+      false
+    ],
+    [
+      1,
+      true,
+      false,
+      true,
+      false
+    ],
+    [
+      1,
+      true,
+      true,
+      false,
+      false
+    ],
+    [
+      1,
+      true,
+      true,
+      true,
+      false
+    ],
+    [
+      2,
+      false,
+      false,
+      false,
+      false
+    ],
+    [
+      2,
+      false,
+      false,
+      true,
+      true
+    ],
+    [
+      2,
+      false,
+      true,
+      false,
+      false
+    ],
+    [
+      2,
+      false,
+      true,
+      true,
+      true
+    ],
+    [
+      2,
+      true,
+      false,
+      false,
+      false
+    ],
+    [
+      2,
+      true,
+      false,
+      true,
+      true
+    ],
+    [
+      2,
+      true,
+      true,
+      false,
+      false
+    ],
+    [
+      2,
+      true,
+      true,
+      true,
+      true
+    ]
+  ],
+  "routines": {
+    "refresh": {
+      "start": "0x44f0cd",
+      "end": "0x44f161",
+      "sha256": "aa2e6dca1e87df74c4ade66f0fefbfd21d6f657985a54af4e142a3a1f139500e"
+    },
+    "after_mode": {
+      "start": "0x4513bf",
+      "end": "0x45149f",
+      "sha256": "9ef59fb4a8a1dcaca3a413c534c82917d4491fa26c2dd624a3a0b766c3faa56d"
+    },
+    "import_loader": {
+      "start": "0x433615",
+      "end": "0x433629",
+      "sha256": "3a989562a154896de750e96954f9571960ff1bfd566f5a40a62f40d145bd18d3"
+    },
+    "dll_product": {
+      "start": "0x4017e4",
+      "end": "0x4017fe",
+      "sha256": "1a1c97a8afac4cd7818f10339e5193fcee54dc43a68af02ba91b0cc80a9e1df8"
+    },
+    "dll_substring": {
+      "start": "0x422944",
+      "end": "0x422995",
+      "sha256": "20e754784e006945882b0a6c108bb1c0c9b9f486c041553c07d328a8f953c492"
+    }
+  }
+}
