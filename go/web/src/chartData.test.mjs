@@ -84,3 +84,9 @@ test('level capture and applied calibration have distinct verified markers',()=>
  const actions=['capture_level_empty','capture_level_full','calibrate_level'].flatMap(operation=>['prepared','verified','unverified'].map(result=>({time,kind:'configuration_action',operation,result})));
  assert.deepEqual(chartEvents([],actions,[start,start+1]).map(e=>e.label),['Empty level captured','Full level captured','Gas level calibrated']);
 });
+
+test('verified engine strategy changes have a distinct timeline marker',()=>{
+ const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
+ const base={time,kind:'configuration_action',operation:'change_strategy'};
+ assert.deepEqual(chartEvents([],['prepared','verified','unverified'].map(result=>({...base,result})),[start,start+1]).map(e=>e.label),['Engine strategy changed']);
+});

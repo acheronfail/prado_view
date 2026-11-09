@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	Strategy           *config.StrategySetup           `json:"strategy,omitempty"`
 	LevelSensor        *config.LevelSensor             `json:"level_sensor,omitempty"`
 	EngineOptions      *config.EngineOptions           `json:"engine_options,omitempty"`
 	Heating            *config.InjectorHeating         `json:"heating,omitempty"`
@@ -213,6 +214,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 		view.Injector = &injector
 	} else {
 		view.InjectorError = e.Error()
+	}
+	if strategy, e := config.ReadStrategySetup(doc, reads); e == nil {
+		view.Strategy = &strategy
 	}
 	if level, e := config.ReadLevelSensor(doc, reads); e == nil {
 		view.LevelSensor = &level

@@ -16,8 +16,8 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are68 declarations mapped to
-implemented editors,9 mapped to partial support,4 read-only,12 explicitly OBD
+actions, including form/image interactions. There are70 declarations mapped to
+implemented editors,7 mapped to partial support,4 read-only,12 explicitly OBD
 and268 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
@@ -41,7 +41,7 @@ focused investigations outside this primary configuration form.
 
 | Native tab | Implemented | Partial | Read-only | OBD excluded | Unreviewed |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| TabCambio | 18 | 2 | 1 | 1 | 32 |
+| TabCambio | 20 | 0 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
 | TabSensore | 19 | 0 | 3 | 0 | 37 |
@@ -142,8 +142,8 @@ runtime product gates override design-time bounds. Classification of the fitted
 advanced/valve capability bits does not exclude other products from the goal.
 
 The [engine-options investigation](engine-options.md) implements Valvetronik and
-MultiAir with native flags and a measured capability gate. Camshaft RPM and
-injection strategy/turbo remain coupled paths requiring component/preset evidence.
+MultiAir with native flags and a measured capability gate. Camshaft RPM remains a coupled path requiring other-hardware workflow evidence;
+injection strategy/turbo now have the audited editor described below.
 
 The [level-sensor investigation](level-sensor.md) establishes19 selector codes,
 preset resets (including same-selection resets),2048 native threshold conversions
@@ -162,17 +162,12 @@ Flag5/vector250 mapping,194 byte15 gating, a compact existing-editor checkbox,
 named review and complete backup/readback. The retained fitted ECU does not
 advertise it and250 is unavailable; its UI remains absent on that profile.
 
-[Injection strategy/turbo](injection-strategy.md) now has exact measured readback,
-60 native strategy routes, eight flag combinations and14 factory-mask traces.
-The two controls are explicitly partial: current values are displayed, while
-coupled strategy/turbo editing and post-change readback profiles remain work.
-
-The strategy read/backup extension now has ten complete core profiles and553
-component conversions, with explicit read-only enforcement for newly admitted
-profiles. Other MAP/diagnosis/temperature contexts still need evidence. The
-coupled preset editor and load path remain incomplete.
-
-All30 installed injector choices now have a337-field strategy reset model checked
-against fully perturbed native baselines (60 traces), plus the separately proven
-full-group axis reset. This is retained research data; it is not yet an enabled
-strategy edit/load feature.
+[Injection strategy/turbo](injection-strategy.md) now has a staged editor for the
+three installed choices and turbo adaptation on the audited version0/default-
+temperature profiles. All30 injector reset models and the full-group axis reset
+are embedded with provenance; native cylinder checks, named grouped review,
+automatic original backup, simulated owner loading and restoring the original
+custom-map backup are verified offline. Both mapped controls are implemented for
+this scope. Grouped-MJ labels/applicability, other product/profile contexts and
+physical validation remain; this does not classify the unreviewed declarations
+or widen every legacy typed editor.

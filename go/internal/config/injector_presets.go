@@ -47,6 +47,11 @@ func ReadInjectorSetup(doc Document, reads []ReadResult) (InjectorSetup, error) 
 	if v["Generale.Centralina"] != "MODELLO_2568D" {
 		return InjectorSetup{}, fmt.Errorf("injector presets are unavailable for this ECU")
 	}
+	f1, e1 := strconv.ParseUint(v["Generale.Flag1"], 10, 16)
+	f2, e2 := strconv.ParseUint(v["Generale.Flag2"], 10, 16)
+	if e1 != nil || e2 != nil || !ordinaryFlag1(f1) || !ordinaryFlag2(f2) {
+		return InjectorSetup{}, fmt.Errorf("injector preset profile is not supported")
+	}
 	count, ce := strconv.Atoi(v["Arricchimento.TipoIniezione"])
 	if ce != nil {
 		return InjectorSetup{}, fmt.Errorf("invalid engine cylinder count")

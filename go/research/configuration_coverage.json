@@ -467,12 +467,12 @@
     },
     {
       "id": "injection_strategy_and_turbo_readback",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
         "ComboFullGroup",
         "CheckTurbo"
       ],
-      "description": "Measured strategy/turbo readback and complete read/backup for ten audited version0/default-temperature profiles are implemented. New profiles explicitly withhold configuration mutations. Coupled preset editor/load workflow and further profile/product coverage remain unfinished.",
+      "description": "Three installed strategy choices and turbo adaptation on audited version0/default-temperature profiles: exact factory reset model, grouped review, automatic original backup, verified owner load and complete-file return of the original custom map. Native cylinder matrix and simulated transport/demo checks pass. Grouped-MJ codes, other profiles/products and physical validation remain.",
       "references": [
         "internal/config/injection_strategy.go",
         "internal/gui/configuration_view.go",
@@ -492,7 +492,19 @@
         "research/strategy_presets_model2568d.json",
         "research/strategy_presets_matrix_evidence.json",
         "research/component_defaults.py",
-        "internal/gui/changeover.go"
+        "internal/gui/changeover.go",
+        "internal/config/strategy_setup.go",
+        "internal/config/strategy_presets_model2568d.json",
+        "internal/config/strategy_setup_test.go",
+        "internal/acquisition/restore.go",
+        "internal/acquisition/strategy_restore_test.go",
+        "internal/gui/strategy.go",
+        "internal/gui/strategy_test.go",
+        "web/src/EngineStrategy.svelte",
+        "web/src/Configuration.svelte",
+        "research/check_strategy_cylinders.py",
+        "research/strategy_cylinders_evidence.json",
+        "research/export_strategy_model.py"
       ]
     }
   ],

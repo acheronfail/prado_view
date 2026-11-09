@@ -41,7 +41,8 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	if tag.Kind == "configuration_action" {
 		levelCapture := a.Operation == "capture_level_empty" || a.Operation == "capture_level_full"
 		levelFind := a.Operation == "calibrate_level"
-		if a.Operation != "changeover" && a.Operation != "restore_configuration" && !levelCapture && !levelFind {
+		strategy := a.Operation == "change_strategy"
+		if a.Operation != "changeover" && a.Operation != "restore_configuration" && !levelCapture && !levelFind && !strategy {
 			return nil, fmt.Errorf("unknown configuration operation")
 		}
 		switch a.Result {
@@ -52,8 +53,8 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 		if (a.Result == "prepared" || a.Result == "verified") && a.Backup == "" {
 			return nil, fmt.Errorf("configuration action has no backup")
 		}
-		if levelFind && !a.CompleteConfiguration {
-			return nil, fmt.Errorf("level calculation requires complete configuration verification")
+		if (levelFind || strategy) && !a.CompleteConfiguration {
+			return nil, fmt.Errorf("configuration operation requires complete configuration verification")
 		}
 		if levelCapture {
 			if a.CompleteConfiguration || len(a.Writes) > 1 || ((a.Result == "prepared" || a.Result == "verified") && len(a.Writes) != 1) {
@@ -67,7 +68,7 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 			}
 		}
 		if a.CompleteConfiguration {
-			if a.Operation != "restore_configuration" && !levelFind {
+			if a.Operation != "restore_configuration" && !levelFind && !strategy {
 				return nil, fmt.Errorf("invalid complete configuration action")
 			}
 			if a.Result == "verified" && (!a.Started || !a.Finalized || !a.Reconnected) {

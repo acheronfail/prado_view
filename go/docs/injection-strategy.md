@@ -1,12 +1,18 @@
 # Injection strategy and turbo adaptation
 
-Vehicle setup displays the stored **Injection strategy** and **Turbo adaptation**.
-They are read-only in this increment. Both values require complete, matching
-positive3 and192 replies on a connected ECU; missing192 does not turn saved
-Flag3/4 defaults into measured sequential operation. File-only views use the
-stored flags. These are ECU adaptations, not automatic identification of engine
-hardware. The retained fitted read has sequential operation and turbo adaptation
-off. Strategy/preset editing and vehicle validation remain unfinished.
+Vehicle setup now provides a staged **Injection strategy** selector and **Turbo
+adaptation** switch for the audited version0/default-temperature profile. Choices
+are Sequential, Sequential MJ and Full group. A strategy change resets the factory
+calibration for the current injector, including the full-group petrol axis when
+applicable; review groups the map and axis values separately. Selecting the current
+strategy does not reset anything. Turbo-only changes preserve the map.
+
+Drafting never writes to the ECU. Loading uses the existing single serial owner,
+automatic original backup, fresh applicability checks, acknowledgements,
+finalisation/reconnect and complete readback. The verified action is recorded as
+`change_strategy`. Native-code, simulated-owner and demo checks pass; physical
+validation remains pending. These settings describe ECU adaptations, not automatic
+identification of engine hardware. The retained fitted read is Sequential, turbo off.
 
 ## Native flags and readback
 
@@ -77,23 +83,22 @@ on other products or that runtime effects are absent. The outer handler's flag
 change and full-group axis reset are separately evidenced, not silently included
 in the factory-core trace.
 
-The read codec does not widen `ordinaryFlag1/ordinaryFlag2` or typed editing
-permissions. The separately audited complete read/backup extension below admits
-only its verified profiles. Actual strategy changes remain unavailable until the
-full coupled edit/review/load workflow is implemented. Existing engine edits preserve
-the strategy bits. Unknown combinations remain explicit rather than normalised.
+## Editing scope and remaining work
 
-## Remaining implementation
+Editing requires an audited strategy0/1/2, Flag1 based on9344 and Flag2 based on137
+with only the verified strategy/turbo bits, zero Flag3/4, default gas-temperature
+selection, module0, a twelve-by-twelve map and a known installed injector preset.
+Supported engine counts are3/4/5/6/8. Connected editing additionally requires fresh
+matching flag, protocol, sensor selector, count, hardware/software injector type,
+manufacturer data, both axes and every stored map row. Missing data suppresses the
+editor rather than substituting file defaults. Complete-loader compatibility does
+not enable all older typed editors on these additional profiles.
 
-1. Resolve installed/product combo choices beyond the three DFM labels and their
-   applicability, including the grouped Flag4 branch.
-2. Broaden complete read/core/component profile coverage beyond the ten verified
-   default-temperature9344/137 contexts where required; retain unknown fields and
-   real unavailable replies.
-3. Derive baseline-independent factory resets from the touched bindings, include
-   the outer full-group55 reset, and investigate runtime-only turbo changes.
-4. Stage the complete coupled edit, review resets, back up, load and verify full
-   readback using the existing owner. Then perform supported vehicle validation.
+Codes3/4 remain read-only as Other strategy. Other MAP/diagnosis/temperature,
+module and product contexts require further evidence. Independent map editing on
+the additional strategy profiles remains unavailable; the map can be inspected
+and compared. Physical engine/injector compatibility and actual behaviour require
+separate vehicle validation.
 
 ## Verified complete reads and backup profiles
 
@@ -119,14 +124,19 @@ contexts and extended protocol remain rejected in this new path. Existing
 ordinary-profile support is retained. Version0 cannot query extended module371,
 so its component path is the audited module0.
 
-The new profiles can be inspected/exported without any write. Configuration
-editing/loading stays explicitly blocked until the coupled transaction is ready;
-both the complete loader and legacy changeover route enforce that boundary.
-Other runtime fuel/injector controls are separate. Tests bind the core/component
-proof to the established layouts, round-trip all ten profiles, reject unproven
-contexts, and exercise owner inspection/backup plus rejected write attempts.
-The existing ordinary readers and editors continue to use their established
-profile gates.
+The audited read profiles can be inspected/exported without writing. The three
+installed strategy choices now support the transaction above; grouped-MJ codes3/4
+retain read/backup support only. Legacy changeover edits continue enforcing their
+existing ordinary-profile restrictions.
+
+The complete saved-file loader is deliberately distinct from selecting a strategy.
+AEB loads the supplied map rather than rerunning the selector's factory reset.
+GasScope therefore permits complete-file loading between the audited editable
+profiles, with fresh source checks and the usual reviewed backup/verified restore.
+This permits restoring the original custom-map backup after a strategy change.
+Selecting Sequential again would instead create another factory-reset draft.
+Explicit strategy-edit requests still require an exact recomputed reset target;
+unrelated changes or omitted reset fields are rejected before writes.
 
 ## Reset model across all installed injector choices
 
@@ -146,12 +156,21 @@ the outer handler's twelve raw full-group55 axis values. All30 pairs pass, with
 `strategy_presets_model2568d.json`; `strategy_presets_matrix_evidence.json` binds
 each synthetic input, factory resource and native trace to the model hash.
 
-The model is deliberately not embedded or applied by the application yet. The
-next increment must wire the complete staged edit, review and owner load path,
-include the outer full-group axis overrides, verify engine/cylinder/profile
-applicability and preserve unrelated data. Turbo's factory path additionally
-touches native188 (`Sez0005.Prt0002`) and host metadata on the tested resource;
-its semantics/applicability must stay explicit rather than being dropped because
-its default value happened to be unchanged. The previous fourteen-trace evidence
-remains the narrower outer/profile exploration, not the stronger337-field reset
-proof.
+The application embeds a generated copy of this verified model, with its source
+hash. `research/export_strategy_model.py` reproduces it without native execution.
+`check_strategy_cylinders.py` additionally checks16 native reset traces spanning
+injector types22/42, counts3/5/6/8 and sequential/full-group branches; the original
+core traces cover the remaining four-cylinder baseline. Engine count and injector
+identity are preserved. `strategy_cylinders_evidence.json` retains trace and model
+hashes.
+
+Turbo's factory path resets native188 (`Sez0005.Prt0002`) to128 and clears the
+manufacturer-configuration marker, preserving the map and all unrelated values.
+When188 is available, it must match the source before loading. Native18 level
+references are never changed by this workflow.
+
+Config tests cover all30 injector choices and exact resets/no-ops; HTTP/demo tests
+cover draft/review/load and returning the original custom map. Transport-owner
+tests cover source races during backup, bad acknowledgements, unrelated readback
+corruption and cancellation after the last write. The consolidated vehicle
+checklist retains the remaining real-ECU validation.

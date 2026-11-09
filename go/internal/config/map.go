@@ -42,8 +42,14 @@ func ReadCalibrationMap(doc Document, reads []ReadResult) (CalibrationMap, error
 	if e != nil {
 		return CalibrationMap{}, e
 	}
-	if !ordinaryFlag1(uint64(flag)) || !ordinaryFlag2(uint64(flag2)) {
-		return CalibrationMap{}, fmt.Errorf("calibration map timing profile is not supported")
+	extended := !ordinaryFlag1(uint64(flag)) || !ordinaryFlag2(uint64(flag2))
+	if extended {
+		if e := strategyProfile(doc); e != nil {
+			return CalibrationMap{}, fmt.Errorf("calibration map timing profile is not supported")
+		}
+		if _, e := ReadInjectionStrategy(doc, reads); e != nil {
+			return CalibrationMap{}, e
+		}
 	}
 	rows, e := integer("MappaCoefficientiK", "NumeroRighe", 2, 12)
 	if e != nil {
@@ -53,7 +59,10 @@ func ReadCalibrationMap(doc Document, reads []ReadResult) (CalibrationMap, error
 	if e != nil {
 		return CalibrationMap{}, e
 	}
-	result := CalibrationMap{Timebase: 2560, Editable: true, Values: make([][]int, rows)}
+	result := CalibrationMap{Timebase: 2560, Editable: !extended, Values: make([][]int, rows)}
+	if extended {
+		result.Reason = "Map editing is unavailable for this injection strategy."
+	}
 	for c := 0; c < columns; c++ {
 		n, e := integer("RiferimentiGiriK", fmt.Sprintf("RifGiriK%d", c), 1, 32767)
 		if e != nil {
@@ -109,6 +118,9 @@ func EditCalibrationMap(data []byte, edits []MapCellEdit) ([]byte, error) {
 	grid, e := ReadCalibrationMap(doc, nil)
 	if e != nil {
 		return nil, e
+	}
+	if !grid.Editable {
+		return nil, fmt.Errorf("%s", grid.Reason)
 	}
 	if len(edits) == 0 || len(edits) > len(grid.RPM)*len(grid.PetrolMS) {
 		return nil, fmt.Errorf("choose calibration map cells to edit")

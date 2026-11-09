@@ -240,10 +240,11 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/compare", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			LevelRange *config.LevelRange `json:"level_range,omitempty"`
-			Session    string             `json:"session"`
-			Current    []byte             `json:"current"`
-			Target     []byte             `json:"target"`
+			Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
+			LevelRange *config.LevelRange   `json:"level_range,omitempty"`
+			Session    string               `json:"session"`
+			Current    []byte               `json:"current"`
+			Target     []byte               `json:"target"`
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
 		dec.DisallowUnknownFields()
@@ -253,12 +254,18 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		var result configurationComparison
 		var err error
+		if body.LevelRange != nil && body.Strategy != nil {
+			fail(w, 400, fmt.Errorf("choose one configuration operation"))
+			return
+		}
 		if body.Session != "" {
 			if len(body.Current) != 0 {
 				fail(w, 400, fmt.Errorf("choose either an ECU or a file to compare"))
 				return
 			}
-			if body.LevelRange != nil {
+			if body.Strategy != nil {
+				result, err = c.CompareStrategy(r.Context(), body.Session, body.Target, *body.Strategy)
+			} else if body.LevelRange != nil {
 				result, err = c.CompareLevelRange(r.Context(), body.Session, body.Target, *body.LevelRange)
 			} else {
 				result, err = c.CompareConfiguration(r.Context(), body.Session, body.Target)
@@ -268,7 +275,11 @@ func (s *Server) handler(prefix, host string) http.Handler {
 				fail(w, 400, fmt.Errorf("connect to the ECU to calibrate levels"))
 				return
 			}
-			result, err = compareConfigurationFiles(body.Current, body.Target)
+			if body.Strategy != nil {
+				result, err = compareStrategyFiles(body.Current, body.Target, nil, *body.Strategy)
+			} else {
+				result, err = compareConfigurationFiles(body.Current, body.Target)
+			}
 		}
 		if err != nil {
 			fail(w, 409, err)
@@ -278,10 +289,11 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/restore", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			LevelRange *config.LevelRange `json:"level_range,omitempty"`
-			Session    string             `json:"session"`
-			Expected   []byte             `json:"expected"`
-			Target     []byte             `json:"target"`
+			Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
+			LevelRange *config.LevelRange   `json:"level_range,omitempty"`
+			Session    string               `json:"session"`
+			Expected   []byte               `json:"expected"`
+			Target     []byte               `json:"target"`
 		}
 		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
 		dec.DisallowUnknownFields()
@@ -291,7 +303,13 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		var result changeoverApplied
 		var err error
-		if body.LevelRange != nil {
+		if body.LevelRange != nil && body.Strategy != nil {
+			fail(w, 400, fmt.Errorf("choose one configuration operation"))
+			return
+		}
+		if body.Strategy != nil {
+			result, err = c.RestoreStrategy(r.Context(), body.Session, body.Expected, body.Target, *body.Strategy)
+		} else if body.LevelRange != nil {
 			result, err = c.RestoreLevelRange(r.Context(), body.Session, body.Expected, body.Target, *body.LevelRange)
 		} else {
 			result, err = c.RestoreConfiguration(r.Context(), body.Session, body.Expected, body.Target)
@@ -553,6 +571,24 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		result, e := c.CaptureLevelRange(r.Context(), body.Session, body.Expected, *body.References, body.Operation)
 		if e != nil {
 			fail(w, 409, e)
+			return
+		}
+		jsonOut(w, result)
+	})
+	mux.HandleFunc("POST /api/configuration/strategy", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte               `json:"data"`
+			Desired *config.StrategyEdit `json:"desired"`
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4<<20))
+		dec.DisallowUnknownFields()
+		if e := dec.Decode(&body); e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := strategyDraft(body.Data, body.Desired)
+		if e != nil {
+			fail(w, 400, e)
 			return
 		}
 		jsonOut(w, result)

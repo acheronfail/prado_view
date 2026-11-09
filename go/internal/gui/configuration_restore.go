@@ -11,17 +11,19 @@ import (
 )
 
 type configurationRestore struct {
-	LevelRange *config.LevelRange `json:"level_range,omitempty"`
-	Expected   []byte             `json:"expected"`
-	Target     []byte             `json:"target"`
+	Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
+	LevelRange *config.LevelRange   `json:"level_range,omitempty"`
+	Expected   []byte               `json:"expected"`
+	Target     []byte               `json:"target"`
 }
 type configurationComparison struct {
-	LevelRange *config.LevelRange `json:"level_range,omitempty"`
-	Current    configurationView  `json:"current"`
-	Target     configurationView  `json:"target"`
-	Comparison config.Comparison  `json:"comparison"`
-	Source     string             `json:"source"`
-	Session    string             `json:"session,omitempty"`
+	Strategy   *config.StrategyEdit `json:"strategy_edit,omitempty"`
+	LevelRange *config.LevelRange   `json:"level_range,omitempty"`
+	Current    configurationView    `json:"current"`
+	Target     configurationView    `json:"target"`
+	Comparison config.Comparison    `json:"comparison"`
+	Source     string               `json:"source"`
+	Session    string               `json:"session,omitempty"`
 }
 
 func compareConfigurationFiles(current, target []byte) (configurationComparison, error) {
@@ -60,19 +62,19 @@ func (c *Controller) CompareConfiguration(ctx context.Context, session string, t
 	return configurationComparison{Current: current, Target: file, Comparison: cmp, Source: "ecu", Session: session}, nil
 }
 func (c *Controller) RestoreConfiguration(ctx context.Context, session string, expected, target []byte) (changeoverApplied, error) {
-	return c.restoreConfiguration(ctx, session, expected, target, nil)
+	return c.restoreConfiguration(ctx, session, expected, target, nil, nil)
 }
 func (c *Controller) RestoreLevelRange(ctx context.Context, session string, expected, target []byte, refs config.LevelRange) (changeoverApplied, error) {
 	if e := config.ValidateLevelRangeTarget(expected, target, refs); e != nil {
 		return changeoverApplied{}, e
 	}
-	return c.restoreConfiguration(ctx, session, expected, target, &refs)
+	return c.restoreConfiguration(ctx, session, expected, target, &refs, nil)
 }
-func (c *Controller) restoreConfiguration(ctx context.Context, session string, expected, target []byte, refs *config.LevelRange) (changeoverApplied, error) {
+func (c *Controller) restoreConfiguration(ctx context.Context, session string, expected, target []byte, refs *config.LevelRange, strategy *config.StrategyEdit) (changeoverApplied, error) {
 	if _, err := config.OpenDocument(expected); err != nil {
 		return changeoverApplied{}, err
 	}
-	result := &configurationResult{name: "GasScope-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target, LevelRange: refs}}
+	result := &configurationResult{name: "GasScope-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target, LevelRange: refs, Strategy: strategy}}
 	if err := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)}); err != nil {
 		return changeoverApplied{}, err
 	}
@@ -86,16 +88,19 @@ func (c *Controller) restoreConfiguration(ctx context.Context, session string, e
 	return changeoverApplied{Configuration: view, Backup: filepath.Base(result.backup), Folder: c.options.ExportDir}, err
 }
 func (d *demo) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
-	return d.restoreConfiguration(ctx, expected, target, preserve, nil)
+	return d.restoreConfiguration(ctx, expected, target, preserve, nil, nil)
 }
 func (d *demo) RestoreLevelRange(ctx context.Context, expected, target []byte, refs config.LevelRange, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
 	if e := config.ValidateLevelRangeTarget(expected, target, refs); e != nil {
 		return config.Readback{}, e
 	}
-	return d.restoreConfiguration(ctx, expected, target, preserve, &refs)
+	return d.restoreConfiguration(ctx, expected, target, preserve, &refs, nil)
 }
-func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), refs *config.LevelRange) (result config.Readback, err error) {
+func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), refs *config.LevelRange, strategy *config.StrategyEdit) (result config.Readback, err error) {
 	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "restore_configuration", Time: time.Now().UTC(), Result: "rejected", Simulated: true, CompleteConfiguration: true}
+	if strategy != nil {
+		event.Operation = "change_strategy"
+	}
 	if refs != nil {
 		event.Operation = "calibrate_level"
 	}
@@ -133,7 +138,9 @@ func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte
 		event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 18, Hex: hex.EncodeToString(raw), Time: time.Now().UTC()})
 	}
 	var plan config.RestorePlan
-	if refs == nil {
+	if strategy != nil {
+		plan, e = config.PlanStrategyRestore(current, target, *strategy)
+	} else if refs == nil {
 		plan, e = config.PlanRestore(current, target)
 	} else {
 		plan, e = config.PlanLevelRangeRestore(current, target, *refs)
@@ -177,6 +184,19 @@ func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte
 		cmp, e := config.CompareConfigurations(current.Data, fresh.Data)
 		if e != nil || len(cmp.Differences) != 0 {
 			return result, fmt.Errorf("demo configuration changed during backup")
+		}
+	}
+	if strategy != nil {
+		fresh, e := d.InspectConfiguration(ctx, "demo.ml8")
+		if e != nil {
+			return result, e
+		}
+		same, e := config.CompareConfigurations(current.Data, fresh.Data)
+		if e != nil || len(same.Differences) > 0 {
+			return result, fmt.Errorf("demo configuration changed during backup")
+		}
+		if _, e = config.PlanStrategyRestore(fresh, target, *strategy); e != nil {
+			return result, e
 		}
 	}
 	if d.configuration == nil {

@@ -1,0 +1,121 @@
+{
+  "scope": "Check strategy-mask2 reset values for ordinary engine counts.\nSynthetic native traces only; transport/INI/database boundaries are intercepted.\n",
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "dll_sha256": "eb7d1200b034f555bbd8e9c3b14d275e20e7d4847b32bfad25efbe806da2ad1e",
+  "model_sha256": "e85342a987bdda1e220efda58da8cdf347d6817f70f1f9476629ecb741628de4",
+  "resource_sha256": "42289c046c8dbfb2439862258b6dfa10e38289e560c651e988b71f0bf103ca5d",
+  "results": [
+    {
+      "injector": 22,
+      "cylinders": 3,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "e51849957aad9524d4aed815c347f33a2e6da758f0db6522a5fc031de6655946"
+    },
+    {
+      "injector": 22,
+      "cylinders": 3,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "7f006e2c8ce6d5e5df38effc03e532a6dba34de1a438065e47d0f0fcd60190b0"
+    },
+    {
+      "injector": 22,
+      "cylinders": 5,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "e9fdc6b4075641993dd6735ef7f3c4df9a870ea025089e1739c3e97c23ce3ed6"
+    },
+    {
+      "injector": 22,
+      "cylinders": 5,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "fed884d4488a6240c67626e0762ae7b16384aa0f93457c21631cb3eb0b66b0aa"
+    },
+    {
+      "injector": 22,
+      "cylinders": 6,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "c1035f9103c6cd235c1fe5623b902735a60f97bd6570b0d23693abcf47a1a6da"
+    },
+    {
+      "injector": 22,
+      "cylinders": 6,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "0a71fedf54f0bc7d65b91b1ae72c60c73fdd3378f4374fc8bf269a87e4e6d79c"
+    },
+    {
+      "injector": 22,
+      "cylinders": 8,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "5179c6bddc59e84822a51fbe859007c30e3213b51aac0aab732e176c6b60c493"
+    },
+    {
+      "injector": 22,
+      "cylinders": 8,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "a81a1ddfd74ac8c262df0a50f8b4e95daff63972ef4283fbf980bd4217a635bb"
+    },
+    {
+      "injector": 42,
+      "cylinders": 3,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "d3edd338d8c6ec633cf9c00e70a867af9a187cb08a78d720d9e151c84fee7732"
+    },
+    {
+      "injector": 42,
+      "cylinders": 3,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "dbecc6ae0a71df43865cb59e72d80806b0754cf1922fd27405bb3c11be823e98"
+    },
+    {
+      "injector": 42,
+      "cylinders": 5,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "595c1cd95959d89b7b34caeeb7c744484b516eac7c7fbb6a11cf08f4a5f8ac94"
+    },
+    {
+      "injector": 42,
+      "cylinders": 5,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "3c30d74ef402edba0cea06e06232ad9caaf64485fc8c21b14947932f0a69da60"
+    },
+    {
+      "injector": 42,
+      "cylinders": 6,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "9d8cc7d25e8f285ef2113f83c4d1a8a14b41197dbccc3c2289a4da40e3196b7c"
+    },
+    {
+      "injector": 42,
+      "cylinders": 6,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "c817ccb172f06cc01272e8bec385030ec69bff999ee883284bd6e98200706388"
+    },
+    {
+      "injector": 42,
+      "cylinders": 8,
+      "full_group": false,
+      "reset_fields_matched": 337,
+      "trace_sha256": "db626966f4b826ba03193e879cdc64eda51ff283bd34b6c0dc820a9ca8959de5"
+    },
+    {
+      "injector": 42,
+      "cylinders": 8,
+      "full_group": true,
+      "reset_fields_matched": 337,
+      "trace_sha256": "02a689d6a1b4dcf0ec44aa376068a9b3c47e23d6cb831f94ed19ec24d7dfb66f"
+    }
+  ]
+}

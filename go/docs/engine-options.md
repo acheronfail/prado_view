@@ -57,12 +57,11 @@ complete coupled workflow. No camshaft editor is claimed, and default file zero
 must not become a fabricated ECU value. Complete workflow/component mutation and
 other supported hardware contexts remain in scope.
 
-[Injection-strategy/turbo evidence](injection-strategy.md) now establishes the
-three separate strategy flag words, native readback indices, complete accepted/
-rejected outer handlers and fourteen factory-mask traces. Current measured
-strategy/turbo readouts are implemented. Coupled preset editing, profile readback
-validation and runtime-only turbo effects remain unfinished; ordinary profile
-restrictions are unchanged.
+[Injection-strategy/turbo](injection-strategy.md) now includes the staged coupled
+selector and turbo switch, factory map/axis resets for all30 installed injectors,
+review, original backup and verified owner loading. Audited complete-file restore
+also returns the original custom map. Other product/profile branches and physical
+validation remain; legacy ordinary editor restrictions are unchanged.
 
 ## Checks and vehicle follow-up
 

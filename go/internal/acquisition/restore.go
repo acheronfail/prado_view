@@ -18,16 +18,25 @@ import (
 // from a file or a factory default. No operation is sent until the full plan
 // passes and the complete backup/prepared audit are durable.
 func (s *Session) RestoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
-	return s.restoreConfiguration(ctx, expected, target, preserve, nil)
+	return s.restoreConfiguration(ctx, expected, target, preserve, nil, nil)
 }
 func (s *Session) RestoreLevelRange(ctx context.Context, expected, target []byte, refs config.LevelRange, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
 	if e := config.ValidateLevelRangeTarget(expected, target, refs); e != nil {
 		return config.Readback{}, e
 	}
-	return s.restoreConfiguration(ctx, expected, target, preserve, &refs)
+	return s.restoreConfiguration(ctx, expected, target, preserve, &refs, nil)
 }
-func (s *Session) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), levelRange *config.LevelRange) (result config.Readback, err error) {
+func (s *Session) RestoreStrategy(ctx context.Context, expected, target []byte, edit config.StrategyEdit, preserve func(config.Readback, telemetry.ECUAction) (string, error)) (config.Readback, error) {
+	if e := config.ValidateStrategyTarget(expected, target, edit); e != nil {
+		return config.Readback{}, e
+	}
+	return s.restoreConfiguration(ctx, expected, target, preserve, nil, &edit)
+}
+func (s *Session) restoreConfiguration(ctx context.Context, expected, target []byte, preserve func(config.Readback, telemetry.ECUAction) (string, error), levelRange *config.LevelRange, strategy *config.StrategyEdit) (result config.Readback, err error) {
 	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "restore_configuration", Time: s.clock(), Result: "rejected", CompleteConfiguration: true}
+	if strategy != nil {
+		event.Operation = "change_strategy"
+	}
 	if levelRange != nil {
 		event.Operation = "calibrate_level"
 	}
@@ -74,6 +83,8 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 	var plan config.RestorePlan
 	if levelRange != nil {
 		plan, e = config.PlanLevelRangeRestore(before, target, *levelRange)
+	} else if strategy != nil {
+		plan, e = config.PlanStrategyRestore(before, target, *strategy)
 	} else {
 		plan, e = config.PlanRestore(before, target)
 	}
@@ -124,7 +135,12 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 	}
 	// Capabilities are runtime evidence, outside the saved file. Revalidate
 	// them after backup as well as the file, before entering programming mode.
-	freshComparison, e := config.CompareRestoreConfigurations(fresh.Data, target, fresh.Reads)
+	var freshComparison config.Comparison
+	if strategy != nil {
+		freshComparison, e = config.CompareStrategyConfigurations(fresh.Data, target, fresh.Reads, *strategy)
+	} else {
+		freshComparison, e = config.CompareRestoreConfigurations(fresh.Data, target, fresh.Reads)
+	}
 	if e != nil {
 		return result, e
 	}

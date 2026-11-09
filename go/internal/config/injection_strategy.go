@@ -78,11 +78,11 @@ func extendedStrategyReadDocument(doc Document) bool {
 	return e1 == nil && e2 == nil && strategyReadFlags(uint16(f1), uint16(f2)) && (!ordinaryFlag1(f1) || !ordinaryFlag2(f2))
 }
 
-// CheckConfigurationEditing separates the newly verified read/backup profiles
-// from configuration mutation. Runtime fuel/injector controls are independent.
+// CheckConfigurationEditing retains the ordinary profile gate for legacy typed
+// editors. Audited strategy edits and complete-file loads validate separately.
 func CheckConfigurationEditing(doc Document) error {
 	if extendedStrategyReadDocument(doc) {
-		return fmt.Errorf("this injection strategy can be read and backed up; configuration editing is not yet supported")
+		return fmt.Errorf("this editor is unavailable for the current injection strategy")
 	}
 	return nil
 }

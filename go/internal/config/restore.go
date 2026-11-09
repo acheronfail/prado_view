@@ -5,6 +5,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -239,6 +240,9 @@ func noteBytes(value string) ([]byte, error) {
 // known fields rejected by this ECU remain visible as unavailable. Unknown
 // fields and available settings without a write path still block ALL writes.
 func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Comparison, error) {
+	return compareRestoreConfigurations(before, target, reads, false)
+}
+func compareRestoreConfigurations(before, target []byte, reads []ReadResult, strategy bool) (Comparison, error) {
 	cmp, e := CompareConfigurations(before, target)
 	if e != nil {
 		return cmp, e
@@ -250,7 +254,8 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 	a, _ := OpenDocument(before)
 	b, _ := OpenDocument(target)
 	av, bv := documentValues(a), documentValues(b)
-	if policyError := CheckConfigurationEditing(a); policyError != nil && len(cmp.Differences) > 0 {
+	strategy = strategy || strategyFileRestorePair(a, b, reads, av, bv)
+	if policyError := CheckConfigurationEditing(a); !strategy && policyError != nil && len(cmp.Differences) > 0 {
 		cmp.CanRestore = false
 		cmp.Blocked = len(cmp.Differences)
 		cmp.Reason = policyError.Error()
@@ -895,6 +900,54 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 				}
 			}
 		}
+		if strategy && d.Section == "RiferimentiTempiK" && strings.HasPrefix(d.Key, "RifTempiK") {
+			index, e := strconv.Atoi(strings.TrimPrefix(d.Key, "RifTempiK"))
+			from, ef := strconv.Atoi(av[key])
+			to, et := strconv.Atoi(bv[key])
+			if e == nil && ef == nil && et == nil {
+				d.Label = fmt.Sprintf("Petrol axis · point %d", index+1)
+				d.Before = fmt.Sprintf("%.2f ms", float64(from)*0.00256)
+				d.After = fmt.Sprintf("%.2f ms", float64(to)*0.00256)
+			}
+		}
+		if strategy && d.Section == "RiferimentiGiriK" && strings.HasPrefix(d.Key, "RifGiriK") {
+			index, e := strconv.Atoi(strings.TrimPrefix(d.Key, "RifGiriK"))
+			if e == nil {
+				d.Label = fmt.Sprintf("RPM axis · point %d", index+1)
+				d.Before = av[key] + " rpm"
+				d.After = bv[key] + " rpm"
+			}
+		}
+		if strategy && (key == "Generale.Flag1" || key == "Generale.Flag2" || key == "Generale.Flag4") {
+			field := m.Fields[key]
+			source, available := restorableSource(field, m, rr, offline)
+			if available {
+				_, err := restoreInteger(field, source, bv[key])
+				d.Supported = err == nil
+			}
+			d.Detail = ""
+			d.Label = "Injection strategy"
+			from, _ := ReadInjectionStrategy(a, nil)
+			to, _ := ReadInjectionStrategy(b, nil)
+			d.Before = from.Name
+			d.After = to.Name
+			if key == "Generale.Flag2" && from.Turbo != to.Turbo {
+				d.Label = "Turbo adaptation"
+				d.Before = "Off"
+				d.After = "Off"
+				if from.Turbo {
+					d.Before = "On"
+				}
+				if to.Turbo {
+					d.After = "On"
+				}
+				if from.Code != to.Code {
+					d.Label = "Injection strategy / turbo"
+					d.Before = from.Name + " · Turbo " + d.Before
+					d.After = to.Name + " · Turbo " + d.After
+				}
+			}
+		}
 		if _, ok := av[key]; !ok {
 			d.Supported = false
 		}
@@ -905,6 +958,24 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			cmp.Blocked++
 		}
 		changes++
+	}
+	if strategy {
+		sort.SliceStable(cmp.Differences, func(i, j int) bool {
+			a, b := cmp.Differences[i], cmp.Differences[j]
+			if a.Section != b.Section {
+				return a.Section < b.Section
+			}
+			for _, prefix := range []string{"RifTempiK", "RifGiriK"} {
+				if strings.HasPrefix(a.Key, prefix) && strings.HasPrefix(b.Key, prefix) {
+					x, ex := strconv.Atoi(strings.TrimPrefix(a.Key, prefix))
+					y, ey := strconv.Atoi(strings.TrimPrefix(b.Key, prefix))
+					if ex == nil && ey == nil {
+						return x < y
+					}
+				}
+			}
+			return a.Key < b.Key
+		})
 	}
 	if cmp.Blocked > 0 {
 		cmp.Reason = "This file changes settings that cannot be loaded on this ECU."
@@ -921,7 +992,10 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 // does, even though only the software byte has a file key. Unsupported optional
 // host modules are never written.
 func PlanRestore(current Readback, target []byte) (RestorePlan, error) {
-	cmp, e := CompareRestoreConfigurations(current.Data, target, current.Reads)
+	return planRestore(current, target, false)
+}
+func planRestore(current Readback, target []byte, strategy bool) (RestorePlan, error) {
+	cmp, e := compareRestoreConfigurations(current.Data, target, current.Reads, strategy)
 	if e != nil {
 		return RestorePlan{}, e
 	}
