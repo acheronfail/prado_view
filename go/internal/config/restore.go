@@ -438,6 +438,27 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 		// Changing capability/temperature profiles would invalidate the read schema
 		// used to verify this release. These are compatibility gates, not defaults.
 		switch key {
+		case "Emulazione.SmagrimentoRientroCutoff":
+			d.Label = "Cut-off return correction"
+			if n, e := strconv.Atoi(av[key]); e == nil {
+				d.Before = fmt.Sprintf("%d %%", n-100)
+			}
+			if n, e := strconv.Atoi(bv[key]); e == nil {
+				d.After = fmt.Sprintf("%d %%", n-100)
+			}
+		case "Emulazione.NumeroIniettateSmagrimento":
+			d.Label = "Cut-off correction injections"
+			describe := func(value string) string {
+				if n, e := strconv.Atoi(value); e == nil {
+					if n == 1 {
+						return "1 injection"
+					}
+					return fmt.Sprintf("%d injections", n)
+				}
+				return value
+			}
+			d.Before = describe(av[key])
+			d.After = describe(bv[key])
 		case "MappaCoefficientiK.SmagrimentoExtra":
 			d.Label = "Mazda leaning"
 		case "Sez0003.Prt0003":

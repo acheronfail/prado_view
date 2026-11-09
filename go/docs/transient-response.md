@@ -1,7 +1,7 @@
 # Transient response settings
 
 Configuration → Transient response exposes acceleration response and idle-entry
-leaning, Mazda leaning and petrol after cut-off through the shared draft/review/backup/load/readback workflow. Neither
+leaning, Mazda leaning, cut-off return correction and petrol after cut-off through the shared draft/review/backup/load/readback workflow. Neither
 staging nor review writes to an ECU. No new engine-stop software gate is added.
 
 ## Acceleration response
@@ -29,7 +29,7 @@ getter507eac preserve the integer directly in this ordinary branch. The field is
 percentage can follow the native6% initial value in the same draft.
 
 The UI exposes each setting independently only when its actual record is available.
-It checks fresh profile3 and exact22/106/116/180 bytes against the assembled configuration;
+It checks fresh profile3 and exact22/106/116/136/137/180 bytes against the assembled configuration;
 file defaults do not establish live support. Supported ordinary flags include both
 master-diagnosis states137/129. Unknown profiles and malformed live payloads fail.
 Only requested scalar values and the native manufacturer flag change; maps,
@@ -91,8 +91,7 @@ original backup and return to baseline. Visual review checks the compact editor.
 
 ## Further recovery
 
-Cutoff leaning and additional transient tables remain
-separate increments. Other protocol branches can scale106 differently and are
+Additional transient tables remain separate increments. Other protocol branches can scale106 differently and are
 not covered by the ordinary-profile editor.
 
 ## Mazda leaning
@@ -122,8 +121,46 @@ compact cases are in `mazda_leaning_evidence.json`.
 Go tests compare all cases, preserve custom no-ops and unrelated fields, exercise
 representative single22 write plans and complete readback on all six profiles,
 reject stale/malformed replies and check independent availability. HTTP/demo
-tests combine the four transient controls, review without writing, load with an
+tests combine the available transient controls, review without writing, load with an
 automatic complete backup, verify the result and restore the original file.
 The visual pass checked invalid-input rejection, named numeric review and a
 successful simulated load. Physical validation remains pending; successful
 readback does not establish the correct level for a particular vehicle.
+
+## Cut-off return correction
+
+The Transient response editor also exposes Cut-off return correction (percent)
+and Cut-off correction injections. These are separate from the petrol switch-back
+count106. Both controls are numeric; no speculative On/Off or reset dependency is
+added. Each requires its actual scalar reply to match the complete configuration.
+Missing136 or137 omits only that control; malformed or stale evidence is rejected.
+
+`EditSmagrRientroCutoff` is bound to engineering enum136 by4345df..4345ef;
+`EditNumeroIniettateSmagr` is bound to137 by4345f1..434601. Both use the common
+Enter handler44dd4c. The percentage widget has precision1, explicit percent unit
+and−100..100 bounds. Setter509760 adds100 before truncating to unsigned scalar136;
+getter507eac subtracts100. File field: `Emulazione.SmagrimentoRientroCutoff`.
+The injection count is an unsigned direct byte at137, field
+`Emulazione.NumeroIniettateSmagrimento`, with whole-number UI maximum254.
+Translations333/334 identify exit-cutoff leaning and its number of injections.
+Saved unchanged custom byte values remain exact, including percentage values above
+100 or count255; new edits follow the editor bounds.
+
+These controls are hidden in the design-time DFM and their visibility is managed
+by runtime product configuration. That visibility does not establish firmware
+availability. GasScope uses the established ordinary0x38 profile and complete
+matching live record evidence; file views show stored supported-profile values.
+No support is inferred from default file entries alone.
+
+`research/cutoff_leaning_evidence.py` hash-checks the installed executable and
+executes3,072 full setter/getter cases over all256 raw byte values for both
+records on all six ordinary MAP/diagnosis profiles. All transport calls are
+intercepted; no UI, OS or vehicle operation executes. The retained compact artifact
+is `cutoff_leaning_evidence.json`. Go tests compare every native conversion, check
+custom no-ops and independent/stale availability, and exercise combined plans with
+complete readback and untouched settings across all six profiles. HTTP/demo tests
+cover named review, mixed transient drafts without writes, original backups,
+simulated loading and return to baseline. Transport-owner tests check the complete
+backup before any write,136/137 ordering before date finalization, actual encoded
+bytes and rejection of corrupted full readback. Physical behaviour remains pending in
+the consolidated checklist.
