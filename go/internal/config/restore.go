@@ -292,11 +292,14 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			if curve.Kind == "gas_pressure" {
 				continue
 			}
-			prefix := "CoeffMot"
+			prefix, axisPrefix := "CoeffMot", "RifMot"
 			if curve.Kind == "reducer_temperature" {
-				prefix = "Coeff"
+				prefix, axisPrefix = "Coeff", "Rif"
 			}
 			for _, point := range curve.Points {
+				if point.X != nil && d.Section == "Temperatura" && d.Key == axisPrefix+strconv.Itoa(point.Index) {
+					describeSensorTemperature(d, av, bv)
+				}
 				if d.Section == "Temperatura" && d.Key == prefix+strconv.Itoa(point.Index) {
 					d.Label = curve.Title + " correction · " + point.Label
 					if n, e := strconv.Atoi(d.Before); e == nil {

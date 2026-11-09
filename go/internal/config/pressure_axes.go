@@ -73,14 +73,21 @@ func EditPressureAxes(data []byte, edits []PressureAxisEdit) ([]byte, error) {
 }
 
 // EditCorrectionTable stages axis and coefficient edits together. Axes are only
-// established for the ordinary pressure grid; temperature sentinels stay locked.
-func EditCorrectionTable(data []byte, kind string, edits []CorrectionEdit, axes []PressureAxisEdit) ([]byte, error) {
+// established for the ordinary profile; temperature sentinels stay locked.
+func EditCorrectionTable(data []byte, kind string, edits []CorrectionEdit, axes []PressureAxisEdit, temperatureAxes []TemperatureAxisEdit) ([]byte, error) {
 	if len(axes) > 0 {
 		if kind != "gas_pressure" {
-			return nil, fmt.Errorf("temperature axis editing is unavailable")
+			return nil, fmt.Errorf("pressure-axis changes belong to the gas pressure table")
 		}
 		var err error
 		data, err = EditPressureAxes(data, axes)
+		if err != nil {
+			return nil, err
+		}
+	}
+	if len(temperatureAxes) > 0 {
+		var err error
+		data, err = EditTemperatureAxes(data, kind, temperatureAxes)
 		if err != nil {
 			return nil, err
 		}

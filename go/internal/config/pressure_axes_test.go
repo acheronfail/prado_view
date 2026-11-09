@@ -110,7 +110,7 @@ func TestPressureAxisPlansAndCombinedCorrections(t *testing.T) {
 			t.Fatal("axis edit regenerated corrections", err)
 		}
 	}
-	target, err := EditCorrectionTable(before.Data, "gas_pressure", []CorrectionEdit{{0, -2}}, []PressureAxisEdit{{0, setup.Axis[0] + 2}, {11, setup.Axis[11] + 2}})
+	target, err := EditCorrectionTable(before.Data, "gas_pressure", []CorrectionEdit{{0, -2}}, []PressureAxisEdit{{0, setup.Axis[0] + 2}, {11, setup.Axis[11] + 2}}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,7 +123,7 @@ func TestPressureAxisPlansAndCombinedCorrections(t *testing.T) {
 			t.Fatal("invalid axis accepted", axes)
 		}
 	}
-	if _, err := EditCorrectionTable(before.Data, "gas_temperature", nil, []PressureAxisEdit{{1, 500}}); err == nil {
+	if _, err := EditCorrectionTable(before.Data, "gas_temperature", nil, []PressureAxisEdit{{1, 500}}, nil); err == nil {
 		t.Fatal("temperature axis accepted")
 	}
 }

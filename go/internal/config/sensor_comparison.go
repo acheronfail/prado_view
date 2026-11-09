@@ -42,7 +42,7 @@ func describeSensorTemperature(d *Difference, before, after map[string]string) {
 		}
 	}
 	if d.Section == "Temperatura" {
-		for _, axis := range []struct{ prefix, title, group string }{{"RifMot", "Gas temperature correction", "reducer"}, {"Rif", "Reducer temperature correction", "gas"}, {"RifTempCambio", "Changeover delay", "gas"}} {
+		for _, axis := range []struct{ prefix, title, group string }{{"RifMot", "Gas temperature axis", "reducer"}, {"Rif", "Reducer temperature axis", "gas"}, {"RifTempCambio", "Changeover delay", "gas"}} {
 			if !strings.HasPrefix(d.Key, axis.prefix) {
 				continue
 			}
@@ -61,7 +61,11 @@ func describeSensorTemperature(d *Difference, before, after map[string]string) {
 				}
 				rounding = "heading"
 			}
-			label = fmt.Sprintf("%s · point %d", axis.title, i+1)
+			point := i + 1
+			if axis.prefix != "RifTempCambio" {
+				point = 9 - i
+			}
+			label = fmt.Sprintf("%s · point %d", axis.title, point)
 			group = axis.group
 			break
 		}

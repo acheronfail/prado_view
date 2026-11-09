@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -216,5 +217,119 @@ func TestPressureAxisHTTPReviewLoadBackupAndReturn(t *testing.T) {
 	restored, err := c.RestoreConfiguration(context.Background(), session, review.Current.Data, original.Data)
 	if err != nil || !reflect.DeepEqual(restored.Configuration.Corrections, original.Corrections) {
 		t.Fatal("original axes not restored", err)
+	}
+}
+
+func TestTemperatureAxisHTTPBackupReadbackAndReturn(t *testing.T) {
+	for _, selector := range []byte{0, 70} {
+		t.Run(fmt.Sprint(selector), func(t *testing.T) {
+			c := testController(t)
+			defer c.Close()
+			if err := c.Connect("demo", ""); err != nil {
+				t.Fatal(err)
+			}
+			session := waitLive(t, c).Session
+			original, err := c.InspectConfiguration(context.Background(), session)
+			if err != nil {
+				t.Fatal(err)
+			}
+			baseline := original
+			if selector != 0 {
+				reducer, gas := selector&31, selector>>5
+				target, err := config.EditSensors(original.Data, config.SensorEdit{Reducer: &reducer, Gas: &gas})
+				if err != nil {
+					t.Fatal(err)
+				}
+				review, err := c.CompareConfiguration(context.Background(), session, target)
+				if err != nil {
+					t.Fatal(err)
+				}
+				loaded, err := c.RestoreConfiguration(context.Background(), session, review.Current.Data, target)
+				if err != nil {
+					t.Fatal(err)
+				}
+				baseline = loaded.Configuration
+			}
+			for _, kind := range []string{"gas_temperature", "reducer_temperature"} {
+				current, err := c.InspectConfiguration(context.Background(), session)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var curve config.CorrectionCurve
+				for _, v := range current.Corrections {
+					if v.Kind == kind {
+						curve = v
+					}
+				}
+				requested := 0
+				found := false
+				for _, v := range curve.AxisValues {
+					if v.Value > int(*curve.Points[3].X) && v.Value < int(*curve.Points[5].X) && v.Stored > int(*curve.Points[3].X) && v.Stored < int(*curve.Points[5].X) && v.Stored != int(*curve.Points[4].X) {
+						requested = v.Value
+						found = true
+						break
+					}
+				}
+				if !found {
+					t.Fatal("no reversible interior axis edit")
+				}
+				h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
+				post := func(body any) *httptest.ResponseRecorder {
+					b, _ := json.Marshal(body)
+					w := httptest.NewRecorder()
+					h.ServeHTTP(w, httptest.NewRequest("POST", "http://127.0.0.1:1234/token/api/configuration/corrections", bytes.NewReader(b)))
+					return w
+				}
+				w := post(map[string]any{"data": current.Data, "kind": kind, "temperature_axes": []map[string]any{{"index": 4, "celsius": requested}}, "edits": []map[string]any{{"index": 0, "value": -2}}})
+				if w.Code != 200 {
+					t.Fatal(w.Code, w.Body.String())
+				}
+				var draft configurationView
+				if err = json.Unmarshal(w.Body.Bytes(), &draft); err != nil {
+					t.Fatal(err)
+				}
+				fresh, err := c.InspectConfiguration(context.Background(), session)
+				if err != nil || !bytes.Equal(fresh.Data, current.Data) {
+					t.Fatal("staging changed ECU", err)
+				}
+				review, err := c.CompareConfiguration(context.Background(), session, draft.Data)
+				if err != nil || !review.Comparison.CanRestore || len(review.Comparison.Differences) != 2 {
+					t.Fatal("temperature-axis review", review.Comparison, err)
+				}
+				for _, difference := range review.Comparison.Differences {
+					if difference.Label == difference.Key {
+						t.Fatal("axis review uses an opaque file key", difference)
+					}
+					if strings.HasPrefix(difference.Key, "Rif") && (!strings.Contains(difference.Before, "°C") || !strings.Contains(difference.After, "°C")) {
+						t.Fatal("axis review lacks engineering units", difference)
+					}
+				}
+				loaded, err := c.RestoreConfiguration(context.Background(), session, review.Current.Data, draft.Data)
+				if err != nil || !reflect.DeepEqual(loaded.Configuration.Corrections, draft.Corrections) {
+					t.Fatal("axis preview/readback mismatch", err)
+				}
+				backup, err := os.ReadFile(filepath.Join(c.options.ExportDir, loaded.Backup))
+				if err != nil {
+					t.Fatal(err)
+				}
+				backupDoc, _ := config.OpenDocument(backup)
+				if !reflect.DeepEqual(config.ReadCorrectionCurves(backupDoc, nil), current.Corrections) {
+					t.Fatal("backup lost original temperature axes")
+				}
+				for _, axes := range []any{[]map[string]any{{"index": 4}}, []map[string]any{{"celsius": 20}}, []map[string]any{{"index": 4, "celsius": nil}}, []map[string]any{{"index": 4, "celsius": 20.5}}, []map[string]any{{"index": 0, "celsius": 20}}, []map[string]any{{"index": 9, "celsius": 20}}, []map[string]any{{"index": 4, "celsius": requested, "extra": true}}, []map[string]any{{"index": 4, "celsius": requested}, {"index": 4, "celsius": requested}}} {
+					if w := post(map[string]any{"data": current.Data, "kind": kind, "temperature_axes": axes}); w.Code != 400 {
+						t.Fatal("invalid temperature-axis request accepted", w.Code, w.Body.String())
+					}
+				}
+			}
+			review, err := c.CompareConfiguration(context.Background(), session, baseline.Data)
+			if err != nil {
+				t.Fatal(err)
+			}
+			restored, err := c.RestoreConfiguration(context.Background(), session, review.Current.Data, baseline.Data)
+			if err != nil || !reflect.DeepEqual(restored.Configuration.Corrections, baseline.Corrections) {
+				t.Fatal("original temperature axes not restored", err)
+			}
+		})
 	}
 }

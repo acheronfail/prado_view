@@ -18,7 +18,7 @@ progress; vehicle-dependent items remain explicitly pending.
 | Injector setup | Native30-choice preset model, dependent map/parameter reset, indexed hardware/software IDs | Physical preset validation; additional capability profiles |
 | Pressure | Low/working pressure, native15-point dependent curve, correction coefficients and all15 pressure-axis points | Other sensor/MAP controls |
 | Temperature limits | Low-temperature fallback/high diagnosis limits across all21 ordinary sensor combinations, native stored-value previews, representability-aware Off action | Firmware off-sentinel behaviour and physical validation |
-| Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons; pressure-axis editing | Temperature-axis editing and physical validation |
+| Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons; pressure and temperature-axis editing | Physical validation |
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
 | Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; saved-file/live review | Other starting and transient extensions |
 | Transient response | Signed acceleration response and idle-entry leaning; staged files/live review | Cutoff-return unit/semantics, Mazda-specific and other transient extensions |
@@ -91,15 +91,18 @@ and other specialized transformations retain their independent profile gates.
 - Changeover temperature options additionally match483 complete native dispatch
   cases across all three gas curves. Staged plans cover all21 profiles; saved-file
   controls, sensor races, backups and complete readback are tested.
+- Temperature-axis edits match11,802 native conversions and5,356 grid cases on
+  all21 ordinary profiles. Complete plans/readback, untouched sentinels and
+  coefficients, HTTP/demo backup/load/return and frontend collision checks pass.
 - Go tests, frontend type/accessibility checks and frontend tests pass. The embedded
   bundle and macOS app are rebuilt as part of each UI increment. Vehicle validation
   remains a separate requirement, not implied by these offline results.
 
 ## Next implementation work
 
-1. Investigate temperature correction-axis editing and retain native rounding and reducer1
-   off-value representability. Establish firmware off-sentinel behaviour during
-   appropriate vehicle validation.
+1. Validate pressure/temperature axis editing and reducer1 off-value behaviour
+   during the consolidated vehicle checks; native rounding and representability
+   are covered offline.
 2. Add the remaining pressure/MAP controls and starting/changeover/transient
    configuration using native handler, capability and serializer evidence.
 3. Recover actual per-fault editing bindings and additional diagnostic controls;

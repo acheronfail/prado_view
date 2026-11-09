@@ -29,18 +29,18 @@ word mode clips to±99.9 percent. GasScope validates that range before staging;
 review shows the actual stored value. Existing out-of-range/custom values are
 preserved when unselected, rather than being silently normalized.
 
-Edit corrections enables the value column. Changes update the chart as a draft.
+Edit corrections enables coefficients and supported numeric axis headings. Changes update the chart as a draft.
 Cancel performs no write. Review creates a complete candidate and reuses fresh
 comparison, complete automatic backup, native bulk loading and complete readback.
-Only selected coefficient entries change; the plan writes the corresponding whole
-vector, retaining its siblings and all axes, threshold settings and other tables.
+Only selected entries change; the plan writes the corresponding whole vectors,
+retaining unedited siblings, threshold settings and other tables.
 Before/After switches display each file's own axes and values; it does not pair
 unrelated knots when saved axes differ. Small changes remain visible in the main
 review; regenerated pressure tables remain grouped with View corrections.
 
 Pressure-axis editing is described below; working pressure is also editable in
-the Gas pressure card. Temperature-axis editing and manifold-pressure corrections
-remain pending increments. Sensor selection is implemented in the Temperature
+the Gas pressure card. Temperature-axis editing is described below. Manifold-pressure
+corrections remain pending. Sensor selection is implemented in the Temperature
 card. No sensor selection or capability
 profile is changed by editing these coefficients.
 
@@ -136,3 +136,47 @@ unselected fields, and verify single-axis and combined coefficient plans. HTTP/d
 tests cover malformed requests, no write during staging, combined review/load,
 original backup and restoration. Frontend checks cover stored-value collisions
 and unchanged fractional values. Physical validation remains pending.
+
+## Temperature-axis editing
+
+The existing Edit corrections action also enables the eight numeric headings in
+both temperature tables, including all21 known ordinary sensor combinations.
+Over stays categorical and its axis cannot be edited; its coefficient remains
+editable. Axis0=0 and axis9=255 stay unchanged. The native grid guards are45820e
+and458a96; setters50603c/506130 write92/42 respectively. As with the getters,
+RifMot uses the selected reducer curve and Rif uses the selected gas curve.
+
+The native setter stages the integer temperature through float32, runs the
+selected inverse conversion and clips the ADC result to a byte. The heading getter
+then uses fractional forward conversion, adds0.5 and truncates. These steps can
+change a requested heading. GasScope supplies the selected-curve conversion table
+to the frontend so previews and chart drafts use the same stored temperature;
+JavaScript does not reconstruct sensor curves. Whole-degree choices span the
+selected curve's ADC endpoint temperatures. Requests that only saturate beyond
+those endpoints are excluded. Existing unchanged headings preserve their exact
+raw bytes, including noncanonical inverse/forward round trips.
+
+Both requested and stored headings must fit strictly between original neighbours.
+The complete draft must still increase after simultaneous edits. Stored collisions
+that the native grid permits are rejected. Invalid numeric headings show an input
+border and disable Review; no redundant review is offered when the stored heading
+would be unchanged. Review/load still uses a fresh complete baseline, automatic
+backup and full raw/file readback. Axis-only edits preserve coefficients, both
+sentinels, other tables and unrelated settings. Axis and coefficient edits can be
+reviewed together without changing sensor selection.
+
+`temperature_axes_evidence.py` hash-checks the installed executable and executes
+11,802 complete native setter/getter conversions,5,356 native neighbour-guard
+cases and42 Over locks. Synthetic profiles exercise all21 selectors with signed
+headings, endpoints and boundary rejection. It verifies the indexed byte record,
+untouched raw siblings and all coefficient values; all serial calls are intercepted
+and execution stops before UI refresh. The retained compact artifact is
+`temperature_axes_evidence.json`. It does not establish firmware behaviour.
+
+Go tests compare every native case and exercise complete axis plans/readback on
+all21 profiles, no-op preservation and combined Over coefficient edits. HTTP/demo
+tests cover default and migrated sensors, malformed fields, locked Over/sentinels,
+staging without writes, combined review, automatic backups and return to baseline.
+Frontend tests independently compare the same5,356 native grid cases and reject
+fractional, missing, colliding and out-of-range inputs. Vehicle checks remain in
+the consolidated checklist.

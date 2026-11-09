@@ -14,13 +14,14 @@ type CorrectionPoint struct {
 	Value float64  `json:"value"`
 }
 type CorrectionCurve struct {
-	Kind   string            `json:"kind"`
-	Title  string            `json:"title"`
-	Unit   string            `json:"unit"`
-	Step   float64           `json:"step"`
-	Min    float64           `json:"min"`
-	Max    float64           `json:"max"`
-	Points []CorrectionPoint `json:"points"`
+	Kind       string                 `json:"kind"`
+	Title      string                 `json:"title"`
+	Unit       string                 `json:"unit"`
+	Step       float64                `json:"step"`
+	Min        float64                `json:"min"`
+	Max        float64                `json:"max"`
+	Points     []CorrectionPoint      `json:"points"`
+	AxisValues []TemperatureAxisValue `json:"axis_values,omitempty"`
 }
 type CorrectionEdit struct {
 	Index int
@@ -98,6 +99,10 @@ func readTemperatureCorrection(doc Document, reads []ReadResult, kind string) (C
 		return CorrectionCurve{}, fmt.Errorf("invalid temperature correction sentinels")
 	}
 	c := CorrectionCurve{Kind: kind, Title: title, Unit: "°C", Step: 1, Min: -100, Max: 100}
+	c.AxisValues, e = temperatureAxisValues(selectedCurve)
+	if e != nil {
+		return c, e
+	}
 	last := -1000
 	for i := 8; i >= 1; i-- {
 		raw, e := number(axis, i)

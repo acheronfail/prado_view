@@ -349,8 +349,12 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/configuration/corrections", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Data []byte `json:"data"`
-			Kind string `json:"kind"`
+			Data            []byte `json:"data"`
+			Kind            string `json:"kind"`
+			TemperatureAxes []struct {
+				Index   *int `json:"index"`
+				Celsius *int `json:"celsius"`
+			} `json:"temperature_axes"`
 			Axes []struct {
 				Index *int `json:"index"`
 				Mbar  *int `json:"mbar"`
@@ -382,7 +386,15 @@ func (s *Server) handler(prefix, host string) http.Handler {
 			}
 			axes = append(axes, config.PressureAxisEdit{Index: *axis.Index, Mbar: *axis.Mbar})
 		}
-		data, e := config.EditCorrectionTable(body.Data, body.Kind, edits, axes)
+		temperatureAxes := make([]config.TemperatureAxisEdit, 0, len(body.TemperatureAxes))
+		for _, axis := range body.TemperatureAxes {
+			if axis.Index == nil || axis.Celsius == nil {
+				fail(w, 400, fmt.Errorf("choose a numeric temperature point and value"))
+				return
+			}
+			temperatureAxes = append(temperatureAxes, config.TemperatureAxisEdit{Index: *axis.Index, Celsius: *axis.Celsius})
+		}
+		data, e := config.EditCorrectionTable(body.Data, body.Kind, edits, axes, temperatureAxes)
 		if e != nil {
 			fail(w, 400, e)
 			return
