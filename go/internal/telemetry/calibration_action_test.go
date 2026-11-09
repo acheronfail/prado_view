@@ -59,3 +59,49 @@ func TestCalibrationRecordingRequiresCompletionEvidence(t *testing.T) {
 		})
 	}
 }
+
+func TestCalibrationUnavailableModeEvidence(t *testing.T) {
+	now := time.Now().UTC()
+	valid := ECUAction{Kind: "calibration_action", Operation: "basic_calibration", Time: now, Backup: "before.ml8", Result: "prepared",
+		CalibrationModeRejections: []CalibrationModeRejection{{Time: now, Status: 0xca, PayloadHex: "10"}},
+		Parameters:                []Parameter{{Record: 194, Vector: true, Time: now, Hex: strings.Repeat("00", 30)}},
+	}
+	check := func(a ECUAction) error {
+		b, e := json.Marshal(a)
+		if e != nil {
+			t.Fatal(e)
+		}
+		_, e = RecordingAction(b)
+		return e
+	}
+	if e := check(valid); e != nil {
+		t.Fatal(e)
+	}
+	for name, mutate := range map[string]func(*ECUAction){
+		"status":   func(a *ECUAction) { a.CalibrationModeRejections[0].Status = 0x96 },
+		"payload":  func(a *ECUAction) { a.CalibrationModeRejections[0].PayloadHex = "11" },
+		"time":     func(a *ECUAction) { a.CalibrationModeRejections[0].Time = time.Time{} },
+		"missing":  func(a *ECUAction) { a.Parameters = nil },
+		"short":    func(a *ECUAction) { a.Parameters[0].Hex = strings.Repeat("00", 29) },
+		"advanced": func(a *ECUAction) { a.Parameters[0].Hex = strings.Repeat("00", 9) + "08" + strings.Repeat("00", 20) },
+		"stale":    func(a *ECUAction) { a.Parameters[0].Time = now.Add(-time.Second) },
+	} {
+		t.Run(name, func(t *testing.T) {
+			b, _ := json.Marshal(valid)
+			var a ECUAction
+			if e := json.Unmarshal(b, &a); e != nil {
+				t.Fatal(e)
+			}
+			mutate(&a)
+			if check(a) == nil {
+				t.Fatal("accepted invalid unavailable-mode evidence")
+			}
+		})
+	}
+	valid.Result = "rejected"
+	valid.Backup = ""
+	valid.Parameters = nil
+	if e := check(valid); e != nil {
+		t.Fatal("could not retain rejected probe", e)
+	}
+}

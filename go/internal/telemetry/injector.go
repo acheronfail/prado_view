@@ -6,37 +6,38 @@ import "time"
 // does not prove a write was rejected. These events must survive even when no
 // further telemetry sample can be acquired.
 type ECUAction struct {
-	CompletedAt               *time.Time           `json:"completed_at,omitempty"`
-	CalibrationCommands       []CalibrationCommand `json:"calibration_commands,omitempty"`
-	CalibrationPolls          []CalibrationPoll    `json:"calibration_polls,omitempty"`
-	CalibrationReadbackSHA256 string               `json:"calibration_readback_sha256,omitempty"`
-	Backup                    string               `json:"configuration_backup,omitempty"`
-	Kind                      string               `json:"kind"`
-	Time                      time.Time            `json:"time"`
-	Operation                 string               `json:"operation"`
-	Channel                   string               `json:"channel,omitempty"`
-	Mask                      uint16               `json:"requested_mask"`
-	Baseline                  *uint16              `json:"baseline_mask,omitempty"`
-	Readback                  *uint16              `json:"readback_mask,omitempty"`
-	WriteAttempted            bool                 `json:"write_attempted"`
-	Acknowledged              bool                 `json:"acknowledged"`
-	Result                    string               `json:"result"`
-	Error                     string               `json:"error,omitempty"`
-	Expires                   time.Time            `json:"expires,omitempty"`
-	Parameters                []Parameter          `json:"parameters,omitempty"`
-	Packets                   []Packet             `json:"packets,omitempty"`
-	Simulated                 bool                 `json:"simulated"`
-	Before                    *Diagnosis           `json:"before,omitempty"`
-	After                     *Diagnosis           `json:"after,omitempty"`
-	Finalized                 bool                 `json:"finalized,omitempty"`
-	Reconnected               bool                 `json:"reconnected,omitempty"`
-	CompleteConfiguration     bool                 `json:"complete_configuration,omitempty"`
-	Started                   bool                 `json:"started,omitempty"`
-	Writes                    []ActionWrite        `json:"writes,omitempty"`
-	Fuel                      string               `json:"fuel,omitempty"`
-	ObservedMode              string               `json:"observed_mode,omitempty"`
-	Bank                      int                  `json:"bank,omitempty"`
-	Enabled                   bool                 `json:"enabled,omitempty"`
+	CalibrationModeRejections []CalibrationModeRejection `json:"calibration_mode_rejections,omitempty"`
+	CompletedAt               *time.Time                 `json:"completed_at,omitempty"`
+	CalibrationCommands       []CalibrationCommand       `json:"calibration_commands,omitempty"`
+	CalibrationPolls          []CalibrationPoll          `json:"calibration_polls,omitempty"`
+	CalibrationReadbackSHA256 string                     `json:"calibration_readback_sha256,omitempty"`
+	Backup                    string                     `json:"configuration_backup,omitempty"`
+	Kind                      string                     `json:"kind"`
+	Time                      time.Time                  `json:"time"`
+	Operation                 string                     `json:"operation"`
+	Channel                   string                     `json:"channel,omitempty"`
+	Mask                      uint16                     `json:"requested_mask"`
+	Baseline                  *uint16                    `json:"baseline_mask,omitempty"`
+	Readback                  *uint16                    `json:"readback_mask,omitempty"`
+	WriteAttempted            bool                       `json:"write_attempted"`
+	Acknowledged              bool                       `json:"acknowledged"`
+	Result                    string                     `json:"result"`
+	Error                     string                     `json:"error,omitempty"`
+	Expires                   time.Time                  `json:"expires,omitempty"`
+	Parameters                []Parameter                `json:"parameters,omitempty"`
+	Packets                   []Packet                   `json:"packets,omitempty"`
+	Simulated                 bool                       `json:"simulated"`
+	Before                    *Diagnosis                 `json:"before,omitempty"`
+	After                     *Diagnosis                 `json:"after,omitempty"`
+	Finalized                 bool                       `json:"finalized,omitempty"`
+	Reconnected               bool                       `json:"reconnected,omitempty"`
+	CompleteConfiguration     bool                       `json:"complete_configuration,omitempty"`
+	Started                   bool                       `json:"started,omitempty"`
+	Writes                    []ActionWrite              `json:"writes,omitempty"`
+	Fuel                      string                     `json:"fuel,omitempty"`
+	ObservedMode              string                     `json:"observed_mode,omitempty"`
+	Bank                      int                        `json:"bank,omitempty"`
+	Enabled                   bool                       `json:"enabled,omitempty"`
 }
 
 type CalibrationCommand struct {
@@ -71,4 +72,12 @@ type InjectorStatus struct {
 	State     string    `json:"state"`
 	Channel   string    `json:"channel,omitempty"`
 	Expires   time.Time `json:"expires,omitempty"`
+}
+
+// CalibrationModeRejection retains the aligned negative reply for runtime217.
+// It is never inserted into Parameters as a fabricated successful mode value.
+type CalibrationModeRejection struct {
+	Time       time.Time `json:"time"`
+	Status     byte      `json:"status"`
+	PayloadHex string    `json:"payload_hex"`
 }

@@ -12,6 +12,33 @@ func validateCalibrationAction(a ECUAction) error {
 	if a.Operation != "basic_calibration" {
 		return bad()
 	}
+	if len(a.CalibrationModeRejections) > 0 {
+		var latest *Parameter
+		for i := range a.Parameters {
+			p := &a.Parameters[i]
+			if p.Record == 194 && p.Vector {
+				latest = p
+			}
+		}
+		for _, rejection := range a.CalibrationModeRejections {
+			if rejection.Time.IsZero() || rejection.Status != 0xca || rejection.PayloadHex != "10" {
+				return bad()
+			}
+			if a.WriteAttempted || a.Result == "prepared" {
+				if latest == nil || latest.Time.IsZero() || latest.Time.Before(rejection.Time) {
+					return bad()
+				}
+				raw, err := hex.DecodeString(latest.Hex)
+				if err != nil {
+					return bad()
+				}
+				capabilities, err := autocalibration.DecodeCapabilities(raw)
+				if err != nil || capabilities.UsesAdvancedResetCommand {
+					return bad()
+				}
+			}
+		}
+	}
 	switch a.Result {
 	case "prepared", "verified", "unverified", "rejected", "cancelled", "failed":
 	default:

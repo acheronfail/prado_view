@@ -1,0 +1,29 @@
+{
+  "identification_hex": "0038340b",
+  "protocol_version": 0,
+  "source_sha256": "a24330e5238075366b901d94f3408d70406168477674572812f0433d5667b930",
+  "scope": "Minimal checksum-validated physical read evidence from the official AEB session on2026-11-08. Capability bytes and canonical unavailable replies only; no identity serial, vehicle settings or control commands.",
+  "transactions": [
+    {
+      "time": "2026-11-08T10:48:43.139628Z",
+      "request_hex": "28c2ea",
+      "response_hex": "531e7fff07ffc103ff7d3f42600000000000000000000000000000000000000016",
+      "status": 83,
+      "payload_hex": "7fff07ffc103ff7d3f426000000000000000000000000000000000000000"
+    },
+    {
+      "time": "2026-11-08T10:48:49.80523Z",
+      "request_hex": "28d901",
+      "response_hex": "ca0110db",
+      "status": 202,
+      "payload_hex": "10"
+    },
+    {
+      "time": "2026-11-08T10:48:49.916979Z",
+      "request_hex": "28e911",
+      "response_hex": "ca0110db",
+      "status": 202,
+      "payload_hex": "10"
+    }
+  ]
+}

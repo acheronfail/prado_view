@@ -174,10 +174,13 @@ workflow. The GUI starts an owned background job and provides an independent
 Stop request. Before the first command it requires the
 supported exclusive session, a matching fresh complete baseline, a nonempty
 saved-backup result, repeated baseline/access/override checks, and unchanged ECU
-identity and serial number. The runtime-mode guard requires the native ten-byte
-vector217 and rejects an active advanced calibration (byte0/mask1). Its descriptor,
-cache getter and checkbox routing are checked against the native binary; actual
-availability on the fitted ECU remains a vehicle-validation item.
+identity and serial number. The runtime-mode guard validates the native ten-byte vector217 when available
+and rejects active advanced calibration (byte0/mask1). On the captured legacy
+0038340b profile, an exact unavailable reply (status202, payload10) instead
+requires a fresh, complete thirty-byte194 reply with byte9/mask8 clear. This
+check runs both before and after the backup. Malformed successful replies, other
+negative replies and transport errors cannot use this fallback. Negative replies
+are retained separately in the action audit; no successful217 data is invented.
 
 The owner polls at250ms, reports the observed status without exposing its mutable
 control state to callbacks, and limits operation to ten minutes /2400 polls.
@@ -328,12 +331,10 @@ The decoder does not authorize advanced control writes or infer capability.
 
 Advanced Start/Stop remains unexposed while its collection, persistence,
 cancellation, error and post-command readback lifecycle are unresolved. A complete
-configuration backup must not be assumed to preserve all runtime217 state. The
-next investigation should establish the command effects and collection
-completion/cancellation, including preservation/readback of233, before selecting
-an owner sequence. Vehicle validation
-must establish actual217 availability and command replies independently of this
-synthetic evidence.
+configuration backup must not be assumed to preserve all runtime217 state. For an ECU that actually supports these records, further work must establish
+command effects and collection completion/cancellation, including preservation
+and readback of233, before selecting an owner sequence. The fitted ECU already
+reports217 and233 unavailable, as documented below.
 
 ## Advanced Reset, Restart and Force finish
 
@@ -464,12 +465,38 @@ It is a different path from legacy operation12. The previously recovered
 [default-value evidence](../research/autocal_defaults_evidence.json) establishes
 engineering defaults only, not permission to start that acquisition workflow.
 
+## Fitted ECU eligibility and retained capture
+
+The existing November8 vehicle capture contains a successful thirty-byte194
+reply and canonical unavailable replies for both217 and233. A minimal fixture
+in `internal/autocalibration/testdata/fitted-capabilities.json` retains only
+these three checksum-validated transactions, identification0038340b and protocol0;
+it contains no ECU serial or vehicle settings. The later aggregate capture
+contains these same transactions and is not an independent observation.
+
+`research/autocal_eligibility_evidence.py` executes native helper54e274 across36
+connected/model/status/stale-cache combinations. With an unavailable-record
+status, native advanced eligibility is false regardless of the stale217 cache.
+Its disconnected special-model fallback and permissive handling of other error
+flags are not implemented in GasScope. A further512 cases establish predicate
+507abc: record194 byte9/mask8 selects the active advanced Reset-style branch.
+That bit alone does not establish general advanced support. It is clear in the
+captured reply; the unavailable217/233 replies establish the fitted profile's
+lack of those advanced records.
+
+Basic calibration now accepts that exact supported unavailable-mode path only
+with fresh corroborating194 data. Owner tests cover the captured profile,
+backup ordering, both preflights, capability changes during backup and malformed,
+conflicting or unsupported replies. Recording validation retains the negative
+mode probe and requires fresh valid capability evidence for prepared or attempted
+operations. This establishes preflight compatibility, not physical acceptance of
+Start, Stop or Finalise.
+
 ## Work still required
 
-- Establish fitted-ECU capability/reply evidence. Legacy button/checkbox routing
-  and advanced handler branches are now recovered; their complete collection,
-  completion and cancellation lifecycle remains separate work. Do not infer
-  support from file sections or receive capacity.
+- Fitted-ECU capability reads are established from retained physical traffic.
+  Advanced collection/completion/cancellation remains separate work for a profile
+  that supports its records; do not infer support from file sections or receive capacity.
 - Recover exact successful and failed reply shapes and the remaining poll fields.
   Product-specific bit80 routing for the installed release is now established.
   Recover native connection-loss/cancellation cleanup; the implemented owner
@@ -477,8 +504,8 @@ engineering defaults only, not permission to start that acquisition workflow.
 - Trace the configuration mode2 helper and dependent state changes, including
   any differences between ordinary and advanced calibration. The outer branch
   is recovered, including its ignored finalise error.
-- Validate the basic workflow on the fitted ECU, including runtime-mode
-  availability, actual reply payloads, stable saved results and restoration from
+- Validate the basic workflow on the fitted ECU, including the unavailable-mode
+  preflight path, actual command reply payloads, stable saved results and restoration from
   the original backup if required. Advanced acquisition remains separate work.
 - The implemented basic workflow already has simulated owner, storage and UI
   coverage and a procedure in the consolidated checklist. Physical validation

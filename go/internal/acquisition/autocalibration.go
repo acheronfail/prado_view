@@ -207,7 +207,26 @@ func (s *Session) basicCalibrationPreflight(ctx context.Context, event *telemetr
 	if err != nil {
 		var status *protocol.StatusError
 		if errors.As(err, &status) && status.Status == 0xca && bytes.Equal(status.Payload, []byte{0x10}) {
-			return fmt.Errorf("calibration mode is unavailable on this ECU")
+			event.CalibrationModeRejections = append(event.CalibrationModeRejections, telemetry.CalibrationModeRejection{Time: s.clock(), Status: status.Status, PayloadHex: hex.EncodeToString(status.Payload)})
+			if s.identification != "0038340b" || s.client.Version != 0 {
+				return fmt.Errorf("unverified ECU profile for unavailable calibration mode")
+			}
+			features, e := s.client.ReadParameter(194, -1, -1, true)
+			if e != nil {
+				return s.failControl(fmt.Errorf("read calibration capabilities: %w", e))
+			}
+			event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 194, Vector: true, Time: s.clock(), Hex: hex.EncodeToString(features)})
+			capabilities, e := autocalibration.DecodeCapabilities(features)
+			if e != nil {
+				return s.failControl(e)
+			}
+			if capabilities.UsesAdvancedResetCommand {
+				return fmt.Errorf("advanced calibration capability conflicts with unavailable runtime mode")
+			}
+			// AEB's native eligibility helper disables the advanced path on this
+			// aligned unavailable reply. A separate fresh194 check corroborates the
+			// captured ordinary profile; no missing mode bytes are synthesized.
+			return ctx.Err()
 		}
 		return s.failControl(err)
 	}

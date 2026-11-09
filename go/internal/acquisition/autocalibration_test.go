@@ -16,6 +16,8 @@ import (
 )
 
 type calibrationPeer struct {
+	modeRejection []byte
+	features      []byte
 	*changeoverPeer
 	commands        []string
 	statuses        [][]byte
@@ -99,7 +101,15 @@ func (p *calibrationPeer) Write(b []byte) (int, error) {
 		}
 		return p.reply(b, []byte{0, 0})
 	}
+	if b[0] == 40 && b[1] == 194 && p.features != nil {
+		return p.reply(b, p.features)
+	}
 	if b[0] == 40 && b[1] == 217 {
+		if p.modeRejection != nil {
+			reply := append([]byte{0xca, byte(len(p.modeRejection))}, p.modeRejection...)
+			p.rx.Write(append(reply, protocol.Sum(reply)))
+			return len(b), nil
+		}
 		return p.reply(b, p.mode)
 	}
 	if b[0] == 8 && b[1] == 2 {
