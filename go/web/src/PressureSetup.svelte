@@ -1,5 +1,5 @@
 <script lang="ts">
- export type PressureSettings={low_mbar:number;working_mbar:number;working_min_mbar:number;working_max_mbar:number;axis_mbar:number[];corrections_raw:number[];map_sensor?:{present:boolean}};
+ export type PressureSettings={low_mbar:number;working_mbar:number;working_min_mbar:number;working_max_mbar:number;axis_mbar:number[];corrections_raw:number[];sensor?:import('./PressureSensor.svelte').PressureSensorSettings;map_sensor?:{present:boolean}};
  export type PressureChanges={low_mbar?:number;working_mbar?:number;map_present?:boolean};
  let {pressure,disabled=false,onreview,onediting}:{pressure:PressureSettings;disabled?:boolean;onreview:(changes:PressureChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
  let editing=$state(false),low=$state<number|undefined>(.5),working=$state<number|undefined>(.95),mapPresent=$state(false);

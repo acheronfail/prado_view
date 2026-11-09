@@ -10,13 +10,14 @@ import (
 // PressureSetup is the ordinary legacy differential-pressure table. Axis entries
 // are millibar; signed correction words are hundredths of a percent.
 type PressureSetup struct {
-	MAP         *MAPPresence `json:"map_sensor,omitempty"`
-	Low         int          `json:"low_mbar"`
-	Working     int          `json:"working_mbar"`
-	WorkingMin  int          `json:"working_min_mbar"`
-	WorkingMax  int          `json:"working_max_mbar"`
-	Axis        []int        `json:"axis_mbar"`
-	Corrections []int        `json:"corrections_raw"`
+	Sensor      *PressureSensorSetup `json:"sensor,omitempty"`
+	MAP         *MAPPresence         `json:"map_sensor,omitempty"`
+	Low         int                  `json:"low_mbar"`
+	Working     int                  `json:"working_mbar"`
+	WorkingMin  int                  `json:"working_min_mbar"`
+	WorkingMax  int                  `json:"working_max_mbar"`
+	Axis        []int                `json:"axis_mbar"`
+	Corrections []int                `json:"corrections_raw"`
 }
 
 func ReadPressureSetup(doc Document, reads []ReadResult) (PressureSetup, error) {
@@ -62,6 +63,9 @@ func ReadPressureSetup(doc Document, reads []ReadResult) (PressureSetup, error) 
 	}
 	if mapSensor, err := ReadMAPPresence(doc, reads); err == nil {
 		s.MAP = &mapSensor
+	}
+	if sensor, err := ReadPressureSensor(doc, reads); err == nil {
+		s.Sensor = &sensor
 	}
 	return s, nil
 }

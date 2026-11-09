@@ -17,8 +17,8 @@ candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
 actions, including form/image interactions. There are70 declarations mapped to
-implemented editors,7 mapped to partial support,4 read-only,12 explicitly OBD
-and268 unreviewed. These are **not feature counts or completion percentages**.
+implemented editors,8 mapped to partial support,4 read-only,12 explicitly OBD
+and267 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -44,7 +44,7 @@ focused investigations outside this primary configuration form.
 | TabCambio | 20 | 0 | 1 | 1 | 32 |
 | TabLambda | 1 | 0 | 0 | 0 | 11 |
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
-| TabSensore | 19 | 0 | 3 | 0 | 37 |
+| TabSensore | 19 | 1 | 3 | 0 | 36 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
@@ -171,3 +171,11 @@ custom-map backup are verified offline. Both mapped controls are implemented for
 this scope. Grouped-MJ labels/applicability, other product/profile contexts and
 physical validation remain; this does not classify the unreviewed declarations
 or widen every legacy typed editor.
+
+[Pressure-sensor setup](pressure-sensor-setup.md) now implements the installed
+three-preset dropdown with MAP-calibration reset, native mode bits and reducer
+migration. Seven handler presets/core/component profiles are researched, but the
+installed personalisation gate offers only AEB013/AEB025/AEB5P5. The declaration
+remains partial because custom calibration, numeric input bounds and alternate
+personalisation workflows remain. Offline backup/load/return and failure tests
+pass; physical validation is pending.

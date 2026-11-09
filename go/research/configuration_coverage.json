@@ -506,6 +506,32 @@
         "research/strategy_cylinders_evidence.json",
         "research/export_strategy_model.py"
       ]
+    },
+    {
+      "id": "pressure_sensor_presets",
+      "status": "partial",
+      "controls": [
+        "ComboSensorePressione"
+      ],
+      "description": "Installed AEB013/AEB025/AEB5P5 selector with coupled calibration/MAP/reducer migration, grouped review, backup and verified full-file restore. Seven native preset routes/core/component profiles researched; product dropdown verified separately. Custom coefficient editing, alternate personalisations and physical validation remain.",
+      "references": [
+        "internal/config/pressure_sensor.go",
+        "internal/config/pressure_sensor_test.go",
+        "internal/config/map_presence.go",
+        "internal/acquisition/pressure_sensor_test.go",
+        "internal/gui/pressure_sensor_test.go",
+        "internal/gui/server.go",
+        "web/src/PressureSensor.svelte",
+        "web/src/Configuration.svelte",
+        "docs/pressure-sensor-setup.md",
+        "research/pressure_sensor_evidence.py",
+        "research/pressure_sensor_evidence.json",
+        "research/audit_pressure_sensor_profiles.py",
+        "research/pressure_sensor_profiles_evidence.json",
+        "research/pressure_sensor_components_evidence.json",
+        "research/component_defaults.py",
+        "research/level_sensor_choices_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [

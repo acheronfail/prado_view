@@ -709,6 +709,29 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/configuration/pressure-sensor", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data []byte `json:"data"`
+			Code *int   `json:"code"`
+		}
+		dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&body); err != nil || body.Code == nil {
+			fail(w, 400, fmt.Errorf("choose a supported pressure sensor"))
+			return
+		}
+		data, err := config.EditPressureSensor(body.Data, *body.Code)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		result, err := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/pressure", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Data    []byte `json:"data"`

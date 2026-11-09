@@ -121,7 +121,7 @@ func mapRestoreChange(before, after Document, reads []ReadResult) error {
 	if (a^b) & ^(mapModeMask|0x1800|extraInjectionDisabledMask) != 0 {
 		return fmt.Errorf("only recovered MAP and extra-injection flags can change")
 	}
-	if b&mapModeMask != nativeMAPMode(to.Present, calibration) {
+	if b&mapModeMask != nativeMAPMode(to.Present, calibration) && !pressureCalibrationRestorePair(before, after, reads) {
 		return fmt.Errorf("MAP mode does not match the saved pressure sensor calibration")
 	}
 	return nil

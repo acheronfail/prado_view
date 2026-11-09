@@ -181,3 +181,10 @@ behaviour. Go/frontend tests compare the native cases. Owner tests verify
 vector189 before date finalization, pre-write timing-race rejection and fatal
 readback corruption; HTTP/demo tests cover review, backup, load and restoration.
 Physical validation remains pending in the consolidated checklist.
+
+## Pressure sensor presets
+
+The [pressure-sensor setup](pressure-sensor-setup.md) now stages the installed
+AEB013/AEB025/AEB5P5 presets with their calibration, MAP mode and reducer-curve
+dependencies. Review, original backup and complete verified restore are implemented
+offline. Custom coefficients and other personalisations remain separate work.
