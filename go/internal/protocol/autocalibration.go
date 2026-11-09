@@ -53,3 +53,37 @@ func (c *Client) calibrationExchange(operation byte, payload []byte, capacity in
 	}
 	return reply, nil
 }
+
+// RequestAdvancedCalibrationReset sends the legacy advanced Reset action.
+// It does not restore a backup. An advanced acquisition owner must preserve
+// runtime state and establish the entire lifecycle before exposing this call.
+func (c *Client) RequestAdvancedCalibrationReset() ([]byte, error) {
+	return c.requestAdvancedCalibration(1)
+}
+
+// RequestAdvancedCalibrationRestart sends AEB's advanced Restart action.
+// This is separate from basic calibration's start operation0x13.
+func (c *Client) RequestAdvancedCalibrationRestart() ([]byte, error) {
+	return c.requestAdvancedCalibration(2)
+}
+
+// RequestAdvancedCalibrationForceFinish sends the native Force-finish action.
+// Its reply is not proof of persistence, finalisation, successful calibration or
+// verified readback. AEB's following refresh also writes runtime record233.
+func (c *Client) RequestAdvancedCalibrationForceFinish() ([]byte, error) {
+	return c.requestAdvancedCalibration(3)
+}
+
+// Retain the raw one-byte reply, including rejection/unknown values. Native
+// AEB treats byte1 as true but ignores its transport Boolean; this primitive
+// requires a valid exchange first and never retries or runs the refresh helper.
+func (c *Client) requestAdvancedCalibration(subcommand byte) ([]byte, error) {
+	reply, err := c.calibrationExchange(0x24, []byte{subcommand}, 1)
+	if err != nil {
+		return nil, err
+	}
+	if len(reply) != 1 {
+		return nil, fmt.Errorf("advanced calibration requires one reply byte; received %d", len(reply))
+	}
+	return reply, nil
+}

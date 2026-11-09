@@ -312,9 +312,10 @@ cover each subcommand, both predicate/transport results, lengths0/1 and all256
 reply-byte values. Thus a synthetic transport failure plus length1/byte1 still
 returns true in AEB. This must not be adopted as verified GasScope success.
 These are EXE-level transport arguments; this artifact does not independently
-execute DLL serialization or prove actual ECU reply shapes. Only subcommand1's
-call site in the advanced active-mode branch is established here; meanings of
-subcommands2/3 are not inferred from their numeric order.
+execute DLL serialization or prove actual ECU reply shapes. That routing artifact establishes subcommand1's call site in the advanced
+active-mode branch. The follow-up lifecycle artifact below binds all three
+subcommands to their named native controls rather than inferring their meanings
+from numeric order.
 
 GasScope's I/O-free `DecodeRuntimeMode` requires the complete ten-byte vector,
 retains every raw byte and classifies only byte0/bit0. The basic acquisition
@@ -328,10 +329,77 @@ The decoder does not authorize advanced control writes or infer capability.
 Advanced Start/Stop remains unexposed while its collection, persistence,
 cancellation, error and post-command readback lifecycle are unresolved. A complete
 configuration backup must not be assumed to preserve all runtime217 state. The
-next investigation should trace operation24/subcommand1's callers and collection
+next investigation should resolve the refresh's233 write and collection
 completion/cancellation before selecting an owner sequence. Vehicle validation
 must establish actual217 availability and command replies independently of this
 synthetic evidence.
+
+## Advanced Reset, Restart and Force finish
+
+The follow-up `research/autocal_advanced_lifecycle_evidence.py` binds the named
+configuration callbacks and independently executes the DLL serializer. The
+installed form's ButtonAdAutocalReset/Restart/End call the following helpers:
+
+| AEB control | Native callback | Subcommand | Complete legacy request |
+| --- | --- | --- | --- |
+| Reset |47fb9c |1 |`01 24 01 26` |
+| Restart |47f958 |2 |`01 24 02 27` |
+| Force finish (Forza fine) |47fa6c |3 |`01 24 03 28` |
+
+The artifact retains six complete callback cases (helper true/false), six
+independent refresh traces and three isolated native DLL serializer cases.
+ProtoAeb.dll VMT slot90 selects418368; its bounded4183c8..41844d serializer emits
+one outgoing byte, operation24 and the subcommand. Reply capacity is1. These are
+native bytes established without a car, not captured firmware acceptance.
+
+Each callback calls54e120 only when the command helper reports true, then shows
+a message. Reset also refreshes the graph; Restart invokes a UI control refresh.
+Force finish updates tagged UI controls10 and3 with Boolean values0 and1
+through common control helpers; their visual effects are outside this trace. These are UI operations, not a demonstrated save/restart or a
+verified configuration outcome. There is no basic-operation12 finalise or full
+configuration readback in these bounded callbacks. The separate legacy advanced
+button's active/capability8 branch invokes the same Reset helper, so it must not
+be silently renamed a harmless pause or a verified cancellation.
+
+**54e120 is not read-only.** It waits500ms, invokes12 row-helper reads for203 and
+12 for216, clears local cache markers, and calls502340. With its transport
+predicate true,502340 invokes18 row-helper reads for204 and then18 for205, unless
+its status flags outside mask4 abort that nested helper. It then invokes12
+row-helper calls for234 and vector helpers for217/218. Finally it calls the
+**write** helper550a9c for233 with descriptor`0xa1e9`: ten unsigned cached values
+from27d0. The harness seeds those values and verifies the emitted write binding.
+Read helper payloads/status are simulated, so the traces do not establish actual
+successful reads, their wire shapes or resulting cache/map values. Descriptors,
+indices and destinations are retained exactly rather than inferring map cell
+meanings from their layout.
+
+The caller continues toward233 even after the nested204/205 reader aborts. The
+routine has no complete verification result. Calling it as a generic refresh
+would therefore introduce a state write and potentially use stale map data. A static follow-up locates cached233 defaults at5483bd..548446 and its optional
+read at548468. These are investigation entry points, outside the executed
+lifecycle artifact;233 has no binding in the current ordinary complete-file
+model. The
+meaning and persistence of233, the runtime state affected by Reset/Restart/Force
+finish and the automatic collection loop still require investigation. Neither
+a complete file backup nor a message box proves those runtime states are saved
+or restored.
+
+GasScope now contains internal protocol primitives for all three requests, with
+legacy-version gating, transport/checksum/status validation, exact one-byte reply
+shape and no retry or implicit refresh. They return the raw byte, including0 and
+unknown values; the caller must not treat a nil error as successful calibration
+or persistence. They do not reproduce AEB's ignored transport return. No CLI,
+GUI or acquisition-owner path exposes these advanced primitives yet. A complete
+advanced owner must preserve the relevant runtime state, distinguish reset from
+finish/cancel, establish the233 dependency and verify the actual outcome before
+these controls can be offered to a technician.
+
+Protocol tests compare all three native frames with fragmented no/byte/frame
+echo, preserve all256 reply values for each action, reject malformed lengths,
+negative statuses, checksums and truncated exchanges without retries, and reject
+unsupported protocol versions before I/O. Physical command/reply behaviour and
+advanced persistence remain unverified. No vehicle operation is performed by the
+research harness or tests.
 
 ## Newer workflow distinction
 
