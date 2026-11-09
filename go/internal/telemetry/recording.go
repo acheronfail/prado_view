@@ -2,6 +2,7 @@ package telemetry
 
 import (
 	"aeb.local/client/internal/config"
+	"aeb.local/client/internal/temperature"
 	"bytes"
 	"encoding/hex"
 	"encoding/json"
@@ -56,6 +57,10 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 				}
 				if err := (config.Changeover{Speed: uint16(data[0]) | uint16(data[1])<<8}).Validate(); err != nil {
 					return nil, err
+				}
+			case 15:
+				if len(data) != 1 || !temperature.ValidDefaultRaw(uint16(data[0])) {
+					return nil, fmt.Errorf("invalid reducer-temperature payload")
 				}
 			case 17:
 				if len(data) != 1 || data[0] > 250 {

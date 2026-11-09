@@ -19,7 +19,7 @@ def wine_path(path):
     return 'Z:'+str(path.resolve()).replace('/','\\')
 with a.output.open('xb') as out:
     r=subprocess.run([str(loader),wine_path(a.checker),r'C:\AEB2001N\__out_release_S.exe',
-                      wine_path(root/'go/internal/telemetry/sensor_curves.json')],
+                      wine_path(root/'go/internal/temperature/sensor_curves.json')],
                      env=env,stdout=out,stderr=subprocess.PIPE,timeout=40)
 if r.returncode:
     raise SystemExit(r.stderr.decode(errors='replace'))

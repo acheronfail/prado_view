@@ -6,6 +6,8 @@ hash-checked, mapped as inert data and relocated manually; its entrypoint,
 initializers and imports are never called. Only these routines execute:
 
 - Reducer/gas interpolation `4f61f8`, `4f6454` and integer cast `ad711c`.
+- Default-curve inverse `4f65c0`, for 641 quarter-degree inputs from −40 to
+  120°C, followed by native forward conversion to check displayed readback.
 - Battery callback `54f9d0`, with custom-scaling gate false.
 - MAP callback `54ec88`, including its internal capability/parameter getters.
 - Pure feature27 predicate via `4ffd10`, across16 first/second-word combinations.
@@ -31,7 +33,7 @@ python3 go/research/nativecheck/run.py --checker /tmp/aeb-nativecheck.exe \
 ```
 
 The runner uses the existing AEB Wine prefix and bundled helper. It refuses to
-overwrite its output. It reads the checked-in sensor_curves.json and the EXE
+overwrite its output. It reads `go/internal/temperature/sensor_curves.json` and the EXE
 at `C:\AEB2001N\__out_release_S.exe` within that prefix.
 
 The generated fixture is checked in at

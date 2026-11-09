@@ -15,15 +15,18 @@ import (
 )
 
 type changeoverPeer struct {
-	rx          bytes.Buffer
-	settings    config.Changeover
-	writes      [][]byte
-	rpm         uint16
-	mask        uint16
-	calibration bool
-	loseACK     bool
-	mismatch    bool
-	beforeWrite func()
+	rx                bytes.Buffer
+	settings          config.Changeover
+	writes            [][]byte
+	rpm               uint16
+	mask              uint16
+	calibration       bool
+	loseACK           bool
+	mismatch          bool
+	mismatchRecord    uint16
+	sensor            byte
+	customTemperature bool
+	beforeWrite       func()
 }
 
 func (p *changeoverPeer) Read(b []byte) (int, error) { return p.rx.Read(b) }
@@ -36,6 +39,9 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 		p.writes = append(p.writes, append([]byte(nil), b...))
 		if b[1] == 16 {
 			p.settings.Speed = binary.LittleEndian.Uint16(b[2:])
+		} else if b[1] == 15 {
+			raw := uint16(b[2])
+			p.settings.Temperature = &raw
 		} else if b[1] == 17 {
 			p.settings.Delay = uint16(b[2])
 		} else {
@@ -56,13 +62,26 @@ func (p *changeoverPeer) Write(b []byte) (int, error) {
 			payload = []byte{0, 10}
 		case 3:
 			payload = []byte{128, 36, 137, 0}
+			if p.customTemperature {
+				payload[2] |= 4
+			}
 		case 52:
 			payload = []byte{5}
 		case 134:
-			payload = []byte{0}
+			payload = []byte{p.sensor}
+		case 15:
+			if p.settings.Temperature != nil {
+				payload = []byte{byte(*p.settings.Temperature)}
+				if p.mismatch && p.mismatchRecord == 15 && len(p.writes) > 0 {
+					payload[0]++
+				}
+			} else {
+				status = 0xca
+				payload = []byte{0x10}
+			}
 		case 16:
 			payload = []byte{byte(p.settings.Speed), byte(p.settings.Speed >> 8)}
-			if p.mismatch && len(p.writes) > 0 {
+			if p.mismatch && p.mismatchRecord != 15 && len(p.writes) > 0 {
 				payload[0]++
 			}
 		case 17:
@@ -241,5 +260,104 @@ func TestChangeoverAppliesWhileEngineRunning(t *testing.T) {
 		if err != nil || main.RPM != 900 {
 			t.Fatal(main.RPM, err)
 		}
+	}
+}
+
+func temperatureSettings(raw uint16) config.Changeover {
+	return config.Changeover{Speed: 1600, Delay: 30, Temperature: &raw}
+}
+func TestReducerTemperatureOnlyWriteAndReadback(t *testing.T) {
+	s, p := changeoverSession()
+	p.settings = temperatureSettings(113)
+	old := p.settings
+	desired := temperatureSettings(110)
+	back, err := s.ApplyChangeover(context.Background(), old, desired, func(data config.Readback, event telemetry.ECUAction) (string, error) {
+		before, e := config.ReadChangeover(data.Reads)
+		if e != nil || !old.Matches(*before) || len(p.writes) != 0 || len(event.Writes) != 1 || event.Writes[0].Record != 15 {
+			t.Fatal(before, e, event)
+		}
+		return "backup.ml8", nil
+	})
+	if err != nil || len(p.writes) != 1 || !bytes.Equal(p.writes[0], []byte{0x11, 15, 110, 0x8e}) {
+		t.Fatal(err, p.writes)
+	}
+	after, err := config.ReadChangeover(back.Reads)
+	if err != nil || !desired.Matches(*after) {
+		t.Fatal(after, err)
+	}
+	events := s.DrainInjectorActions()
+	if len(events) != 1 || events[0].Result != "verified" {
+		t.Fatal(events)
+	}
+	if _, err := telemetry.RecordingAction(actionJSON(t, events[0])); err != nil {
+		t.Fatal(err)
+	}
+}
+func TestReducerTemperatureGuardsBeforeWrites(t *testing.T) {
+	for _, kind := range []string{"stale", "missing-baseline", "changed-during-backup", "sensor-during-backup", "custom-during-backup", "invalid"} {
+		t.Run(kind, func(t *testing.T) {
+			s, p := changeoverSession()
+			p.settings = temperatureSettings(113)
+			old := p.settings
+			desired := temperatureSettings(110)
+			switch kind {
+			case "stale":
+				old = temperatureSettings(112)
+			case "missing-baseline":
+				old.Temperature = nil
+			case "invalid":
+				desired = temperatureSettings(0)
+			}
+			_, err := s.ApplyChangeover(context.Background(), old, desired, func(config.Readback, telemetry.ECUAction) (string, error) {
+				switch kind {
+				case "changed-during-backup":
+					p.settings = temperatureSettings(112)
+				case "sensor-during-backup":
+					p.sensor = 1
+				case "custom-during-backup":
+					p.customTemperature = true
+				}
+				return "backup.ml8", nil
+			})
+			if err == nil || len(p.writes) != 0 {
+				t.Fatal(kind, err, p.writes)
+			}
+		})
+	}
+}
+func TestReducerLostAckAndMismatchStopStream(t *testing.T) {
+	for _, kind := range []string{"ack", "mismatch"} {
+		t.Run(kind, func(t *testing.T) {
+			s, p := changeoverSession()
+			p.settings = temperatureSettings(113)
+			old := p.settings
+			p.loseACK = kind == "ack"
+			p.mismatch = kind == "mismatch"
+			p.mismatchRecord = 15
+			_, err := s.ApplyChangeover(context.Background(), old, temperatureSettings(110), func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil })
+			var fatal *FatalError
+			if !errors.As(err, &fatal) || s.streamUsable || len(p.writes) != 1 || *p.settings.Temperature != 110 {
+				t.Fatal(err, s.streamUsable, p.writes)
+			}
+		})
+	}
+}
+func TestOtherChangeoverEditsPreserveReducerRawByte(t *testing.T) {
+	for _, legacy := range []bool{false, true} {
+		t.Run(map[bool]string{false: "current", true: "legacy"}[legacy], func(t *testing.T) {
+			s, p := changeoverSession()
+			p.settings = temperatureSettings(117)
+			old := p.settings
+			desired := old
+			desired.Delay = 31
+			if legacy {
+				old.Temperature = nil
+				desired.Temperature = nil
+			}
+			_, err := s.ApplyChangeover(context.Background(), old, desired, func(config.Readback, telemetry.ECUAction) (string, error) { return "backup.ml8", nil })
+			if err != nil || len(p.writes) != 1 || p.writes[0][1] != 17 || *p.settings.Temperature != 117 {
+				t.Fatal(err, p.writes, p.settings)
+			}
+		})
 	}
 }

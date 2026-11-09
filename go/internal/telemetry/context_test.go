@@ -36,7 +36,7 @@ func TestAllADCValuesMatchOriginalNativeRoutines(t *testing.T) {
 				t.Fatalf("%s/%s is incomplete", name, kind)
 			}
 			for raw, want := range values {
-				got, _, err := curve.convert(byte(raw))
+				got, _, err := curve.Convert(byte(raw))
 				if err != nil {
 					t.Fatal(err)
 				}

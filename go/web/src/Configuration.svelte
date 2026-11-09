@@ -2,20 +2,27 @@
  import {onDestroy} from 'svelte';
  import Icon from './Icon.svelte';
  import type {State} from './types';
- type Changeover={speed:number;delay:number};
- type Configuration={changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
+ type Changeover={speed:number;delay:number;temperature?:number};
+ type TemperatureOption={celsius:number;raw:number;actual:number};
+ type Configuration={temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
  let {session}:{session:State}=$props();
  let configuration=$state.raw<Configuration|null>(null),busy=$state(false),saving=$state(false),error=$state(''),notice=$state('');
- let editing=$state(false),reviewing=$state(false),invalidated=$state(false),mode=$state('acceleration'),rpm=$state(1500),delay=$state(20);
+ let editing=$state(false),reviewing=$state(false),invalidated=$state(false),mode=$state('acceleration'),rpm=$state(1500),delay=$state(20),threshold=$state(30);
  const live=$derived(session.status==='live'||session.status==='recording');
  const canRead=$derived(live&&(session.can_save_configuration||session.source==='demo'));
  const progress=$derived(session.configuration_progress);
  const percent=$derived(progress&&progress.total>0?Math.min(100,Math.floor(progress.completed/progress.total*100)):null);
  const editable=$derived(!!configuration?.changeover&&configuration.session===session.session&&canRead&&!invalidated);
- const valid=$derived(Number.isInteger(rpm)&&rpm>=400&&rpm<=3000&&rpm%50===0&&Number.isInteger(delay)&&delay>=0&&delay<=250);
- const desired=$derived({speed:rpm+(mode==='deceleration'?1:0),delay});
- const changes=$derived(configuration?.changeover?[...(configuration.changeover.speed%2!==(desired.speed%2)?[{label:'Changeover mode',before:configuration.changeover.speed%2?'Deceleration':'Acceleration',after:mode==='deceleration'?'Deceleration':'Acceleration'}]:[]),...((configuration.changeover.speed&65534)!==rpm?[{label:'Engine speed',before:`${configuration.changeover.speed&65534} rpm`,after:`${rpm} rpm`}]:[]),...(configuration.changeover.delay!==delay?[{label:'Petrol-to-gas delay',before:`${configuration.changeover.delay} s`,after:`${delay} s`}]:[])]:[]);
- function edit(){if(!configuration?.changeover)return;mode=configuration.changeover.speed%2?'deceleration':'acceleration';rpm=configuration.changeover.speed&65534;delay=configuration.changeover.delay;editing=true;reviewing=false;error='';notice='';}
+ const canEditTemperature=$derived(configuration?.changeover?.temperature!==undefined&&!!configuration?.temperature_options?.length);
+ const originalTemperature=$derived(Number(configuration?.groups.flatMap(g=>g.fields).find(f=>f.label==='Reducer temperature')?.value));
+ const temperatureOption=$derived(configuration?.temperature_options?.find(o=>o.celsius===threshold));
+ const targetTemperature=$derived(threshold===originalTemperature?configuration?.changeover?.temperature:temperatureOption?.raw);
+ const validTemperature=$derived(!canEditTemperature||(Number.isInteger(threshold)&&threshold>=-40&&threshold<=120&&targetTemperature!==undefined));
+ const storedTemperature=$derived(threshold===originalTemperature?originalTemperature:temperatureOption?.actual);
+ const valid=$derived(validTemperature&&Number.isInteger(rpm)&&rpm>=400&&rpm<=3000&&rpm%50===0&&Number.isInteger(delay)&&delay>=0&&delay<=250);
+ const desired=$derived<Changeover>({speed:rpm+(mode==='deceleration'?1:0),delay,...(canEditTemperature?{temperature:targetTemperature}:{})});
+ const changes=$derived(configuration?.changeover?[...(configuration.changeover.speed%2!==(desired.speed%2)?[{label:'Changeover mode',before:configuration.changeover.speed%2?'Deceleration':'Acceleration',after:mode==='deceleration'?'Deceleration':'Acceleration'}]:[]),...((configuration.changeover.speed&65534)!==rpm?[{label:'Engine speed',before:`${configuration.changeover.speed&65534} rpm`,after:`${rpm} rpm`}]:[]),...(configuration.changeover.delay!==delay?[{label:'Petrol-to-gas delay',before:`${configuration.changeover.delay} s`,after:`${delay} s`}]:[]),...(canEditTemperature&&configuration.changeover.temperature!==desired.temperature?[{label:'Reducer temperature',before:`${originalTemperature} °C`,after:`${storedTemperature} °C`}]:[])]:[]);
+ function edit(){if(!configuration?.changeover)return;mode=configuration.changeover.speed%2?'deceleration':'acceleration';rpm=configuration.changeover.speed&65534;delay=configuration.changeover.delay;threshold=originalTemperature;editing=true;reviewing=false;error='';notice='';}
  function cancelEdit(){editing=false;reviewing=false;}
  async function apply(){
   if(!configuration?.changeover||!valid||!changes.length||busy)return;
@@ -63,10 +70,11 @@
     {#if configuration.source!=='demo'}<p class="apply-note">A backup is saved before applying.</p>{/if}
     <div class="edit-actions"><button class="button secondary" onclick={()=>reviewing=false} disabled={busy}>Back</button><button class="button primary" onclick={apply} disabled={busy}>{busy?'Applying…':configuration.source==='demo'?'Apply demo changes':'Apply to ECU'}</button></div>
    {:else}
-    <dl>{#each group.fields as field}<div><dt>{#if editing&&group.title==='Gas changeover'&&['Changeover mode','Engine speed','Petrol-to-gas delay'].includes(field.label)}<label for={'changeover-'+field.label.replace(/ /g,'-')}>{field.label}</label>{:else}{field.label}{/if}</dt><dd class:unavailable={field.value===null}>
+    <dl>{#each group.fields as field}<div><dt>{#if editing&&group.title==='Gas changeover'&&(['Changeover mode','Engine speed','Petrol-to-gas delay'].includes(field.label)||(field.label==='Reducer temperature'&&canEditTemperature))}<label for={'changeover-'+field.label.replace(/ /g,'-')}>{field.label}</label>{:else}{field.label}{/if}</dt><dd class:unavailable={field.value===null}>
     {#if editing&&group.title==='Gas changeover'&&field.label==='Changeover mode'}<select id={'changeover-'+field.label.replace(/ /g,'-')} bind:value={mode}><option value="acceleration">Acceleration</option><option value="deceleration">Deceleration</option></select>
     {:else if editing&&group.title==='Gas changeover'&&field.label==='Engine speed'}<input id={'changeover-'+field.label.replace(/ /g,'-')} type="number" min="400" max="3000" step="50" bind:value={rpm}/><small>rpm</small>
     {:else if editing&&group.title==='Gas changeover'&&field.label==='Petrol-to-gas delay'}<input id={'changeover-'+field.label.replace(/ /g,'-')} type="number" min="0" max="250" step="1" bind:value={delay}/><small>s</small>
+    {:else if editing&&group.title==='Gas changeover'&&field.label==='Reducer temperature'&&canEditTemperature}<input id={'changeover-'+field.label.replace(/ /g,'-')} type="number" min="-40" max="120" step="1" bind:value={threshold}/><small>°C</small>{#if temperatureOption&&temperatureOption.actual!==threshold}<span class="temperature-rounding">ECU stores {temperatureOption.actual}°C</span>{/if}
     {:else}{field.value??'Unavailable'}{#if field.value!==null&&field.unit}<small>{field.unit}</small>{/if}{/if}</dd></div>{/each}</dl>
     {#if group.title==='Gas changeover'&&editing}<div class="edit-actions"><button class="button secondary" onclick={cancelEdit}>Cancel</button><button class="button primary" onclick={()=>reviewing=true} disabled={!valid||!changes.length}>Review changes</button></div>{/if}
    {/if}
@@ -79,6 +87,7 @@
 </section>
 <style>
  .read-progress{background:#fff;border:1px solid #e0e6eb;border-radius:8px;padding:14px 16px;margin-bottom:18px}.read-progress>div{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#61717e;margin-bottom:9px;font-variant-numeric:tabular-nums}.read-progress progress{appearance:none;display:block;width:100%;height:6px;border:0;border-radius:4px;overflow:hidden;background:#e9efed;accent-color:#287b65}.read-progress progress::-webkit-progress-bar{background:#e9efed;border-radius:4px}.read-progress progress::-webkit-progress-value{background:#287b65;border-radius:4px;transition:width .12s linear}.read-progress progress::-moz-progress-bar{background:#287b65;border-radius:4px}
+ .temperature-rounding{display:block;color:#71808d;font-weight:400;font-size:11px;margin-top:5px}
  .message span{overflow-wrap:anywhere}
  .card-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.card-heading h2{margin:0}.edit-button{font:inherit;font-size:12px;color:#28755e;cursor:pointer;padding:4px 9px;border:1px solid #dce8e2;border-radius:5px;background:#f7fbf9}.configuration-card select,.configuration-card input{font:inherit;color:inherit;border:1px solid #cdd8de;border-radius:5px;background-color:white;padding:6px 8px;height:34px}.configuration-card input{width:90px;text-align:right}.configuration-card select{width:160px;padding-right:28px;background-position:right 8px center}.edit-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:22px}.edit-actions .button{height:34px;font-size:12px}.apply-note{font-size:12px;line-height:1.6;color:#71808d;margin:18px 0 0}h3{font-size:12px;color:#71808d;font-weight:500;margin:20px 0 4px}.change-review del{color:#8995a0;font-weight:400;font-size:12px}.change-review dd{font-size:13px;line-height:1.5}.change-review dd>span{margin:0 6px;color:#8995a0;font-weight:400}
  .configuration-workspace{margin-top:24px}.configuration-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}.configuration-heading>div{display:flex;align-items:center;gap:12px}.configuration-heading h1{font-size:21px}.readonly{font-size:10px;color:#7b8894;border:1px solid #dce3e8;border-radius:4px;padding:3px 6px;white-space:nowrap}.configuration-actions{flex-wrap:wrap;justify-content:flex-end;gap:8px!important}.configuration-actions .button{height:36px;font-size:12px;padding:0 11px}

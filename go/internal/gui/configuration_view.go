@@ -11,6 +11,7 @@ import (
 	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/protocol"
 	"aeb.local/client/internal/telemetry"
+	"aeb.local/client/internal/temperature"
 )
 
 type configurationField struct {
@@ -22,15 +23,21 @@ type configurationGroup struct {
 	Title  string               `json:"title"`
 	Fields []configurationField `json:"fields"`
 }
+type temperatureOption struct {
+	Celsius int    `json:"celsius"`
+	Raw     uint16 `json:"raw"`
+	Actual  int    `json:"actual"`
+}
 type configurationView struct {
-	Name       string               `json:"name"`
-	Source     string               `json:"source"`
-	Session    string               `json:"session,omitempty"`
-	Time       time.Time            `json:"time"`
-	Groups     []configurationGroup `json:"groups"`
-	Notes      string               `json:"notes,omitempty"`
-	Data       []byte               `json:"data"`
-	Changeover *config.Changeover   `json:"changeover,omitempty"`
+	TemperatureOptions []temperatureOption  `json:"temperature_options,omitempty"`
+	Name               string               `json:"name"`
+	Source             string               `json:"source"`
+	Session            string               `json:"session,omitempty"`
+	Time               time.Time            `json:"time"`
+	Groups             []configurationGroup `json:"groups"`
+	Notes              string               `json:"notes,omitempty"`
+	Data               []byte               `json:"data"`
+	Changeover         *config.Changeover   `json:"changeover,omitempty"`
 }
 
 func projectConfiguration(data []byte, name, source, session string, reads []config.ReadResult) (configurationView, error) {
@@ -142,6 +149,15 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	if !fileSource {
 		if changeover, e := config.ReadChangeover(reads); e == nil && changeover.Speed != 0 {
 			view.Changeover = changeover
+			if changeover.Temperature != nil {
+				for c := -40; c <= 120; c++ {
+					raw, actual, e := temperature.EncodeDefault(c)
+					if e != nil {
+						return configurationView{}, e
+					}
+					view.TemperatureOptions = append(view.TemperatureOptions, temperatureOption{Celsius: c, Raw: uint16(raw), Actual: actual})
+				}
+			}
 		}
 	}
 	return view, nil
@@ -187,6 +203,9 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 		}
 		return []byte{20}, nil
 	case 15:
+		if d.settings != nil && d.settings.Temperature != nil {
+			return []byte{byte(*d.settings.Temperature)}, nil
+		}
 		return []byte{117}, nil
 	case 53:
 		b := make([]byte, 30)

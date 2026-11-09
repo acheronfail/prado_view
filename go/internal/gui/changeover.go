@@ -60,13 +60,17 @@ func (d *demo) ApplyChangeover(ctx context.Context, expected, desired config.Cha
 		err = e
 		return
 	}
-	if *old != expected {
+	if !expected.Matches(*old) {
 		err = fmt.Errorf("ECU settings changed; read the ECU again before applying")
 		return
 	}
-	if *old == desired {
+	if desired.Matches(*old) {
 		event.Result = "unchanged"
 		result = before
+		return
+	}
+	if desired.Temperature != nil && expected.Temperature == nil {
+		err = fmt.Errorf("read the reducer temperature before editing it")
 		return
 	}
 	if d.check.Mask != 0 {
@@ -85,6 +89,9 @@ func (d *demo) ApplyChangeover(ctx context.Context, expected, desired config.Cha
 	}
 	if err = ctx.Err(); err != nil {
 		return
+	}
+	if desired.Temperature == nil {
+		desired.Temperature = old.Temperature
 	}
 	d.changeover = &desired
 	event.WriteAttempted = true

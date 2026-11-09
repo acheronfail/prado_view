@@ -41,6 +41,11 @@ def case(enum):
     return struct.unpack_from('<I', data, offset(0x50988a+4*index))[0]
 
 
+assert case(15) == 0x509b45
+# Normal profile calls the inverse gas/default curve, then writes scalar15
+# without the word-width flag. Alternate profile uses a different inverse.
+expect(0x509b83, 'a108fdc200')
+assert 0x509b80 + struct.unpack_from('<i', data, offset(0x509b7c))[0] == 0x4f65c0
 assert case(16) == 0x509d64
 assert case(17) == 0x509de3
 # Speed preserves mode bit, uses record-table entry 16 and word flag 0x200.
@@ -61,6 +66,8 @@ expect(0x5052c0, '81e67fffffff')
 expect(0x5052d2, '8b15a0fdc200')
 print(json.dumps(dict(exe_sha256=digest, speed_handler=hex(case(16)),
                       delay_handler=hex(case(17)), speed_record=16,
+                      reducer_threshold_record=15, reducer_threshold_width=1,
+                      reducer_threshold_inverse="0x4f65c0",
                       speed_width=2, delay_record=17, delay_width=1,
                       delay_seconds_multiplier=1,
                       mode_encoding={'acceleration': 0, 'deceleration': 1, 'start_on_gas': 'zero word (not writable in this increment)'},

@@ -23,6 +23,10 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 	if err = desired.Validate(); err != nil {
 		return
 	}
+	if desired.Temperature != nil && expected.Temperature == nil {
+		err = fmt.Errorf("read the reducer temperature from the ECU before editing it")
+		return
+	}
 	if !s.CanSaveConfiguration() {
 		err = fmt.Errorf("finish any fuel or injector override before changing configuration")
 		return
@@ -42,11 +46,11 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 		err = e
 		return
 	}
-	if *baseline != expected {
+	if !expected.Matches(*baseline) {
 		err = fmt.Errorf("ECU settings changed; read the ECU again before applying")
 		return
 	}
-	if expected == desired {
+	if desired.Matches(*baseline) {
 		result = before
 		event.Result = "unchanged"
 		return
@@ -56,15 +60,12 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 	}
 	prepared := event
 	prepared.Result = "prepared"
-	for _, item := range []struct{ record, value, old uint16 }{{16, desired.Speed, expected.Speed}, {17, desired.Delay, expected.Delay}} {
-		if item.value == item.old {
-			continue
+	for _, item := range desired.ChangesFrom(expected) {
+		data := []byte{byte(item.Value)}
+		if item.Record == 16 {
+			data = append(data, byte(item.Value>>8))
 		}
-		data := []byte{byte(item.value)}
-		if item.record == 16 {
-			data = append(data, byte(item.value>>8))
-		}
-		prepared.Writes = append(prepared.Writes, telemetry.ActionWrite{Record: item.record, Hex: hex.EncodeToString(data), Time: s.clock()})
+		prepared.Writes = append(prepared.Writes, telemetry.ActionWrite{Record: item.Record, Hex: hex.EncodeToString(data), Time: s.clock()})
 	}
 	event.Backup, err = preserve(before, prepared)
 	if err != nil {
@@ -89,30 +90,57 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 		err = fmt.Errorf("ECU settings changed during backup; read the ECU again")
 		return
 	}
-	for _, item := range []struct{ record, value, old uint16 }{{16, desired.Speed, expected.Speed}, {17, desired.Delay, expected.Delay}} {
-		if item.value == item.old {
-			continue
+	if desired.Temperature != nil {
+		flags, e := s.controlRead(ctx, 3, true, 4, &event)
+		if e != nil {
+			err = e
+			return
 		}
+		if e = ctx.Err(); e != nil {
+			err = e
+			return
+		}
+		sensor, e := s.client.ReadParameter(134, -1, -1, false)
+		if e != nil {
+			err = s.failControl(e)
+			return
+		}
+		event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 134, Time: s.clock(), Hex: hex.EncodeToString(sensor)})
+		if !config.DefaultTemperatureProfile(flags, sensor) {
+			err = fmt.Errorf("temperature sensor profile changed; read the ECU again")
+			return
+		}
+		threshold, e := s.controlRead(ctx, 15, false, 1, &event)
+		if e != nil {
+			err = e
+			return
+		}
+		if uint16(threshold[0]) != *expected.Temperature {
+			err = fmt.Errorf("reducer threshold changed during backup; read the ECU again")
+			return
+		}
+	}
+	for _, item := range desired.ChangesFrom(expected) {
 		if err = ctx.Err(); err != nil {
 			return
 		}
-		data := []byte{byte(item.value)}
-		if item.record == 16 {
-			data = append(data, byte(item.value>>8))
+		data := []byte{byte(item.Value)}
+		if item.Record == 16 {
+			data = append(data, byte(item.Value>>8))
 		}
 		event.Result = "unverified"
 		if !event.WriteAttempted {
 			event.Time = s.clock()
 		}
 		event.WriteAttempted = true
-		event.Writes = append(event.Writes, telemetry.ActionWrite{Record: item.record, Hex: hex.EncodeToString(data), Time: s.clock()})
-		if e = s.client.WriteChangeover(item.record, item.value); e != nil {
+		event.Writes = append(event.Writes, telemetry.ActionWrite{Record: item.Record, Hex: hex.EncodeToString(data), Time: s.clock()})
+		if e = s.client.WriteChangeover(item.Record, item.Value); e != nil {
 			err = s.failControl(e)
 			return
 		}
 		event.Writes[len(event.Writes)-1].Acknowledged = true
 		// Always finish readback once a write is sent, even if the HTTP client left.
-		back, e := s.controlRead(context.Background(), item.record, false, len(data), &event)
+		back, e := s.controlRead(context.Background(), item.Record, false, len(data), &event)
 		if e != nil {
 			err = e
 			return
@@ -121,8 +149,8 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 		if len(back) == 2 {
 			value = binary.LittleEndian.Uint16(back)
 		}
-		if value != item.value {
-			err = s.failControl(fmt.Errorf("record %d did not match readback; reload the ECU configuration before further changes", item.record))
+		if value != item.Value {
+			err = s.failControl(fmt.Errorf("record %d did not match readback; reload the ECU configuration before further changes", item.Record))
 			return
 		}
 	}
@@ -132,7 +160,7 @@ func (s *Session) ApplyChangeover(ctx context.Context, expected, desired config.
 		return
 	}
 	after, e := config.ReadChangeover(result.Reads)
-	if e != nil || *after != desired {
+	if e != nil || !desired.Matches(*after) {
 		err = s.failControl(fmt.Errorf("final configuration verification failed; reload the ECU configuration"))
 		return
 	}

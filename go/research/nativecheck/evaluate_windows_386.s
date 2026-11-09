@@ -1,5 +1,14 @@
 #include "textflag.h"
 
+// Cdecl float32 input; native inverse returns the clipped ADC byte in EAX.
+TEXT ·inverseTemperature(SB), NOSPLIT, $4-12
+	MOVL temperature+4(FP), AX
+	MOVL AX, 0(SP)
+	MOVL target+0(FP), AX
+	CALL AX
+	MOVL AX, ret+8(FP)
+	RET
+
 // Pure Delphi register predicate: EAX=object, EDX=feature index; returns EAX.
 TEXT ·feature(SB), NOSPLIT, $0-16
 	MOVL target+0(FP), SI

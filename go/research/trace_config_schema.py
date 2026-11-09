@@ -78,7 +78,7 @@ w(obj+0x235c,0x2480);w(obj+0x2360,0x89);u.mem_write(obj+0x20d4,bytes.fromhex('00
 # Valid pointer chains for the native protocol status probe. Status calls are intercepted.
 w(obj+0x6c,obj+0x8000);w(obj+0x8040,obj+0x9000);w(obj+0x9000,obj+0xa000)
 w(0xc30608,obj)
-curve_source=Path(__file__).resolve().parents[1]/'internal/telemetry/sensor_curves.json'
+curve_source=Path(__file__).resolve().parents[1]/'internal/temperature/sensor_curves.json'
 curve_doc=json.loads(curve_source.read_text())
 if curve_doc['exe_sha256']!=hashlib.sha256(b).hexdigest():raise ValueError('curve build mismatch')
 curve=curve_doc['curves']['default']

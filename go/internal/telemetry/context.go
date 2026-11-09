@@ -1,10 +1,9 @@
 package telemetry
 
 import (
-	_ "embed"
+	"aeb.local/client/internal/temperature"
 	"encoding/binary"
 	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"time"
 )
@@ -25,56 +24,7 @@ type Context struct {
 	Parameters     []Parameter `json:"parameters"`
 }
 
-type sensorCurve struct {
-	Base int   `json:"base_c"`
-	Step int   `json:"step_c"`
-	ADC  []int `json:"adc"`
-}
-
-//go:embed sensor_curves.json
-var curveData []byte
-
-var curves = func() map[string]sensorCurve {
-	var data struct {
-		Curves map[string]sensorCurve `json:"curves"`
-	}
-	if err := json.Unmarshal(curveData, &data); err != nil {
-		panic(err)
-	}
-	return data.Curves
-}()
-
-// convert follows 4f61f8/4f6454, including endpoint extrapolation, duplicate
-// ADC midpoint handling and ad711c's truncation toward zero.
-func (c sensorCurve) convert(raw byte) (float64, bool, error) {
-	if len(c.ADC) < 2 || c.Step <= 0 {
-		return 0, false, fmt.Errorf("invalid temperature curve")
-	}
-	for i := 1; i < len(c.ADC); i++ {
-		if c.ADC[i] > c.ADC[i-1] {
-			return 0, false, fmt.Errorf("temperature curve is not descending")
-		}
-	}
-	i := 0
-	for i < len(c.ADC)-1 && int(raw) < c.ADC[i] {
-		i++
-	}
-	var result int
-	if i == 0 {
-		if c.ADC[0] == c.ADC[1] {
-			result = (2*c.Base - c.Step) / 2
-		} else {
-			den := c.ADC[0] - c.ADC[1]
-			result = (c.Base*den - (int(raw)-c.ADC[0])*c.Step) / den
-		}
-	} else if c.ADC[i] == c.ADC[i-1] {
-		result = (2*c.Base + (2*i-1)*c.Step) / 2
-	} else {
-		den := c.ADC[i-1] - c.ADC[i]
-		result = ((c.Base+i*c.Step)*den - (int(raw)-c.ADC[i])*c.Step) / den
-	}
-	return float64(result), int(raw) > c.ADC[0] || int(raw) < c.ADC[len(c.ADC)-1], nil
-}
+var curves = temperature.LoadCurves()
 
 func (c Context) Apply(m *Main) error {
 	// Reapplying changed/incomplete evidence must not retain an older profile's
@@ -160,7 +110,7 @@ func (c Context) Apply(m *Main) error {
 				reducerName = "reducer2_38"
 			}
 		}
-		v, outside, err := curves[reducerName].convert(m.ReducerTemperatureRaw)
+		v, outside, err := curves[reducerName].Convert(m.ReducerTemperatureRaw)
 		if err != nil {
 			return err
 		}
@@ -181,7 +131,7 @@ func (c Context) Apply(m *Main) error {
 		if count < 2 || count > 30 {
 			return fmt.Errorf("invalid custom gas temperature point count %d", count)
 		}
-		gasCurve = sensorCurve{Base: int(int8(params[3])), Step: int(int8(params[2]))}
+		gasCurve = temperature.Curve{Base: int(int8(params[3])), Step: int(int8(params[2]))}
 		for _, v := range table[:count] {
 			gasCurve.ADC = append(gasCurve.ADC, int(v))
 		}
@@ -193,7 +143,7 @@ func (c Context) Apply(m *Main) error {
 			gasCurve = curves["gas2"]
 		}
 	}
-	v, outside, err := gasCurve.convert(m.GasTemperatureRaw)
+	v, outside, err := gasCurve.Convert(m.GasTemperatureRaw)
 	if err != nil {
 		return err
 	}
@@ -204,4 +154,4 @@ func (c Context) Apply(m *Main) error {
 
 // DefaultTemperature converts configuration ADC thresholds using the same
 // native default curve as the validated live telemetry conversion.
-func DefaultTemperature(raw byte) (float64, bool, error) { return curves["default"].convert(raw) }
+func DefaultTemperature(raw byte) (float64, bool, error) { return curves["default"].Convert(raw) }

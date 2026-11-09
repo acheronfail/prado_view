@@ -12,7 +12,8 @@ ECU. Saving a copy does not apply anything to the ECU. File snapshots remain
 read-only; edits require a fresh read in the current ECU or demo session.
 
 Gas changeover now supports staged editing of acceleration/deceleration mode,
-400–3000 rpm in 50 rpm steps, and a 0–250 second delay. Edit, review the changed
+400–3000 rpm in 50 rpm steps, a 0–250 second delay, and a −40–120°C reducer
+threshold for the verified default temperature profile. Edit, review the changed
 values, then Apply. Cancel discards the draft. Changes can be applied with the
 engine running or stopped. The serial owner independently checks ECU access and
 overrides before allowing writes. Demo applies are explicitly simulated.
@@ -46,8 +47,11 @@ The reducer field reads engineering parameter 15 through `0x508238` and the
 default curve function `0x4f6454`.
 
 The native widgets limit changeover speed to 400–3000 rpm (50 rpm steps), delay
-to 0–250 seconds, and temperature to −40–120°C. Temperature remains read-only
-until its inverse conversion and sensor-profile selection are fully verified.
+to 0–250 seconds, and temperature to −40–120°C. Temperature editing requires
+a supported raw scalar15, selector134=0, and no custom-temperature flag in
+record3. Missing, custom or unsupported temperature profiles remain read-only.
+Other edits preserve the exact existing threshold byte, including values that
+would otherwise normalise to a different byte when converted back from Celsius.
 
 ## Verified writes
 
@@ -60,13 +64,27 @@ and `0x11` for bytes; both require an empty checksum-validated acknowledgement.
 Examples including checksum: 1600 rpm acceleration `12 10 40 06 68`, 1650 rpm
 deceleration `12 10 73 06 9b`, and 30 seconds `11 11 1e 40`.
 
-Both native setters can clear vector53[0] bit7 as a dependent operation through
+Parameter15's normal-profile setter at `0x509b72` calls inverse `0x4f65c0`,
+then writes a byte through the same helper. The inverse uses staged float32
+offset/fraction values, interpolates the default ADC table, truncates toward
+zero and clips to a byte. The shared `internal/temperature` package holds the
+same curve and forward conversion used by telemetry. At 30°C the raw byte is
+113 (`11 0f 71 91`); at 31°C it is 110 (`11 0f 6e 8e`).
+
+The server supplies a requested/raw/displayed mapping to the editor. Where an
+input does not round-trip exactly (79°C stores/displays 80°C), the editor shows
+the stored value and review uses that value. Only explicit temperature changes
+write scalar15. Raw baseline and sensor-profile reads are checked again after
+the backup; final verification compares exact bytes rather than rounded Celsius.
+Older clients may omit temperature while editing speed/delay, preserving it.
+
+These native setters can clear vector53[0] bit7 as a dependent operation through
 `0x5052a4`. GasScope refuses that baseline rather than changing an additional
 setting whose semantics have not been fully established. Start-on-gas (zero
 threshold), fuel type and cylinder count are not writable in this increment.
 
 The acquisition owner reads the complete configuration afresh, compares raw
-records16/17 with the draft baseline, checks access level2, zero override172,
+records16/17 and supplied15 with the draft baseline, checks access level2, zero override172,
 vector53, retains engine-state evidence, saves a complete exclusive `.ml8` backup and syncs a
 prepared audit event before writing. It repeats guards and baseline reads after
 backup. Only changed scalars are written, each followed by exact raw readback;
@@ -82,8 +100,8 @@ the backup path, intended writes, actual attempts, ACKs and observed readbacks.
 
 ## Next increment
 
-Trace the fuel/cylinder handlers' dependent changes and the temperature inverse
-before extending Apply. Do not infer a writable record from a file key or a
+Trace the fuel/cylinder handlers' dependent changes before extending Apply.
+Do not infer a writable record from a file key or a
 displayed value. Injector type and ignition mode need additional enum/feature
 decoding before being displayed. Vehicle setup remains read-only.
 
@@ -108,3 +126,12 @@ The native macOS editor was visually checked after the dropdown and review
 spacing pass. A demo apply changed mode, speed and delay and refreshed the saved
 snapshot; cancelling a subsequent draft retained the applied values. This is
 offline validation, not evidence of a successful configuration write to the car.
+
+Reducer threshold arithmetic was compared against isolated original functions
+`0x4f65c0`, `0x4f6454` and `0xad711c` under Wine for 641 quarter-degree inputs.
+The fixture in `internal/temperature/testdata/native_inverse.json` contains raw
+and displayed results. Existing native forward-conversion comparisons still
+cover all sensor curves and ADC bytes. Stateful tests cover temperature-only
+frames, preserved raw values, stale thresholds, changed sensor/custom profiles,
+lost ACKs and mismatched readbacks. The isolated browser demo verified bounds,
+quantisation review and applying 31°C. Scalar15 has not yet been vehicle-tested.

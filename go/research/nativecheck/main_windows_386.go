@@ -18,6 +18,7 @@ import (
 func evaluate(target, trunc, raw uint32) int64
 func convertCallback(target, object, raw uint32) float64
 func feature(target, object, index uint32) uint32
+func inverseTemperature(target uint32, temperature float32) uint32
 
 func main() {
 	if len(os.Args) != 3 {
@@ -101,6 +102,22 @@ func main() {
 			}
 		}
 	}
+	// Native default-curve inverse 4f65c0, including float32 staging and
+	// truncation. Quarter-degree inputs exercise interpolation between knots.
+	curve := tables.Curves["default"]
+	word(0xc30620, len(curve.ADC))
+	word(0xc30624, curve.Base)
+	word(0xc30628, curve.Step)
+	for i, v := range curve.ADC {
+		word(0xb8f308+uint32(4*i), v)
+	}
+	var inverse []uint32
+	var inverseDisplay []int64
+	for quarter := -160; quarter <= 480; quarter++ {
+		raw := inverseTemperature(0x4f65c0+delta, float32(quarter)/4)
+		inverse = append(inverse, raw)
+		inverseDisplay = append(inverseDisplay, evaluate(0x4f6454+delta, 0xad711c+delta, raw))
+	}
 	object, _, e := syscall.NewLazyDLL("kernel32.dll").NewProc("VirtualAlloc").Call(0, 0x3000, 0x3000, 0x04)
 	if object == 0 {
 		panic(e)
@@ -145,12 +162,14 @@ func main() {
 		}
 	}
 	check(json.NewEncoder(os.Stdout).Encode(struct {
-		Source   string                        `json:"exe_sha256"`
-		Results  map[string]map[string][]int64 `json:"results"`
-		Battery  map[string][]float64          `json:"battery"`
-		MAP      []mapCase                     `json:"map"`
-		Features []featureCase                 `json:"features"`
-	}{hash, results, battery, mapCases, features}))
+		Source         string                        `json:"exe_sha256"`
+		Results        map[string]map[string][]int64 `json:"results"`
+		Battery        map[string][]float64          `json:"battery"`
+		MAP            []mapCase                     `json:"map"`
+		Features       []featureCase                 `json:"features"`
+		Inverse        []uint32                      `json:"default_inverse_quarter_degrees"`
+		InverseDisplay []int64                       `json:"default_inverse_display"`
+	}{hash, results, battery, mapCases, features, inverse, inverseDisplay}))
 }
 
 func check(err error) {

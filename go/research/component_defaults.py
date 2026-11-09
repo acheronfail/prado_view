@@ -32,7 +32,7 @@ for i in range(n):
  _,va,size,raw=struct.unpack_from('<4I',b,pe+24+opt+i*40+8);u.mem_write(0x400000+va,b[raw:raw+size])
 def w(address,value):u.mem_write(address,struct.pack('<I',value&0xffffffff))
 def r(address):return struct.unpack('<I',u.mem_read(address,4))[0]
-curve=json.loads((root/'internal/telemetry/sensor_curves.json').read_text())['curves']['default']
+curve=json.loads((root/'internal/temperature/sensor_curves.json').read_text())['curves']['default']
 w(0xc3060c,len(curve['adc']));w(0xc30610,curve['base_c']);w(0xc30614,curve['step_c'])
 for i,value in enumerate(curve['adc']):w(0xb8f240+i*4,value)
 obj=0x3000000;vmt=obj+0x1000;sp=0x5fe0000;sentinel=0x5ff0000;result=sentinel+0x1000
