@@ -1,7 +1,7 @@
 # Transient response settings
 
 Configuration → Transient response exposes acceleration response and idle-entry
-leaning through the shared draft/review/backup/load/readback workflow. Neither
+leaning plus petrol after cut-off through the shared draft/review/backup/load/readback workflow. Neither
 staging nor review writes to an ECU. No new engine-stop software gate is added.
 
 ## Acceleration response
@@ -29,7 +29,7 @@ getter507eac preserve the integer directly in this ordinary branch. The field is
 percentage can follow the native6% initial value in the same draft.
 
 The UI exposes each setting independently only when its actual record is available.
-It checks fresh profile3 and exact116/180 bytes against the assembled configuration;
+It checks fresh profile3 and exact106/116/180 bytes against the assembled configuration;
 file defaults do not establish live support. Supported ordinary flags include both
 master-diagnosis states137/129. Unknown profiles and malformed live payloads fail.
 Only requested scalar values and the native manufacturer flag change; maps,
@@ -50,12 +50,47 @@ plans and exact readback. HTTP/demo tests stage both values, confirm no action d
 review, verify original backups and negative-byte readback, and restore the baseline.
 Physical transient behaviour remains on the consolidated vehicle checklist.
 
+## Petrol after cut-off
+
+Configuration → Transient response → Edit transient response includes “Petrol
+after cut-off”, with a single On/Off checkbox and an injection count shown when
+On. The actual available scalar106 must match the complete file's
+`Emulazione.Prt0012`; a saved default does not establish ECU support. Other
+transient controls remain usable if106 is unavailable. Unknown profiles retain
+the ordinary compatibility gates, including both master-diagnosis states.
+
+AEB's design-time Italian caption says “Tempo benzina”, but this is replaced at
+runtime. Translation binding44659c..4465d1 assigns LANG_MAIN1033 to the label:
+`LABELNUMINJRIENTROBENZCUTOFF` / “Injections for petrol switch-back”. Binding4465f8
+assigns1034 / “Cut-off petrol switch-back transition” to the checkbox. Thus the
+ordinary setting is presented as an injection count, not a guessed time unit.
+The numeric handler48861c and checkbox488588 both use engineering enum106.
+The ordinary getter and setter preserve the unsigned byte directly.
+
+The numeric widget has precision1 and maximum255. Turning On starts at1;
+turning Off writes0. An unchanged enabled input preserves an existing custom
+count. Explicit counts require the feature to be enabled and lie in1..255.
+No-op drafts preserve the exact original file. Review shows Off,1 injection or
+N injections; axis tables, other transient controls and all unrelated settings
+remain intact unless separately selected. The existing complete backup/load/
+readback workflow applies without a new engine-stop software gate.
+
+`transient_settings_evidence.py --cutoff` retains the original402 acceleration/
+idle cases unchanged and adds512 complete enum106 setter/getter cases over both
+diagnosis states, including128..255. The artifact `cutoff_petrol_evidence.json`
+records the translated units, checkbox defaults, widget limits, instruction
+bindings and routine fingerprints. All serial calls are intercepted; no UI,
+entrypoint, imports or OS code executes. Firmware/physical behaviour is still
+pending validation and no duration is inferred from the count.
+
+Go tests compare all512 new values, preserve sibling fields, and exercise full
+plans/readback at unsigned boundaries. Missing, stale and malformed reads are
+checked independently. HTTP/demo tests cover combined transient edits, native
+On default, custom255 count, Off, named review, staging without writes, automatic
+original backup and return to baseline. Visual review checks the compact editor.
+
 ## Further recovery
 
-The petrol-on-return-from-cutoff checkbox488588 writes enum106 (file
-`Emulazione.Prt0012`): enable starts at1, disable writes0; its numeric widget allows
-up to255. The ordinary branch truncates directly, but its Italian caption describes
-time while the internal name describes injection count. Confirm the actual displayed
-unit and firmware semantics before offering a duration/count field. Other protocol
-branches use different scaling and are not covered here. Mazda-specific leaning,
-cutoff leaning and additional transient tables remain separate increments.
+Mazda-specific leaning, cutoff leaning and additional transient tables remain
+separate increments. Other protocol branches can scale106 differently and are
+not covered by the ordinary-profile editor.

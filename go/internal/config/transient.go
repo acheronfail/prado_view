@@ -9,11 +9,14 @@ import (
 type TransientSetup struct {
 	Acceleration *int `json:"acceleration_response,omitempty"`
 	IdleLeaning  *int `json:"idle_leaning_percent,omitempty"`
+	CutoffPetrol *int `json:"cutoff_petrol_injections,omitempty"`
 }
 type TransientEdit struct {
-	Acceleration *int  `json:"acceleration_response,omitempty"`
-	IdleEnabled  *bool `json:"idle_leaning_enabled,omitempty"`
-	IdlePercent  *int  `json:"idle_leaning_percent,omitempty"`
+	Acceleration     *int  `json:"acceleration_response,omitempty"`
+	IdleEnabled      *bool `json:"idle_leaning_enabled,omitempty"`
+	IdlePercent      *int  `json:"idle_leaning_percent,omitempty"`
+	CutoffEnabled    *bool `json:"cutoff_petrol_enabled,omitempty"`
+	CutoffInjections *int  `json:"cutoff_petrol_injections,omitempty"`
 }
 
 func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error) {
@@ -36,7 +39,7 @@ func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error
 		record   uint16
 		min, max int
 		target   **int
-	}{{"Sez0003.Prt0003", 116, -128, 127, &out.Acceleration}, {"Emulazione.SmagrimentoMin", 180, 0, 255, &out.IdleLeaning}} {
+	}{{"Sez0003.Prt0003", 116, -128, 127, &out.Acceleration}, {"Emulazione.SmagrimentoMin", 180, 0, 255, &out.IdleLeaning}, {"Emulazione.Prt0012", 106, 0, 255, &out.CutoffPetrol}} {
 		n, e := strconv.Atoi(v[f.key])
 		if e != nil || n < f.min || n > f.max {
 			continue
@@ -53,13 +56,13 @@ func ReadTransientSetup(doc Document, reads []ReadResult) (TransientSetup, error
 		value := n
 		*f.target = &value
 	}
-	if out.Acceleration == nil && out.IdleLeaning == nil {
+	if out.Acceleration == nil && out.IdleLeaning == nil && out.CutoffPetrol == nil {
 		return out, fmt.Errorf("transient settings are unavailable")
 	}
 	return out, nil
 }
 func EditTransientSetup(data []byte, edit TransientEdit) ([]byte, error) {
-	if edit.Acceleration == nil && edit.IdleEnabled == nil && edit.IdlePercent == nil {
+	if edit.Acceleration == nil && edit.IdleEnabled == nil && edit.IdlePercent == nil && edit.CutoffEnabled == nil && edit.CutoffInjections == nil {
 		return nil, fmt.Errorf("choose transient changes")
 	}
 	doc, err := OpenDocument(data)
@@ -106,6 +109,33 @@ func EditTransientSetup(data []byte, edit TransientEdit) ([]byte, error) {
 		}
 		if value != *before.IdleLeaning {
 			changes["Emulazione.SmagrimentoMin"] = strconv.Itoa(value)
+		}
+	}
+
+	if edit.CutoffEnabled != nil || edit.CutoffInjections != nil {
+		if before.CutoffPetrol == nil {
+			return nil, fmt.Errorf("petrol after cut-off is unavailable")
+		}
+		value := *before.CutoffPetrol
+		enabled := value != 0
+		if edit.CutoffEnabled != nil {
+			enabled = *edit.CutoffEnabled
+		}
+		if !enabled {
+			if edit.CutoffInjections != nil {
+				return nil, fmt.Errorf("enable petrol after cut-off before choosing its injection count")
+			}
+			value = 0
+		} else if edit.CutoffInjections != nil {
+			if *edit.CutoffInjections < 1 || *edit.CutoffInjections > 255 {
+				return nil, fmt.Errorf("choose petrol after cut-off from1 to255 injections")
+			}
+			value = *edit.CutoffInjections
+		} else if value == 0 {
+			value = 1
+		}
+		if value != *before.CutoffPetrol {
+			changes["Emulazione.Prt0012"] = strconv.Itoa(value)
 		}
 	}
 	if len(changes) == 0 {

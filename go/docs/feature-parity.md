@@ -21,7 +21,7 @@ progress; vehicle-dependent items remain explicitly pending.
 | Correction tables | Pressure and both temperature coefficient editors, native selected-curve headings on all21 profiles, Over column and comparisons; pressure and temperature-axis editing | Physical validation |
 | Temperature sensors | Seven reducer/three gas choices, complete drafts, ordered canonical restore, hidden component dependencies, full readback | Physical migration validation; unknown/custom sensors |
 | Starting/changeover | Staged RPM/mode/delay, selected-curve temperature and warm start on all21 ordinary profiles; saved-file/live review | Other starting and transient extensions |
-| Transient response | Signed acceleration response and idle-entry leaning; staged files/live review | Cutoff-return unit/semantics, Mazda-specific and other transient extensions |
+| Transient response | Signed acceleration response, idle-entry leaning and petrol after cut-off with native injection-count units; staged files/live review | Physical cut-off behaviour, Mazda-specific and other transient extensions |
 | Diagnostics | Existing live faults, clearing and injector checks; staged startup diagnosis and master legacy-mask reset; high gas-temperature limit | Per-fault editing bindings; other product profiles |
 | Automatic calibration | Native control, reconnect/readiness, outer completion and capability evidence; basic Calibrate UI, live charts/RPM with Stop, durable before/after files, guarded owner and recording evidence | Physical mode/reply validation; advanced acquisition/product warnings |
 | OBD | Deferred at the user’s request | Outside the active goal |

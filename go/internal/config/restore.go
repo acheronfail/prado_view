@@ -432,6 +432,24 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			if n, e := strconv.Atoi(bv[key]); e == nil {
 				d.After = fmt.Sprintf("%+d", n)
 			}
+
+		case "Emulazione.Prt0012":
+			d.Label = "Petrol after cut-off"
+			describe := func(value string) string {
+				n, e := strconv.Atoi(value)
+				if e != nil {
+					return value
+				}
+				if n == 0 {
+					return "Off"
+				}
+				if n == 1 {
+					return "1 injection"
+				}
+				return fmt.Sprintf("%d injections", n)
+			}
+			d.Before = describe(av[key])
+			d.After = describe(bv[key])
 		case "Emulazione.SmagrimentoMin":
 			d.Label = "Idle-entry leaning"
 			describe := func(value string) string {
