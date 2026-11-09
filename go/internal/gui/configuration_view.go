@@ -28,26 +28,27 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
-	BankCorrection     *config.BankCorrection     `json:"bank_correction,omitempty"`
-	StartStop          *config.StartStopSetup     `json:"start_stop,omitempty"`
-	Overlap            *config.ChangeoverOverlap  `json:"changeover_overlap,omitempty"`
-	CylinderTransition *config.CylinderTransition `json:"cylinder_transition,omitempty"`
-	CalibrationRPM     *uint16                    `json:"calibration_rpm,omitempty"`
-	Transients         *config.TransientSetup     `json:"transients,omitempty"`
-	Diagnostics        *config.DiagnosticSetup    `json:"diagnostics,omitempty"`
-	WarmStart          *config.WarmStartSetup     `json:"warm_start,omitempty"`
-	Sensors            *config.SensorSetup        `json:"sensors,omitempty"`
-	Corrections        []config.CorrectionCurve   `json:"corrections,omitempty"`
-	Temperature        *config.TemperatureSetup   `json:"temperature,omitempty"`
-	TemperatureError   string                     `json:"temperature_error,omitempty"`
-	Pressure           *config.PressureSetup      `json:"pressure,omitempty"`
-	PressureError      string                     `json:"pressure_error,omitempty"`
-	Injector           *config.InjectorSetup      `json:"injector,omitempty"`
-	InjectorError      string                     `json:"injector_error,omitempty"`
-	Engine             *config.EngineSetup        `json:"engine,omitempty"`
-	EngineError        string                     `json:"engine_error,omitempty"`
-	Map                *config.CalibrationMap     `json:"map,omitempty"`
-	MapError           string                     `json:"map_error,omitempty"`
+	ExtraInjections    *config.ExtraInjectionSetup `json:"extra_injections,omitempty"`
+	BankCorrection     *config.BankCorrection      `json:"bank_correction,omitempty"`
+	StartStop          *config.StartStopSetup      `json:"start_stop,omitempty"`
+	Overlap            *config.ChangeoverOverlap   `json:"changeover_overlap,omitempty"`
+	CylinderTransition *config.CylinderTransition  `json:"cylinder_transition,omitempty"`
+	CalibrationRPM     *uint16                     `json:"calibration_rpm,omitempty"`
+	Transients         *config.TransientSetup      `json:"transients,omitempty"`
+	Diagnostics        *config.DiagnosticSetup     `json:"diagnostics,omitempty"`
+	WarmStart          *config.WarmStartSetup      `json:"warm_start,omitempty"`
+	Sensors            *config.SensorSetup         `json:"sensors,omitempty"`
+	Corrections        []config.CorrectionCurve    `json:"corrections,omitempty"`
+	Temperature        *config.TemperatureSetup    `json:"temperature,omitempty"`
+	TemperatureError   string                      `json:"temperature_error,omitempty"`
+	Pressure           *config.PressureSetup       `json:"pressure,omitempty"`
+	PressureError      string                      `json:"pressure_error,omitempty"`
+	Injector           *config.InjectorSetup       `json:"injector,omitempty"`
+	InjectorError      string                      `json:"injector_error,omitempty"`
+	Engine             *config.EngineSetup         `json:"engine,omitempty"`
+	EngineError        string                      `json:"engine_error,omitempty"`
+	Map                *config.CalibrationMap      `json:"map,omitempty"`
+	MapError           string                      `json:"map_error,omitempty"`
 	reads              []config.ReadResult
 	TemperatureOptions []temperatureOption  `json:"temperature_options,omitempty"`
 	Name               string               `json:"name"`
@@ -200,6 +201,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	} else {
 		view.InjectorError = e.Error()
 	}
+	if extra, e := config.ReadExtraInjectionSetup(doc, reads); e == nil {
+		view.ExtraInjections = &extra
+	}
 	if bank, e := config.ReadBankCorrection(doc, reads); e == nil {
 		view.BankCorrection = &bank
 	}
@@ -315,6 +319,14 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 	case 22, 106, 109, 116, 137, 180:
 		if !vector {
 			return []byte{0}, nil
+		}
+	case 155:
+		if vector {
+			return []byte{111, 0, 78, 0, 77, 1}, nil
+		}
+	case 156:
+		if !vector {
+			return []byte{13, 3}, nil
 		}
 	case 192:
 		if vector {

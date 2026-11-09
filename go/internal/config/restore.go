@@ -543,9 +543,38 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 			}
 			d.Before = describe(av[key])
 			d.After = describe(bv[key])
+		case "Iniezione.TempiExtraIniettate1", "Iniezione.TempoMaxExtraInjBenz":
+			if key == "Iniezione.TempiExtraIniettate1" {
+				d.Label = "Gas extra-injection time"
+			} else {
+				d.Label = "Extra-injection recognition"
+			}
+			describe := func(value string) string {
+				if n, e := strconv.ParseUint(value, 10, 16); e == nil {
+					return fmt.Sprintf("%.2f ms", extraMilliseconds(uint16(n)))
+				}
+				return value
+			}
+			d.Before = describe(av[key])
+			d.After = describe(bv[key])
+			if d.Before == d.After {
+				d.Detail = "Stored timing changes from " + av[key] + " to " + bv[key] + " ticks."
+			}
 		case "Generale.Flag3":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
+			if ef == nil && et == nil && from^to == 1 {
+				d.Label = "Cut extra injections"
+				d.Before = "Off"
+				d.After = "Off"
+				if from&1 != 0 {
+					d.Before = "On"
+				}
+				if to&1 != 0 {
+					d.After = "On"
+				}
+			}
+
 			if ef == nil && et == nil && from^to == 2 {
 				d.Label = "Start on gas when warm"
 				d.Before = "Off"
@@ -580,14 +609,14 @@ func CompareRestoreConfigurations(before, target []byte, reads []ReadResult) (Co
 					d.After = "On"
 				}
 			}
-			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(2|4096|8192)) == 0 && (from^to)&((from^to)-1) != 0 {
+			if ef == nil && et == nil && from^to != 0 && (from^to)&^(uint64(1|2|4096|8192)) == 0 && (from^to)&((from^to)-1) != 0 {
 				d.Label = "Vehicle options"
 				describe := func(flags uint64) string {
 					var parts []string
 					for _, option := range []struct {
 						mask uint64
 						name string
-					}{{2, "Warm start"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}} {
+					}{{1, "Cut extra injections"}, {2, "Warm start"}, {4096, "Start & Stop"}, {8192, "Startup diagnostics"}} {
 						if (from^to)&option.mask != 0 {
 							state := "Off"
 							if flags&option.mask != 0 {

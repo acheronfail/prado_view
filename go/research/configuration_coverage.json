@@ -1,6 +1,6 @@
 {
   "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
-  "review_baseline": "fae11be4b8e930f58aa34675e67983456d48a4f8",
+  "review_baseline": "fae1b95b0065d40e0dd11d8de57c7d9fddd2a74d",
   "obd_path_segments": [
     "PanelObd"
   ],
@@ -303,7 +303,7 @@
     },
     {
       "id": "extra_injections",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
         "CheckExtraInj",
         "TrackBarExtraInj",
@@ -313,12 +313,12 @@
         "EditRiconoscimentoExtrainiettate",
         "EditTempoExtrainiettate"
       ],
-      "description": "Native coupled flags and timing conversions recovered. Complete reads and named file restore support both sensitivity states; no dedicated editor yet.",
+      "description": "Coupled sensitivity, cut, native gas-time steps and recognition threshold; inactive/custom/sibling preservation, named review, backup and verified load. Physical validation pending.",
       "references": [
-        "internal/config/extra_injection_profile.go",
+        "internal/config/extra_injection.go",
+        "web/src/ExtraInjections.svelte",
         "docs/extra-injection-filtering.md",
-        "research/extra_injection_evidence.json",
-        "research/extra_injection_profile_evidence.json"
+        "research/extra_injection_evidence.json"
       ]
     }
   ],

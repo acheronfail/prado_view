@@ -1,9 +1,9 @@
 # Extra-injection filtering
 
-The extra-injection family is partially implemented. GasScope now reads and
-restores complete configurations with sensitivity enabled or disabled, including
-named comparison of that flag. The dedicated sensitivity, cut and timing editor
-is the next increment. No new direct control endpoint or button has been added.
+Configuration → Setup → Extra injections now provides the coupled sensitivity,
+cut and timing editor. It stages a complete configuration for named review,
+automatic original backup, loading and full file/raw readback. No write occurs
+when opening the editor, changing inputs, cancelling or reviewing a draft.
 
 The [AEB-authored manual, p.23](https://lpgautosupplies.co.uk/wp-content/uploads/2021/03/AEB-SOFTWARE-MANUAL.pdf)
 explains that short extra petrol pulses can otherwise cause excessive gas delivery.
@@ -90,13 +90,40 @@ flags, forward/reverse demo file loading and unrelated settings remaining readab
 Injector preset resets retain their independently proven original profile gate;
 read compatibility does not automatically broaden those reset semantics.
 
-## Remaining increment and validation
+## Editor and validation
 
-Add a small coupled editor using the recovered availability and bounds. Preserve
-all three155 words, both192 words, inactive sensitivity settings and custom no-ops;
-review actual encoded timings. Respect the cut checkbox's native suppression of
-sensitivity editing without inventing a reset. Cover combined drafts, raw readback
-and the live owner, then perform a visual pass. No OBD work is included.
+The small card shows Cut extra injections, Filter extra injections, Gas
+extra-injection time and Recognition threshold. Cut mode hides the sensitivity
+controls; turning it off reveals their prior configured values. Disabling
+sensitivity hides its time input. Hidden inputs do not produce changes, so these
+switches do not reset inactive settings. Recognition remains independently
+editable, following the native control's availability.
+
+Gas time accepts the nineteen native0..3.6ms positions in0.2ms steps. Recognition
+accepts0..20ms in0.02ms steps. Values display in milliseconds, with the actual
+stored words retained separately. A request equal to the current displayed value
+preserves its original word, including custom/off-grid values. A changed request
+must be finite, in range and on the native grid. The codec matches all recovered
+nineteen gas-time and1,001 recognition cases. A raw file change that rounds to
+the same displayed time includes its tick change in review.
+
+Fresh exact profile flags and complete matching values are required for live
+fields. An unavailable155,156 or192 withholds only the corresponding control;
+an available but short/stale reply rejects the group rather than fabricating a
+zero. All three155 words are checked; a gas-time draft changes only index1.
+Cut edits change only Flag3 bit0 and preserve Flag4 and other Flag3 bits. Saved
+ordinary-profile files support the same pure draft flow. No engine-stop software
+gate is added, and no OBD work is included.
+
+Go tests cover coupled drafts on all twelve flag contexts, native quantization,
+custom no-ops, missing/malformed availability, inactive settings, whole-vector
+plans and complete readback. HTTP/demo flows stage without writes, load timings,
+then enable cut without losing them, retain the original backup and restore the
+baseline. Owner tests verify192/155/156 before the programming date, no write
+after a backup-time sibling change, and fatal rejection when an untouched third
+word is corrupted after load. The full GUI suite and focused owner race checks
+cover the new endpoint and projection. The visual pass checks the compact card,
+cut suppression, unit-labelled review and a successful simulated timing load.
 
 Physical validation remains on the consolidated checklist. Compare the stored
 state and timings with AEB, retain a complete original backup, use a small reviewed
