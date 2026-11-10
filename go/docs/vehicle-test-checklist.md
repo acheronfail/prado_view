@@ -183,3 +183,16 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   opposite arithmetic is not an undo. Physical adjustment behaviour remains pending.
 - The acceleration minus/plus controls are already in Transient response and use
   scalar116. They must not be confused with the whole-table149 correction arrows.
+
+## Selected-region map steps
+
+- Edit map: drag a small rectangle, Shift-click an opposite corner, then select
+  all. Check highlighted cells, range labels and selection count. Single-cell
+  selection must retain direct numeric entry; Cancel must discard all edits.
+- Use a small step away from numeric boundaries. Review exactly the selected84
+  cells, load with an original backup and verify in AEB. Confirm149 load levels,
+  axes, extra stored row13 and every unselected cell stay exact. Restore the
+  original backup and compare the complete configuration.
+- Keep unsigned underflow and saturation/repeated-step checks in offline fixtures;
+  do not use boundary experiments on the vehicle. Missing/inapplicable profiles
+  must retain the existing map-editor gate.

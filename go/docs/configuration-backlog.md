@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are123 declarations mapped to
-implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
-and215 unreviewed. These are **not feature counts or completion percentages**.
+actions, including form/image interactions. There are126 declarations mapped to
+implemented editors,9 mapped to partial support,1 read-only,12 explicitly OBD
+and213 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -48,7 +48,7 @@ focused investigations outside this primary configuration form.
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
-| TabKCoefficienti | 1 | 1 | 0 | 0 | 14 |
+| TabKCoefficienti | 4 | 0 | 0 | 0 | 12 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
 | TabBenzina | 15 | 0 | 0 | 0 | 16 |
@@ -252,3 +252,10 @@ parity, sequential saturation, owner failure/race checks, HTTP/demo integration
 and visual checks pass offline. Nine declarations move from partial to implemented;
 physical validation remains. The separate acceleration plus/minus declarations
 continue to map to the existing116 stepper.
+
+[Selected-region map steps](map-selection.md) now implement native rectangular
+selection adjustments and whole-visible-map selection, distinct from load-based
+corrections. All144 native arrow-event cases, unsigned underflow, step bounds,
+repeated draft effects and unchanged extra row/149 levels are tested offline.
+The step input moves from partial to implemented; its two arrows move from
+unreviewed to implemented. Axes/map variants/reset actions remain independent.

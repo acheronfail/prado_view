@@ -1,11 +1,12 @@
 <script lang="ts">
  import {onMount} from 'svelte';
  import type {Sample} from './types';
- import {operatingCell,sameMapAxes,mapChanges,type CalibrationMap,type MapEdit} from './mapData';
+ import {operatingCell,sameMapAxes,mapChanges,inMapRegion,mapRegion,stepMapRegion,type CalibrationMap,type MapEdit} from './mapData';
  let {map,reference=null,sample,disabled=false,onreview,onediting}:{map:CalibrationMap;reference?:CalibrationMap|null;sample?:Sample;disabled?:boolean;onreview:(edits:MapEdit[])=>Promise<boolean>;onediting?:(editing:boolean)=>void}=$props();
  let editing=$state(false),edits=$state<Record<string,MapEdit>>({}),selected=$state<{row:number;column:number}|null>(null),entryValue=$state<number|null>(null),display=$state<'values'|'difference'|'before'>('values'),now=$state(Date.now());
+ let anchor=$state<{row:number;column:number}|null>(null),extent=$state<{row:number;column:number}|null>(null),dragging=$state(false),dragMoved=false,step=$state<number|undefined>(1),underflow=$state(0);
  let previous:CalibrationMap|undefined;
- $effect(()=>{if(map!==previous){previous=map;editing=false;edits={};selected=null;entryValue=null;display='values';}});
+ $effect(()=>{if(map!==previous){previous=map;editing=false;edits={};selected=null;anchor=null;extent=null;entryValue=null;underflow=0;display='values';}});
  onMount(()=>{const timer=setInterval(()=>now=Date.now(),1000);return()=>{clearInterval(timer);onediting?.(false);};});
  $effect(()=>onediting?.(editing));
  const compatible=$derived(!!reference&&sameMapAxes(reference,map));
@@ -13,19 +14,31 @@
  const point=$derived(display==='before'?null:operatingCell(map,sample,now));
  const changed=$derived(reference&&compatible?mapChanges(reference,map).length:0);
  const draft=$derived(Object.values(edits));
+ const region=$derived(anchor&&extent?mapRegion(anchor,extent):null);
+ const selectionCount=$derived(region?(region.bottom-region.top+1)*(region.right-region.left+1):0);
+ const validStep=$derived(step!==undefined&&Number.isInteger(step)&&step>=1&&step<=254);
  const valid=$derived(entryValue===null?selected===null:Number.isInteger(entryValue)&&entryValue>=0&&entryValue<=255);
  const flat=$derived(shown.values.flat());
  const min=$derived(Math.min(...flat)),max=$derived(Math.max(...flat));
  function key(row:number,column:number){return `${row}:${column}`;}
  function cellValue(row:number,column:number){return edits[key(row,column)]?.value??shown.values[row][column];}
- function choose(row:number,column:number){selected={row,column};entryValue=cellValue(row,column);}
+ function choose(row:number,column:number,extend=false){selected={row,column};if(!extend||!anchor)anchor={row,column};extent={row,column};entryValue=cellValue(row,column);underflow=0;}
+ function pointerStart(event:PointerEvent,row:number,column:number){if(!editing||event.button!==0||event.pointerType==='touch')return;dragMoved=false;dragging=true;choose(row,column,event.shiftKey);}
+ function pointerEnter(row:number,column:number){if(dragging){dragMoved=true;extent={row,column};selected={row,column};entryValue=cellValue(row,column);}}
+ function selectCell(event:MouseEvent,row:number,column:number){if(dragMoved&&event.detail>0){dragMoved=false;return;}choose(row,column,editing&&event.shiftKey);}
+ function selectAll(){anchor={row:0,column:0};extent={row:map.values.length-1,column:map.rpm.length-1};selected={...anchor};entryValue=cellValue(0,0);underflow=0;}
+ function adjust(up:boolean){if(!anchor||!extent||!validStep||step===undefined||!valid)return;
+  const values=map.values.map((row,r)=>row.map((_,c)=>cellValue(r,c))),result=stepMapRegion(values,anchor,extent,step,up),next={...edits};
+  for(const edit of result.edits){const id=key(edit.row,edit.column);if(edit.value===map.values[edit.row][edit.column])delete next[id];else next[id]=edit;}
+  edits=next;underflow=result.underflow;if(selected)entryValue=cellValue(selected.row,selected.column);
+ }
  function setValue(text:string){
   if(!selected)return;entryValue=text===''?null:Number(text);
   if(entryValue===null||!Number.isInteger(entryValue)||entryValue<0||entryValue>255)return;
-  const next={...edits},id=key(selected.row,selected.column);
+  underflow=0;const next={...edits},id=key(selected.row,selected.column);
   if(entryValue===map.values[selected.row][selected.column])delete next[id];else next[id]={...selected,value:entryValue};edits=next;
  }
- function cancel(){editing=false;edits={};selected=null;entryValue=null;}
+ function cancel(){editing=false;edits={};selected=null;anchor=null;extent=null;entryValue=null;underflow=0;}
  function start(){editing=true;display='values';choose(point?.row??0,point?.column??0);}
  async function review(){if(!draft.length||!valid)return;if(await onreview(draft))cancel();}
  function difference(row:number,column:number){return reference&&compatible?cellValue(row,column)-reference.values[row][column]:0;}
@@ -35,24 +48,27 @@
  }
  function label(row:number,column:number){return `${shown.petrol_ms[row].toFixed(2)} ms, ${shown.rpm[column]} rpm, K ${cellValue(row,column)}`;}
 </script>
+<svelte:window onpointerup={()=>dragging=false} onblur={()=>dragging=false}/>
 <section class="map-panel" aria-label="Calibration map">
  <header><div><h2>Calibration map</h2></div><div class="map-actions">
   {#if reference&&!editing}<div class="view-switch" aria-label="Map comparison view"><button class:chosen={display==='before'} onclick={()=>{display='before';selected=null;}}>Before</button><button class:chosen={display==='values'} onclick={()=>{display='values';selected=null;}}>After</button>{#if compatible}<button class:chosen={display==='difference'} onclick={()=>{display='difference';selected=null;}}>Changes{changed?` (${changed})`:''}</button>{/if}</div>{/if}
   {#if !editing&&map.editable}<button class="button secondary" onclick={start} disabled={disabled}>Edit map</button>{/if}
  </div></header>
  {#if reference&&!compatible}<p class="map-note">The maps have different axes.</p>{/if}
+ {#if editing}<div class="region-tools"><div class="region-selection"><span>{selectionCount} {selectionCount===1?'cell selected':'cells selected'}</span><button class="select-all" onclick={selectAll} {disabled}>Select all</button></div><div class="step-tools"><label>Step <input type="number" min="1" max="254" step="1" bind:value={step} aria-label="Map adjustment step" aria-invalid={!validStep} {disabled}/></label><button class="button secondary" onclick={()=>adjust(false)} disabled={disabled||!validStep||!valid} aria-label="Decrease selected K values">−</button><button class="button secondary" onclick={()=>adjust(true)} disabled={disabled||!validStep||!valid} aria-label="Increase selected K values">+</button></div></div><p class="selection-hint">Drag across cells or Shift-click to select a region.</p>{#if underflow}<p class="map-note" role="status">{underflow} {underflow===1?'value below zero stores':'values below zero store'} 255, as in AEB.</p>{/if}{/if}
  {#if editing||selected||point} <footer>
-  <div class="map-status">{#if selected}<span>{shown.petrol_ms[selected.row].toFixed(2)} ms <b>·</b> {shown.rpm[selected.column]} rpm</span>{:else if point&&sample}<span class="live-point"><i></i>Live <b>·</b> {sample.rpm} rpm <b>·</b> {sample.petrol_ms?.toFixed(2)} ms</span>{/if}
-   {#if selected&&editing}<label>K value <input type="number" min="0" max="255" step="1" value={entryValue??''} oninput={e=>setValue(e.currentTarget.value)} aria-label="Selected cell K value" disabled={disabled}/></label>{:else if selected}<strong>K {cellValue(selected.row,selected.column)}</strong>{/if}
+  <div class="map-status">{#if selected}<span>{#if editing&&selectionCount>1&&region}{shown.petrol_ms[region.top].toFixed(2)}–{shown.petrol_ms[region.bottom].toFixed(2)} ms <b>·</b> {shown.rpm[region.left]}–{shown.rpm[region.right]} rpm{:else}{shown.petrol_ms[selected.row].toFixed(2)} ms <b>·</b> {shown.rpm[selected.column]} rpm{/if}</span>{:else if point&&sample}<span class="live-point"><i></i>Live <b>·</b> {sample.rpm} rpm <b>·</b> {sample.petrol_ms?.toFixed(2)} ms</span>{/if}
+   {#if selected&&editing&&selectionCount===1}<label>K value <input type="number" min="0" max="255" step="1" value={entryValue??''} oninput={e=>setValue(e.currentTarget.value)} aria-label="Selected cell K value" disabled={disabled}/></label>{:else if selected&&!editing}<strong>K {cellValue(selected.row,selected.column)}</strong>{/if}
   </div>
   {#if editing}<div class="map-edit-actions"><span>{draft.length} {draft.length===1?'cell changed':'cells changed'}</span><button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!draft.length||!valid}>Review changes</button></div>{/if}
  </footer>{/if}
  <div class="map-scroll"><table><caption class="sr-only">K correction values by petrol injection time and engine speed</caption><thead><tr><th scope="col">ms / rpm</th>{#each shown.rpm as rpm}<th scope="col">{rpm}</th>{/each}</tr></thead><tbody>
- {#each shown.values as row,r}<tr><th scope="row">{shown.petrol_ms[r].toFixed(2)}</th>{#each row as _,c}<td><button class:operating={point?.row===r&&point?.column===c} class:selected={selected?.row===r&&selected?.column===c} class:edited={!!edits[key(r,c)]} style:background={background(r,c)} title={label(r,c)} aria-label={label(r,c)} aria-pressed={selected?.row===r&&selected?.column===c} onclick={()=>choose(r,c)} disabled={disabled}>{#if display==='difference'}{difference(r,c)>0?'+':''}{difference(r,c)}{:else}{cellValue(r,c)}{/if}{#if point?.row===r&&point?.column===c}<i aria-label="Live operating cell"></i>{/if}</button></td>{/each}</tr>{/each}
+ {#each shown.values as row,r}<tr><th scope="row">{shown.petrol_ms[r].toFixed(2)}</th>{#each row as _,c}<td><button class:operating={point?.row===r&&point?.column===c} class:selected={editing?inMapRegion({row:r,column:c},anchor,extent):selected?.row===r&&selected?.column===c} class:edited={!!edits[key(r,c)]} style:background={background(r,c)} title={label(r,c)} aria-label={label(r,c)} aria-pressed={editing?inMapRegion({row:r,column:c},anchor,extent):selected?.row===r&&selected?.column===c} onpointerdown={event=>pointerStart(event,r,c)} onpointerenter={()=>pointerEnter(r,c)} onclick={event=>selectCell(event,r,c)} disabled={disabled}>{#if display==='difference'}{difference(r,c)>0?'+':''}{difference(r,c)}{:else}{cellValue(r,c)}{/if}{#if point?.row===r&&point?.column===c}<i aria-label="Live operating cell"></i>{/if}</button></td>{/each}</tr>{/each}
  </tbody></table></div>
 
 </section>
 <style>
+ .region-tools,.region-selection,.step-tools{display:flex;align-items:center;gap:12px}.region-tools{justify-content:space-between;margin:14px 0 8px;font-size:12px;color:#61717e;flex-wrap:wrap}.step-tools{gap:6px}.step-tools label{display:flex;align-items:center;gap:7px}.step-tools input{font:inherit;width:65px;padding:7px;border:1px solid #cdd8de;border-radius:5px}.step-tools input[aria-invalid="true"]{border-color:#b64d4d}.step-tools .button{height:32px;padding:0 12px}.select-all{font:inherit;color:#287b65;background:none;border:0;cursor:pointer}.selection-hint{font-size:11px;color:#81909b;margin:0 0 14px}td button{user-select:none}
  .map-panel{background:white;border:1px solid #e0e6eb;border-radius:9px;padding:20px;margin-top:18px}.map-panel header{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:12px}h2{font-size:15px;font-weight:650;margin:0 0 6px}.map-actions,.map-edit-actions{display:flex;align-items:center;gap:10px}.map-actions .button,.map-edit-actions .button{height:34px;font-size:12px;padding:0 12px}.map-scroll{overflow:auto;padding:3px}table{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed;min-width:650px;font-variant-numeric:tabular-nums}th{font-size:11px;color:#71808d;font-weight:500;text-align:center;padding:7px 2px}th:first-child{width:65px;text-align:left}td{padding:0}td button{font:inherit;font-size:12px;font-weight:550;color:#334d49;position:relative;width:100%;height:33px;border:1px solid transparent;border-radius:3px;cursor:pointer;transition:background .12s}td button:hover{border-color:#6d9c90}td button:focus-visible{outline:2px solid #287b65;outline-offset:1px}td button.operating{box-shadow:inset 0 0 0 2px #287b65}td button.selected{outline:2px solid #294d83;outline-offset:0}td button.edited{border-bottom:3px solid #bc791e}td button i{position:absolute;right:4px;top:4px;width:4px;height:4px;border-radius:50%;background:#287b65}footer{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px;margin-top:0;margin-bottom:12px}.map-status{display:flex;align-items:center;gap:14px;font-size:12px;color:#61717e}.map-status b{color:#b0babf;font-weight:400;margin:0 5px}.map-status strong{font-weight:600;color:#334d49}.map-status label{display:flex;align-items:center;gap:8px}.map-status input{font:inherit;color:#263846;border:1px solid #cdd8de;border-radius:5px;background:#fff;padding:6px 8px;height:34px;width:80px}.live-point{display:flex;align-items:center}.live-point i{width:6px;height:6px;border-radius:50%;background:#287b65;margin-right:7px}.map-edit-actions>span{color:#81909b;font-size:11px}.view-switch{display:flex;border:1px solid #dce3e8;border-radius:5px;padding:2px;gap:2px}.view-switch button{border:0;background:transparent;border-radius:3px;color:#71808d;font:inherit;font-size:11px;padding:6px 10px;cursor:pointer}.view-switch button.chosen{background:#eaf5f1;color:#28755e}.map-note{font-size:12px;color:#8c6529;margin:0 0 14px}
  @media(max-width:800px){.map-panel{padding:14px}.map-panel header,footer{flex-wrap:wrap}.map-actions{margin-left:auto}.map-edit-actions{margin-left:auto}.map-scroll{margin:0 -4px}}
 </style>

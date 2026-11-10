@@ -201,13 +201,20 @@
     },
     {
       "id": "calibration_map_step",
-      "status": "partial",
+      "status": "implemented",
       "controls": [
-        "EditMappaKStep"
+        "EditMappaKStep",
+        "ButtonMappaKUp",
+        "ButtonMappaKDown"
       ],
-      "description": "Cell values are editable; native multiselection/step workflow is not replicated.",
+      "description": "Native selected-region K steps with rectangular/whole-visible-map selection, unsigned boundary behaviour, staged review and existing full backup/verified restore;144 native events tested offline, physical validation pending.",
       "references": [
-        "web/src/CalibrationMap.svelte"
+        "docs/map-selection.md",
+        "research/map_selection_evidence.py",
+        "research/map_selection_evidence.json",
+        "web/src/CalibrationMap.svelte",
+        "web/src/mapData.ts",
+        "web/src/map-selection.test.mjs"
       ]
     },
     {
