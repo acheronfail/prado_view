@@ -125,12 +125,9 @@ encode/decode entries across those24 contexts and observes no flag-word reads.
 These proofs hold the supplied metadata/default temperature curve fixed; they do
 not establish arbitrary custom curves or enable every other product profile.
 
-Next: implement the compound gas-temperature changeover workflow from serialized
-fields, with exact raw no-ops, measured sensor/axis dependencies, fresh capability/
-profile checks, grouped review, original backup and verified restore. Separately
-resolve engine input applicability102, the legacy158 alias, custom-grid codecs
-and the fourth pressure combination/source selection. Keep existing gates until
-those workflows and their compatibility tests are implemented.
+Gas-temperature changeover now uses the compound workflow below. Engine input
+applicability102, the legacy158 alias, custom-grid codecs and the fourth pressure
+combination/source selection remain pending. New feature work is paused.
 
 ## Reproduce
 
@@ -155,12 +152,23 @@ calls. No Wine, program entrypoint, actual GUI, OS or vehicle transport executes
 
 ## Gas-changeover implementation checkpoint
 
-The private Go conversion planner now matches42 complete native transitions
-across all21 known sensor pairs. Actual mode changes reproduce serialized ADC
-re-encoding; unchanged checkbox requests preserve raw bytes. Existing sensor
-migration/draft tests cover the shared helper's unchanged default behaviour.
-`gas_changeover_profile_evidence.json` extends the core audit to768 combinations
-of existing ordinary MAP/sensitivity/valve/monofuel/petrol/diagnostic modes with
-only the gas criterion varying; descriptors/bindings/layouts agree. This does not
-add production profile acceptance, a public edit endpoint or a GUI control yet.
-Fresh-evidence restore policy, threshold editing and UI integration remain next.
+The Go conversion planner matches42 complete native transitions across all21
+known sensor pairs. Actual mode changes reproduce serialized ADC re-encoding;
+unchanged requests preserve raw bytes. `gas_changeover_profile_evidence.json`
+extends the core audit to768 ordinary contexts with matching descriptors,
+bindings and layouts. Only gas criterion bit2 is added to the existing ordinary
+profile acceptance; engine/source extensions remain excluded.
+
+Configuration → Setup → Gas changeover → Edit exposes **Require gas temperature**
+and the conditional −40..120°C threshold, including the actual quantized value.
+The threshold uses the selected reducer curve, matching native117 semantics.
+Mode changes re-encode117/81/92/47 together. Positive complete matching flag,
+selector, timer and dependent raw reads are mandatory before live review/load;
+unavailable dependencies cannot be skipped. The existing whole-configuration
+loader owns backup, ordered writes, finalisation and readback. Original backup
+files can be restored without forcing another quantization pass.
+
+Tests cover native transitions, no-ops, threshold limits, missing/short/extra/stale
+evidence, staged HTTP review, full load and original return, backup failure,
+bad acknowledgements and readback mismatch. Physical validation remains on the
+vehicle checklist; simulated agreement does not establish sensor accuracy.

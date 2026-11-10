@@ -21,8 +21,7 @@
  <div class="content">
   <div class:editing-toolbar={editing}>
   <div class="tools"><h2>Filter value</h2><div class="actions">
-   {#if editing}<button class="button secondary" onclick={cancel} {disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!validation.valid||!Object.keys(validation.changes).length}>Review changes</button>
-   {:else}{#if reference}<div class="versions" aria-label="Injection filter comparison"><button class:chosen={version==='before'} onclick={()=>version='before'} {disabled}>Before</button><button class:chosen={version==='after'} onclick={()=>version='after'} {disabled}>After</button></div>{/if}<button class="button secondary" onclick={edit} disabled={disabled||version==='before'&&!!reference}>Edit filter</button>{/if}
+   {#if !editing}{#if reference}<div class="versions" aria-label="Injection filter comparison"><button class:chosen={version==='before'} onclick={()=>version='before'} {disabled}>Before</button><button class:chosen={version==='after'} onclick={()=>version='after'} {disabled}>After</button></div>{/if}<button class="edit-control" aria-label="Edit petrol injection filter" onclick={edit} disabled={disabled||version==='before'&&!!reference}>Edit</button>{/if}
   </div></div>
   {#if editing}<div class="selected-value"><label for="filter-cell">{settings.time_ms[Number(selected.split(':')[1])].toFixed(3)} ms · {settings.rpm[Number(selected.split(':')[2])]} RPM</label><input id="filter-cell" type="number" min="0" max="51" step="0.2" bind:value={draft[selected]} aria-label="Selected filter value" aria-invalid={filterStored(selected,draft[selected])===undefined} {disabled}/></div>{/if}
   </div>
@@ -38,6 +37,8 @@
    <div class="scroll" tabindex="0" role="region" aria-label="Petrol injection release curve"><table><thead><tr><th scope="col">RPM</th>{#each current.rpm as rpm}<th scope="col">{rpm}</th>{/each}</tr></thead><tbody><tr><th scope="row">Release value</th>{#each current.release as value,c}<td class:changed={editing?draft[`release:${c}`]!==value:!!reference&&settings.release[c]!==reference.release[c]}>{#if editing}<input class="release" type="number" min="0" max="255" step="1" bind:value={draft[`release:${c}`]} aria-label={`Filter release · ${current.rpm[c]} RPM`} aria-invalid={draft[`release:${c}`]!==value&&filterStored(`release:${c}`,draft[`release:${c}`])===undefined} {disabled}/>{:else}{value}{/if}</td>{/each}</tr></tbody></table></div>
   </details>
   {#if editing&&!validation.valid}<p class="error" role="status">{validation.reason}</p>{/if}
+ {#if editing}<div class="editor-footer"><button class="button secondary" onclick={cancel} {disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!validation.valid||!Object.keys(validation.changes).length}>Review changes</button>
+   </div>{/if}
  </div>
 </details>
 

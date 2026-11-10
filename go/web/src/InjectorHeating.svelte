@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {useSectionEditor} from './section-editor';
  export type HeatingSettings={advanced?:{values:Record<string,number>;can_edit:boolean;peak_maximum:number};enabled:boolean;can_edit:boolean;can_edit_temperature:boolean;can_edit_pulse:boolean;temperature_celsius?:number;temperature_raw?:number;temperature_options?:{celsius:number;raw:number;actual:number}[];peak_microseconds?:number;period_milliseconds?:number};
  export type HeatingChanges={advanced?:Record<string,number>;enabled?:boolean;temperature_celsius?:number;peak_microseconds?:number;period_milliseconds?:number};
  let {settings,disabled=false,onreview,onediting}:{settings:HeatingSettings;disabled?:boolean;onreview:(desired:HeatingChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
@@ -17,6 +18,7 @@
  function edit(){advanced={...settings.advanced?.values};enabled=settings.enabled;temperature=currentTemperature;peak=settings.peak_microseconds;period=settings.period_milliseconds;editing=true;onediting(true);}
  function cancel(){editing=false;onediting(false);}
  async function review(){const desired:HeatingChanges={};if(advancedChanges.length)desired.advanced=Object.fromEntries(advancedChanges.map(f=>[f.name,advanced[f.name]!]));if(enabled!==settings.enabled)desired.enabled=enabled;if(temperatureChanged)desired.temperature_celsius=temperature;if(peakChanged)desired.peak_microseconds=peak;if(periodChanged)desired.period_milliseconds=period;if(valid&&changed&&await onreview(desired))cancel();}
+ const sectionEditor=useSectionEditor({start:edit,cancel,review,changed:()=>changed,valid:()=>valid,enabled:()=>settings.can_edit,priority:0});
 </script>
 <dl>
  <div><dt><label for="heating-enabled">Injector heating</label></dt><dd>{#if editing}<input id="heating-enabled" type="checkbox" bind:checked={enabled} disabled={disabled}/>{:else}{settings.enabled?'On':'Off'}{/if}</dd></div>
@@ -31,7 +33,7 @@
 {#if (editing?enabled:settings.enabled)&&settings.advanced}<details><summary>Heating parameters</summary><dl>
  {#each advancedFields as field}{#if settings.advanced.values[field.name]!==undefined}<div><dt><label for={'heating-'+field.name}>{field.label}</label></dt><dd>{#if editing&&settings.advanced.can_edit}<input id={'heating-'+field.name} type="number" min={field.min} max={field.name==='peak_microseconds'?settings.advanced.peak_maximum:field.max} step={field.step} bind:value={advanced[field.name]} disabled={disabled}/>{:else}{settings.advanced.values[field.name]}{/if}<small>{field.unit}</small></dd></div>{/if}{/each}
  </dl></details>{/if}
-{#if settings.can_edit}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit injector heating</button>{/if}</div>{/if}
+{#if settings.can_edit}{#if !sectionEditor}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit injector heating</button>{/if}</div>{/if}{/if}
 <style>
  dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:#334553;font-variant-numeric:tabular-nums}small{font-size:11px;color:#788690}span{text-align:right}span small{margin-left:6px}.preview{display:block;margin:5px 0!important}input[type="number"]{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;width:100px;text-align:right}input[type="checkbox"]{width:18px;height:18px;accent-color:#287b65;cursor:pointer}details{margin-top:16px}summary{color:#788690;font-size:12px;cursor:pointer}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}button:disabled{opacity:.5;cursor:default}
 </style>

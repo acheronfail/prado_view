@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {useSectionEditor} from './section-editor';
  import {onMount} from 'svelte';
  import type {Sample} from './types';
  export type LevelRange={empty:number;full:number};
@@ -27,6 +28,7 @@
  function select(next:number){const raw=points.map(n=>display(code,n));code=next;const preset=settings.options.find(o=>o.code===next)?.defaults;points=preset?[...preset]:raw.map(n=>display(next,n));reset=!!preset;}
  function resetPoints(){if(option?.defaults){points=[...option.defaults];reset=true;}}
  async function review(){if(!changed||!valid)return;const desired:LevelChanges={};if(code!==settings.code)desired.sensor=code;if(reset)desired.reset=true;if(settings.full_tank?.can_edit&&fullTank!==settings.full_tank.enabled)desired.full_tank=fullTank;if(option?.custom)desired.thresholds=[...points];if(await onreview(desired))cancel();}
+ const sectionEditor=useSectionEditor({start:edit,cancel,review,changed:()=>changed,valid:()=>valid,enabled:()=>settings.can_edit&&!calibrating});
 </script>
 <dl>
  <div><dt><label for="level-sensor">Sensor</label></dt><dd>{#if editing}<select id="level-sensor" value={code} onchange={e=>select(Number(e.currentTarget.value))} disabled={disabled}>{#each settings.options as o}<option value={o.code}>{o.name}</option>{/each}</select>{:else}{settings.name}{/if}</dd></div>
@@ -37,7 +39,8 @@
 </dl>
 {#if editing&&reset&&rawChanged}<p>Restores this sensor’s preset thresholds.</p>{/if}
 {#if editing&&option?.custom&&rawChanged&&!ordered}<p>Thresholds must {code&128?'decrease':'increase'} from Reserve to 3/4.</p>{/if}
-{#if settings.can_edit&&!calibrating}<div class="actions">{#if editing}{#if option?.defaults}<button class="edit-button reset" onclick={resetPoints} disabled={disabled}>Reset thresholds</button>{/if}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else if !calibrating}{#if connected&&settings.custom&&settings.references}<button class="edit-button reset" onclick={calibrate} disabled={disabled}>Calibrate level</button>{/if}<button class="edit-button" onclick={edit} disabled={disabled}>Edit level sensor</button>{/if}</div>{/if}
+{#if settings.can_edit&&!calibrating}{#if !sectionEditor}<div class="actions">{#if editing}{#if option?.defaults}<button class="edit-button reset" onclick={resetPoints} disabled={disabled}>Reset thresholds</button>{/if}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else if !calibrating}{#if connected&&settings.custom&&settings.references}<button class="edit-button reset" onclick={calibrate} disabled={disabled}>Calibrate level</button>{/if}<button class="edit-button" onclick={edit} disabled={disabled}>Edit level sensor</button>{/if}</div>{/if}{/if}
+{#if sectionEditor&&!calibrating}<div class="maintenance-actions">{#if !editing&&connected&&settings.custom&&settings.references}<button class="edit-button" onclick={calibrate} disabled={disabled}>Calibrate level</button>{/if}{#if editing&&option?.defaults}<button class="edit-button" onclick={resetPoints} disabled={disabled}>Reset thresholds</button>{/if}</div>{/if}
 {#if calibrating&&settings.references}
  <div class="calibration">
   <p>Capture readings with the tank empty and full.</p>

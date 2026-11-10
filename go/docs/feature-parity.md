@@ -3,8 +3,8 @@
 The active goal covers calibration maps, injector/engine setup, pressure and
 temperature configuration, starting/changeover/transient behaviour, diagnostic
 configuration, and investigation of automatic calibration. OBD support is excluded
-from the active goal at the user’s request. The goal is
-still active. Vehicle checks are consolidated in
+from the active goal at the user’s request. New feature development is paused at the user’s request; only the in-progress
+gas-temperature increment and edit-control consistency pass are being finished. Vehicle checks are consolidated in
 [vehicle-test-checklist.md](vehicle-test-checklist.md); Windows/Linux runtime
 validation is excluded. The user has requested periodic commits of checked
 progress; vehicle-dependent items remain explicitly pending.
@@ -36,7 +36,7 @@ the vehicle checklist can recommend stopped-engine procedures.
 
 ## Temperature sensor editor
 
-Configuration → Temperature → Edit sensors uses AEB's actual object IDs and labels.
+Configuration → Setup → Temperature → Edit uses AEB's actual object IDs and labels.
 Reducer then gas changes follow the separately recovered native handlers. The
 complete draft re-encodes established raw thresholds/axes, optional file-backed
 changeover references and pre-injection temperature. Selecting current sensors

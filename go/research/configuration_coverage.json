@@ -799,7 +799,7 @@
       "controls": [
         "ButtonModificaRifTar"
       ],
-      "description": "Ordinary12\u00d712 manual and native evenly-spaced RPM/time-axis editing, post-generation overrides, stored-word validation, grouped numeric-order review, fresh matching evidence, original backup and verified restore; generator/widget/commit parity tested offline, physical validation pending.",
+      "description": "Ordinary12×12 manual and native evenly-spaced RPM/time-axis editing, post-generation overrides, stored-word validation, grouped numeric-order review, fresh matching evidence, original backup and verified restore; generator/widget/commit parity tested offline, physical validation pending.",
       "references": [
         "docs/map-axes.md",
         "research/map_axes_evidence.py",
@@ -896,7 +896,6 @@
         "RadioMapEsterno",
         "CheckTempMotore",
         "CheckTempRiduttore",
-        "CheckTempGas",
         "EditRPullUp",
         "EditDeltaT",
         "EditTMax",
@@ -910,6 +909,22 @@
         "research/temperature_mode_component_evidence.json",
         "research/temperature_source_change_evidence.json",
         "research/temperature_sources_capture_evidence.json"
+      ]
+    },
+    {
+      "id": "gas_temperature_changeover",
+      "status": "implemented",
+      "controls": [
+        "CheckTempGas"
+      ],
+      "description": "Compound selected-curve gas-temperature requirement and threshold drafts, complete fresh dependencies, grouped review, backup/load/readback and original-file return; physical validation pending.",
+      "references": [
+        "internal/config/gas_temperature_changeover.go",
+        "internal/config/gas_temperature_changeover_test.go",
+        "internal/acquisition/gas_temperature_changeover_test.go",
+        "internal/gui/configuration_gas_temperature_test.go",
+        "web/src/Configuration.svelte",
+        "docs/sensor-operating-modes.md"
       ]
     }
   ],

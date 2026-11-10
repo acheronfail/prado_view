@@ -20,3 +20,16 @@
 .connected-status i{background:#1f9b7d;box-shadow:0 0 0 3px #eaf7f1}.record-controls{flex-wrap:wrap;justify-content:flex-end}.record-controls .button.secondary{min-width:92px}@media(max-width:1050px){.record-controls{gap:7px}.record-controls .primary{min-width:110px;padding:0 12px}.record-controls .secondary{padding:0 10px}}
 
 .workspace-tabs{display:flex;align-items:center;gap:4px;margin-left:20px;margin-right:auto}.workspace-tabs button{border:0;background:transparent;padding:9px 13px;font-size:13px;color:#7b8792;border-radius:6px}.workspace-tabs button:hover{background:#f3f6f8}.workspace-tabs button.selected{background:#eaf6f1;color:#137963;font-weight:600}[hidden]{display:none!important}@media(max-width:760px){.app-header{height:auto;min-height:64px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px;row-gap:10px}.workspace-tabs{order:3;flex-basis:100%;margin:0}.header-actions{margin-left:auto}}
+
+/* Configuration drafts: one entry point, checkboxes for booleans, common sizing. */
+.configuration-workspace .edit-control{font:inherit;font-size:12px;color:#28755e;padding:5px 12px;border:1px solid #dce8e2;border-radius:5px;background:#f7fbf9;cursor:pointer;height:32px;white-space:nowrap}
+.configuration-workspace .edit-control:disabled{opacity:.5;cursor:default}
+.configuration-workspace .editor-heading{display:flex;justify-content:flex-end;margin-bottom:14px}
+.configuration-workspace .settings-card :is(select,input[type="number"]){font:inherit;color:inherit;border:1px solid #cdd8de;border-radius:5px;background-color:white;padding:6px 8px;min-height:34px;max-width:100%}
+.configuration-workspace .settings-card input[type="checkbox"]{width:18px;height:18px;min-height:0;padding:0;margin:0;accent-color:#287b65;cursor:pointer}
+.configuration-workspace :is(input,select,button):focus-visible{outline:2px solid #287b65;outline-offset:3px}
+.configuration-workspace .maintenance-actions{display:flex;justify-content:flex-start;gap:12px;margin-top:16px}
+.configuration-workspace .button{height:34px;min-width:0;padding:0 12px;font-size:12px}
+.configuration-workspace .settings-card input[placeholder]{width:110px}
+.configuration-workspace :is(.editor-footer,.edit-footer,.map-panel footer){display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:18px 0 0}
+.configuration-workspace .edit-footer .actions{margin-left:auto}

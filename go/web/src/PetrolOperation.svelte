@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {useSectionEditor} from './section-editor';
  export type PetrolSettings={minimum_gas?:{enabled:boolean;can_edit:boolean};partial:boolean;can_partial:boolean;idle_mode:string;idle_rpm:number;high_mode:string;high_rpm:number;upper_rpm:number;threshold:{raw:number;milliseconds:number};contribution:{raw:number;milliseconds:number};can_idle:boolean;can_high:boolean;can_contribute:boolean};
  export type PetrolChanges={minimum_gas?:boolean;partial?:boolean;idle_mode?:string;idle_rpm?:number;high_mode?:string;high_rpm?:number;upper_rpm?:number;threshold_ms?:number;contribution_ms?:number};
  let {settings,disabled=false,onreview,onediting}:{settings:PetrolSettings;disabled?:boolean;onreview:(changes:PetrolChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
@@ -15,6 +16,7 @@
  const timing=(n:number|undefined,min:number)=>n!==undefined&&Number.isFinite(n)&&n>=min&&n<=30&&Math.abs(n*100-Math.round(n*100))<1e-8;
  const valid=$derived((idle==='gas'||idleRPM===settings.idle_rpm||integer(idleRPM,0,2000))&&(high==='gas'||((highRPM===settings.high_rpm||integer(highRPM,100,9000))&&(upperRPM===settings.upper_rpm||integer(upperRPM,100,9000))&&(threshold===settings.threshold.milliseconds||timing(threshold,0))&&(high!=='contribution'||contribution===settings.contribution.milliseconds||timing(contribution,.5)))));
  async function review(){if(valid&&Object.keys(changes).length&&await onreview(changes))cancel();}
+ const sectionEditor=useSectionEditor({start:start,cancel,review,changed:()=>Object.keys(changes).length>0,valid:()=>valid,enabled:()=>settings.can_idle||settings.can_high||settings.can_contribute||settings.can_partial||!!settings.minimum_gas?.can_edit,priority:0});
 </script>
 <div class="modes">
  <section><h3>At idle</h3><dl><div><dt><label for="petrol-idle-mode">Fuel</label></dt><dd>{#if editing}<select id="petrol-idle-mode" bind:value={idle} onchange={idleChanged} disabled={disabled||!settings.can_idle}><option value="gas">Gas</option><option value="return">Return to petrol</option><option value="petrol">Petrol</option></select>{:else}{name(settings.idle_mode)}{/if}</dd></div>
@@ -29,7 +31,7 @@
  {/if}</dl></section>
  {#if settings.minimum_gas&&(settings.minimum_gas.can_edit||settings.minimum_gas.enabled)}<section><h3>Minimum gas injection time</h3><dl><div><dt><label for="petrol-minimum-gas">Temporary petrol</label></dt><dd>{#if editing}<input class="toggle" id="petrol-minimum-gas" type="checkbox" bind:checked={minimumGas} disabled={disabled||!settings.minimum_gas.can_edit}/>{:else}{settings.minimum_gas.enabled?'On':'Off'}{/if}</dd></div></dl></section>{/if}
 </div>
-<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!valid||!Object.keys(changes).length}>Review changes</button>{:else}<button class="edit-button" onclick={start} disabled={disabled||(!settings.can_idle&&!settings.can_high&&!settings.can_contribute&&!settings.can_partial&&!settings.minimum_gas?.can_edit)}>Edit petrol operation</button>{/if}</div>
+{#if !sectionEditor}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!valid||!Object.keys(changes).length}>Review changes</button>{:else}<button class="edit-button" onclick={start} disabled={disabled||(!settings.can_idle&&!settings.can_high&&!settings.can_contribute&&!settings.can_partial&&!settings.minimum_gas?.can_edit)}>Edit petrol operation</button>{/if}</div>{/if}
 <style>
  h3{font-size:12px;color:#334553;font-weight:600;margin:20px 0 0}section:first-child h3{margin-top:0}dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:#334553;font-variant-numeric:tabular-nums}small{font-size:11px;color:#788690}input,select{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px}input{width:80px;text-align:right}input.toggle{width:18px;height:18px;accent-color:#27876f;cursor:pointer}select{max-width:180px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}button:disabled{opacity:.5;cursor:default}
 </style>

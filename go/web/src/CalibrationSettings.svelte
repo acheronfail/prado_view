@@ -16,6 +16,7 @@
 <details class="settings">
  <summary onclick={event=>{if(editing)event.preventDefault();}}>Calibration settings</summary>
  <div class="body">
+ {#if !editing}<div class="editor-heading"><button class="edit-control" aria-label="Edit calibration settings" onclick={start} {disabled}>Edit</button></div>{/if}
   {#each [false,true] as advanced}
    {#snippet fields()}
     <dl>{#each settings.parameters.filter(p=>p.advanced===advanced) as p}<div class:changed={editing&&draft[p.id]!==p.value}>
@@ -26,7 +27,7 @@
    {/snippet}
    {#if advanced}{#if settings.parameters.some(p=>p.advanced)}<details class="advanced"><summary>Advanced</summary>{@render fields()}</details>{/if}{:else}{@render fields()}{/if}
   {/each}
-  <div class="actions">{#if editing}<button class="button secondary" onclick={cancel} {disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!validation.valid||!Object.keys(validation.changes).length}>Review changes</button>{:else}<button class="text-button" onclick={start} {disabled}>Edit calibration settings</button>{/if}</div>
+  <div class="actions">{#if editing}<button class="button secondary" onclick={cancel} {disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!validation.valid||!Object.keys(validation.changes).length}>Review changes</button>{/if}</div>
  </div>
 </details>
 

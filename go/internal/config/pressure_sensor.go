@@ -48,7 +48,7 @@ func ReadPressureSensor(doc Document, reads []ReadResult) (PressureSensorSetup, 
 	}
 	// Readback is useful even if the coupled temperature profile is unavailable.
 	base := flags &^ uint64(0x1800)
-	audited := (base == 9344 || base == 1152 || base == 1168) && (flag2 == 129 || flag2 == 137)
+	audited := (base == 9344 || base == 1152 || base == 1168) && (flag2&^gasTemperatureChangeoverMask == 129 || flag2&^gasTemperatureChangeoverMask == 137)
 	if _, err = ReadSensorSetup(doc, reads); err == nil && audited {
 		for i, p := range pressurePresets[:3] {
 			out.Options = append(out.Options, PressureSensorOption{i, p.name})

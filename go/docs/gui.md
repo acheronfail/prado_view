@@ -272,3 +272,18 @@ including diagnosis preserved and synced before a fault clear. Configuration
 backups are explicit saves and also work without telemetry recording. Legacy
 internal `/api/start` keeps its combined connect-and-record behaviour; the UI
 uses `/api/connect` and session-guarded `/api/recording` independently.
+
+## Configuration edit controls
+
+Setup cards have one Edit action at the top right. It opens the whole section;
+Cancel discards its draft, and Review changes stages changed fields into one
+complete candidate and opens a single comparison. File transformations run in
+dependency order before comparison; a failed transformation leaves the original
+snapshot and draft intact. Reviewing never writes the ECU. The existing explicit
+Load action and backup/readback workflow remain the write boundary.
+
+Staged boolean settings use checkboxes. Live fuel and injector overrides retain
+one-press switches because they act immediately. Map/curve editors use the same
+compact Edit control; disclosure editors put it at the top of their open content.
+Cancel precedes Review changes, with actions aligned right. Explicit map/reset,
+level-capture and calibration actions retain their distinct labels.

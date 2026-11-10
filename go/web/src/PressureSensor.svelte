@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {useSectionEditor} from './section-editor';
  import {pressureCalibrationStored} from './pressureCalibration';
  export type PressureSensorSettings={code:number;name:string;options:{code:number;name:string}[];offset_mbar:number;slope_mbar_v:number;map_offset_mbar:number;map_slope_mbar_v:number};
  export type PressureSensorChanges={preset?:number;offset_mbar?:number;slope_mbar_v?:number;map_standard?:boolean;map_offset_mbar?:number;map_slope_mbar_v?:number};
@@ -18,13 +19,14 @@
  function selectPreset(){if(presetChanged){mapStandard=true;values.map_offset_mbar=100;values.map_slope_mbar_v=500;}}
  function cancel(){editing=false;onediting(false);}
  async function review(){if(!valid||!changed)return;const desired:PressureSensorChanges={};if(presetChanged)desired.preset=code;if(resetMAP)desired.map_standard=true;for(const f of visibleFields){if(stored(f)!==baseline(f.key))desired[f.key]=values[f.key];}if(await onreview(desired))cancel();}
+ const sectionEditor=useSectionEditor({start:edit,cancel,review,changed:()=>changed,valid:()=>valid,enabled:()=>(sensor.options?.length??0)>0,priority:0});
 </script>
 <div class="sensor">
  <div class="row"><label for="pressure-sensor">Pressure sensor</label><span>{#if editing}<select id="pressure-sensor" bind:value={code} onchange={selectPreset} disabled={disabled}>{#if sensor.code>=0&&!sensor.options.some(o=>o.code===sensor.code)}<option value={sensor.code} disabled>{sensor.name}</option>{/if}{#each sensor.options as option}<option value={option.code}>{option.name}</option>{/each}<option value={-1}>Custom</option></select>{:else}{sensor.name}{/if}</span></div>
  <div class="row"><label for="map-calibration">MAP calibration</label><span>{#if editing}<select id="map-calibration" bind:value={mapStandard} disabled={disabled||!mapAllowed}><option value={true}>Standard</option><option value={false}>Custom</option></select>{:else}{sensor.map_offset_mbar===100&&sensor.map_slope_mbar_v===500?'Standard':'Custom'}{/if}</span></div>
  {#if editing}{#each visibleFields as f}<div class="row"><label for={'calibration-'+f.key}>{f.label}</label><span><input id={'calibration-'+f.key} type="number" min={f.min} max={f.max} step="1" bind:value={values[f.key]} disabled={disabled}/><small>{f.unit}</small>{#if Number.isFinite(stored(f))&&stored(f)!==values[f.key]}<small class="preview">Stored as {stored(f)} {f.unit}</small>{/if}</span></div>{/each}{/if}
  {#if editing&&presetChanged}<p>MAP calibration and temperature settings will be updated.</p>{/if}
- {#if sensor.options.length}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit sensors</button>{/if}</div>{/if}
+ {#if sensor.options.length}{#if !sectionEditor}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit sensors</button>{/if}</div>{/if}{/if}
 </div>
 <style>
  .sensor{margin-bottom:8px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;border-bottom:1px solid #edf0f3}label{color:#788690;font-size:12px}span{font-size:13px;color:#334553;text-align:right}select,input{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;max-width:190px}input{width:100px;text-align:right}small{font-size:11px;color:#81909b;margin-left:6px}.preview{display:block;margin:5px 0}.actions{display:flex;justify-content:flex-end;gap:8px;margin:12px 0}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}p{font-size:12px;color:#866328;line-height:1.5;margin-bottom:0}button:disabled{opacity:.5;cursor:default}

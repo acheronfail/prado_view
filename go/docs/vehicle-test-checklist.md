@@ -264,9 +264,9 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   K/axes/manual levels/bank corrections and sibling bytes remain exact. Reversed
   arithmetic is not a substitute for restoring the original backup.
 
-## Sensor operating modes — editors pending
+## Gas-temperature changeover and pending sensor modes
 
-- After the compound gas-temperature changeover editor is implemented, compare
+- The compound gas-temperature changeover editor is ready for validation. Compare
   AEB's source checkbox and dependent thresholds/axes with a fresh ECU snapshot.
   Stage/cancel first, then review a reversible change with an original complete
   backup. Verify serialized dependencies117/81/92/47, untouched bank correction

@@ -137,7 +137,7 @@ func TestDiagnosisPreservesPetrolModesMatchingNative(t *testing.T) {
 			}
 		}
 	}
-	for _, n := range []uint64{0, 2, 3, 5, 17, 0x200, 0x201, 0x10001} {
+	for _, n := range []uint64{0, 2, 5, 7, 17, 0x200, 0x201, 0x10001} {
 		if ordinaryFlag2(n) {
 			t.Fatal("unrecovered flag accepted", n)
 		}

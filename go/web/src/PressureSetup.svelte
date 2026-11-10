@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {useSectionEditor} from './section-editor';
  export type PressureSettings={low_mbar:number;working_mbar:number;working_min_mbar:number;working_max_mbar:number;axis_mbar:number[];corrections_raw:number[];sensor?:import('./PressureSensor.svelte').PressureSensorSettings;map_sensor?:{present:boolean}};
  export type PressureChanges={low_mbar?:number;working_mbar?:number;map_present?:boolean};
  let {pressure,disabled=false,onreview,onediting}:{pressure:PressureSettings;disabled?:boolean;onreview:(changes:PressureChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
@@ -14,6 +15,7 @@
  function edit(){low=pressure.low_mbar/1000;working=pressure.working_mbar/1000;mapPresent=pressure.map_sensor?.present??false;editing=true;onediting(true);}
  function cancel(){editing=false;onediting(false);}
  async function review(){const changes:PressureChanges={};if(lowChanged)changes.low_mbar=mbar;if(workingChanged)changes.working_mbar=workingMbar;if(mapChanged)changes.map_present=mapPresent;if(valid&&changed&&await onreview(changes))cancel();}
+ const sectionEditor=useSectionEditor({start:edit,cancel,review,changed:()=>changed,valid:()=>valid,priority:10});
 </script>
 <div class="pressure-settings">
  <dl>
@@ -23,7 +25,7 @@
  </dl>
  {#if editing&&lowChanged}<p>The pressure correction curve will reset.</p>{/if}
  {#if editing&&Number.isFinite(workingStored)&&workingMbar!==workingStored}<p>Working pressure will be stored as {(workingStored/1000).toFixed(3)} bar.</p>{/if}
- <div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit pressures</button>{/if}</div>
+ {#if !sectionEditor}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit pressures</button>{/if}</div>{/if}
 
 </div>
 <style>

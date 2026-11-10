@@ -16,8 +16,8 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are131 declarations mapped to
-implemented editors,21 mapped to partial support,1 read-only,12 explicitly OBD
+actions, including form/image interactions. There are132 declarations mapped to
+implemented editors,20 mapped to partial support,1 read-only,12 explicitly OBD
 and196 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
@@ -315,8 +315,10 @@ compound re-encoding, not flag-only writes. The fitted capture has positive basi
 gas-mode/138/139 reads but canonical unavailable102 on the engine path; the
 legacy158 axis/bank alias is retained explicitly. No production guard is widened.
 
-The current gas-temperature changeover increment now has a private Go conversion
-planner verified against42 native transitions over21 sensor pairs and a768-context
-ordinary core compatibility audit. Production profile gates, fresh read/load
-validation, threshold editing and the existing changeover UI integration remain
-pending; no additional declaration is marked implemented at this checkpoint.
+The gas-temperature changeover increment is implemented for the audited ordinary
+profiles. Its conversion planner matches42 native transitions over21 sensor pairs,
+with a768-context core audit. The existing changeover editor now stages both the
+requirement and selected-curve threshold. Full matching dependencies are required
+for review/load; backup, readback and original-file return have simulated coverage.
+Vehicle validation remains pending. New feature development is paused at the
+user’s request while edit-control consistency is completed.

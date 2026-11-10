@@ -291,6 +291,16 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	temperatureAfter, ta := ReadTemperatureSetup(b, nil)
 	correctionCurves := ReadCorrectionCurves(b, nil)
 	sensorChange, sensorError := sensorRestoreChange(a, b, reads)
+	gasModeChange := gasTemperatureChangeoverChanged(av, bv)
+	gasFamilyChange := gasModeChange || av["Accensione-Cambio.TemperaturaMotoreCambio"] != bv["Accensione-Cambio.TemperaturaMotoreCambio"]
+	var gasFamilyError error
+	if gasFamilyChange {
+		gasFamilyError = gasTemperatureChangeoverEvidence(a, reads)
+		if gasFamilyError == nil {
+			gasFamilyError = gasTemperatureChangeoverEvidence(b, nil)
+		}
+	}
+
 	if sensorChange && sensorError == nil && !offline && reducerSensorChanged(av, bv) && rr[preInjectionTemperatureQuery].Available && comparableValue(preInjectionTemperatureKey, av[preInjectionTemperatureKey]) == comparableValue(preInjectionTemperatureKey, bv[preInjectionTemperatureKey]) {
 		dependency, err := preInjectionRestoreWrite(av, bv, rr)
 		if err == nil && !bytes.Equal(dependency.Before, dependency.Data) {
@@ -303,7 +313,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		key := d.Section + "." + d.Key
 		// Never skip a missing starting record and apply only the remaining
 		// differences of a requested mode/parameter transaction.
-		startingRequired := key == "Generale.Flag1" && monofuelMode(av) != monofuelMode(bv)
+		startingRequired := gasFamilyChange && gasTemperatureDependency(key) || key == "Generale.Flag1" && monofuelMode(av) != monofuelMode(bv)
 		if monofuelMode(av) || monofuelMode(bv) {
 			for _, f := range monofuelFields {
 				startingRequired = startingRequired || key == monofuelKey(f)
@@ -475,7 +485,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				}
 			}
 		}
-		if sensorChange && sensorError == nil {
+		if sensorChange && sensorError == nil || gasModeChange && gasFamilyError == nil {
 			describeSensorTemperature(d, av, bv)
 		}
 		if s, ok := m.Optional[key]; ok && !offline && optionalUnavailable(s, rr) {
@@ -933,7 +943,13 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		case "Generale.Flag2":
 			from, ef := strconv.ParseUint(av[key], 10, 16)
 			to, et := strconv.ParseUint(bv[key], 10, 16)
-			d.Supported = d.Supported && ef == nil && et == nil && ordinaryFlag2(from) && ordinaryFlag2(to) && (from^to)&^uint64(0x2188) == 0
+			d.Supported = d.Supported && ef == nil && et == nil && ordinaryFlag2(from) && ordinaryFlag2(to) && (from^to)&^uint64(0x218a) == 0
+			if d.Supported && (from^to)&gasTemperatureChangeoverMask != 0 {
+				d.Supported = gasFamilyError == nil
+				if gasFamilyError != nil {
+					d.Detail = gasFamilyError.Error()
+				}
+			}
 			if d.Supported && (from^to)&8 != 0 {
 				settings, err := ReadDiagnosticSetup(a, reads)
 				d.Supported = err == nil && settings.Master != nil
@@ -954,7 +970,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 					for _, item := range []struct {
 						mask  uint64
 						label string
-					}{{8, "Diagnostics"}, {128, "Petrol contribution"}, {256, "Petrol at idle"}, {8192, "Partial petrol at high RPM"}} {
+					}{{2, "Gas temperature requirement"}, {8, "Diagnostics"}, {128, "Petrol contribution"}, {256, "Petrol at idle"}, {8192, "Partial petrol at high RPM"}} {
 						if (from^to)&item.mask != 0 {
 							state := "Off"
 							if (flags&item.mask != 0) != (item.mask == partialPetrolDisabledMask) {
@@ -970,6 +986,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 				}
 				d.Label = "Petrol / diagnosis options"
 				switch from ^ to {
+				case 2:
+					d.Label = "Gas temperature requirement"
 				case 8:
 					d.Label = "ECU diagnostics"
 				case 128:
@@ -1116,6 +1134,14 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			d.After = describe(bv)
 			if d.Before == d.After {
 				d.Detail = "Stored value changes from " + av[key] + " to " + bv[key] + "."
+			}
+		}
+		if key == "Accensione-Cambio.TemperaturaMotoreCambio" {
+			describeSensorTemperature(d, av, bv)
+			d.Label = "Gas changeover temperature"
+			d.Supported = d.Supported && gasFamilyError == nil
+			if gasFamilyError != nil {
+				d.Detail = gasFamilyError.Error()
 			}
 		}
 		describeInjectionFilter(d, key, filterBefore, filterAfter, filterBeforeError == nil && filterAfterError == nil)

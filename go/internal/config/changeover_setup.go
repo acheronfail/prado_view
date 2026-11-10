@@ -23,16 +23,18 @@ type ChangeoverSetup struct {
 	Temperature *ChangeoverTemperature
 }
 type ChangeoverEdit struct {
-	Monofuel             *bool           `json:"monofuel,omitempty"`
-	MonofuelParameters   MonofuelChanges `json:"monofuel_parameters,omitempty"`
-	EmergencyStarts      *int            `json:"emergency_starts,omitempty"`
-	StartStop            *bool           `json:"start_stop,omitempty"`
-	OverlapMilliseconds  *int            `json:"overlap_milliseconds,omitempty"`
-	TransitionInjections *int            `json:"transition_injections,omitempty"`
-	WarmStart            *WarmStartEdit  `json:"warm_start,omitempty"`
-	Speed                uint16          `json:"speed"`
-	Delay                uint16          `json:"delay"`
-	Temperature          *int            `json:"temperature_celsius,omitempty"`
+	GasTemperatureEnabled *bool           `json:"gas_temperature_enabled,omitempty"`
+	GasTemperatureCelsius *int            `json:"gas_temperature_celsius,omitempty"`
+	Monofuel              *bool           `json:"monofuel,omitempty"`
+	MonofuelParameters    MonofuelChanges `json:"monofuel_parameters,omitempty"`
+	EmergencyStarts       *int            `json:"emergency_starts,omitempty"`
+	StartStop             *bool           `json:"start_stop,omitempty"`
+	OverlapMilliseconds   *int            `json:"overlap_milliseconds,omitempty"`
+	TransitionInjections  *int            `json:"transition_injections,omitempty"`
+	WarmStart             *WarmStartEdit  `json:"warm_start,omitempty"`
+	Speed                 uint16          `json:"speed"`
+	Delay                 uint16          `json:"delay"`
+	Temperature           *int            `json:"temperature_celsius,omitempty"`
 }
 
 func changeoverCurve(values map[string]string) (temperature.Curve, error) {
@@ -252,10 +254,7 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 		}
 	}
 	if !changed {
-		if edit.WarmStart != nil {
-			return EditWarmStartSetup(data, *edit.WarmStart)
-		}
-		return append([]byte(nil), data...), nil
+		return finishChangeoverEdit(data, edit)
 	}
 	changes["Generale.Ufficiale"] = "0"
 	for i := range doc {
@@ -271,6 +270,14 @@ func EditChangeoverSetup(data []byte, edit ChangeoverEdit) ([]byte, error) {
 		return nil, fmt.Errorf("changeover fields are missing")
 	}
 	result, e := EncodeDocument(doc)
+	if e != nil {
+		return nil, e
+	}
+	return finishChangeoverEdit(result, edit)
+}
+
+func finishChangeoverEdit(data []byte, edit ChangeoverEdit) ([]byte, error) {
+	result, e := EditGasTemperatureChangeover(data, edit.GasTemperatureEnabled, edit.GasTemperatureCelsius)
 	if e != nil {
 		return nil, e
 	}

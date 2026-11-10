@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {useSectionEditor} from './section-editor';
  export type EngineSettings={cylinders:number;rpm_input:string;weak:boolean};
  let {engine,disabled=false,onreview,onediting}:{engine:EngineSettings;disabled?:boolean;onreview:(desired:EngineSettings)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
  let editing=$state(false),cylinders=$state(6),rpmInput=$state('single_coil'),weak=$state(false);
@@ -7,6 +8,7 @@
  function edit(){cylinders=engine.cylinders;rpmInput=engine.rpm_input;weak=engine.weak;editing=true;onediting(true);}
  function cancel(){editing=false;onediting(false);}
  async function review(){if(await onreview({cylinders,rpm_input:rpmInput,weak}))cancel();}
+ const sectionEditor=useSectionEditor({start:edit,cancel,review,changed:()=>changed,valid:()=>true,enabled:()=>true,priority:10});
 </script>
 <div class="engine-settings">
  <dl>
@@ -15,7 +17,7 @@
   <div><dt><label for="engine-strength">RPM signal</label></dt><dd>{#if editing}<select id="engine-strength" bind:value={weak} disabled={disabled}><option value={false}>Standard</option><option value={true}>Weak</option></select>{:else}{engine.weak?'Weak':'Standard'}{/if}</dd></div>
  </dl>
  {#if editing&&cylinders!==engine.cylinders}<p>Injector sequence will reset for {cylinders} cylinders.</p>{/if}
- <div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit engine setup</button>{/if}</div>
+ {#if !sectionEditor}<div class="actions">{#if editing}<button class="button secondary" onclick={cancel} disabled={disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed}>Review changes</button>{:else}<button class="edit-button" onclick={edit} disabled={disabled}>Edit engine setup</button>{/if}</div>{/if}
 </div>
 <style>
  .engine-settings{border-top:1px solid #edf0f3;margin-top:6px}dl{margin:0}dl>div{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid #edf0f3}dt{color:#788690;font-size:12px}dd{margin:0;font-size:13px;color:#334553;text-align:right}select{font:inherit;color:inherit;background:#fff;border:1px solid #d6e0e5;border-radius:5px;padding:7px 9px;max-width:190px}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.edit-button{font:inherit;font-size:12px;color:#287b65;border:0;background:transparent;cursor:pointer;padding:4px 0}p{font-size:12px;color:#866328;line-height:1.5;margin-bottom:0}button:disabled{opacity:.5;cursor:default}
