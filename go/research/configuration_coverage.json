@@ -792,6 +792,26 @@
         "web/src/ManualCorrections.svelte",
         "web/src/manual-corrections.ts"
       ]
+    },
+    {
+      "id": "calibration_map_axes",
+      "status": "partial",
+      "controls": [
+        "ButtonModificaRifTar"
+      ],
+      "description": "Ordinary12\u00d712 manual RPM/time-axis editor with native conversion, complete stored-order validation, named review, fresh matching evidence, original backup and verified restore. Interpolation actions in the child dialog remain.",
+      "references": [
+        "docs/map-axes.md",
+        "research/map_axes_evidence.py",
+        "research/map_axes_evidence.json",
+        "internal/config/map_axes.go",
+        "internal/config/map_axes_test.go",
+        "internal/acquisition/map_axes_test.go",
+        "internal/gui/configuration_map_axes_test.go",
+        "web/src/MapAxes.svelte",
+        "web/src/map-axes.ts",
+        "web/src/map-axes.test.mjs"
+      ]
     }
   ],
   "obd_control_names": [

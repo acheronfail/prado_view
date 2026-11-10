@@ -17,8 +17,8 @@ candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
 actions, including form/image interactions. There are126 declarations mapped to
-implemented editors,9 mapped to partial support,1 read-only,12 explicitly OBD
-and213 unreviewed. These are **not feature counts or completion percentages**.
+implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
+and212 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -48,7 +48,7 @@ focused investigations outside this primary configuration form.
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
-| TabKCoefficienti | 4 | 0 | 0 | 0 | 12 |
+| TabKCoefficienti | 4 | 1 | 0 | 0 | 11 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
 | TabBenzina | 15 | 0 | 0 | 0 | 16 |
@@ -259,3 +259,10 @@ corrections. All144 native arrow-event cases, unsigned underflow, step bounds,
 repeated draft effects and unchanged extra row/149 levels are tested offline.
 The step input moves from partial to implemented; its two arrows move from
 unreviewed to implemented. Axes/map variants/reset actions remain independent.
+
+[Map axes](map-axes.md) now have staged manual RPM/time-point editing, native
+rounded time encoding, exact raw no-op preservation, named review, complete fresh
+axis/timer evidence, original backup and verified restore. Native3001-codec and21
+complete-dialog cases, owner failures/races and HTTP/demo checks cover the ordinary
+12×12 profile. One declaration moves from unreviewed to partial because the
+child dialog's interpolation actions remain. Physical validation is pending.

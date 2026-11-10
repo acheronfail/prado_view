@@ -74,7 +74,7 @@ func ReadCalibrationMap(doc Document, reads []ReadResult) (CalibrationMap, error
 		result.RPM = append(result.RPM, n)
 	}
 	for r := 0; r < rows; r++ {
-		n, e := integer("RiferimentiTempiK", fmt.Sprintf("RifTempiK%d", r), 1, 32767)
+		n, e := integer("RiferimentiTempiK", fmt.Sprintf("RifTempiK%d", r), 0, 32767)
 		if e != nil {
 			return result, e
 		}

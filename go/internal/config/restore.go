@@ -271,6 +271,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	cmp.Unavailable = 0
 	cmp.CanRestore = false
 	cmp.Reason = ""
+	axisBeforeError, axisAfterError := mapAxisEvidence(a, reads), mapAxisEvidence(b, nil)
 	manualBefore, manualBeforeError := ReadManualCorrections(a, reads)
 	manualAfter, manualAfterError := ReadManualCorrections(b, nil)
 	calibrationBefore, calibrationBeforeError := ReadCalibrationSettings(a, reads)
@@ -479,7 +480,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			continue
 		}
 		if f, ok := m.Fields[key]; ok {
-			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) && !manualCorrectionKey(key) {
+			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) && !manualCorrectionKey(key) && !mapAxisKey(key) {
 				d.Unavailable = true
 				cmp.Unavailable++
 				continue
@@ -1116,6 +1117,13 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		describeInjectionFilter(d, key, filterBefore, filterAfter, filterBeforeError == nil && filterAfterError == nil)
 		describeCalibrationSetting(d, key, calibrationBefore, calibrationAfter, calibrationBeforeError == nil && calibrationAfterError == nil, av, bv)
 		describeManualCorrection(d, key, manualBefore, manualAfter, manualBeforeError == nil && manualAfterError == nil)
+		describeMapAxis(d, key, av, bv)
+		if mapAxisKey(key) && !strategy {
+			d.Supported = d.Supported && axisBeforeError == nil && axisAfterError == nil
+			if axisBeforeError != nil || axisAfterError != nil {
+				d.Detail = "Map axes require complete matching axis and timer reads."
+			}
+		}
 		if _, ok := av[key]; !ok {
 			d.Supported = false
 		}

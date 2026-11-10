@@ -196,3 +196,17 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Keep unsigned underflow and saturation/repeated-step checks in offline fixtures;
   do not use boundary experiments on the vehicle. Missing/inapplicable profiles
   must retain the existing map-editor gate.
+
+## Calibration-map axes
+
+- Compare all12 RPM and12 petrol-time points with AEB's cell-centres dialog.
+  An unchanged rounded time must preserve its raw word. Verify Review/Cancel
+  remain reachable while scrolling through the point table.
+- Stage one small RPM and one time change. Review the actual stored time and
+  named points, then load with an original backup and verify both apps. Restore
+  the original backup and compare every field. Check55/61 siblings, all13 K rows,
+  all149 slots and113 filter values remain exact. Filter RPM headings share61.
+- Check blank, fractional RPM, out-of-range and colliding/reversed points disable
+  Review. Keep zero/quantisation boundary experiments in offline fixtures.
+- No axis interpolation, K regridding or alternate-map assumptions are offered
+  by this manual-point increment. Those workflows remain separate research work.
