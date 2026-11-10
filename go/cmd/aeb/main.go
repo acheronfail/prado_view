@@ -27,6 +27,7 @@ const usage = `aeb — experimental AEB2001N protocol research client
 
   aeb inspect PATH                      Inspect a Windows EXE/DLL offline
   aeb ports                             List macOS serial port candidates
+  aeb obd-trims --device PATH           Log early Prado engine fuel trims as CSV
   aeb decode --hex HEX                  Validate an ACK/count/payload/checksum response
   aeb identify --device PATH [options]   Request raw ECU identification
   aeb read-record --device PATH --record ID [options]
@@ -83,6 +84,8 @@ func run(ctx context.Context, args []string, out, errout io.Writer) error {
 	switch args[0] {
 	case "gui":
 		return runGUI(ctx, args[1:], out, errout)
+	case "obd-trims":
+		return runOBDTrims(ctx, args[1:], out, errout)
 	case "help", "-h", "--help":
 		fmt.Fprint(out, usage)
 		return nil

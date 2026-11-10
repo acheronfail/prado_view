@@ -1,0 +1,150 @@
+// Package obd reads Toyota engine data through an ELM327-compatible adapter.
+package obd
+
+import (
+	"bufio"
+	"context"
+	"encoding/hex"
+	"fmt"
+	"io"
+	"strings"
+	"time"
+)
+
+type Client struct {
+	input  *bufio.Reader
+	output io.Writer
+}
+
+type Sample struct {
+	Time   time.Time
+	RPM    *float64
+	STFT1  *float64
+	STFT2  *float64
+	Status [2]byte
+}
+
+func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error) {
+	client := &Client{input: bufio.NewReader(transport), output: transport}
+	if _, err := client.command(ctx, "ATZ"); err != nil {
+		return nil, err
+	}
+	// OBD2 Australia's published sequence for early Prado models uses KWP
+	// slow initialization at address 0x13 and a 9600 baud vehicle link.
+	// With memory disabled, Try Protocol selects protocol 4 for this session.
+	for _, command := range []string{"ATE0", "ATL0", "ATH0", "ATM0", "ATIB96", "ATIIA13", "ATSH8213F0", "ATTP4"} {
+		reply, err := client.command(ctx, command)
+		if err != nil {
+			return nil, err
+		}
+		if len(reply) != 1 || reply[0] != "OK" {
+			return nil, fmt.Errorf("adapter rejected %s: %q", command, reply)
+		}
+	}
+	if data, err := client.readPID(ctx, 0, 4); err != nil {
+		return nil, err
+	} else if data == nil {
+		return nil, fmt.Errorf("Prado ECU did not respond to the supported-PID query (0100)")
+	}
+	return client, nil
+}
+
+func (c *Client) Next(ctx context.Context) (Sample, error) {
+	sample := Sample{Time: time.Now().UTC()}
+	data, err := c.readPID(ctx, 0x03, 2)
+	if err != nil {
+		return sample, err
+	}
+	copy(sample.Status[:], data)
+	for _, reading := range []struct {
+		pid  byte
+		dest **float64
+	}{{0x06, &sample.STFT1}, {0x08, &sample.STFT2}} {
+		data, err := c.readPID(ctx, reading.pid, 1)
+		if err != nil {
+			return sample, err
+		}
+		if data != nil {
+			trim := (float64(data[0]) - 128) * 100 / 128
+			*reading.dest = &trim
+		}
+	}
+	data, err = c.readPID(ctx, 0x0c, 2)
+	if err == nil && data != nil {
+		rpm := float64(int(data[0])*256+int(data[1])) / 4
+		sample.RPM = &rpm
+	}
+	return sample, err
+}
+
+func (c *Client) command(ctx context.Context, command string) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	request := command + "\r"
+	n, err := io.WriteString(c.output, request)
+	if err == nil && n != len(request) {
+		err = io.ErrShortWrite
+	}
+	if err != nil {
+		return nil, fmt.Errorf("write %s: %w", command, err)
+	}
+	var response strings.Builder
+	for response.Len() < 4096 {
+		if err := ctx.Err(); err != nil {
+			return nil, err
+		}
+		b, err := c.input.ReadByte()
+		if err != nil {
+			return nil, fmt.Errorf("read %s: %w", command, err)
+		}
+		if b == '>' {
+			var lines []string
+			for _, line := range strings.FieldsFunc(response.String(), func(r rune) bool { return r == '\r' || r == '\n' }) {
+				line = strings.ToUpper(strings.TrimSpace(line))
+				if line != "" && strings.Join(strings.Fields(line), "") != command {
+					lines = append(lines, line)
+				}
+			}
+			return lines, nil
+		}
+		response.WriteByte(b)
+	}
+	return nil, fmt.Errorf("adapter reply to %s exceeded 4096 bytes", command)
+}
+
+func (c *Client) readPID(ctx context.Context, pid byte, size int) ([]byte, error) {
+	command := fmt.Sprintf("01%02X", pid)
+	lines, err := c.command(ctx, command)
+	if err != nil {
+		return nil, err
+	}
+	var result []byte
+	unavailable := false
+	for _, line := range lines {
+		line = strings.TrimSpace(strings.TrimPrefix(line, "SEARCHING..."))
+		if after, found := strings.CutPrefix(line, "BUS INIT:"); found {
+			init := strings.TrimLeft(after, " .")
+			if !strings.HasPrefix(init, "OK") {
+				return nil, fmt.Errorf("bus initialization failed for %s: %q", command, line)
+			}
+			line = strings.TrimSpace(init[2:])
+		}
+		if line == "" {
+			continue
+		}
+		if line == "NO DATA" || strings.Join(strings.Fields(line), "") == "7F0112" {
+			unavailable = true
+			continue
+		}
+		data, err := hex.DecodeString(strings.Join(strings.Fields(line), ""))
+		if err != nil || len(data) != size+2 || data[0] != 0x41 || data[1] != pid || result != nil {
+			return nil, fmt.Errorf("unexpected reply to %s: %q", command, lines)
+		}
+		result = data[2:]
+	}
+	if result == nil && !unavailable || result != nil && unavailable {
+		return nil, fmt.Errorf("ambiguous or empty reply to %s: %q", command, lines)
+	}
+	return result, nil
+}

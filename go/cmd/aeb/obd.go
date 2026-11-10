@@ -1,0 +1,108 @@
+package main
+
+import (
+	"context"
+	"encoding/csv"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strconv"
+	"time"
+
+	"aeb.local/client/internal/obd"
+	"aeb.local/client/internal/serial"
+)
+
+func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) error {
+	fs := flag.NewFlagSet("obd-trims", flag.ContinueOnError)
+	fs.SetOutput(errout)
+	device := fs.String("device", "", "ELM327 serial device")
+	baud := fs.Int("baud", 38400, "computer-to-adapter baud rate")
+	count := fs.Int("count", 0, "samples to record (0 continues until Ctrl-C)")
+	interval := fs.Duration("interval", 200*time.Millisecond, "delay between samples")
+	trace := fs.String("trace", "", "create a raw adapter I/O JSONL file")
+	if err := fs.Parse(args); err != nil {
+		return err
+	}
+	if fs.NArg() != 0 || *device == "" || *count < 0 || *interval < 0 {
+		return fmt.Errorf("usage: aeb obd-trims --device PATH [--baud N] [--count N] [--interval DURATION] [--trace PATH]")
+	}
+	port, err := serial.Open(*device, *baud, 5*time.Second)
+	if err != nil {
+		return err
+	}
+	defer port.Close()
+
+	var transport io.ReadWriter = port
+	if *trace != "" {
+		file, err := os.OpenFile(*trace, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+		if err != nil {
+			return err
+		}
+		defer file.Close()
+		transport = &traced{ReadWriter: port, encoder: json.NewEncoder(file)}
+	}
+	return writeOBDTrims(ctx, transport, out, *count, *interval)
+}
+
+func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, count int, interval time.Duration) error {
+	client, err := obd.ConnectPrado(ctx, transport)
+	if err != nil {
+		return err
+	}
+	writer := csv.NewWriter(out)
+	write := func(row []string) error {
+		if err := writer.Write(row); err != nil {
+			return err
+		}
+		writer.Flush()
+		return writer.Error()
+	}
+	if err := write([]string{"time_utc", "rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex"}); err != nil {
+		return err
+	}
+	for i := 0; count == 0 || i < count; i++ {
+		sample, err := client.Next(ctx)
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		if err := write([]string{
+			sample.Time.Format(time.RFC3339Nano), obdNumber(sample.RPM),
+			obdNumber(sample.STFT1), obdNumber(sample.STFT2),
+			obdStatus(sample.Status[0]), obdStatus(sample.Status[1]),
+		}); err != nil {
+			return err
+		}
+		if count > 0 && i+1 == count {
+			break
+		}
+		timer := time.NewTimer(interval)
+		select {
+		case <-ctx.Done():
+			timer.Stop()
+			return nil
+		case <-timer.C:
+		}
+	}
+	return nil
+}
+
+func obdNumber(value *float64) string {
+	if value == nil {
+		return ""
+	}
+	return strconv.FormatFloat(*value, 'f', -1, 64)
+}
+
+func obdStatus(value byte) string {
+	if value == 0 {
+		return ""
+	}
+	return fmt.Sprintf("%02X", value)
+}

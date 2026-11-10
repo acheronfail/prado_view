@@ -41,6 +41,30 @@ go build -o /tmp/aeb ./cmd/aeb
 /tmp/aeb catalog --filter TInj
 ```
 
+## Early Prado engine fuel trims
+
+`obd-trims` is an experimental logger for the Toyota engine ECU using an
+ELM327-compatible adapter exposed as a serial port. Select the OBD adapter's
+port from `aeb ports`. The computer-to-adapter baud defaults to 38400
+and can be set with `--baud`.
+
+```sh
+/tmp/aeb obd-trims --device /dev/cu.usbserial-OBD --count 10 \
+  --trace /tmp/prado-obd-wire.jsonl > /tmp/prado-trims.csv
+```
+
+Use `--count 0` to log until Ctrl-C. CSV rows contain UTC time, RPM, short-term
+fuel trim for each bank, and the two fuel-system status bytes in hex
+(`02` is closed loop). Unavailable values leave blank cells. UTC timestamps
+can be compared with the LPG recording. Bluetooth adapters that only expose a
+BLE service need a transport beyond the serial interface in this command.
+
+The connection uses the [published early-Prado initialization
+settings](https://obd2australia.com.au/2004-2006-toyota-prado-working-with-obd2/)
+and [ELM327 commands](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf)
+to request SAE Mode 01 data. A trace from the vehicle is needed to verify
+initialization and both trim PIDs on its engine ECU.
+
 ## Capture and graph
 
 Quit Windows AEB first. Substitute the real adapter path and confirm baud/echo
