@@ -336,15 +336,8 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 		}
 	}
 
-	if s.calibration != nil {
-		for i, p := range s.calibration.Parameters {
-			data, e := s.client.ReadParameter(p.Record, -1, -1, p.Vector)
-			if e != nil {
-				return result, e
-			}
-			s.calibration.Parameters[i].Hex = hex.EncodeToString(data)
-			s.calibration.Parameters[i].Time = s.clock()
-		}
+	if err = s.refreshCalibration(result.Reads); err != nil {
+		return result, err
 	}
 	s.diagnosisAt = time.Time{}
 	event.Result = "verified"

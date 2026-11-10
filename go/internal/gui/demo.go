@@ -124,9 +124,18 @@ func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error
 	if err != nil {
 		return s, err
 	}
-	err = d.profile.Apply(&s.Main)
+	profile := *d.profile
+	source := configurationDemoSource{overrides: d.configuration}
+	axis, err := source.ReadParameter(telemetry.PressureAxisRecord, -1, -1, true)
+	if err != nil {
+		return s, err
+	}
+	profile.Parameters = append(append([]telemetry.Parameter(nil), profile.Parameters...), telemetry.Parameter{
+		Record: telemetry.PressureAxisRecord, Vector: true, Hex: hex.EncodeToString(axis),
+	})
+	err = profile.Apply(&s.Main)
 	s.Simulated = true
-	s.Context = d.profile
+	s.Context = &profile
 	if err == nil {
 		zero, two := uint16(0), uint16(2)
 		m := make([]byte, 2)

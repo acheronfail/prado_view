@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,chartEvents,fuelSegments,fuelModeAtTime} from './chartData.ts';
+import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,chartEvents,fuelSegments,fuelModeAtTime,pressureLimitSegments} from './chartData.ts';
+
+test('pressure limits follow recorded settings and leave unknown intervals blank',()=>{
+ const point=(seconds,bar)=>({time:new Date(seconds*1000).toISOString(),low_gas_pressure:bar,mode:'gas',pressure:1.3});
+ const samples=[point(0,.739),point(.25,.739),point(.5,.8),point(.75),point(1,.8),point(4,.8),point(4.25,.8)];
+ const limits=pressureLimitSegments(samples,[.125,4.125]);
+ assert.deepEqual(limits,[{bar:.739,from:.125,to:.5},{bar:.8,from:.5,to:.75},{bar:.8,from:4,to:4.125}]);
+ assert.deepEqual(pressureLimitSegments([point(0),point(.25)],[0,1]),[]);
+ assert.ok(metricRange(samples,metricGroups.pressure.series,new Set(['pressure']),'bar',limits)[0]<.739);
+});
 
 test('a gas-off interval stays a gap while petrol remains available',()=>{
  const point=mode=>({time:'2026-11-09T00:00:00Z',mode,channels:[{id:'A',group:1,name:'A',petrol:0,gas:4},{id:'E',group:2,name:'A',petrol:null,gas:null}]});

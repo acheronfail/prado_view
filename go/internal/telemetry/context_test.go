@@ -10,6 +10,29 @@ import (
 	"testing"
 )
 
+func TestLowGasPressureRequiresRecordedDifferentialAxis(t *testing.T) {
+	profile := capturedContext()
+	if got := profile.LowGasPressureBar(); got != nil {
+		t.Fatal("older context supplied a pressure limit")
+	}
+	axis := make([]byte, 30)
+	for i := 0; i < 15; i++ {
+		binary.LittleEndian.PutUint16(axis[2*i:], uint16(739+i*51))
+	}
+	profile.Parameters = append(profile.Parameters, Parameter{Record: PressureAxisRecord, Vector: true, Hex: hex.EncodeToString(axis)})
+	if got := profile.LowGasPressureBar(); got == nil || *got != .739 {
+		t.Fatalf("wrong pressure limit: %v", got)
+	}
+	for i, p := range profile.Parameters {
+		if p.Record == 3 {
+			profile.Parameters[i].Hex = "80048900"
+		}
+	}
+	if got := profile.LowGasPressureBar(); got != nil {
+		t.Fatal("absolute pressure mode supplied a differential limit")
+	}
+}
+
 func TestAllADCValuesMatchOriginalNativeRoutines(t *testing.T) {
 	b, err := os.ReadFile("testdata/native_sensors.json")
 	if err != nil {

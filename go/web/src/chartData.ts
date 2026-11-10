@@ -7,6 +7,7 @@ export const fuelStates={
 };
 export type FuelMode=keyof typeof fuelStates;
 export type FuelSegment={mode:FuelMode;from:number;to:number};
+export type PressureLimitSegment={bar:number;from:number;to:number};
 export type ChartAction=Pick<InjectorAction,'kind'|'time'|'completed_at'|'operation'|'channel'|'result'>;
 export type ChartEvent={time:number;label:string;fuelMode?:FuelMode};
 const maxSampleGapSeconds=1;
@@ -36,6 +37,20 @@ export function fuelSegments(samples:Sample[],[start,end]:[number,number]):FuelS
 
 export function fuelModeAtTime(periods:FuelSegment[],time:number):FuelMode|undefined {
  return periods.find(period=>period.from<=time&&time<period.to)?.mode;
+}
+
+export function pressureLimitSegments(samples:Sample[],[start,end]:[number,number]):PressureLimitSegment[] {
+ const segments:PressureLimitSegment[]=[];
+ for(let i=0;i+1<samples.length;i++){
+  const sample=samples[i],bar=sample.low_gas_pressure;
+  const from=Date.parse(sample.time)/1000,to=Date.parse(samples[i+1].time)/1000;
+  if(from>=end)break;
+  if(to<=start||!(to>from&&to-from<=maxSampleGapSeconds)||bar===undefined||!Number.isFinite(bar)||bar<=0)continue;
+  const previous=segments[segments.length-1];
+  if(previous?.bar===bar&&previous.to===from)previous.to=Math.min(to,end);
+  else segments.push({bar,from:Math.max(from,start),to:Math.min(to,end)});
+ }
+ return segments;
 }
 
 // A mode change after a sampling gap has no observed transition time. Leave
@@ -84,9 +99,10 @@ function followsGap(samples:Sample[],i:number):boolean {
 export function metricSeries(samples:Sample[],metrics:Metric[],visible:Set<string>):(number|null)[][] {
  return [samples.map(s=>Date.parse(s.time)/1000),...metrics.map(m=>samples.map((s,i)=>!followsGap(samples,i)&&visible.has(m.key)?metricValue(s,m.key):null))];
 }
-export function metricRange(samples:Sample[],metrics:Metric[],visible:Set<string>,unit:string):[number,number] {
+export function metricRange(samples:Sample[],metrics:Metric[],visible:Set<string>,unit:string,references:PressureLimitSegment[]=[]):[number,number] {
  let lo=Infinity,hi=-Infinity;
  for(const s of samples)for(const m of metrics){const value=visible.has(m.key)?metricValue(s,m.key):null;if(value!==null){lo=Math.min(lo,value);hi=Math.max(hi,value);}}
+ for(const {bar} of references){lo=Math.min(lo,bar);hi=Math.max(hi,bar);}
  if(lo===Infinity)return unit==='rpm'?[0,1000]:unit==='°C'?[0,100]:unit==='V'?[0,16]:[0,2];
  const step=unit==='rpm'?100:unit==='°C'?1:unit==='V'?.5:.1;
  const pad=Math.max(step,(hi-lo)*.15);

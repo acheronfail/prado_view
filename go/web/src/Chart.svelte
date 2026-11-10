@@ -1,13 +1,13 @@
 <script lang="ts">
  import {onMount} from 'svelte';
- import {chartSeries,elapsedLabel,metricSeries,metricValue,fuelStates,fuelModeAtTime,isFuelMode,type Metric,type ChartEvent,type FuelMode,type FuelSegment} from './chartData';
+ import {chartSeries,elapsedLabel,metricSeries,metricValue,fuelStates,fuelModeAtTime,isFuelMode,type Metric,type ChartEvent,type FuelMode,type FuelSegment,type PressureLimitSegment} from './chartData';
  import {tooltipPosition} from './tooltip';
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
  import {colors,channelName,type Sample} from './types';
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,started,bounds,yRange,onZoom,onPan}: {
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,pressureLimits=[],started,bounds,yRange,onZoom,onPan}: {
   samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
-  events?:ChartEvent[];fuelPeriods:FuelSegment[];started:number;bounds:[number,number];yRange:[number,number];
+  events?:ChartEvent[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];started:number;bounds:[number,number];yRange:[number,number];
   onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean
  }=$props();
  let host:HTMLDivElement;
@@ -18,6 +18,7 @@
  let signature='';let height=$state(160),holding=$state(false);
  let markers:ChartEvent[]=[];
  let periods:FuelSegment[]=[];
+ let limits:PressureLimitSegment[]=[];
  let plottedSamples:Sample[]=[];
  function updateTooltip(u:uPlot){
   const {idx,left,top}=u.cursor;
@@ -91,6 +92,22 @@
   }
   ctx.restore();
  }
+ function drawPressureLimits(u:uPlot){
+  if(!limits.length)return;
+  const {ctx,bbox:box}=u,ratio=uPlot.pxRatio;
+  ctx.save();
+  ctx.beginPath();ctx.rect(box.left,box.top,box.width,box.height);ctx.clip();
+  ctx.strokeStyle='#748291';ctx.lineWidth=ratio;
+  ctx.lineCap='round';ctx.setLineDash([ratio,4*ratio]);
+  ctx.beginPath();
+  for(const {bar,from,to} of limits){
+   const y=u.valToPos(bar,'y',true);
+   ctx.moveTo(u.valToPos(from,'x',true),y);
+   ctx.lineTo(u.valToPos(to,'x',true),y);
+  }
+  ctx.stroke();
+  ctx.restore();
+ }
  const integerUnits=$derived(unit==='°C'||unit==='rpm');
  const tooltipHeaderWidth=220;
  const tooltipWidth=$derived(metrics?270:tooltipHeaderWidth);
@@ -128,6 +145,7 @@
   if(holding||!mounted||!host)return;
   markers=events;
   periods=fuelPeriods;
+  limits=pressureLimits;
   const order=metrics?metrics.map(m=>m.key+m.color).join(','):ids.join(',');
   if(!graph||order!==signature){
    graph?.destroy();signature=order;
@@ -142,7 +160,7 @@
      drag:{x:true,y:false,setScale:false},
      points:{size:6},focus:{prox:24},
     },
-    hooks:{draw:[drawEvents,drawFuelState],setCursor:[updateTooltip],setSelect:[u=>{if(u.select.width>6){onZoom([u.posToVal(u.select.left,'x'),u.posToVal(u.select.left+u.select.width,'x')]);u.setSelect({left:0,top:0,width:0,height:0},false);}}]},
+    hooks:{draw:[drawPressureLimits,drawEvents,drawFuelState],setCursor:[updateTooltip],setSelect:[u=>{if(u.select.width>6){onZoom([u.posToVal(u.select.left,'x'),u.posToVal(u.select.left+u.select.width,'x')]);u.setSelect({left:0,top:0,width:0,height:0},false);}}]},
    },[[],...ids.map(()=>[])],host);
   }
   const data=(metrics?metricSeries(samples,metrics,visible):chartSeries(samples,ids,visible,fuel)) as uPlot.AlignedData;
@@ -157,6 +175,7 @@
 <div class="chart-host" style:height={`${height}px`} bind:this={host} onmouseenter={()=>inside=true} onmouseleave={()=>inside=false} role="img" aria-label={label??`${fuel==='gas'?'Gas':'Petrol'} injection timing chart, milliseconds over time`}>
  {#if inside&&hover&&!holding}
   {@const hovered=hover.sample}
+  {@const hoveredTime=hover.time}
   {@const state=hover.mode&&hover.mode!=='inactive'?fuelStates[hover.mode]:undefined}
   <div class="chart-tooltip" bind:this={tooltip} style:left={`${placement.left}px`} style:top={`${placement.top}px`} style:width={`${placement.width}px`}>
    <strong class="chart-tooltip-heading" class:stacked={placement.width<tooltipHeaderWidth}>
@@ -167,6 +186,8 @@
     </span>
    </strong>
    {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit}</small></b></div>{/each}
+    {@const limit=pressureLimits.find(({from,to})=>from<=hoveredTime&&hoveredTime<to)}
+    {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}
     {@const c=hovered.channels.find(c=>c.id===id)}
     <div><span><i style:background={colors[id]}></i>{c?channelName(c):id}</span><b>{fuel==='gas'&&hover.mode!=='gas'?(hover.mode?'Off':'—'):c?.[fuel]?.toFixed(2)??'—'}<small> ms</small></b></div>

@@ -7,7 +7,7 @@
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
- import {metricGroups,metricValue,metricRange,chartEvents,fuelSegments,fuelStates,type ChartAction} from './chartData';
+ import {metricGroups,metricValue,metricRange,chartEvents,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
  import {colors,channelName,modeName,duration,active,type State,type Sample,type Channel} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
  let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
@@ -72,11 +72,15 @@
  const displayWindow=$derived(display.filter(s=>Date.parse(s.time)/1000>=bounds[0]&&Date.parse(s.time)/1000<=bounds[1]));
  const fuelPeriods=$derived(fuelSegments(display,bounds));
  const events=$derived(chartEvents(display,archivedWindow?.actions??session.actions??[],[bounds[0],archivedWindow?bounds[1]:Math.min(bounds[1],end)]));
- const metricPlots=$derived(metricCharts.map(group=>({
-  ...group,
-  range:metricRange(displayWindow,group.series,metricVisible,group.unit),
-  hasReadings:displayWindow.some(s=>group.series.some(m=>metricVisible.has(m.key)&&metricValue(s,m.key)!==null)),
- })));
+ const pressureLimits=$derived(metricVisible.has('pressure')?pressureLimitSegments(display,bounds):[]);
+ const metricPlots=$derived(metricCharts.map(group=>{
+  const limits=group.ids.includes('pressure')?pressureLimits:[];
+  return {
+   ...group,limits,
+   range:metricRange(displayWindow,group.series,metricVisible,group.unit,limits),
+   hasReadings:displayWindow.some(s=>group.series.some(m=>metricVisible.has(m.key)&&metricValue(s,m.key)!==null)),
+  };
+ }));
  function scaleFor(fuel:'petrol'|'gas'):[number,number]{
   const values=displayWindow.flatMap(s=>s.channels.filter(c=>visible.has(c.id)&&(fuel!=='gas'||s.mode==='gas')).map(c=>c[fuel])).filter((v):v is number=>v!==null);
   if(!values.length)return [0,2];let lo=Infinity,hi=-Infinity;for(const v of values){lo=Math.min(lo,v);hi=Math.max(hi,v);}
@@ -235,6 +239,11 @@
  const portLabel=(p:string)=>p.replace('/dev/cu.','').replace('/dev/','');
 </script>
 
+<style>
+ .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:#647281;font-size:11px}
+ .pressure-limit i{width:15px;border-top:2px dotted #748291}
+</style>
+
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape')saveMenu=false;}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
 <svelte:head><title>GasScope · Live data</title></svelte:head>
 <div class="app-shell">
@@ -322,9 +331,12 @@
          {/each}
         </div>
        {/if}
+       {#if plot.limits.length}
+        <span class="pressure-limit"><i aria-hidden="true"></i>Low gas pressure{plot.limits.every(limit=>limit.bar===plot.limits[0].bar)?` · ${plot.limits[0].bar.toFixed(3)} bar`:''}</span>
+       {/if}
        <span class="unit">{plot.unit}</span>
       </div>
-      <Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
+      <Chart compact={checksOpen} {events} {fuelPeriods} pressureLimits={plot.limits} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
       {#if !plot.hasReadings}<div class="chart-empty">{plot.ids.some(id=>metricVisible.has(id))?'No readings in this period':'Select a signal to plot'}</div>{/if}
      </div>
     {/each}

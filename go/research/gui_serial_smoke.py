@@ -42,6 +42,7 @@ def run(binary):
                       ('087981',frame(bytes.fromhex('000a'))),('28032b',frame(bytes.fromhex('80248900'))),
                       ('2878a0',frame(bytes.fromhex('6400f4016400f40123003a03'))),('08868e',frame(b'\0')),
                       ('28c2ea',frame(bytes.fromhex('7fff07ffc103ff7d3f426000000000000000000000000000000000000000'))),('08151d',frame(bytes.fromhex('02')))]
+            commands.append(('287ba3',frame(struct.pack('<15H',*(739+i*51 for i in range(15))))))
             main=bytearray(30)
             for offset,value in [(0,2400),(6,2000),(8,1250),(14,1180),(17,650)]:struct.pack_into('<H',main,offset,value)
             main[11]=0x90;main[12]=127;main[16]=113;main[19]=204
@@ -52,6 +53,7 @@ def run(binary):
                 if sample_index==0:
                     commands.extend([('281d45',frame(bytes.fromhex('1300000000'))),('082028',frame(bytes.fromhex('20'))),('082129',frame(bytes.fromhex('04'))),('08acb4',frame(bytes.fromhex('0000')))])
                     commands.extend([('083b43',frame(bytes.fromhex('730f'))),('0956005f',frame(bytes.fromhex('8000'))),('083c44',frame(bytes.fromhex('570a'))),('09560261',frame(bytes.fromhex('f503')))])
+                    commands.append(('084e56',frame(b'\0')))
             commands.append(('480149',bytes.fromhex('530000'))) # checksum failure must stop the session
             errors=[]
             def emulate():
@@ -85,6 +87,7 @@ def run(binary):
             assert samples[0]['channels'][3]['petrol'] is None
             assert samples[0]['battery']==12 and samples[0]['reducer']==25
             assert samples[0]['mode']=='gas'
+            assert samples[0]['low_gas_pressure']==0.739
             assert samples[0]['diagnosis']['faults'][2]['name']=='Gas pressure sensor'
             assert samples[0]['diagnosis']['gas_override_mask']==0
             assert samples[0]['diagnosis']['gas_fault_mask']==32
@@ -100,6 +103,7 @@ def run(binary):
             assert len(rows)==4 and len(rows[0]['packets'])==3 and rows[0]['timebase']==2560
             api('open',raw)
             state=api('state');assert state['status']=='replay' and state['count']==4 and not state['simulated']
+            assert state['history'][0]['low_gas_pressure']==0.739
             restored=termios.tcgetattr(slave)
             if hasattr(termios,'PENDIN'):
                 restored[3]&=~termios.PENDIN;original[3]&=~termios.PENDIN

@@ -316,15 +316,8 @@ func (s *Session) finishBasicCalibration(ctx context.Context, serial []byte, eve
 	digest := sha256.Sum256(verify.Data)
 	event.CalibrationReadbackSHA256 = hex.EncodeToString(digest[:])
 	// Refresh the shared engineering context after ECU-computed map changes.
-	if s.calibration != nil {
-		for i, p := range s.calibration.Parameters {
-			data, err := s.client.ReadParameter(p.Record, -1, -1, p.Vector)
-			if err != nil {
-				return empty, s.failControl(err)
-			}
-			s.calibration.Parameters[i].Hex = hex.EncodeToString(data)
-			s.calibration.Parameters[i].Time = s.clock()
-		}
+	if err := s.refreshCalibration(verify.Reads); err != nil {
+		return empty, s.failControl(err)
 	}
 	s.diagnosis = nil
 	s.diagnosisAt = time.Time{}

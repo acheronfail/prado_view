@@ -2,10 +2,45 @@ package acquisition
 
 import (
 	"context"
+	"encoding/hex"
 	"fmt"
 
 	"aeb.local/client/internal/config"
+	"aeb.local/client/internal/telemetry"
 )
+
+var pressureAxisQuery = config.Query{Record: telemetry.PressureAxisRecord, Row: -1, Column: -1, Vector: true}
+
+func pressureAxisParameter(read config.ReadResult) telemetry.Parameter {
+	return telemetry.Parameter{Record: read.Record, Vector: read.Vector, Time: read.Time, Hex: hex.EncodeToString(read.Data)}
+}
+
+func (s *Session) refreshCalibration(reads []config.ReadResult) error {
+	if s.calibration == nil {
+		return nil
+	}
+	profile := *s.calibration
+	profile.Parameters = make([]telemetry.Parameter, 0, len(s.calibration.Parameters))
+	for _, p := range s.calibration.Parameters {
+		if p.Record == telemetry.PressureAxisRecord {
+			continue
+		}
+		data, err := s.client.ReadParameter(p.Record, -1, -1, p.Vector)
+		if err != nil {
+			return err
+		}
+		p.Hex, p.Time = hex.EncodeToString(data), s.clock()
+		profile.Parameters = append(profile.Parameters, p)
+	}
+	for _, read := range reads {
+		if read.Query == pressureAxisQuery && read.Available {
+			profile.Parameters = append(profile.Parameters, pressureAxisParameter(read))
+			break
+		}
+	}
+	s.calibration = &profile
+	return nil
+}
 
 func (s *Session) CanSaveConfiguration() bool {
 	return !s.closed && s.streamUsable && s.identification == "0038340b" && s.client.Version == 0 && !s.injectorDirty && !s.fuelPulseOwned

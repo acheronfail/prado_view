@@ -25,6 +25,46 @@ type Context struct {
 	Parameters     []Parameter `json:"parameters"`
 }
 
+const PressureAxisRecord = 123
+
+// LowGasPressureBar reads the first point of the differential pressure axis.
+// The 2568D also supports an absolute pressure mode, where this reference
+// cannot be compared directly with the differential pressure chart.
+func (c Context) LowGasPressureBar() *float64 {
+	if c.Identification != "0038340b" {
+		return nil
+	}
+	var flags, axis []byte
+	for _, p := range c.Parameters {
+		if !p.Vector || p.Index != nil || p.Column != nil {
+			continue
+		}
+		switch p.Record {
+		case 3:
+			flags, _ = hex.DecodeString(p.Hex)
+		case PressureAxisRecord:
+			axis, _ = hex.DecodeString(p.Hex)
+		}
+	}
+	if len(flags) != 4 || len(axis) != 30 {
+		return nil
+	}
+	mode := binary.LittleEndian.Uint16(flags) & 0x2010
+	if mode != 0x2000 && mode != 0x10 {
+		return nil
+	}
+	previous := uint16(0)
+	for i := 0; i < len(axis); i += 2 {
+		value := binary.LittleEndian.Uint16(axis[i:])
+		if value <= previous {
+			return nil
+		}
+		previous = value
+	}
+	bar := float64(binary.LittleEndian.Uint16(axis)) / 1000
+	return &bar
+}
+
 var curves = temperature.LoadCurves()
 
 func (c Context) Apply(m *Main) error {

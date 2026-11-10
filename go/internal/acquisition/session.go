@@ -12,6 +12,7 @@ import (
 	"io"
 	"time"
 
+	"aeb.local/client/internal/config"
 	"aeb.local/client/internal/protocol"
 	"aeb.local/client/internal/serial"
 	"aeb.local/client/internal/telemetry"
@@ -104,6 +105,13 @@ func Connect(p io.ReadWriteCloser) (*Session, error) {
 				}
 				profile.Parameters = append(profile.Parameters, telemetry.Parameter{Record: record, Vector: true, Time: time.Now().UTC(), Hex: hex.EncodeToString(raw)})
 			}
+		}
+		axis, err := config.NewReader(c, c.Version).Read(context.Background(), pressureAxisQuery)
+		if err != nil {
+			return nil, err
+		}
+		if axis.Available {
+			profile.Parameters = append(profile.Parameters, pressureAxisParameter(axis))
 		}
 		s.calibration = profile
 		s.controlSupported = telemetry.SupportsInjectorSubstitution(s.identification, level, flags)
