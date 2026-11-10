@@ -17,8 +17,8 @@ candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
 actions, including form/image interactions. There are131 declarations mapped to
-implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
-and207 unreviewed. These are **not feature counts or completion percentages**.
+implemented editors,21 mapped to partial support,1 read-only,12 explicitly OBD
+and196 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -46,8 +46,8 @@ focused investigations outside this primary configuration form.
 | TabEmissioni | 4 | 0 | 0 | 0 | 18 |
 | TabSensore | 34 | 1 | 0 | 0 | 24 |
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
-| TabPressione | 0 | 0 | 0 | 0 | 5 |
-| TabTemp | 0 | 0 | 0 | 0 | 9 |
+| TabPressione | 0 | 4 | 0 | 0 | 1 |
+| TabTemp | 0 | 7 | 0 | 0 | 2 |
 | TabKCoefficienti | 9 | 1 | 0 | 0 | 6 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
@@ -303,3 +303,14 @@ fresh evidence, backup failure/race/NACK/corruption and HTTP/demo tests pass.
 The grid remains partial because wider application-access editing is pending. The
 separate208 contribution grid was unavailable on the fitted capture and retains
 its pending classification. Physical display agreement remains on the checklist.
+
+[Sensor operating modes](sensor-operating-modes.md) now resolves the pressure
+selector truth table, internal/external source bit, three temperature-source
+flags and engine parameter arithmetic. Native24-profile core/component audits,
+32 complete source migrations,64 pressure events,32 reducer events and5,442
+numeric bodies establish the next implementation dependencies. Eleven controls
+are classified partial for this recovered research; their dedicated workflows
+and applicability gates remain pending. Gas/engine temperature modes require
+compound re-encoding, not flag-only writes. The fitted capture has positive basic
+gas-mode/138/139 reads but canonical unavailable102 on the engine path; the
+legacy158 axis/bank alias is retained explicitly. No production guard is widened.

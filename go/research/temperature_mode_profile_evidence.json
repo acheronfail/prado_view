@@ -1,0 +1,231 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Compare synthetic native load/read/write traces across24 temperature modes.\nNo entrypoint, UI, OS or real transport executes: trace_native_restore.py\nwhitelists and intercepts all external calls. This establishes host schema/layout\ncompatibility, not firmware acceptance, physical sensor wiring or edit semantics.\n",
+  "input_schema_sha256": {
+    "internal/config/native_model2568d.json": "38a1b6f287aae514d6f5cca39081b7fb66da73a7b8f24a6425ec7de05e384284",
+    "internal/config/components_model2568d.json.gz": "3dca7944a9fb06bd7a2b0464206463aa998c3aed199c428e30cf896afce8053d"
+  },
+  "trace_tool_sha256": "a1d0891c9b6aa26ad4a2c3742f1f702619f32b29b41d35bcc03f2e1e88c56c54",
+  "profiles": [
+    {
+      "flag1": 9344,
+      "flag2": 136,
+      "input_sha256": "86de23a11e9350ead1ab41f52fc05109bf18994eba77166a8affde9a86622f7c",
+      "trace_sha256": "9ddfb93c184880c3e39b0e76696c563ff807b5451c32cd9c64d8bb77049c0964",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 137,
+      "input_sha256": "2316998994e7358c393ca798116df9a596a4847d0ab2137cd9109c92a6b7bafd",
+      "trace_sha256": "1b8a10d8c3730ae4aa5c5f8703411a374d0a52af5f7ac0cb1b5dfb9e1cee0408",
+      "changed_records": []
+    },
+    {
+      "flag1": 9344,
+      "flag2": 138,
+      "input_sha256": "b06849f5bc5b80b8045d83c1b7d4143aa7c9e284d8ab1a36a52187ea1630b749",
+      "trace_sha256": "0204f0647ec4976f39217f1e4bac7fcd8484f531aeec0ba3ada106501720b6d0",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 139,
+      "input_sha256": "29c710bc351c8365327708c8036fa7cfc960f30ad8a7df7e1bf8e238540e818c",
+      "trace_sha256": "b8c32545cd22b6a81398f3ea40cd0494c054e7276cbea77168b6104b42ea9c06",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 140,
+      "input_sha256": "a1a8181119b2c83395a245fcf4a005a9c8c6d036ab86c9058e19f1aa42d47331",
+      "trace_sha256": "9ce64003c97851c04685277a58e5b0673cf1ab03970d215e6133db64614e0761",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 141,
+      "input_sha256": "d2f9ecbdf8177f535c14608271a02a1b1770e4eccb722f466b2886854af47dd2",
+      "trace_sha256": "d9881d655bf2fff2b15070cc8b93b35a65620ffb76073140e8e22c284f33b6b6",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 142,
+      "input_sha256": "a62bc0ba9b02c1e974fc0be681b1c42937d46a1d93326c783c95ab932862a46c",
+      "trace_sha256": "c6c6609a52117172083b71db930e2d989f92151ffc4efe61250e957c84ad7b8c",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 9344,
+      "flag2": 143,
+      "input_sha256": "ac52e673ea7285f79a1a024552cba8a6a8b5b2ba15903d8a0ee210f39a96e1a6",
+      "trace_sha256": "c4b460042c8e026d5841fa187cb7bcbb2896b9f7c6ee7b448bdaa5c9c94f59bc",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 136,
+      "input_sha256": "be3fe9bee2c5107ebe58977b6c77788fa418b7d294c8a0972fc10527b066edd9",
+      "trace_sha256": "4c24d73487e412c4d5ac5ef905f4c8a2cf7302e754b180213986c035c943411b",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 137,
+      "input_sha256": "200b6913aea99ca061dce1263d1048a925292d94c18c331ebdced7371a976561",
+      "trace_sha256": "bc99d65be3fa84971cff42c4be31079f173be8441fd6fbf9e0bac11e23512b67",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 138,
+      "input_sha256": "c6a1119de32965c20828dbe5ca61087e58200b854914d2ae9043ddeb66a9edf3",
+      "trace_sha256": "2bf82a1bdc873ba1260e105995f469352273c2a9eeffdd46606c17428fb1879f",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 139,
+      "input_sha256": "7e4cb809647360594115781570cc6ad38254100d6240342ba1cf57b05c3813d2",
+      "trace_sha256": "7e7e1f54a3db383a97f236e83fb72bab10431fff497de5504898c93e55e2a543",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 140,
+      "input_sha256": "afd85c3a3b4390a1232e160203a2c3f2c2adaa5c209e9e15ac4b9a3ac9ca7e10",
+      "trace_sha256": "a8fa4faff66a1b6686a30f07a55de8ed5752a1d591b550dc57e38a7c28a2a0ca",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 141,
+      "input_sha256": "80db733b809d67a2d8d3218d46d9f47d09e3e16815c449876bf08ccdc44b7513",
+      "trace_sha256": "c8707f99e355dca4a19e548644571e85c573db20c788c659537ea8f5bede2f76",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 142,
+      "input_sha256": "b4f2ee8ba3bb033cf0e70993a94e977f47f276be44e6e9df6e6d9aa859c72988",
+      "trace_sha256": "ceeb96a8ed3fdfe7973022ddff44b41053031bec19626702de98d082790daf00",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1152,
+      "flag2": 143,
+      "input_sha256": "a40b0839c1bd9f7bb356b26f6f2bae4e269789732af8b25d40232bad0bfec505",
+      "trace_sha256": "47d594bfa021e9271a93116ff05db2942b124be78bf77b1d7776a15372c5f45a",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 136,
+      "input_sha256": "cbbae74b8713b101b906280ec38b36a1a1bba18cf2803c2001a726a948501061",
+      "trace_sha256": "3ecca7f63728d4980e71bf83e3892248ba500eb40ca62cc8b746e9f034bf02ca",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 137,
+      "input_sha256": "77c235a6013263adacfd696252e1d79452922e3905d7adbd865b2e1525015a3c",
+      "trace_sha256": "6faf4ef76de52d6178882f3a014d74bc7b612b7fb8f70b9d87e642b70b65748e",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 138,
+      "input_sha256": "c9f2522ef96dc22700aef9bb22d2e82e46d0ebd9762cd29820e3766a9e898647",
+      "trace_sha256": "60aa8edc64f0d489d8fa7f4dc27f9e8e1016b63c191d5f9b73667c03035ea61b",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 139,
+      "input_sha256": "2050448027c6c24d551d77bfe3beb449e394bf1d88c662ff08f769437c6598be",
+      "trace_sha256": "07c2513767d2f760b29b5849b98d418e6ce28b12ace37fc68942d018e1f08bc6",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 140,
+      "input_sha256": "d9fc9cc6ba8606e4ce13cd009f66e93c791c46c01f9d68cd910af7529e81ab6f",
+      "trace_sha256": "5753502028719c2b48e47d295f10461c38b1455e62ba00a425e3185d9de66b7a",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 141,
+      "input_sha256": "b0c745d113eaa2765f6571d02e4a3e51b138e9a8450b368d6dff2284e12ba214",
+      "trace_sha256": "ac2daf4609c080921f0044a3fb18b41fd4bf835e0bbaf02a5792d1a6efacec5f",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 142,
+      "input_sha256": "0fa89e8a7a3d7c3dd1eaee82ebf5b36cfaf69ff7d5ee47845edd8e24aa56520a",
+      "trace_sha256": "df031f1accc2335039ae3ada194901d0589dbd4535810bc633d2f566af678ac3",
+      "changed_records": [
+        3
+      ]
+    },
+    {
+      "flag1": 1168,
+      "flag2": 143,
+      "input_sha256": "5c06303beff7f9d74faf9600bace67475bd07149dac5f75fd9a0aded6ce27368",
+      "trace_sha256": "55a365cbebbe9d59c0f1dc64c460c2cc1c8de4bcc8a5a7e86fe979ebdb60b258",
+      "changed_records": [
+        3
+      ]
+    }
+  ],
+  "read_descriptors": 395,
+  "file_bindings": 1784,
+  "write_calls": 774,
+  "read_descriptors_sha256": "cab64661fe3d38bbaa7b2a0996a50da9eff283a09bce10133840495633d80f33",
+  "file_bindings_sha256": "725628cbc3cabfde44323c1e469623ceb7fa593c696671b3290b756de341ecbe",
+  "write_layouts_sha256": "45a4c5b1972d2e4095df1dbb85c29a757933be7091512baf59b6be772f7d03c3"
+}

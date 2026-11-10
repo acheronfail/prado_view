@@ -1,0 +1,1933 @@
+{
+  "exe_sha256": "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433",
+  "scope": "Execute32 synthetic native temperature-source migrations with intercepted I/O.\nThe parent500058 runs through existing scalar/indexed conversion functions.\nNew engine-input custom curve installation runs natively; legacy curve selection\nand component dispatch use the explicitly scoped existing research model.\nThis records conversion dependencies, not firmware, wiring or GUI applicability.\n",
+  "trace_tool_sha256": "5dafced68de3572f1eb21b6f9e420ce9c92b43d885257d50908cce350eaf5fc1",
+  "binding_trace_sha256": "1b8a10d8c3730ae4aa5c5f8703411a374d0a52af5f7ac0cb1b5dfb9e1cee0408",
+  "cases": [
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 136,
+      "requested": false,
+      "after_flag2": 136,
+      "baseline_sha256": "86de23a11e9350ead1ab41f52fc05109bf18994eba77166a8affde9a86622f7c",
+      "trace_sha256": "965d9ca9fcdc6000d1831b4a5298d3225fc509a1395b107fa6c2f0e39b18cf69",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 136,
+      "requested": true,
+      "after_flag2": 138,
+      "baseline_sha256": "86de23a11e9350ead1ab41f52fc05109bf18994eba77166a8affde9a86622f7c",
+      "trace_sha256": "3829020937aa2f392352e6ede82871154b209e5c5325e40815e1f27663ce1de7",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 137,
+      "requested": false,
+      "after_flag2": 137,
+      "baseline_sha256": "2316998994e7358c393ca798116df9a596a4847d0ab2137cd9109c92a6b7bafd",
+      "trace_sha256": "a5a34bbddb78b4db37cdececf471e72caccf154fd4081c486fa09c91f4f8d2a0",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 137,
+      "requested": true,
+      "after_flag2": 139,
+      "baseline_sha256": "2316998994e7358c393ca798116df9a596a4847d0ab2137cd9109c92a6b7bafd",
+      "trace_sha256": "c3ce42c5ecd158e8df14443211faf558ca59f8a16de8f1d82c0cdf930b058fd5",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 138,
+      "requested": false,
+      "after_flag2": 136,
+      "baseline_sha256": "b06849f5bc5b80b8045d83c1b7d4143aa7c9e284d8ab1a36a52187ea1630b749",
+      "trace_sha256": "676d5fbd1880ae65127c2b25c6a83fa9e5dd2f7d852bb7d58ce6dae787cbef2d",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 138,
+      "requested": true,
+      "after_flag2": 138,
+      "baseline_sha256": "b06849f5bc5b80b8045d83c1b7d4143aa7c9e284d8ab1a36a52187ea1630b749",
+      "trace_sha256": "c9aaacd275a663418c340fd37c800409b4be26c1722ced937fb0c37926029376",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 139,
+      "requested": false,
+      "after_flag2": 137,
+      "baseline_sha256": "29c710bc351c8365327708c8036fa7cfc960f30ad8a7df7e1bf8e238540e818c",
+      "trace_sha256": "def295f360cfdc1884712e4904031e559f22c8b51fae250661694c29dc664469",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 139,
+      "requested": true,
+      "after_flag2": 139,
+      "baseline_sha256": "29c710bc351c8365327708c8036fa7cfc960f30ad8a7df7e1bf8e238540e818c",
+      "trace_sha256": "57d78e00df4990754de96529629f201547fed1214eef06672c805aa541cac504",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 140,
+      "requested": false,
+      "after_flag2": 140,
+      "baseline_sha256": "a1a8181119b2c83395a245fcf4a005a9c8c6d036ab86c9058e19f1aa42d47331",
+      "trace_sha256": "35fe654c3863afed5f7b93b896747c4c58af5470b011ddc2156debbc9dd3532b",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 140,
+      "requested": true,
+      "after_flag2": 142,
+      "baseline_sha256": "a1a8181119b2c83395a245fcf4a005a9c8c6d036ab86c9058e19f1aa42d47331",
+      "trace_sha256": "b1c0c22ca0cf537da71b4ca892eae15cabeee72c1bf1f6a327bc4c4feb520b76",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 141,
+      "requested": false,
+      "after_flag2": 141,
+      "baseline_sha256": "d2f9ecbdf8177f535c14608271a02a1b1770e4eccb722f466b2886854af47dd2",
+      "trace_sha256": "85cfc78a84c21ba330e876f68b1f0b0135be04af5f6151866f59b61f53e7a5e0",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 141,
+      "requested": true,
+      "after_flag2": 143,
+      "baseline_sha256": "d2f9ecbdf8177f535c14608271a02a1b1770e4eccb722f466b2886854af47dd2",
+      "trace_sha256": "36820896fb1e1b2bc6c91a6ffac8fa8e485fcb034b510750ee0ab08cc63497fb",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 142,
+      "requested": false,
+      "after_flag2": 140,
+      "baseline_sha256": "a62bc0ba9b02c1e974fc0be681b1c42937d46a1d93326c783c95ab932862a46c",
+      "trace_sha256": "f5511bea348e3685d77eab673e8dd3bfeac3d7a939b3ecdec87e1296eb2e7b7d",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 142,
+      "requested": true,
+      "after_flag2": 142,
+      "baseline_sha256": "a62bc0ba9b02c1e974fc0be681b1c42937d46a1d93326c783c95ab932862a46c",
+      "trace_sha256": "054ed111e741db166c1ee9389591cb2ea625d8b7644d04e0f1e8b1b2647cd3e7",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 143,
+      "requested": false,
+      "after_flag2": 141,
+      "baseline_sha256": "ac52e673ea7285f79a1a024552cba8a6a8b5b2ba15903d8a0ee210f39a96e1a6",
+      "trace_sha256": "5ff26a7183f601375f03fd8f941f1e827757bc7243c7007fb4016c97f4256abb",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "gas-changeover",
+      "before_flag2": 143,
+      "requested": true,
+      "after_flag2": 143,
+      "baseline_sha256": "ac52e673ea7285f79a1a024552cba8a6a8b5b2ba15903d8a0ee210f39a96e1a6",
+      "trace_sha256": "6809beba18b932ad9f66581460f2b0bd054c99522a3dbb02cdebb69129013aa8",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "117": 1,
+        "81": 4,
+        "92": 10,
+        "47": 9
+      },
+      "changed_fields": [
+        "Accensione-Cambio.Prt00180",
+        "Accensione-Cambio.Prt00181",
+        "Accensione-Cambio.Prt00182",
+        "Accensione-Cambio.Prt00183",
+        "Accensione-Cambio.Prt00184",
+        "Accensione-Cambio.Prt00185",
+        "Accensione-Cambio.Prt00186",
+        "Accensione-Cambio.Prt00187",
+        "Accensione-Cambio.Prt00188",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifMot1",
+        "Temperatura.RifMot2",
+        "Temperatura.RifMot3",
+        "Temperatura.RifMot4",
+        "Temperatura.RifMot5",
+        "Temperatura.RifMot6",
+        "Temperatura.RifMot7",
+        "Temperatura.RifMot8",
+        "Accensione-Cambio.TemperaturaMotoreCambio"
+      ],
+      "component_callbacks": []
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 136,
+      "requested": false,
+      "after_flag2": 136,
+      "baseline_sha256": "86de23a11e9350ead1ab41f52fc05109bf18994eba77166a8affde9a86622f7c",
+      "trace_sha256": "d3bba96c1b66e2489f462cfda4918a17e6d2c757024cdb2d97c02a2989707c08",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 2.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 136,
+      "requested": true,
+      "after_flag2": 140,
+      "baseline_sha256": "86de23a11e9350ead1ab41f52fc05109bf18994eba77166a8affde9a86622f7c",
+      "trace_sha256": "39ee4ca0fa5c23d4372a0b9d3b3a49a45d5b207765b6c4024e9d4cf42228598f",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio4"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 52.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 137,
+      "requested": false,
+      "after_flag2": 137,
+      "baseline_sha256": "2316998994e7358c393ca798116df9a596a4847d0ab2137cd9109c92a6b7bafd",
+      "trace_sha256": "84c17bfbd631d3666a6a78b6d8f501662260317a886b983c2fd54c4e8f3814cf",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 2.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 137,
+      "requested": true,
+      "after_flag2": 141,
+      "baseline_sha256": "2316998994e7358c393ca798116df9a596a4847d0ab2137cd9109c92a6b7bafd",
+      "trace_sha256": "f3849bffa4f7f860a852bd2ff156f0124684abffc4f39f1ef3a957bc4edccd79",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio4"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 52.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 138,
+      "requested": false,
+      "after_flag2": 138,
+      "baseline_sha256": "b06849f5bc5b80b8045d83c1b7d4143aa7c9e284d8ab1a36a52187ea1630b749",
+      "trace_sha256": "d32ef2579bb6ea9e3b3445188854235f2242c2f3cad0d79c30173fabae09f12d",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 2.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 138,
+      "requested": true,
+      "after_flag2": 142,
+      "baseline_sha256": "b06849f5bc5b80b8045d83c1b7d4143aa7c9e284d8ab1a36a52187ea1630b749",
+      "trace_sha256": "d91958acbb51c825a50d32c9e5ebd0a281a6930ec74482971e6c2f6a45836df2",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio4"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 52.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 139,
+      "requested": false,
+      "after_flag2": 139,
+      "baseline_sha256": "29c710bc351c8365327708c8036fa7cfc960f30ad8a7df7e1bf8e238540e818c",
+      "trace_sha256": "440649b95270d7cdd8364b6dee62d16b5ea5648597e9960c06ca22a35e9b2e4e",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 2.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 139,
+      "requested": true,
+      "after_flag2": 143,
+      "baseline_sha256": "29c710bc351c8365327708c8036fa7cfc960f30ad8a7df7e1bf8e238540e818c",
+      "trace_sha256": "7d6278d9215ba1953c08da453dcd3aa3ea3a33d0cb738d596df08e812bfc628f",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio4"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 52.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 140,
+      "requested": false,
+      "after_flag2": 136,
+      "baseline_sha256": "a1a8181119b2c83395a245fcf4a005a9c8c6d036ab86c9058e19f1aa42d47331",
+      "trace_sha256": "714d04489693160f8a54e962bf98de38f2fb4ff411fd09992aab236f7acedaaf",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio4",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 50.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 5.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 140,
+      "requested": true,
+      "after_flag2": 140,
+      "baseline_sha256": "a1a8181119b2c83395a245fcf4a005a9c8c6d036ab86c9058e19f1aa42d47331",
+      "trace_sha256": "f8746f117b6393a934edea37f14d32b399bd2bc1bd44196789fefc78ba3e0f13",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 141,
+      "requested": false,
+      "after_flag2": 137,
+      "baseline_sha256": "d2f9ecbdf8177f535c14608271a02a1b1770e4eccb722f466b2886854af47dd2",
+      "trace_sha256": "6a34375bdb645a07308d7c9ad0093a7a236d78ca53e2ab9187e1ca8f7c8b84e8",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio4",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 50.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 5.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 141,
+      "requested": true,
+      "after_flag2": 141,
+      "baseline_sha256": "d2f9ecbdf8177f535c14608271a02a1b1770e4eccb722f466b2886854af47dd2",
+      "trace_sha256": "c8af8df8a58045f607f3e8b06a3a237b1cacc500a61f95ac728b90dd11d31cea",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 142,
+      "requested": false,
+      "after_flag2": 138,
+      "baseline_sha256": "a62bc0ba9b02c1e974fc0be681b1c42937d46a1d93326c783c95ab932862a46c",
+      "trace_sha256": "d4b055d992f4f309ec20b46590e7497d33cb192308697d880e8dd52d66ea012d",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio4",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 50.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 5.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 142,
+      "requested": true,
+      "after_flag2": 142,
+      "baseline_sha256": "a62bc0ba9b02c1e974fc0be681b1c42937d46a1d93326c783c95ab932862a46c",
+      "trace_sha256": "2d80c3af5cebe3347c483320d54a01c9d0b2a6fefdc98f1b30c91599707d9e3b",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 143,
+      "requested": false,
+      "after_flag2": 139,
+      "baseline_sha256": "ac52e673ea7285f79a1a024552cba8a6a8b5b2ba15903d8a0ee210f39a96e1a6",
+      "trace_sha256": "bb16c69dc8d9af3205417dfe56f71125d5306d1b54a58e6496dea61abe8a4e05",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Generale.Flag2",
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Diagnosi.TempDiagnosi0",
+        "Diagnosi.TempDiagnosi1",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Emulazione.Prt0007",
+        "Accensione-Cambio.TemperaturaAutotaratura",
+        "Accensione-Cambio.TemperaturaGasCaldo",
+        "Iniezione.Prt00080",
+        "Iniezione.Prt00081",
+        "Iniezione.Prt00082",
+        "Iniezione.Prt00083",
+        "Temperatura.RifTempCambio2",
+        "Temperatura.RifTempCambio3",
+        "Temperatura.RifTempCambio4",
+        "Temperatura.RifTempCambio5"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 141.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 88.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 50.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 5.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    },
+    {
+      "kind": "engine-input",
+      "before_flag2": 143,
+      "requested": true,
+      "after_flag2": 143,
+      "baseline_sha256": "ac52e673ea7285f79a1a024552cba8a6a8b5b2ba15903d8a0ee210f39a96e1a6",
+      "trace_sha256": "748bf7a01369891c1e48d6ace134d1f06a19f0c0e8529b15258ba873b4a10881",
+      "writes_by_record": {
+        "3": 1,
+        "53": 1,
+        "15": 1,
+        "195": 1,
+        "144": 1,
+        "102": 1,
+        "81": 4,
+        "42": 10,
+        "158": 9,
+        "231": 4,
+        "104": 2
+      },
+      "changed_fields": [
+        "Temperatura.Rif2",
+        "Temperatura.Rif3",
+        "Temperatura.Rif4",
+        "Temperatura.Rif5",
+        "Temperatura.Rif6",
+        "Temperatura.Rif7",
+        "Diagnosi.TempDiagnosi2",
+        "Diagnosi.TempDiagnosi3",
+        "Accensione-Cambio.Prt00120",
+        "Accensione-Cambio.Prt00121"
+      ],
+      "component_callbacks": [
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 0,
+          "stored_value": 231.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 1,
+          "stored_value": 195.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 2,
+          "stored_value": 142.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 3,
+          "stored_value": 89.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 4,
+          "stored_value": 51.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        },
+        {
+          "operation": "SetVectorData",
+          "record": 261,
+          "index": 5,
+          "stored_value": 0.0,
+          "orchestration": "modeled; native conversion already executed by caller"
+        }
+      ]
+    }
+  ],
+  "legacy158": "Nine unsigned legacy axis writes occur while the serialized twelve signed bank correction fields do not change. Never replay these as bank correction edits; use file-backed mappings and resolve orchestration independently."
+}

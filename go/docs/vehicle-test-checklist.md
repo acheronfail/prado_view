@@ -263,3 +263,18 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   complete backup before running. Confirm untouched custom signed values,
   K/axes/manual levels/bank corrections and sibling bytes remain exact. Reversed
   arithmetic is not a substitute for restoring the original backup.
+
+## Sensor operating modes — editors pending
+
+- After the compound gas-temperature changeover editor is implemented, compare
+  AEB's source checkbox and dependent thresholds/axes with a fresh ECU snapshot.
+  Stage/cancel first, then review a reversible change with an original complete
+  backup. Verify serialized dependencies117/81/92/47, untouched bank correction
+  and all unrelated bytes; restore the ORIGINAL file before running. A flag-only
+  success does not validate the mode migration.
+- Engine-source102 was unavailable in the retained capture. Establish native
+  applicability and actual sensor wiring before testing engine mode. Positive
+  calibration138/139 alone is insufficient. Resolve the158 legacy axis alias and
+  custom-grid serialization before exposing that workflow.
+- The pressure selector's fourth0x2010 combination and internal/source bit0x08
+  need their own compatibility and live-reading checks after implementation.

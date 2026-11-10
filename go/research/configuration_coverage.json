@@ -885,6 +885,32 @@
         "web/src/Configuration.svelte",
         "docs/correction-map.md"
       ]
+    },
+    {
+      "id": "sensor_operating_mode_research",
+      "status": "partial",
+      "controls": [
+        "ComboMisuratorePressione",
+        "ComboPressioneMisurata",
+        "RadioMapInterno",
+        "RadioMapEsterno",
+        "CheckTempMotore",
+        "CheckTempRiduttore",
+        "CheckTempGas",
+        "EditRPullUp",
+        "EditDeltaT",
+        "EditTMax",
+        "EditTMin"
+      ],
+      "description": "Native selector/flag/compound migration and numeric parameter behavior recovered; dedicated editors, applicability and wider production profile gates remain pending. No UI-parity claim.",
+      "references": [
+        "docs/sensor-operating-modes.md",
+        "research/sensor_mode_controls_evidence.py",
+        "research/temperature_mode_profile_evidence.json",
+        "research/temperature_mode_component_evidence.json",
+        "research/temperature_source_change_evidence.json",
+        "research/temperature_sources_capture_evidence.json"
+      ]
     }
   ],
   "obd_control_names": [
