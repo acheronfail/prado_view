@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are127 declarations mapped to
+actions, including form/image interactions. There are128 declarations mapped to
 implemented editors,9 mapped to partial support,1 read-only,12 explicitly OBD
-and212 unreviewed. These are **not feature counts or completion percentages**.
+and211 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -48,7 +48,7 @@ focused investigations outside this primary configuration form.
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
-| TabKCoefficienti | 5 | 0 | 0 | 0 | 11 |
+| TabKCoefficienti | 6 | 0 | 0 | 0 | 10 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
 | TabBenzina | 15 | 0 | 0 | 0 | 16 |
@@ -274,3 +274,12 @@ commits match. Draft generation followed by explicit refinements, grouped ordere
 review, original no-ops and backup/verified return are tested offline. The one
 reference-editor declaration moves from partial to implemented; map variants and
 adaptation remain separate work.
+
+[Factory map reset](map-reset.md) now has explicit current-injector reset staging,
+exact-target review, fresh reset-source admission, original backup, verified
+readback and its own recorded event.180 native confirmation/data routes and60
+progress-enabled core baselines bind it to the existing337-parameter preset
+model. The additional stored K row and full-group time-axis handling are included;
+flags/injector identity remain unchanged. One declaration moves from unreviewed
+to implemented for the established30-preset/module0 profile. The separate
+software-code32 resource9 branch and physical validation remain.

@@ -215,3 +215,19 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Identical generation must leave Review disabled. Test invalid maxima and low
   generated RPM boundary values offline. This spaces axis points; no K regridding
   or alternate-map assumptions are introduced.
+
+## Factory calibration reset
+
+- Read and save a fresh complete original configuration. Compare the current
+  injector type/strategy with AEB before staging Reset map. This is a factory
+  calibration operation; do not substitute a constant-K fill or inverse edits.
+- Check review includes the actual factory K/axis/related-setting differences,
+  including extra stored row13 when changed. Verify no strategy, turbo or injector
+  identity change is proposed. A read-only/unsupported profile must not expose it.
+- Deliberately load only as part of the agreed stationary calibration test, using
+  the automatic original backup. Read back in both apps, then restore that exact
+  backup and compare every field. Keep factory-reset behaviour separate from
+  subsequent engine-running calibration checks.
+- Confirm the verified recording contains “Calibration map reset”. Check rejected
+  or prepared operations do not appear as successful resets. The software-code32
+  special resource path remains unoffered pending independent evidence.

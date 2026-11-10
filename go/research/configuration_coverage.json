@@ -815,6 +815,28 @@
         "research/map_axis_interpolation_evidence.json",
         "internal/config/map_axis_interpolation_test.go"
       ]
+    },
+    {
+      "id": "calibration_map_factory_reset",
+      "status": "implemented",
+      "controls": [
+        "ButtonAzzeraMappa"
+      ],
+      "description": "Explicit current-injector factory calibration reset for the established module0/default-temperature30-preset profile and three supported strategies; typed exact-target review, original backup, fresh reset admission, complete readback and distinct audit/timeline marker. Other product routes and physical validation remain.",
+      "references": [
+        "docs/map-reset.md",
+        "research/map_reset_evidence.py",
+        "research/map_reset_evidence.json",
+        "research/map_reset_core_trace.py",
+        "research/audit_map_reset_core.py",
+        "research/map_reset_core_evidence.json",
+        "internal/config/strategy_setup.go",
+        "internal/config/map_reset_test.go",
+        "internal/acquisition/map_reset_test.go",
+        "internal/gui/map_reset_test.go",
+        "web/src/CalibrationMap.svelte",
+        "web/src/Configuration.svelte"
+      ]
     }
   ],
   "obd_control_names": [

@@ -41,7 +41,7 @@ func RecordingAction(line []byte) (*InjectorAction, error) {
 	if tag.Kind == "configuration_action" {
 		levelCapture := a.Operation == "capture_level_empty" || a.Operation == "capture_level_full"
 		levelFind := a.Operation == "calibrate_level"
-		strategy := a.Operation == "change_strategy"
+		strategy := a.Operation == "change_strategy" || a.Operation == "reset_map"
 		if a.Operation != "changeover" && a.Operation != "restore_configuration" && !levelCapture && !levelFind && !strategy {
 			return nil, fmt.Errorf("unknown configuration operation")
 		}

@@ -102,6 +102,9 @@ func (d *demo) restoreConfiguration(ctx context.Context, expected, target []byte
 	event := telemetry.ECUAction{Kind: "configuration_action", Operation: "restore_configuration", Time: time.Now().UTC(), Result: "rejected", Simulated: true, CompleteConfiguration: true}
 	if strategy != nil {
 		event.Operation = "change_strategy"
+		if strategy.ResetMap {
+			event.Operation = "reset_map"
+		}
 	}
 	if refs != nil {
 		event.Operation = "calibrate_level"

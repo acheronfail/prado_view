@@ -14,8 +14,9 @@ import (
 var strategyPresetsJSON []byte
 
 type StrategyEdit struct {
-	Choice *int  `json:"choice,omitempty"`
-	Turbo  *bool `json:"turbo,omitempty"`
+	ResetMap bool  `json:"reset_map,omitempty"`
+	Choice   *int  `json:"choice,omitempty"`
+	Turbo    *bool `json:"turbo,omitempty"`
 }
 type StrategySetup struct {
 	Code    int    `json:"code"`
@@ -210,7 +211,10 @@ func strategyLiveReads(doc Document, reads []ReadResult) error {
 // EditStrategy follows native flags, factory-mask2 and outer full-group55 reset.
 // Turbo's separate factory-mask128 path resets188 plus manufacturer metadata.
 func EditStrategy(data []byte, edit StrategyEdit) ([]byte, error) {
-	if edit.Choice == nil && edit.Turbo == nil {
+	if edit.ResetMap && (edit.Choice != nil || edit.Turbo != nil) {
+		return nil, fmt.Errorf("choose a map reset separately from engine strategy changes")
+	}
+	if edit.Choice == nil && edit.Turbo == nil && !edit.ResetMap {
 		return nil, fmt.Errorf("choose a strategy change")
 	}
 	doc, e := OpenDocument(data)
@@ -234,12 +238,12 @@ func EditStrategy(data []byte, edit StrategyEdit) ([]byte, error) {
 	if edit.Turbo != nil {
 		turbo = *edit.Turbo
 	}
-	if choice == setup.Code && turbo == setup.Turbo {
+	if choice == setup.Code && turbo == setup.Turbo && !edit.ResetMap {
 		return bytes.Clone(data), nil
 	}
 	v := documentValues(doc)
 	changes := map[string]string{}
-	if choice != setup.Code {
+	if choice != setup.Code || edit.ResetMap {
 		m, e := strategyPresets()
 		if e != nil {
 			return nil, e

@@ -96,3 +96,10 @@ test('verified engine strategy changes have a distinct timeline marker',()=>{
  const base={time,kind:'configuration_action',operation:'change_strategy'};
  assert.deepEqual(chartEvents([],['prepared','verified','unverified'].map(result=>({...base,result})),[start,start+1]).map(e=>e.label),['Engine strategy changed']);
 });
+
+
+test('verified map resets have their own recording marker',()=>{
+ const time='2026-11-09T00:00:00Z',start=Date.parse(time)/1000;
+ const base={time,kind:'configuration_action',operation:'reset_map'};
+ assert.deepEqual(chartEvents([],['prepared','verified','unverified','rejected'].map(result=>({...base,result})),[start,start+1]).map(e=>e.label),['Calibration map reset']);
+});

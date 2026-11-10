@@ -1,6 +1,6 @@
 <script lang="ts">
  export type StrategySettings={code:number;name:string;turbo:boolean;can_edit:boolean};
- export type StrategyChanges={choice?:number;turbo?:boolean};
+ export type StrategyChanges={choice?:number;turbo?:boolean;reset_map?:boolean};
  let {settings,disabled=false,onreview,onediting}:{settings:StrategySettings;disabled?:boolean;onreview:(desired:StrategyChanges)=>Promise<boolean>;onediting:(active:boolean)=>void}=$props();
  let editing=$state(false),choice=$state(0),turbo=$state(false);
  const choices=['Sequential','Sequential MJ','Full group'];
