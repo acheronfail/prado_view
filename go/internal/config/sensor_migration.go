@@ -14,6 +14,12 @@ import (
 // Engineering-valued components (notably pre-injection temperature) need a
 // separate raw re-encoding even when their saved-file value is unchanged.
 func sensorRawChanges(values map[string]string, kind string, code byte) (map[string]string, error) {
+	return reencodeSensorRawChanges(values, kind, code, false)
+}
+
+// Source-mode changes perform the same native conversions even when the
+// physical sensor selector stays fixed. Ordinary selector no-ops remain exact.
+func reencodeSensorRawChanges(values map[string]string, kind string, code byte, force bool) (map[string]string, error) {
 	n, err := strconv.ParseUint(values["Temperatura.TipoSensoreTemperaturaGas"], 10, 16)
 	if err != nil {
 		return nil, fmt.Errorf("invalid sensor selector")
@@ -38,7 +44,7 @@ func sensorRawChanges(values map[string]string, kind string, code byte) (map[str
 		return nil, fmt.Errorf("unknown sensor group")
 	}
 	changes := map[string]string{}
-	if selector == uint16(n) {
+	if selector == uint16(n) && !force {
 		return changes, nil
 	}
 	next, err := temperature.SensorSelection(selector)

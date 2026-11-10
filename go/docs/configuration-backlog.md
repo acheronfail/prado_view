@@ -314,3 +314,9 @@ and applicability gates remain pending. Gas/engine temperature modes require
 compound re-encoding, not flag-only writes. The fitted capture has positive basic
 gas-mode/138/139 reads but canonical unavailable102 on the engine path; the
 legacy158 axis/bank alias is retained explicitly. No production guard is widened.
+
+The current gas-temperature changeover increment now has a private Go conversion
+planner verified against42 native transitions over21 sensor pairs and a768-context
+ordinary core compatibility audit. Production profile gates, fresh read/load
+validation, threshold editing and the existing changeover UI integration remain
+pending; no additional declaration is marked implemented at this checkpoint.

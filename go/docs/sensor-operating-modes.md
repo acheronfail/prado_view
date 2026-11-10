@@ -152,3 +152,15 @@ python3 go/research/temperature_sources_capture_evidence.py \
 
 The tools execute isolated hash-checked code with whitelisted or modeled external
 calls. No Wine, program entrypoint, actual GUI, OS or vehicle transport executes.
+
+## Gas-changeover implementation checkpoint
+
+The private Go conversion planner now matches42 complete native transitions
+across all21 known sensor pairs. Actual mode changes reproduce serialized ADC
+re-encoding; unchanged checkbox requests preserve raw bytes. Existing sensor
+migration/draft tests cover the shared helper's unchanged default behaviour.
+`gas_changeover_profile_evidence.json` extends the core audit to768 combinations
+of existing ordinary MAP/sensitivity/valve/monofuel/petrol/diagnostic modes with
+only the gas criterion varying; descriptors/bindings/layouts agree. This does not
+add production profile acceptance, a public edit endpoint or a GUI control yet.
+Fresh-evidence restore policy, threshold editing and UI integration remain next.
