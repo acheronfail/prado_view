@@ -858,6 +858,32 @@
         "web/src/MapFactor.svelte",
         "web/src/Configuration.svelte"
       ]
+    },
+    {
+      "id": "correction_map_view",
+      "status": "partial",
+      "controls": [
+        "DrawGridAdatta"
+      ],
+      "description": "Native12x6 signed correction-map snapshot and compatible-axis comparison; dedicated editing/access rules remain pending.",
+      "references": [
+        "internal/config/correction_map.go",
+        "web/src/CorrectionMap.svelte",
+        "docs/correction-map.md"
+      ]
+    },
+    {
+      "id": "map_view_navigation",
+      "status": "implemented",
+      "controls": [
+        "RadioMappaCal",
+        "RadioAdatta"
+      ],
+      "description": "Switch between the calibration K map and available correction map within the existing map workspace.",
+      "references": [
+        "web/src/Configuration.svelte",
+        "docs/correction-map.md"
+      ]
     }
   ],
   "obd_control_names": [

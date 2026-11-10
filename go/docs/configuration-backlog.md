@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are129 declarations mapped to
-implemented editors,9 mapped to partial support,1 read-only,12 explicitly OBD
-and210 unreviewed. These are **not feature counts or completion percentages**.
+actions, including form/image interactions. There are131 declarations mapped to
+implemented editors,10 mapped to partial support,1 read-only,12 explicitly OBD
+and207 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -48,7 +48,7 @@ focused investigations outside this primary configuration form.
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
-| TabKCoefficienti | 7 | 0 | 0 | 0 | 9 |
+| TabKCoefficienti | 9 | 1 | 0 | 0 | 6 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
 | TabBenzina | 15 | 0 | 0 | 0 | 16 |
@@ -290,3 +290,12 @@ paths and fitted read support are established. Custom bytes remain explicit and
 unchanged until replaced. Named review, fresh admission, original backup, scalar
 ACK rejection, full readback and original return pass offline. One declaration
 moves from unreviewed to implemented; physical behaviour and other profiles remain.
+
+[Correction-map display](correction-map.md) now provides the separate signed12×6
+record235 snapshot, native paired RPM headings and file/ECU comparison with
+Before/After/Changes. Native getter/heading evidence, retained fitted positive
+reads, complete matching live evidence and visual/demo checks cover the ordinary
+profile. Two navigation declarations are implemented; the grid is partial because
+set/add/percentage editing and access-dependent limits remain pending. The
+separate208 contribution grid was unavailable on the fitted capture and retains
+its pending classification. Physical display agreement remains on the checklist.

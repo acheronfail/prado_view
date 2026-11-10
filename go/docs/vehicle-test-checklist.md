@@ -245,3 +245,13 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   subsequent engine-running/fuelling assessment.
 - Missing/stale188 must not offer a live edit or partially load a file. Check
   review focus and disabled Review when Keep custom/current standard is selected.
+
+## Correction-map display
+
+- Read the ECU and compare the12×6 correction grid against AEB's “Mappa
+  correzioni”, including negative values, paired RPM headings and time headings.
+- Save/open the complete configuration and confirm exact signed values persist.
+  Compare it with another saved snapshot: verify Before/After/Changes, and that
+  different axes disable subtraction. Read ECU must refresh the snapshot.
+- Confirm the K map remains independent and switching views performs no writes.
+  Dedicated correction-map editing and petrol contribution208 remain pending.

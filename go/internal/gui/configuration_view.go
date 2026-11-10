@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	CorrectionMap       *config.CorrectionMap           `json:"correction_map,omitempty"`
 	MapFactor           *config.MapFactor               `json:"map_factor,omitempty"`
 	ManualCorrections   *config.ManualCorrections       `json:"manual_corrections,omitempty"`
 	CalibrationSettings *config.CalibrationSettings     `json:"calibration_settings,omitempty"`
@@ -272,6 +273,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	} else {
 		view.EngineError = e.Error()
 	}
+	if grid, e := config.ReadCorrectionMap(doc, reads); e == nil {
+		view.CorrectionMap = &grid
+	}
 	if grid, e := config.ReadCalibrationMap(doc, reads); e == nil {
 		view.Map = &grid
 	} else {
@@ -329,6 +333,14 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 			return []byte{0, 1, 2, 182, 4, 5, 6, 182}, nil
 		}
 		return []byte{1, 2, 12, 0, 16, 32, 192, 0}, nil
+	}
+	if code == 235 && vector && row >= 0 && row < 12 && column == -1 {
+		// Synthetic values exercise signed display; never use vehicle calibration.
+		data := make([]byte, 6)
+		for c := range data {
+			data[c] = byte(int8((row-5)*2 + c - 3))
+		}
+		return data, nil
 	}
 	if code == 188 && !vector && row == -1 && column == -1 {
 		return []byte{129}, nil
