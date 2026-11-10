@@ -30,6 +30,15 @@ test('sensor plots preserve unavailable values and inactive gaps without droppin
  assert.deepEqual(metricSeries([{...point,battery:NaN}],metricGroups.battery.series,visible)[1],[null]);
 });
 
+test('engine speed preserves active zero RPM and uses a nonnegative scale',()=>{
+ const point={time:'2026-11-09T00:00:00Z',mode:'petrol',rpm:0};
+ const samples=[point,{...point,mode:'inactive'},{...point,mode:'gas',rpm:2559}];
+ const {series,unit}=metricGroups.rpm;
+ const visible=new Set(['rpm']);
+ assert.deepEqual(metricSeries(samples,series,visible)[1],[0,null,2559]);
+ assert.deepEqual(metricRange(samples,series,visible,unit),[0,3000]);
+});
+
 
 test('event markers retain observed transitions and exclude unknown gap transitions',()=>{
  const point=(second,mode)=>({time:new Date(1762646400000+second*1000).toISOString(),mode,channels:[]});

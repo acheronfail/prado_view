@@ -40,10 +40,11 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   view. Action markers show request times, not cycle-level actuator timestamps.
   A fuel change across a sampling gap is not assigned an invented switch time.
   Closely spaced labels are suppressed to preserve readability.
-- The chart-title selector switches between injector timings, pressure,
-  temperature and battery voltage. Pressure plots gas pressure above manifold
-  alongside manifold pressure; temperature plots reducer/gas readings. Signal
-  buttons hide/show lines. The same time window and pause controls apply.
+- Injector timings, pressure, temperature, battery voltage and engine speed
+  (RPM) are stacked. Pressure plots gas pressure above manifold alongside
+  manifold pressure, and temperature plots reducer and gas readings. Signal
+  buttons hide/show individual pressure and temperature lines. All charts share
+  the time window, hover cursor, pause and drag-to-zoom controls.
   Unavailable/inactive readings stay gaps, and extrapolated temperatures are
   omitted. Hover values include the fuel mode at that point in time.
 - **Diagnostics** opens ECU-reported faults, injector timings and petrol-substitution
@@ -249,9 +250,9 @@ and has not yet been tested on the vehicle. See hardware-validation.md.
 ## Docked diagnostics workspace
 
 Diagnostics is opened from the chart toolbar. At desktop widths it occupies a
-350px right panel beside the summary and live charts. At narrower widths it
-stacks below compact charts and can be resized vertically. Opening it on a
-small window brings the chart workspace into view. Faults and six injector
+350px right panel beside the charts. At narrower widths it
+opens above the charts and can be resized vertically. Opening it on a
+small window brings the chart toolbar into view. Faults and six injector
 override switches stay prominent; operating time and fuel comparison expand on
 demand. The panel scrolls independently and its close button returns keyboard
 focus to the toolbar. Opening/closing it preserves chart pause, selections,
