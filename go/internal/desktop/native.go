@@ -5,15 +5,18 @@ package desktop
 import (
 	"context"
 	"fmt"
-	webview "github.com/webview/webview_go"
 	"runtime"
+
+	webview "github.com/webview/webview_go"
 )
 
 func init() { runtime.LockOSThread() }
 
 const Available = true
 
-func Open(ctx context.Context, url string) error {
+func Open(ctx context.Context, url string, openRecording func(context.Context, string)) error {
+	removeOpenDocuments := installOpenDocuments(ctx, openRecording)
+	defer removeOpenDocuments()
 	w := webview.New(false)
 	if w == nil {
 		return fmt.Errorf("could not create the system webview")

@@ -13,6 +13,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -49,6 +50,36 @@ func Listen(options Options) (*Server, error) {
 	go s.http.Serve(ln)
 	return s, nil
 }
+
+// OpenRecording loads a local path supplied by the desktop or command line.
+func (s *Server) OpenRecording(ctx context.Context, path string) (err error) {
+	c := s.controller
+	name := filepath.Base(path)
+	defer func() {
+		if err == nil || ctx.Err() != nil {
+			return
+		}
+		err = fmt.Errorf("open recording %q: %w", name, err)
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		c.state.Error = err.Error()
+		c.sendLocked("state", c.snapshotLocked(true))
+	}()
+	info, err := os.Stat(path)
+	if err != nil {
+		return err
+	}
+	if !info.Mode().IsRegular() {
+		return fmt.Errorf("choose a regular file")
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	return c.loadRecording(ctx, f, name)
+}
+
 func (s *Server) Close() {
 	s.controller.close(true)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)

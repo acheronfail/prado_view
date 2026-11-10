@@ -13,6 +13,11 @@ AEB app, select **Vehicle ECU** and the USB adapter, then **Connect**. Charts an
 saves telemetry. **Stop recording** keeps the live connection open. **Disconnect**
 releases the adapter and restores owned injector overrides.
 
+To open a recording directly from the repository root on macOS, run
+`open -a "$PWD/go/bin/GasScope.app" "path/to/recording.jsonl"`. To pass a
+recording path as a command-line argument, use
+`just go-run "path/to/recording.jsonl"` or `aeb gui "path/to/recording.jsonl"`.
+
 The macOS menu bar provides GasScope (About, Hide and Quit), Edit and Window
 menus with standard keyboard shortcuts. Quit follows the same shutdown path as
 closing the window, allowing the acquisition owner to finish its cleanup.

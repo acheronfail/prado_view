@@ -17,6 +17,10 @@ import (
 func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 	fs := flag.NewFlagSet("gui", flag.ContinueOnError)
 	fs.SetOutput(errout)
+	fs.Usage = func() {
+		fmt.Fprintln(errout, "Usage: aeb gui [options] [RECORDING]")
+		fs.PrintDefaults()
+	}
 	noOpen := fs.Bool("no-open", false, "serve the UI without opening a window")
 	browser := fs.Bool("browser", false, "open the system browser instead of a native window")
 	data := fs.String("data-dir", "", "session storage (default: user application data)")
@@ -25,8 +29,8 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
-	if fs.NArg() != 0 {
-		return fmt.Errorf("unexpected GUI arguments")
+	if fs.NArg() > 1 {
+		return fmt.Errorf("usage: aeb gui [options] [RECORDING]")
 	}
 	exports := ""
 	if *data == "" {
@@ -61,11 +65,20 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 		return err
 	}
 	defer server.Close()
+	if fs.NArg() == 1 {
+		if err := server.OpenRecording(ctx, fs.Arg(0)); err != nil {
+			return err
+		}
+	}
 	fmt.Fprintln(out, "GasScope:", server.URL)
 	fmt.Fprintln(out, "Recordings:", filepath.Join(*data, "sessions"))
 	if !*noOpen {
 		if desktop.Available && !*browser {
-			return desktop.Open(ctx, server.URL)
+			return desktop.Open(ctx, server.URL, func(ctx context.Context, path string) {
+				if err := server.OpenRecording(ctx, path); err != nil && ctx.Err() == nil {
+					fmt.Fprintln(errout, err)
+				}
+			})
 		}
 		if err := desktop.Browser(server.URL); err != nil {
 			return err
