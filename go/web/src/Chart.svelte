@@ -1,24 +1,89 @@
 <script lang="ts">
  import {onMount} from 'svelte';
- import {chartSeries,elapsedLabel,metricSeries,metricValue,type Metric,type ChartEvent} from './chartData';
+ import {chartSeries,elapsedLabel,metricSeries,metricValue,fuelStates,fuelModeAtTime,isFuelMode,type Metric,type ChartEvent,type FuelMode,type FuelSegment} from './chartData';
  import {tooltipPosition} from './tooltip';
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
- import {colors,channelName,modeName,type Sample} from './types';
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],started,bounds,yRange,onZoom}: {samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;events?:ChartEvent[];started:number;bounds:[number,number];yRange:[number,number];onZoom:(b:[number,number])=>void}=$props();
+ import {colors,channelName,type Sample} from './types';
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,started,bounds,yRange,onZoom}: {
+  samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
+  events?:ChartEvent[];fuelPeriods:FuelSegment[];started:number;bounds:[number,number];yRange:[number,number];onZoom:(b:[number,number])=>void
+ }=$props();
  let host:HTMLDivElement;
  let graph:uPlot|undefined;
- let mounted=$state(false),hover=$state<number|null>(null),inside=$state(false),anchor=$state({x:0,y:0}),hostBounds=$state({left:0,top:0,width:0,height:0}),viewport=$state({width:0,height:0});
+ let mounted=$state(false),inside=$state(false),anchor=$state({x:0,y:0}),hostBounds=$state({left:0,top:0,width:0,height:0}),viewport=$state({width:0,height:0});
+ let hover=$state.raw<{sample:Sample;time:number;mode?:FuelMode|'inactive'}|null>(null);
  let tooltip=$state<HTMLDivElement>(),tooltipHeight=$state(180);
  let signature='';let height=$state(160),holding=$state(false);
  let markers:ChartEvent[]=[];
+ let periods:FuelSegment[]=[];
+ let plottedSamples:Sample[]=[];
+ function updateTooltip(u:uPlot){
+  const {idx,left,top}=u.cursor;
+  const sample=idx==null?undefined:plottedSamples[idx];
+  if(!sample||left==null||top==null||left<0){
+   hover=null;
+   return;
+  }
+  const time=u.posToVal(left,'x');
+  // The nearest reading supplies the values, but the strip changes at the
+  // transition timestamp. Use the cursor time to select the same interval.
+  const exactSample=Math.round(time*1000)===Date.parse(sample.time);
+  const sampledMode=isFuelMode(sample.mode)||sample.mode==='inactive'?sample.mode:undefined;
+  hover={sample,time,mode:fuelModeAtTime(periods,time)??(exactSample?sampledMode:undefined)};
+  const box=host.getBoundingClientRect(),plot=u.over.getBoundingClientRect();
+  hostBounds={left:box.left,top:box.top,width:box.width,height:box.height};
+  viewport={width:window.innerWidth,height:window.innerHeight};
+  anchor={x:plot.left-box.left+left,y:plot.top-box.top+top};
+ }
+ function drawFuelState(u:uPlot){
+  const ctx=u.ctx,box=u.bbox,ratio=uPlot.pxRatio;
+  const top=box.top-21*ratio,height=16*ratio;
+  ctx.save();
+  ctx.fillStyle='#f2f4f6';
+  ctx.fillRect(box.left,top,box.width,height);
+  ctx.font=`700 ${10*ratio}px system-ui`;
+  ctx.textBaseline='middle';
+  ctx.textAlign='center';
+  for(const period of periods){
+   const state=fuelStates[period.mode];
+   const left=Math.round(u.valToPos(period.from,'x',true));
+   const right=Math.round(u.valToPos(period.to,'x',true));
+   const width=right-left;
+   if(width<=0)continue;
+   ctx.fillStyle=state.fill;
+   ctx.fillRect(left,top,width,height);
+   if(period.mode==='waiting'){
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left,top,width,height);
+    ctx.clip();
+    ctx.strokeStyle='#8a4b0650';
+    ctx.lineWidth=ratio;
+    ctx.beginPath();
+    for(let x=left-height;x<right;x+=5*ratio){
+     ctx.moveTo(x,top+height);
+     ctx.lineTo(x+height,top);
+    }
+    ctx.stroke();
+    ctx.restore();
+   }
+   if(ctx.measureText(state.label).width+12*ratio<width){
+    ctx.fillStyle=state.ink;
+    ctx.fillText(state.label,(left+right)/2,top+height/2);
+   }
+  }
+  ctx.restore();
+ }
  function drawEvents(u:uPlot){
   const ctx=u.ctx,box=u.bbox,ratio=uPlot.pxRatio;
   ctx.save();ctx.beginPath();ctx.rect(box.left,box.top,box.width,box.height);ctx.clip();
   ctx.font=`${10*ratio}px system-ui`;ctx.textBaseline='top';ctx.textAlign='left';let right=-Infinity;
   for(const e of markers){
    const x=Math.round(u.valToPos(e.time,'x',true));if(!Number.isFinite(x))continue;
-   ctx.strokeStyle='#a8b3bd';ctx.lineWidth=ratio;ctx.setLineDash([3*ratio,4*ratio]);ctx.beginPath();ctx.moveTo(x,box.top);ctx.lineTo(x,box.top+box.height);ctx.stroke();
+   ctx.strokeStyle=e.fuelMode?fuelStates[e.fuelMode].ink+'88':'#a8b3bd';
+   ctx.lineWidth=ratio;ctx.setLineDash([3*ratio,4*ratio]);ctx.beginPath();ctx.moveTo(x,box.top);ctx.lineTo(x,box.top+box.height);ctx.stroke();
+   if(e.fuelMode)continue;
    const width=ctx.measureText(e.label).width+8*ratio,left=Math.min(x+4*ratio,box.left+box.width-width);
    if(left<right+12*ratio)continue;
    ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(left-2*ratio,box.top,width,13*ratio);ctx.fillStyle='#526271';ctx.fillText(e.label,left+2*ratio,box.top+ratio);right=left+width;
@@ -26,17 +91,19 @@
   ctx.restore();
  }
  const integerUnits=$derived(unit==='°C'||unit==='rpm');
- const tooltipWidth=$derived(metrics?270:180);
+ const tooltipHeaderWidth=220;
+ const tooltipWidth=$derived(metrics?270:tooltipHeaderWidth);
  const placement=$derived(tooltipPosition(anchor,hostBounds,viewport,{width:tooltipWidth,height:tooltipHeight}));
  $effect(()=>{if(!tooltip)return;const measure=()=>tooltipHeight=tooltip!.offsetHeight;const observer=new ResizeObserver(measure);observer.observe(tooltip);measure();return()=>observer.disconnect();});
  onMount(()=>{mounted=true;const down=()=>holding=true,up=()=>holding=false;host.addEventListener('mousedown',down);window.addEventListener('mouseup',up);return()=>{host.removeEventListener('mousedown',down);window.removeEventListener('mouseup',up);graph?.destroy();graph=undefined;};});
  $effect(()=>{
   if(holding||!mounted||!host)return;
   markers=events;
+  periods=fuelPeriods;
   const order=metrics?metrics.map(m=>m.key+m.color).join(','):ids.join(',');
   if(!graph||order!==signature){
    graph?.destroy();signature=order;
-   graph=new uPlot({width:Math.max(200,host.clientWidth),height,padding:[12,20,0,0],legend:{show:false},
+   graph=new uPlot({width:Math.max(200,host.clientWidth),height,padding:[27,20,0,0],legend:{show:false},
     scales:{x:{time:false,auto:false},y:{auto:false}},
     axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?2:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>v.toFixed(integerUnits?0:1))}],
     series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:metrics?.[i]?.color??colors[id]??'#667788',width:1.8,spanGaps:false,points:{show:false}}))],
@@ -47,26 +114,34 @@
      drag:{x:true,y:false,setScale:false},
      points:{size:6},focus:{prox:24},
     },
-    hooks:{draw:[drawEvents],setCursor:[u=>{hover=u.cursor.idx??null;const box=host.getBoundingClientRect(),plot=u.over.getBoundingClientRect();hostBounds={left:box.left,top:box.top,width:box.width,height:box.height};viewport={width:window.innerWidth,height:window.innerHeight};anchor={x:plot.left-box.left+(u.cursor.left??0),y:plot.top-box.top+(u.cursor.top??0)};}],setSelect:[u=>{if(u.select.width>6){onZoom([u.posToVal(u.select.left,'x'),u.posToVal(u.select.left+u.select.width,'x')]);u.setSelect({left:0,top:0,width:0,height:0},false);}}]},
+    hooks:{draw:[drawEvents,drawFuelState],setCursor:[updateTooltip],setSelect:[u=>{if(u.select.width>6){onZoom([u.posToVal(u.select.left,'x'),u.posToVal(u.select.left+u.select.width,'x')]);u.setSelect({left:0,top:0,width:0,height:0},false);}}]},
    },[[],...ids.map(()=>[])],host);
   }
   const data=(metrics?metricSeries(samples,metrics,visible):chartSeries(samples,ids,visible,fuel)) as uPlot.AlignedData;
+  plottedSamples=samples;
   graph.batch(()=>{graph!.setData(data,false);ids.forEach((id,i)=>{if(graph!.series[i+1].show!==visible.has(id))graph!.setSeries(i+1,{show:visible.has(id)},false);});graph!.setScale('x',{min:bounds[0],max:bounds[1]});graph!.setScale('y',{min:yRange[0],max:yRange[1]});});
  });
  $effect(()=>{
   if(!mounted||!host)return;
   const resize=()=>{height=compact&&window.innerWidth<=980?130:Math.max(145,Math.min(200,Math.floor(window.innerHeight/5)));if(graph&&host.clientWidth>0)graph.setSize({width:host.clientWidth,height});};const ro=new ResizeObserver(resize);ro.observe(host);window.addEventListener('resize',resize);resize();return()=>{ro.disconnect();window.removeEventListener('resize',resize);};
  });
- const hovered=$derived(hover===null?null:samples[hover]);
 </script>
 <div class="chart-host" style:height={`${height}px`} bind:this={host} onmouseenter={()=>inside=true} onmouseleave={()=>inside=false} role="img" aria-label={label??`${fuel==='gas'?'Gas':'Petrol'} injection timing chart, milliseconds over time`}>
- {#if inside&&hovered&&!holding}
+ {#if inside&&hover&&!holding}
+  {@const hovered=hover.sample}
+  {@const state=hover.mode&&hover.mode!=='inactive'?fuelStates[hover.mode]:undefined}
   <div class="chart-tooltip" bind:this={tooltip} style:left={`${placement.left}px`} style:top={`${placement.top}px`} style:width={`${placement.width}px`}>
-   <strong>{elapsedLabel(Date.parse(hovered.time)/1000-started,3)} · {modeName(hovered.mode)}</strong>
+   <strong class="chart-tooltip-heading" class:stacked={placement.width<tooltipHeaderWidth}>
+    <span class="chart-tooltip-time">{elapsedLabel(hover.time-started,3)}</span>
+    <span class="chart-tooltip-fuel">
+     <span class="fuel-state-swatch" class:waiting={hover.mode==='waiting'} style:background-color={state?.fill} aria-hidden="true"></span>
+     {state?.label??(hover.mode==='inactive'?'ECU inactive':'Fuel state unavailable')}
+    </span>
+   </strong>
    {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit}</small></b></div>{/each}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}
     {@const c=hovered.channels.find(c=>c.id===id)}
-    <div><span><i style:background={colors[id]}></i>{c?channelName(c):id}</span><b>{fuel==='gas'&&hovered.mode!=='gas'?'Off':c?.[fuel]?.toFixed(2)??'—'}<small> ms</small></b></div>
+    <div><span><i style:background={colors[id]}></i>{c?channelName(c):id}</span><b>{fuel==='gas'&&hover.mode!=='gas'?(hover.mode?'Off':'—'):c?.[fuel]?.toFixed(2)??'—'}<small> ms</small></b></div>
    {/each}{/if}
   </div>
  {/if}

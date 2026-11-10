@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,chartEvents} from './chartData.ts';
+import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,chartEvents,fuelSegments,fuelModeAtTime} from './chartData.ts';
 
 test('a gas-off interval stays a gap while petrol remains available',()=>{
  const point=mode=>({time:'2026-11-09T00:00:00Z',mode,channels:[{id:'A',group:1,name:'A',petrol:0,gas:4},{id:'E',group:2,name:'A',petrol:null,gas:null}]});
@@ -45,7 +45,40 @@ test('event markers retain observed transitions and exclude unknown gap transiti
  const samples=[point(0,'petrol'),point(.2,'gas'),point(.4,'gas'),point(.6,'waiting'),point(5,'petrol')];
  const start=Date.parse(samples[0].time)/1000;
  assert.deepEqual(chartEvents(samples,[],[start,start+10]).map(e=>e.label),['On gas','Switching to gas']);
+ assert.deepEqual(chartEvents(samples,[],[start,start+10]).map(e=>e.fuelMode),['gas','waiting']);
  assert.deepEqual(chartEvents(samples,[],[start+.3,start+10]).map(e=>e.label),['Switching to gas']);
+});
+
+test('fuel segments merge adjacent readings and clip to the selected time window',()=>{
+ const point=(seconds,mode)=>({time:new Date(seconds*1000).toISOString(),mode});
+ const samples=[point(0,'petrol'),point(.25,'petrol'),point(.5,'waiting'),point(.75,'gas'),point(1,'gas')];
+ assert.deepEqual(fuelSegments(samples,[.125,.875]),[
+  {mode:'petrol',from:.125,to:.5},
+  {mode:'waiting',from:.5,to:.75},
+  {mode:'gas',from:.75,to:.875},
+ ]);
+});
+
+test('fuel segments leave sampling gaps and inactive readings blank',()=>{
+ const point=(seconds,mode)=>({time:new Date(seconds*1000).toISOString(),mode});
+ const samples=[point(0,'gas'),point(.25,'gas'),point(2,'gas'),point(2.25,'inactive'),point(2.5,'petrol'),point(2.75,'petrol')];
+ assert.deepEqual(fuelSegments(samples,[0,4]),[
+  {mode:'gas',from:0,to:.25},
+  {mode:'gas',from:2,to:2.25},
+  {mode:'petrol',from:2.5,to:2.75},
+ ]);
+});
+
+test('cursor fuel state changes at the same time as the strip and is unavailable in gaps',()=>{
+ const periods=[
+  {mode:'petrol',from:0,to:.5},
+  {mode:'waiting',from:.5,to:.75},
+  {mode:'gas',from:.75,to:1},
+  {mode:'petrol',from:2,to:2.5},
+ ];
+ assert.deepEqual([.49,.5,.74,.75,1,1.5,2].map(time=>fuelModeAtTime(periods,time)),[
+  'petrol','waiting','waiting','gas',undefined,undefined,'petrol',
+ ]);
 });
 
 test('action markers preserve display mapping and exclude rejected/prepared or future events',()=>{

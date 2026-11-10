@@ -7,7 +7,7 @@
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
- import {metricGroups,metricValue,metricRange,chartEvents} from './chartData';
+ import {metricGroups,metricValue,metricRange,chartEvents,fuelSegments,fuelStates} from './chartData';
  import {colors,channelName,modeName,duration,active,type State,type Sample,type Channel} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
  let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
@@ -32,6 +32,7 @@
  const available=$derived([...definitions].sort((a,b)=>a.group-b.group||a.name.localeCompare(b.name)));
  const ids=$derived(available.map(c=>c.id));
  const displayWindow=$derived(display.filter(s=>Date.parse(s.time)/1000>=bounds[0]&&Date.parse(s.time)/1000<=bounds[1]));
+ const fuelPeriods=$derived(fuelSegments(display,bounds));
  const events=$derived(chartEvents(display,session.actions??[],[bounds[0],Math.min(bounds[1],end)]));
  const metricPlots=$derived(metricCharts.map(group=>({
   ...group,
@@ -148,12 +149,18 @@
     <div class="stat"><span>Channel spread <small>{latest?.mode==='gas'?'gas':'petrol'}</small></span><div>{spread===null?'—':spread.toFixed(2)}<small>ms</small></div></div>
    </div>
     <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1><div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" bind:value={windowSeconds} onchange={changeWindow}><option value={15}>Last 15 seconds</option><option value={60}>Last minute</option><option value={300}>Last 5 minutes</option><option value={1800}>Last 30 minutes</option></select></label><button class:paused class="button secondary view-button" onclick={()=>isActive?pause():(zoom=null,paused=false)} disabled={!samples.length||(!isActive&&!zoom)}><Icon name={paused?'play':'pause'} size={16}/>{!isActive?'Reset view':paused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">Diagnostics</button></div></div>
+   <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
+    <strong>Fuel state</strong>
+    {#each Object.entries(fuelStates) as [mode,state] (mode)}
+     <span><span class="fuel-state-swatch" class:waiting={mode==='waiting'} style:background-color={state.fill} aria-hidden="true"></span>{state.label}</span>
+    {/each}
+   </div>
    <div class="analysis-workspace" class:diagnostics-open={checksOpen&&!!latest}>
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="Diagnostics">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
     <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{duration(elapsed)} recorded{/if}</span></div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} samples={displayWindow} {ids} {visible} fuel="petrol" {started} {bounds} yRange={yRanges.petrol} onZoom={inspect}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{/if}</div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2><span class="gas-status" class:on={latest?.mode==='gas'}>{latest?.mode==='gas'?'Gas on':latest?.mode==='waiting'?'Waiting for gas':'Gas off'}</span><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} samples={displayWindow} {ids} {visible} fuel="gas" {started} {bounds} yRange={yRanges.gas} onZoom={inspect}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{latest?.mode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" {started} {bounds} yRange={yRanges.petrol} onZoom={inspect}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2><span class="gas-status" class:on={latest?.mode==='gas'}>{latest?.mode==='gas'?'Gas on':latest?.mode==='waiting'?'Waiting for gas':'Gas off'}</span><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" {started} {bounds} yRange={yRanges.gas} onZoom={inspect}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{latest?.mode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
     {#each metricPlots as plot (plot.title)}
      <div class="chart-panel">
       <div class="chart-heading">
@@ -167,7 +174,7 @@
        {/if}
        <span class="unit">{plot.unit}</span>
       </div>
-      <Chart compact={checksOpen} {events} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect}/>
+      <Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect}/>
       {#if !plot.hasReadings}<div class="chart-empty">{plot.ids.some(id=>metricVisible.has(id))?'No readings in this period':'Select a signal to plot'}</div>{/if}
      </div>
     {/each}

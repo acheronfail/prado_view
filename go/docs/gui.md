@@ -35,11 +35,13 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   distinct injector shades shared by the lines, legend and tooltip. Hover
   tooltips prefer the left of the cursor to keep incoming data unobstructed;
   they flip right near the left edge and stay inside viewport bounds.
-- Dashed timeline annotations identify observed fuel changes, verified injector
+- The strip above each chart shows the observed time on gas, on petrol and
+  switching to gas. Hatched sections identify switching even when the label
+  cannot fit. Sampling gaps and inactive readings leave the strip blank.
+- Dashed timeline annotations mark observed fuel changes, verified injector
   actions and fault clearing. They follow the selected time window and paused
-  view. Action markers show request times, not cycle-level actuator timestamps.
-  A fuel change across a sampling gap is not assigned an invented switch time.
-  Closely spaced labels are suppressed to preserve readability.
+  view. Action markers show request times. Closely spaced action labels are
+  suppressed to preserve readability.
 - Injector timings, pressure, temperature, battery voltage and engine speed
   (RPM) are stacked. Pressure plots gas pressure above manifold alongside
   manifold pressure, and temperature plots reducer and gas readings. Signal

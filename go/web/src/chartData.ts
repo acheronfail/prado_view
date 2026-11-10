@@ -1,13 +1,52 @@
 import {modeName,channelName,type Sample,type InjectorAction} from './types.ts';
 
-export type ChartEvent={time:number;label:string};
+export const fuelStates={
+ gas:{label:'On gas',ink:'#0b684f',fill:'#b5e4d3'},
+ petrol:{label:'On petrol',ink:'#50418d',fill:'#dcd2f7'},
+ waiting:{label:'Switching to gas',ink:'#8a4b06',fill:'#f9dfac'},
+};
+export type FuelMode=keyof typeof fuelStates;
+export type FuelSegment={mode:FuelMode;from:number;to:number};
+export type ChartEvent={time:number;label:string;fuelMode?:FuelMode};
+const maxSampleGapSeconds=1;
+
+export function isFuelMode(mode:string):mode is FuelMode {
+ return Object.prototype.hasOwnProperty.call(fuelStates,mode);
+}
+
+export function fuelSegments(samples:Sample[],[start,end]:[number,number]):FuelSegment[] {
+ const segments:FuelSegment[]=[];
+ for(let i=0;i+1<samples.length;i++){
+  const from=Date.parse(samples[i].time)/1000;
+  const to=Date.parse(samples[i+1].time)/1000;
+  if(from>=end)break;
+  const mode=samples[i].mode;
+  // Leave sampling gaps and periods with no reported fuel state blank.
+  if(to<=start||!(to>from&&to-from<=maxSampleGapSeconds)||!isFuelMode(mode))continue;
+  const previous=segments[segments.length-1];
+  if(previous?.mode===mode&&previous.to===from){
+   previous.to=Math.min(to,end);
+  }else{
+   segments.push({mode,from:Math.max(from,start),to:Math.min(to,end)});
+  }
+ }
+ return segments;
+}
+
+export function fuelModeAtTime(periods:FuelSegment[],time:number):FuelMode|undefined {
+ return periods.find(period=>period.from<=time&&time<period.to)?.mode;
+}
+
 // A mode change after a sampling gap has no observed transition time. Leave
 // that interval unmarked instead of implying the switch happened at reconnect.
 export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[number,number]):ChartEvent[]{
  const events:ChartEvent[]=[];
  for(let i=1;i<samples.length;i++){
   const time=Date.parse(samples[i].time)/1000,previous=Date.parse(samples[i-1].time)/1000;
-  if(time>previous&&time-previous<=1&&samples[i].mode!==samples[i-1].mode)events.push({time,label:modeName(samples[i].mode)});
+  const mode=samples[i].mode;
+  if(time>previous&&time-previous<=maxSampleGapSeconds&&mode!==samples[i-1].mode){
+   events.push(isFuelMode(mode)?{time,label:fuelStates[mode].label,fuelMode:mode}:{time,label:modeName(mode)});
+  }
  }
  for(const a of actions){
   if(a.result!=='verified')continue;
