@@ -1,6 +1,6 @@
 # Correction map
 
-GasScope now displays and compares the ordinary MODELLO_2568D correction map
+GasScope now displays, compares and stages edits to the ordinary MODELLO_2568D correction map
 under Configuration → Calibration map → Correction map. This is a snapshot:
 Read ECU refreshes it. Its values are distinct from K coefficients, bank
 correction158, manual correction149, advanced-calibration differences216 and
@@ -47,13 +47,53 @@ available if the correction view is unavailable.
 The table uses cool/warm shading for negative/positive values and explicit signs.
 Saved-file/ECU comparisons offer Before/After and, when axes match, Changes.
 Different axes suppress subtraction. The comparison list groups these cells in
-numeric row/column order. This increment adds no edit endpoint or transport
-operation and preserves existing complete-file backup/load behaviour.
+numeric row/column order. Assignments use the existing reviewed complete-file backup/load workflow.
+Nothing writes while selecting cells or applying a local adjustment.
 
-Editing remains a follow-up: handler47f184 supports set/add/percentage operations
-with truncation, an access-dependent±50 clamp and setter50274c limits−127..128.
-That last boundary differs from signed-byte readback and needs explicit treatment
-before a dedicated editor. No edit domain is inferred from read support.
+## Staged selection edits
+
+The editor now supports rectangular drag/Shift-click selection, Select all, Set,
+Add and Change by %. Apply to selection updates the local preview; Review changes
+stages only final changed cells. Cancel discards the draft. Sequential operations
+act on the current preview, including saturation; the opposite adjustment is not
+an undo. Existing custom values remain exact until explicitly included in an
+operation. An unchanged custom-value assignment preserves the original file bytes.
+
+`research/correction_map_edit_evidence.py` executes19,968 original arithmetic
+bodies,144 complete native selection events and513 setter boundary inputs, plus
+cancel, NACK and disconnected-cache checks. The real native substring predicate
+runs over synthetic internal application-role identifiers; UI/string primitives
+and transport are intercepted. The10-character integer input and three operation
+labels are checked against the original dialog. Standard-role frontend results
+match every retained native case; the Go endpoint independently checks final
+assignments, coordinates and the native−50..50 standard-role result domain.
+
+The native handler47f184 computes set/add/percentage BEFORE limiting results.
+Add wraps as a signed32-bit integer. Percentage uses double precision, truncates
+toward zero through ad711c, then uses the low signed32 bits. The standard access
+role clamps results to−50..50. Two other internal roles omit that clamp; setter
+50274c then limits−127..128. The128 cache value transmits0x80, which reads back
+as−128. Wider application-role editing remains pending; it is not exposed as a
+speculative “expert” control. No firmware fuelling interpretation is inferred.
+
+Every native setter marks host dirty37e0 and clears manufacturer bit128 in53/0
+when present, including its separate metadata transaction. Staged changed files
+therefore set Generale.Ufficiale=0; other metadata and all unrelated values remain
+unchanged. The standard-role editor submits explicit final assignments through
+`POST /api/configuration/correction-map`, separate from the eventual ECU load.
+
+Whole-file restoration rechecks all matching235 rows, shared axes, flags and
+clock immediately before programming. A requested correction edit cannot be
+silently skipped as “unavailable” while other changes load. Backup restoration
+accepts the original full signed-byte domain, independently of editor result
+limits and display-only axis ordering; original custom calibration stays exactly
+restorable. Strategy-bundle compatibility retains its existing separate audit.
+
+Owner tests verify backup-before-write, exact target readback and return to the
+original custom map, backup failure, changes after backup to unedited cells/axes/
+clock, bad acknowledgements and corrupted final readback. HTTP/demo tests verify
+that drafts perform no ECU action and the reviewed load/backup return works.
+Physical write acceptance remains unvalidated and is on the vehicle checklist.
 
 The separate contribution grid uses208 with a legacy205 source alias and a
 persisted enable flag. The fitted capture returned canonical unavailable for208

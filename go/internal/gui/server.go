@@ -842,6 +842,29 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		jsonOut(w, result)
 	})
+	mux.HandleFunc("POST /api/configuration/correction-map", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Data    []byte                     `json:"data"`
+			Desired config.CorrectionMapValues `json:"desired"`
+		}
+		decoder := json.NewDecoder(http.MaxBytesReader(w, r.Body, 2<<20))
+		decoder.DisallowUnknownFields()
+		if e := decoder.Decode(&body); e != nil {
+			fail(w, 400, e)
+			return
+		}
+		data, e := config.EditCorrectionMap(body.Data, body.Desired)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		result, e := projectConfiguration(data, "Edited configuration.ml8", "file", "", nil)
+		if e != nil {
+			fail(w, 400, e)
+			return
+		}
+		jsonOut(w, result)
+	})
 	mux.HandleFunc("POST /api/configuration/map-factor", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Data    []byte `json:"data"`

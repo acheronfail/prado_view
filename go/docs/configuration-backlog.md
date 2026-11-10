@@ -295,7 +295,11 @@ moves from unreviewed to implemented; physical behaviour and other profiles rema
 record235 snapshot, native paired RPM headings and file/ECU comparison with
 Before/After/Changes. Native getter/heading evidence, retained fitted positive
 reads, complete matching live evidence and visual/demo checks cover the ordinary
-profile. Two navigation declarations are implemented; the grid is partial because
-set/add/percentage editing and access-dependent limits remain pending. The
+profile. Two navigation declarations are implemented. The grid now also has native-backed
+standard-role set/add/percentage rectangular edits, exact custom no-ops, grouped
+review, automatic original backup and verified return. Native19,968 arithmetic
+cases,144 complete events and513 setter inputs cover operations and limits;
+fresh evidence, backup failure/race/NACK/corruption and HTTP/demo tests pass.
+The grid remains partial because wider application-access editing is pending. The
 separate208 contribution grid was unavailable on the fitted capture and retains
 its pending classification. Physical display agreement remains on the checklist.

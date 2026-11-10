@@ -254,4 +254,12 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
   Compare it with another saved snapshot: verify Before/After/Changes, and that
   different axes disable subtraction. Read ECU must refresh the snapshot.
 - Confirm the K map remains independent and switching views performs no writes.
-  Dedicated correction-map editing and petrol contribution208 remain pending.
+  Petrol contribution208 and wider correction-map access roles remain pending.
+- With the original complete backup retained and the engine stopped, compare
+  standard-role Set/Add/Change by % results with AEB on a small selected region.
+  Stage/apply locally and cancel first, confirming no ECU change. Then review a
+  small reversible correction, verify only the intended235 row bytes and the
+  explicit manufacturer marker change, load/read back and restore the ORIGINAL
+  complete backup before running. Confirm untouched custom signed values,
+  K/axes/manual levels/bank corrections and sibling bytes remain exact. Reversed
+  arithmetic is not a substitute for restoring the original backup.

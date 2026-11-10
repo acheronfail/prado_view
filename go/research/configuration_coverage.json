@@ -865,10 +865,11 @@
       "controls": [
         "DrawGridAdatta"
       ],
-      "description": "Native12x6 signed correction-map snapshot and compatible-axis comparison; dedicated editing/access rules remain pending.",
+      "description": "Native12x6 signed correction map with standard-role set/add/percentage region edits, staged review, positive matching reads, original backup and verified return. Wider access-role editing remains pending.",
       "references": [
         "internal/config/correction_map.go",
         "web/src/CorrectionMap.svelte",
+        "web/src/correction-map.ts",
         "docs/correction-map.md"
       ]
     },
