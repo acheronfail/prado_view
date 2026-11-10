@@ -58,7 +58,7 @@ func (p *strategyRestorePeer) Write(b []byte) (int, error) {
 		return n, e
 	}
 	status := byte(83)
-	if p.badACK && (b[0] >= 0x30 && b[0] <= 0x37) {
+	if p.badACK && (b[0] >= 0x30 && b[0] <= 0x37 || q.Record == 188 && b[0] >= 0x10 && b[0] <= 0x17) {
 		status = 202
 		payload = []byte{16}
 	}

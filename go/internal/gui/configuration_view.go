@@ -28,6 +28,7 @@ type temperatureOption struct {
 	Actual  int    `json:"actual"`
 }
 type configurationView struct {
+	MapFactor           *config.MapFactor               `json:"map_factor,omitempty"`
 	ManualCorrections   *config.ManualCorrections       `json:"manual_corrections,omitempty"`
 	CalibrationSettings *config.CalibrationSettings     `json:"calibration_settings,omitempty"`
 	InjectionFilter     *config.InjectionFilter         `json:"injection_filter,omitempty"`
@@ -186,6 +187,9 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	}
 	view := configurationView{Name: filepath.Base(name), Source: source, Session: session, Time: time.Now().UTC(), Groups: []configurationGroup{vehicle, changeover}, Data: encoded, Notes: strings.TrimSpace(values["Generale.NoteConfig"])}
 	view.reads = reads
+	if factor, e := config.ReadMapFactor(doc, reads); e == nil {
+		view.MapFactor = &factor
+	}
 	if manual, e := config.ReadManualCorrections(doc, reads); e == nil {
 		view.ManualCorrections = &manual
 	}
@@ -325,6 +329,9 @@ func (d configurationDemoSource) ReadParameter(code uint16, row, column int, vec
 			return []byte{0, 1, 2, 182, 4, 5, 6, 182}, nil
 		}
 		return []byte{1, 2, 12, 0, 16, 32, 192, 0}, nil
+	}
+	if code == 188 && !vector && row == -1 && column == -1 {
+		return []byte{129}, nil
 	}
 	if code == 149 && vector && row >= 0 && row < 4 && column == -1 {
 		return []byte{0, 0, 7, 249}, nil

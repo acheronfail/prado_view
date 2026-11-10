@@ -837,6 +837,27 @@
         "web/src/CalibrationMap.svelte",
         "web/src/Configuration.svelte"
       ]
+    },
+    {
+      "id": "calibration_map_factor",
+      "status": "implemented",
+      "controls": [
+        "ComboKMappa"
+      ],
+      "description": "Ordinary-profile native Map K choices (scalar188), exact custom-byte preservation, named review, fresh matching flag/value reads, original backup and verified load/return. Native256 readbacks/1024 setters/48 Enter events plus fitted read evidence; physical validation pending.",
+      "references": [
+        "docs/map-factor.md",
+        "research/map_factor_evidence.py",
+        "research/map_factor_evidence.json",
+        "research/map_factor_capture_evidence.py",
+        "research/map_factor_capture_evidence.json",
+        "internal/config/map_factor.go",
+        "internal/config/map_factor_test.go",
+        "internal/acquisition/map_factor_test.go",
+        "internal/gui/configuration_map_factor_test.go",
+        "web/src/MapFactor.svelte",
+        "web/src/Configuration.svelte"
+      ]
     }
   ],
   "obd_control_names": [

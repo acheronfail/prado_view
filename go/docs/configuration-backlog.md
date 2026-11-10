@@ -16,9 +16,9 @@ steps, units, embedded value bindings, explicitly hidden ancestors and every
 candidate handler address. It never chooses the first matching event name.
 
 The retained report has **361 declarations across19 tabs**:300 inputs/grids and61
-actions, including form/image interactions. There are128 declarations mapped to
+actions, including form/image interactions. There are129 declarations mapped to
 implemented editors,9 mapped to partial support,1 read-only,12 explicitly OBD
-and211 unreviewed. These are **not feature counts or completion percentages**.
+and210 unreviewed. These are **not feature counts or completion percentages**.
 A feature can use several controls, several controls can edit the same record,
 and many declarations are navigation or product-specific views.
 
@@ -48,7 +48,7 @@ focused investigations outside this primary configuration form.
 | TabVariatore | 0 | 0 | 0 | 0 | 2 |
 | TabPressione | 0 | 0 | 0 | 0 | 5 |
 | TabTemp | 0 | 0 | 0 | 0 | 9 |
-| TabKCoefficienti | 6 | 0 | 0 | 0 | 10 |
+| TabKCoefficienti | 7 | 0 | 0 | 0 | 9 |
 | TabFlexFuel | 0 | 0 | 0 | 0 | 2 |
 | TabCorrezioni | 3 | 0 | 0 | 0 | 5 |
 | TabBenzina | 15 | 0 | 0 | 0 | 16 |
@@ -283,3 +283,10 @@ model. The additional stored K row and full-group time-axis handling are include
 flags/injector identity remain unchanged. One declaration moves from unreviewed
 to implemented for the established30-preset/module0 profile. The separate
 software-code32 resource9 branch and physical validation remain.
+
+[Map K](map-factor.md) now names and edits188 using AEB's four nominal choices.
+Native byte/readback mappings, all starting-byte setters, complete Enter/read-only
+paths and fitted read support are established. Custom bytes remain explicit and
+unchanged until replaced. Named review, fresh admission, original backup, scalar
+ACK rejection, full readback and original return pass offline. One declaration
+moves from unreviewed to implemented; physical behaviour and other profiles remain.

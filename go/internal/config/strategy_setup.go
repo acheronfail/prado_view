@@ -202,7 +202,7 @@ func strategyLiveReads(doc Document, reads []ReadResult) error {
 	if r := rr[Query{188, -1, -1, false}]; r.Available {
 		n, e := strconv.ParseUint(v["Sez0005.Prt0002"], 10, 8)
 		if e != nil || !bytes.Equal(r.Data, []byte{byte(n)}) {
-			return fmt.Errorf("strategy factory state changed")
+			return fmt.Errorf("map K changed")
 		}
 	}
 	return nil

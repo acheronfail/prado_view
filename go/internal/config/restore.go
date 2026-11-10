@@ -271,6 +271,8 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 	cmp.Unavailable = 0
 	cmp.CanRestore = false
 	cmp.Reason = ""
+	_, factorBeforeError := ReadMapFactor(a, reads)
+	_, factorAfterError := ReadMapFactor(b, nil)
 	axisBeforeError, axisAfterError := mapAxisEvidence(a, reads), mapAxisEvidence(b, nil)
 	manualBefore, manualBeforeError := ReadManualCorrections(a, reads)
 	manualAfter, manualAfterError := ReadManualCorrections(b, nil)
@@ -480,7 +482,7 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 			continue
 		}
 		if f, ok := m.Fields[key]; ok {
-			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) && !manualCorrectionKey(key) && !mapAxisKey(key) {
+			if !offline && nativeUnavailable(f, rr) && !startingRequired && !injectionFilterKey(key) && !calibrationSettingKey(key) && !manualCorrectionKey(key) && !mapAxisKey(key) && key != "Sez0005.Prt0002" {
 				d.Unavailable = true
 				cmp.Unavailable++
 				continue
@@ -1118,6 +1120,14 @@ func compareRestoreConfigurations(before, target []byte, reads []ReadResult, str
 		describeCalibrationSetting(d, key, calibrationBefore, calibrationAfter, calibrationBeforeError == nil && calibrationAfterError == nil, av, bv)
 		describeManualCorrection(d, key, manualBefore, manualAfter, manualBeforeError == nil && manualAfterError == nil)
 		describeMapAxis(d, key, av, bv)
+		describeMapFactor(d, key, av, bv)
+		if key == "Sez0005.Prt0002" && !strategy {
+			d.Supported = d.Supported && factorBeforeError == nil && factorAfterError == nil
+			if factorBeforeError != nil || factorAfterError != nil {
+				d.Detail = "Map K requires a complete matching ECU read."
+			}
+		}
+
 		if mapAxisKey(key) && !strategy {
 			d.Supported = d.Supported && axisBeforeError == nil && axisAfterError == nil
 			if axisBeforeError != nil || axisAfterError != nil {

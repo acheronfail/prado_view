@@ -231,3 +231,17 @@ for implemented vehicle cases; offline/demo results do not substitute for it.
 - Confirm the verified recording contains “Calibration map reset”. Check rejected
   or prepared operations do not appear as successful resets. The software-code32
   special resource path remains unoffered pending independent evidence.
+
+## Map K factor
+
+- Compare the current Map K with AEB. Retain the original188 byte; arbitrary
+  bytes must appear Custom and remain exact on opening/cancelling the editor.
+  The four nominal choices use128/85/64/51, not direct decimal-byte scaling.
+- During the deliberate stationary calibration test, stage one agreed setting,
+  inspect the named comparison and load with an original backup. Verify in both
+  apps and restore the original backup, including a nonstandard original byte.
+- Confirm all map rows, axes,149 levels, flags and metadata stay exact apart from
+  the established programming date. Distinguish stored-value agreement from
+  subsequent engine-running/fuelling assessment.
+- Missing/stale188 must not offer a live edit or partially load a file. Check
+  review focus and disabled Review when Keep custom/current standard is selected.

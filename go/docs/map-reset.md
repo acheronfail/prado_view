@@ -44,8 +44,7 @@ intercepted, so these are data effects rather than observed hardware transaction
 The common model's manufacturer0 metadata follows the existing loader policy.
 
 The337 data fields comprise156 stored K cells,12 RPM words,12 petrol-time words,
-12 open-loop time words,144 advanced-calibration difference cells and factory
-state188. The manufacturer marker makes338 model entries. The additional stored
+12 open-loop time words,144 advanced-calibration difference cells and Map K188. The manufacturer marker makes338 model entries. The additional stored
 K row participates even though the direct editor displays twelve rows. The149
 manual load levels are preserved by this native reset; they are not inferred to
 be zero. Unavailable ECU records are not promoted from file defaults into writes.

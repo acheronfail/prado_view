@@ -1,0 +1,22 @@
+{
+  "source_sha256": "a24330e5238075366b901d94f3408d70406168477674572812f0433d5667b930",
+  "scope": "Positive fitted188 scalar and3 flag reads with verified framing, status, size and checksums. Private payloads excluded. This establishes read support only; write acceptance and physical fuelling behaviour remain unvalidated.",
+  "transactions": [
+    {
+      "record": 3,
+      "time": "2026-11-08T10:48:40.062832Z",
+      "request_hex": "28032b",
+      "status": 83,
+      "payload_bytes": 4,
+      "payload_sha256": "9966b21b2881cc74bdfc45fb28fdaff1a41ddc9d614e858643909f1c2a3b2bca"
+    },
+    {
+      "record": 188,
+      "time": "2026-11-08T10:48:47.79576Z",
+      "request_hex": "08bcc4",
+      "status": 83,
+      "payload_bytes": 1,
+      "payload_sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71"
+    }
+  ]
+}
