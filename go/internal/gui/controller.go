@@ -124,6 +124,7 @@ type State struct {
 	Started                 time.Time                  `json:"started"`
 	Session                 string                     `json:"session"`
 	History                 []Sample                   `json:"history,omitempty"`
+	Timeline                *recordingRange            `json:"timeline,omitempty"`
 	Injector                telemetry.InjectorStatus   `json:"injector"`
 	CanClearFaults          bool                       `json:"can_clear_faults"`
 	CanSaveConfiguration    bool                       `json:"can_save_configuration"`
@@ -156,6 +157,7 @@ type Controller struct {
 	done           chan struct{}
 	commands       chan injectorRequest
 	file           string
+	recordingIndex recordingIndex
 	options        Options
 }
 
@@ -276,6 +278,7 @@ func (c *Controller) start(source, device string, record bool) error {
 	c.done = make(chan struct{})
 	c.commands = make(chan injectorRequest, 1)
 	c.file = ""
+	c.recordingIndex = recordingIndex{}
 	if f != nil {
 		c.file = f.Name()
 	}
@@ -327,7 +330,10 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		}
 		return
 	}
-	w := &liveWriter{c: c, file: f}
+	w := &liveWriter{c: c}
+	if f != nil {
+		w.file = &recordingFile{File: f}
+	}
 	enc := json.NewEncoder(w)
 	defer func() { failure = errors.Join(failure, r.Close(), c.saveInjector(r, enc), w.Close()) }()
 	if ctx.Err() != nil {
@@ -347,16 +353,10 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 				failure = err
 				return
 			}
-			if err := enc.Encode(s); err != nil {
+			if err := c.captureSample(s, w, enc, false); err != nil {
 				failure = err
 				return
 			}
-			c.mu.Lock()
-			c.addLocked(view(s))
-			if c.state.Recording {
-				c.state.RecordingCount++
-			}
-			c.mu.Unlock()
 		}
 	}
 	c.mu.Lock()
@@ -388,17 +388,10 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 			}
 			return
 		}
-		if err := enc.Encode(s); err != nil {
+		if err := c.captureSample(s, w, enc, true); err != nil {
 			failure = fmt.Errorf("save recording: %w", err)
 			return
 		}
-		c.mu.Lock()
-		c.addLocked(view(s))
-		if c.state.Recording {
-			c.state.RecordingCount++
-		}
-		c.sendLocked("sample", view(s))
-		c.mu.Unlock()
 		timer := time.NewTimer(200 * time.Millisecond)
 		select {
 		case <-ctx.Done():
@@ -474,8 +467,12 @@ func (c *Controller) Load(input io.Reader) (err error) {
 	return c.LoadNamed(input, "")
 }
 func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
+	return c.loadRecording(context.Background(), input, name)
+}
+func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name string) error {
 	c.mu.Lock()
 	busy := active(c.state.Status)
+	session := c.state.Session
 	c.mu.Unlock()
 	if busy {
 		return fmt.Errorf("disconnect before opening a file")
@@ -498,8 +495,13 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	var first, last time.Time
 	simulated := false
 	var actions []telemetry.InjectorAction
-	enc := json.NewEncoder(f)
+	archive := &recordingFile{File: f}
+	enc := json.NewEncoder(archive)
+	var index recordingIndex
 	for scanner.Scan() {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		action, e := telemetry.RecordingAction(scanner.Bytes())
 		if e != nil {
 			return e
@@ -509,6 +511,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 				return e
 			}
 			actions = append(actions, *action)
+			index.addAction(*action)
 			if len(actions) > 256 {
 				actions = actions[1:]
 			}
@@ -532,9 +535,11 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 		last = s.Time
 		simulated = simulated || s.Simulated
 		count++
+		offset := archive.offset
 		if err := enc.Encode(s); err != nil {
 			return err
 		}
+		index.addSample(s.Time, offset, archive.offset)
 		v := view(s)
 		if len(history) < maxHistory {
 			history = append(history, v)
@@ -554,18 +559,25 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	if active(c.state.Status) {
-		return fmt.Errorf("disconnect before opening a file")
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if active(c.state.Status) || c.state.Session != session {
+		return fmt.Errorf("the session changed while opening the recording")
 	}
 	c.history = history
 	c.historyHead = head
 	c.file = f.Name()
+	c.recordingIndex = index
 	c.done = nil
 	name = strings.ReplaceAll(strings.ReplaceAll(name, "\r", " "), "\n", " ")
 	if runes := []rune(name); len(runes) > 200 {
 		name = string(runes[:200])
 	}
 	c.state = State{Status: "replay", Source: "replay", Title: name, HasRecording: true, Actions: actions, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
+	if count > 0 {
+		c.state.Timeline = &recordingRange{ID: c.state.Session, Start: first, End: last}
+	}
 	keep = true
 	c.sendLocked("state", c.snapshotLocked(true))
 	return nil

@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -249,11 +250,26 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	mux.HandleFunc("POST /api/stop", func(w http.ResponseWriter, r *http.Request) { c.Stop(); w.WriteHeader(http.StatusAccepted) })
 	mux.HandleFunc("POST /api/open", func(w http.ResponseWriter, r *http.Request) {
 		name, _ := url.PathUnescape(r.Header.Get("X-Recording-Name"))
-		if err := c.LoadNamed(http.MaxBytesReader(w, r.Body, 64<<20), name); err != nil {
+		if err := c.loadRecording(r.Context(), r.Body, name); err != nil {
 			fail(w, 400, err)
 			return
 		}
 		jsonOut(w, map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("GET /api/recording/window", func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
+		from, fromErr := strconv.ParseInt(query.Get("from"), 10, 64)
+		to, toErr := strconv.ParseInt(query.Get("to"), 10, 64)
+		if fromErr != nil || toErr != nil {
+			fail(w, 400, fmt.Errorf("choose a recording time range"))
+			return
+		}
+		window, err := c.recordingWindow(r.Context(), query.Get("id"), from, to)
+		if err != nil {
+			fail(w, 400, err)
+			return
+		}
+		jsonOut(w, window)
 	})
 	mux.HandleFunc("POST /api/configuration/compare", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {

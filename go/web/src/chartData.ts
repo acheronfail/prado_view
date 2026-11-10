@@ -7,6 +7,7 @@ export const fuelStates={
 };
 export type FuelMode=keyof typeof fuelStates;
 export type FuelSegment={mode:FuelMode;from:number;to:number};
+export type ChartAction=Pick<InjectorAction,'kind'|'time'|'completed_at'|'operation'|'channel'|'result'>;
 export type ChartEvent={time:number;label:string;fuelMode?:FuelMode};
 const maxSampleGapSeconds=1;
 
@@ -39,7 +40,7 @@ export function fuelModeAtTime(periods:FuelSegment[],time:number):FuelMode|undef
 
 // A mode change after a sampling gap has no observed transition time. Leave
 // that interval unmarked instead of implying the switch happened at reconnect.
-export function chartEvents(samples:Sample[],actions:InjectorAction[],bounds:[number,number]):ChartEvent[]{
+export function chartEvents(samples:Sample[],actions:ChartAction[],bounds:[number,number]):ChartEvent[]{
  const events:ChartEvent[]=[];
  for(let i=1;i<samples.length;i++){
   const time=Date.parse(samples[i].time)/1000,previous=Date.parse(samples[i-1].time)/1000;

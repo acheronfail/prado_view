@@ -37,6 +37,7 @@ func TestLiveConnectionAndOptionalRecordings(t *testing.T) {
 	if len(audits) != 1 {
 		t.Fatal(audits)
 	}
+	var previousRecording string
 	for iteration := 0; iteration < 2; iteration++ {
 		if err := c.SetRecording(context.Background(), id, true); err != nil {
 			t.Fatal(err)
@@ -46,6 +47,20 @@ func TestLiveConnectionAndOptionalRecordings(t *testing.T) {
 		}
 		waitFor(t, func() bool { return c.State().RecordingCount >= 2 })
 		recorded := c.State()
+		timeline := recorded.Timeline
+		if timeline == nil || timeline.ID == previousRecording {
+			t.Fatal("missing or reused recording timeline", timeline)
+		}
+		window, err := c.recordingWindow(context.Background(), timeline.ID, timeline.Start.UnixMilli(), timeline.End.UnixMilli())
+		if err != nil || len(window.Samples) < 2 || !window.Samples[0].Time.Equal(timeline.Start) {
+			t.Fatal("could not seek in the active recording", err)
+		}
+		if previousRecording != "" {
+			if _, err := c.recordingWindow(context.Background(), previousRecording, timeline.Start.UnixMilli(), timeline.End.UnixMilli()); err == nil {
+				t.Fatal("accepted a stale recording ID")
+			}
+		}
+		previousRecording = timeline.ID
 		before := recorded.Count
 		if err := c.SetRecording(context.Background(), id, false); err != nil {
 			t.Fatal(err)
@@ -72,6 +87,9 @@ func TestLiveConnectionAndOptionalRecordings(t *testing.T) {
 		}
 		if other.State().History[0].Reducer == nil {
 			t.Fatal("calibration lost on mid-session recording")
+		}
+		if s.Timeline == nil || s.Timeline.ID != timeline.ID || !s.Timeline.End.Equal(other.State().Timeline.End) {
+			t.Fatal("completed timeline includes unrecorded history", s.Timeline, other.State().Timeline)
 		}
 	}
 	c.Close()

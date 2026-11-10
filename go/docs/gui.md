@@ -80,13 +80,19 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   A result is a measurement, not a mechanical verdict or calibration instruction.
 - **Pause view** freezes the charts while recording continues. Drag across a
   chart to zoom into a time interval. **Resume live** returns to the live view.
+- The **Recording timeline** moves the current chart window anywhere in the
+  saved session, including while recording. The charts update as you drag.
+  Scroll horizontally over any chart or hold **Shift** while scrolling to pan
+  the same window. Choose a shorter chart window or zoom in to inspect a
+  smaller range. **Reset view** returns replay to the end.
 - **Disconnect** releases the adapter and leaves the data available to
   inspect. **Save** copies either raw JSONL or CSV to Downloads. JSONL includes
   the original packets, timebase, individual receipt times and calibration
   evidence. CSV includes a `simulated` column.
 - **Open recording** accepts these JSONL files, CLI monitor output and imported
   Wine captures. Cached engineering values are recomputed from the raw evidence.
-  Files up to 64 MB are accepted. Demo data stays labelled after reopening.
+  Long recordings are validated and indexed as they open. Demo data stays
+  labelled after reopening.
 
 The six active entries are labelled A/B/C and A'/B'/C', grouped under Bank1
 and Bank2. Existing recordings retain their original numeric group fields; only
@@ -193,10 +199,10 @@ are disconnected rather than blocking ECU capture; reconnection restores the
 retained history. One recording owns the serial port at a time. Read/checksum
 errors terminate capture, retain the last good samples and release the port.
 
-Chart history is bounded to 9,000 samples (about 30 minutes at the nominal 5 Hz;
-serial transaction time reduces the actual rate). Full raw recordings continue
-to disk and exports are not clipped to that history. The app plots only the
-selected time window. Sample arrays use shallow Svelte reactivity, channel
+Recent chart history is bounded to 9,000 samples (about 30 minutes at the
+nominal 5 Hz). Recordings and exports retain the full session. The timeline
+seeks by timestamp into the file and loads only the selected chart window.
+Sample arrays use shallow Svelte reactivity, channel
 metadata is stable, paused charts do not redraw on incoming samples, and the
 30-minute overview paints at 1 Hz while capture and scalar readings continue
 at their normal rate. All received points are retained; there is no smoothing

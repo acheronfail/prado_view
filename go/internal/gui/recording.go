@@ -8,14 +8,17 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+
+	"aeb.local/client/internal/telemetry"
 )
 
 // liveWriter belongs exclusively to the acquisition goroutine. Live telemetry
 // goes to disk only while recording. Maintenance actions retain separate audit
 // evidence even when telemetry recording is off (including before fault clear).
 type liveWriter struct {
-	c           *Controller
-	file, audit *os.File
+	c     *Controller
+	file  *recordingFile
+	audit *os.File
 }
 
 func (w *liveWriter) Write(p []byte) (int, error) {
@@ -58,6 +61,39 @@ func (w *liveWriter) Sync() error {
 	}
 	return err
 }
+
+func (c *Controller) captureSample(s telemetry.Snapshot, w *liveWriter, enc *json.Encoder, publish bool) error {
+	var offset int64
+	if w.file != nil {
+		offset = w.file.offset
+	}
+	if err := enc.Encode(s); err != nil {
+		return err
+	}
+	sample := view(s)
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if w.file != nil {
+		c.recordingIndex.addSample(s.Time, offset, w.file.offset)
+		if c.state.Timeline == nil {
+			c.state.Timeline = &recordingRange{ID: filepath.Base(c.file), Start: s.Time, End: s.Time}
+			if publish {
+				c.sendLocked("state", c.state)
+			}
+		} else {
+			timeline := *c.state.Timeline
+			timeline.End = s.Time
+			c.state.Timeline = &timeline
+		}
+		c.state.RecordingCount++
+	}
+	c.addLocked(sample)
+	if publish {
+		c.sendLocked("sample", sample)
+	}
+	return nil
+}
+
 func (w *liveWriter) setRecording(enabled bool) error {
 	if (w.file != nil) == enabled {
 		return fmt.Errorf("recording state has already changed")
@@ -67,9 +103,11 @@ func (w *liveWriter) setRecording(enabled bool) error {
 		if err != nil {
 			return err
 		}
-		w.file = f
+		w.file = &recordingFile{File: f}
 		w.c.mu.Lock()
 		w.c.file = f.Name()
+		w.c.recordingIndex = recordingIndex{}
+		w.c.state.Timeline = nil
 		w.c.state.Recording = true
 		w.c.state.HasRecording = true
 		w.c.state.RecordingStarted = time.Now().UTC()

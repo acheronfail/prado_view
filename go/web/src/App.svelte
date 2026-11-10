@@ -7,11 +7,21 @@
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
- import {metricGroups,metricValue,metricRange,chartEvents,fuelSegments,fuelStates} from './chartData';
+ import {metricGroups,metricValue,metricRange,chartEvents,fuelSegments,fuelStates,type ChartAction} from './chartData';
  import {colors,channelName,modeName,duration,active,type State,type Sample,type Channel} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
  let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
  let visible=$state(new Set<string>()),paused=$state(false),frozen=$state.raw<Sample[]>([]),zoom=$state<[number,number]|null>(null);
+ type ChartBounds=[number,number];
+ type RecordingWindow={samples:Sample[];actions:ChartAction[]};
+ let requestedWindow=$state.raw<ChartBounds|null>(null);
+ let archivedWindow=$state.raw<(RecordingWindow&{bounds:ChartBounds})|null>(null);
+ let seekPosition=$state<number|null>(null);
+ let seeking=$state(false),seekError=$state('');
+ const windowRefreshInterval=80;
+ let windowTimer:ReturnType<typeof setTimeout>|undefined;
+ let windowRequest:{id:string;abort:AbortController}|undefined;
+ let nextWindowRead=0;
  let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false),savingConfiguration=$state(false);
  let fileInput:HTMLInputElement; let chartToolbar=$state<HTMLDivElement>(); let diagnosticsButton=$state<HTMLButtonElement>();
  async function toggleDiagnostics(){checksOpen=!checksOpen;if(checksOpen&&window.innerWidth<=980){await tick();chartToolbar?.scrollIntoView({block:'start'});}}
@@ -25,15 +35,43 @@
 
  const latest=$derived(samples[samples.length-1]);
  const recordingElapsed=$derived(latest&&session.recording_started?Math.max(0,(Date.parse(latest.time)-Date.parse(session.recording_started))/1000):0);
- const display=$derived(paused?frozen:painted);
+ const display=$derived(archivedWindow?.samples??(paused?frozen:painted));
  const started=$derived(session.started&&!session.started.startsWith('0001')?Date.parse(session.started)/1000:Date.now()/1000);
  const end=$derived(display.length?Date.parse(display[display.length-1].time)/1000:started+windowSeconds);
- const bounds=$derived<[number,number]>(zoom??[Math.max(started,end-windowSeconds),Math.max(started+5,end)]);
+ const bounds=$derived<ChartBounds>(archivedWindow?.bounds??zoom??[Math.max(started,end-windowSeconds),Math.max(started+5,end)]);
+ const timelineID=$derived(session.timeline?.id);
+ const timelineStart=$derived(session.timeline?Date.parse(session.timeline.start)/1000:0);
+ const timelineEnd=$derived(session.timeline?Date.parse(session.timeline.end)/1000:0);
+ const timelineDuration=$derived(timelineEnd-timelineStart);
+ const latestReplayWindow=$derived.by<ChartBounds|null>(()=>{
+  if(requestedWindow||zoom||session.status!=='replay'||!timelineID||!samples.length||session.count<=samples.length)return null;
+  const from=Math.max(timelineStart,timelineEnd-windowSeconds);
+  return from<Date.parse(samples[0].time)/1000?[from,timelineEnd]:null;
+ });
+ const windowTarget=$derived(requestedWindow??latestReplayWindow);
+ const timelineBounds=$derived(requestedWindow??bounds);
+ const seekSpan=$derived(requestedWindow||zoom?timelineBounds[1]-timelineBounds[0]:windowSeconds);
+ const reviewing=$derived(requestedWindow!==null);
+ const viewPaused=$derived(paused||reviewing);
+ const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
+ const timelinePercent=(time:number)=>timelineDuration>0?100*clamp((time-timelineStart)/timelineDuration,0,1):0;
+ const timelineLabel=(time:number)=>duration(clamp(time,timelineStart,timelineEnd)-started);
+ const selectionLabel=$derived(`${timelineLabel(timelineBounds[0])} – ${timelineLabel(timelineBounds[1])}`);
+ // Keep keyboard steps small enough to reach any window in a long recording.
+ const sliderSteps=$derived(Math.max(1000,Math.ceil(timelineDuration/clamp(seekSpan/10,.001,1))));
+ const sliderValue=$derived(sliderSteps*timelinePercent(seekPosition??(zoom?(zoom[0]+zoom[1])/2:timelineEnd))/100);
+ $effect(()=>{
+  const id=timelineID,target=windowTarget;
+  if(!id||!target){cancelWindowLoad();return;}
+  if(windowRequest&&windowRequest.id!==id)cancelWindowLoad();
+  seeking=true;
+  scheduleWindowLoad();
+ });
  const available=$derived([...definitions].sort((a,b)=>a.group-b.group||a.name.localeCompare(b.name)));
  const ids=$derived(available.map(c=>c.id));
  const displayWindow=$derived(display.filter(s=>Date.parse(s.time)/1000>=bounds[0]&&Date.parse(s.time)/1000<=bounds[1]));
  const fuelPeriods=$derived(fuelSegments(display,bounds));
- const events=$derived(chartEvents(display,session.actions??[],[bounds[0],Math.min(bounds[1],end)]));
+ const events=$derived(chartEvents(display,archivedWindow?.actions??session.actions??[],[bounds[0],archivedWindow?bounds[1]:Math.min(bounds[1],end)]));
  const metricPlots=$derived(metricCharts.map(group=>({
   ...group,
   range:metricRange(displayWindow,group.series,metricVisible,group.unit),
@@ -46,6 +84,7 @@
  }
  const yRanges=$derived({petrol:scaleFor('petrol'),gas:scaleFor('gas')});
  const elapsed=$derived(latest?Math.max(0,(Date.parse(latest.time)/1000-started)):0);
+ const chartMode=$derived(displayWindow[displayWindow.length-1]?.mode);
  const gasVisible=$derived(displayWindow.some(s=>s.mode==='gas'&&s.channels.some(c=>visible.has(c.id)&&c.gas!==null)));
  const selected=$derived(visible.size);
  const spread=$derived.by(()=>{
@@ -59,12 +98,23 @@
  }
  async function refresh(){try{ports=await api('ports');if(!ports.includes(device))device=ports.find(p=>/usb|COM|ACM/i.test(p))??ports[0]??'';}catch(e){error=(e as Error).message;}}
  function notify(s:string){toast=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast='',7000);}
+ function registerChannels(history:Sample[]){
+  const discovered=new Map<string,Channel>();
+  for(const sample of history)for(const channel of sample.channels){
+   if(!knownIds.has(channel.id)&&(channel.petrol!==null||channel.gas!==null))discovered.set(channel.id,channel);
+  }
+  if(!discovered.size)return;
+  for(const id of discovered.keys())knownIds.add(id);
+  definitions=[...definitions,...discovered.values()];
+  visible=new Set([...visible,...discovered.keys()]);
+ }
  function applyState(s:State){
+  if(s.timeline?.id!==session.timeline?.id&&(reviewing||archivedWindow))resetView();
   if(s.session!==lastSession){lastSession=s.session;samples=[];painted=[];definitions=[];paused=false;zoom=null;visible=new Set();knownIds=new Set();}
   const outcome=calibrationOutcome(session.calibration,s.calibration);
   const {history,...metadata}=s;session=metadata;
   if(page==='live'&&outcome){if(outcome.error)error=outcome.message;else notify(outcome.message);}
-  if(history){samples=history;const map=new Map<string,Channel>();for(const sample of samples)for(const c of sample.channels)if(c.petrol!==null||c.gas!==null){map.set(c.id,c);visible.add(c.id);knownIds.add(c.id);}definitions=[...map.values()];visible=new Set(visible);painted=samples;}
+  if(history){samples=history;registerChannels(history);painted=samples;}
   if(!active(s.status))painted=samples;
   if(s.source)source=s.source;
  }
@@ -76,11 +126,13 @@
   stream.addEventListener('calibration',(e)=>{const update=JSON.parse((e as MessageEvent).data);if(update.session===session.session)session={...session,calibration:update.calibration};});
   stream.addEventListener('sample',(e)=>{
    const s:Sample=JSON.parse((e as MessageEvent).data);if(samples.length&&Date.parse(s.time)<=Date.parse(samples[samples.length-1].time))return;
-   for(const c of s.channels)if(!knownIds.has(c.id)&&(c.petrol!==null||c.gas!==null)){knownIds.add(c.id);definitions=[...definitions,c];visible=new Set([...visible,c.id]);}
-   samples=[...samples.slice(-8999),s];session={...session,count:session.count+1,recording_count:(session.recording_count??0)+(session.recording?1:0)};
+   registerChannels([s]);
+   const timeline=session.recording&&session.timeline?{...session.timeline,end:s.time}:session.timeline;
+   samples=[...samples.slice(-8999),s];
+   session={...session,timeline,count:session.count+1,recording_count:(session.recording_count??0)+(session.recording?1:0)};
    const now=performance.now();if(!paused&&(windowSeconds<=300||now-lastPaint>=1000)){painted=samples;lastPaint=now;}
   });
-  return()=>{stream.close();clearTimeout(toastTimer);};
+  return()=>{stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
  });
  async function start(kind=source){
   if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});source=kind;}catch(e){error=(e as Error).message;}finally{busy=false;}
@@ -89,13 +141,93 @@
  async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  function toggle(id:string){const n=new Set(visible);n.has(id)?n.delete(id):n.add(id);visible=n;}
  function toggleMetric(id:string){const n=new Set(metricVisible);n.has(id)?n.delete(id):n.add(id);metricVisible=n;}
- function pause(){if(paused){painted=samples;paused=false;zoom=null;}else{frozen=samples.slice();paused=true;}}
- function inspect(b:[number,number]){if(!paused)frozen=samples.slice();paused=true;zoom=b;}
- function changeWindow(){zoom=null;painted=samples;}
+ function clearSeek(){
+  cancelWindowLoad();
+  requestedWindow=null;archivedWindow=null;seekPosition=null;seeking=false;seekError='';
+ }
+ function resetView(){
+  clearSeek();painted=samples;paused=false;zoom=null;
+ }
+ function pause(){
+  if(viewPaused)resetView();
+  else{frozen=painted;paused=true;}
+ }
+ function inspect(b:ChartBounds){
+  if(archivedWindow){seek((b[0]+b[1])/2,b[1]-b[0]);return;}
+  clearSeek();
+  if(!paused)frozen=painted;
+  paused=true;zoom=b;
+ }
+ function changeWindow(event:Event){
+  windowSeconds=Number((event.currentTarget as HTMLSelectElement).value);
+  if(reviewing&&seekPosition!==null){
+   cancelWindowLoad();
+   seek(seekPosition,windowSeconds);
+  }
+  else{clearSeek();zoom=null;painted=samples;}
+ }
+ function seek(position:number,span:number){
+  const width=Math.min(Math.max(.001,span),timelineDuration);
+  const from=clamp(position-width/2,timelineStart,timelineEnd-width);
+  seekPosition=position;
+  requestedWindow=[from,from+width];
+  seeking=true;seekError='';
+ }
+ function panChart(fraction:number){
+  const [from,to]=timelineBounds;
+  const span=to-from;
+  if(!timelineID||span<=0||span>=timelineDuration)return false;
+  const lastStart=timelineEnd-span;
+  const current=clamp(from,timelineStart,lastStart);
+  const next=clamp(current+fraction*span,timelineStart,lastStart);
+  if(next!==current)seek(next+span/2,span);
+  return true;
+ }
+ function cancelWindowLoad(){
+  clearTimeout(windowTimer);
+  windowTimer=undefined;
+  windowRequest?.abort.abort();
+  windowRequest=undefined;
+  nextWindowRead=0;
+  seeking=false;
+ }
+ function scheduleWindowLoad(){
+  if(windowTimer!==undefined||windowRequest)return;
+  // Keep one read in flight. When it finishes, read only the latest position.
+  windowTimer=setTimeout(()=>{
+   windowTimer=undefined;
+   void loadWindow();
+  },Math.max(0,nextWindowRead-performance.now()));
+ }
+ async function loadWindow(){
+  const id=timelineID,target=windowTarget;
+  if(!id||!target)return;
+  const request={id,abort:new AbortController()};
+  const signal=request.abort.signal;
+  windowRequest=request;
+  nextWindowRead=performance.now()+windowRefreshInterval;
+  const [from,to]=target.map(time=>Math.round(time*1000));
+  const query=new URLSearchParams({id,from:String(from),to:String(to)});
+  try{
+   const response=await fetch(`api/recording/window?${query}`,{signal});
+   const result=await response.json();
+   if(signal.aborted||!windowTarget||timelineID!==id)return;
+   if(!response.ok)throw new Error(result.error);
+   registerChannels(result.samples);
+   archivedWindow={...result,bounds:target};
+  }catch(e){
+   if(!signal.aborted&&windowTarget===target&&timelineID===id)seekError=(e as Error).message;
+  }finally{
+   if(windowRequest===request){
+    windowRequest=undefined;
+    if(windowTarget&&windowTarget!==target)scheduleWindowLoad();
+    else seeking=false;
+   }
+  }
+ }
  async function openFile(event:Event){
   const file=(event.target as HTMLInputElement).files?.[0];if(!file)return;busy=true;error='';
   try{
-   if(file.size>64*1024*1024)throw new Error('Choose a recording smaller than 64 MB.');
    const response=await fetch('api/open',{method:'POST',headers:{'X-Recording-Name':encodeURIComponent(file.name)},body:file});if(!response.ok){const b=await response.json();throw new Error(b.error);}
   }catch(e){error=e instanceof TypeError?'The file could not be opened. Select it again or try another recording.':(e as Error).message;}finally{busy=false;fileInput.value='';}
  }
@@ -148,7 +280,25 @@
     <div class="stat"><span>Fuel</span><div class="fuel-value"><i class:gas={latest?.mode==='gas'}></i>{modeName(latest?.mode)}</div>{#if latest}<FuelSwitch sample={latest} sessionState={session}/>{/if}</div>
     <div class="stat"><span>Channel spread <small>{latest?.mode==='gas'?'gas':'petrol'}</small></span><div>{spread===null?'—':spread.toFixed(2)}<small>ms</small></div></div>
    </div>
-    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1><div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" bind:value={windowSeconds} onchange={changeWindow}><option value={15}>Last 15 seconds</option><option value={60}>Last minute</option><option value={300}>Last 5 minutes</option><option value={1800}>Last 30 minutes</option></select></label><button class:paused class="button secondary view-button" onclick={()=>isActive?pause():(zoom=null,paused=false)} disabled={!samples.length||(!isActive&&!zoom)}><Icon name={paused?'play':'pause'} size={16}/>{!isActive?'Reset view':paused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">Diagnostics</button></div></div>
+    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1><div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label><button class:paused={viewPaused} class="button secondary view-button" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">Diagnostics</button></div></div>
+   {#if timelineID&&timelineDuration>0}
+    <div class="recording-timeline">
+     <div class="timeline-heading">
+      <label for="recording-position">Recording timeline</label>
+      <span>{selectionLabel}{#if seeking} · Loading…{/if}</span>
+     </div>
+     <div class="timeline-slider">
+      <div class="timeline-track" aria-hidden="true">
+       <span style:left={`${timelinePercent(timelineBounds[0])}%`} style:right={`${100-timelinePercent(timelineBounds[1])}%`}></span>
+      </div>
+      <input id="recording-position" type="range" min="0" max={sliderSteps} value={sliderValue}
+       aria-valuetext={selectionLabel} disabled={seekSpan>=timelineDuration}
+       oninput={event=>seek(timelineStart+event.currentTarget.valueAsNumber/sliderSteps*timelineDuration,seekSpan)}>
+     </div>
+     <div class="timeline-endpoints"><span>{timelineLabel(timelineStart)}</span><span>{timelineLabel(timelineEnd)}</span></div>
+     {#if seekError}<p class="timeline-error" role="alert">{seekError}</p>{/if}
+    </div>
+   {/if}
    <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
     <strong>Fuel state</strong>
     {#each Object.entries(fuelStates) as [mode,state] (mode)}
@@ -158,9 +308,9 @@
    <div class="analysis-workspace" class:diagnostics-open={checksOpen&&!!latest}>
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="Diagnostics">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
-    <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{duration(elapsed)} recorded{/if}</span></div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" {started} {bounds} yRange={yRanges.petrol} onZoom={inspect}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{/if}</div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2><span class="gas-status" class:on={latest?.mode==='gas'}>{latest?.mode==='gas'?'Gas on':latest?.mode==='waiting'?'Waiting for gas':'Gas off'}</span><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" {started} {bounds} yRange={yRanges.gas} onZoom={inspect}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{latest?.mode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
+    <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{duration(elapsed)} recorded{/if}</span></div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" {started} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" {started} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
     {#each metricPlots as plot (plot.title)}
      <div class="chart-panel">
       <div class="chart-heading">
@@ -174,7 +324,7 @@
        {/if}
        <span class="unit">{plot.unit}</span>
       </div>
-      <Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect}/>
+      <Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
       {#if !plot.hasReadings}<div class="chart-empty">{plot.ids.some(id=>metricVisible.has(id))?'No readings in this period':'Select a signal to plot'}</div>{/if}
      </div>
     {/each}

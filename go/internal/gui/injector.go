@@ -146,6 +146,9 @@ func (c *Controller) saveInjectorAndSync(r reader, enc *json.Encoder, sync func(
 	return nil
 }
 func (c *Controller) appendActionLocked(a telemetry.InjectorAction) {
+	if c.state.Recording {
+		c.recordingIndex.addAction(a)
+	}
 	c.state.Actions = append(c.state.Actions, a)
 	if len(c.state.Actions) > 256 {
 		c.state.Actions = append([]telemetry.InjectorAction(nil), c.state.Actions[len(c.state.Actions)-256:]...)

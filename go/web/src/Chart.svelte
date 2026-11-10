@@ -5,9 +5,10 @@
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
  import {colors,channelName,type Sample} from './types';
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,started,bounds,yRange,onZoom}: {
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,started,bounds,yRange,onZoom,onPan}: {
   samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
-  events?:ChartEvent[];fuelPeriods:FuelSegment[];started:number;bounds:[number,number];yRange:[number,number];onZoom:(b:[number,number])=>void
+  events?:ChartEvent[];fuelPeriods:FuelSegment[];started:number;bounds:[number,number];yRange:[number,number];
+  onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean
  }=$props();
  let host:HTMLDivElement;
  let graph:uPlot|undefined;
@@ -95,7 +96,29 @@
  const tooltipWidth=$derived(metrics?270:tooltipHeaderWidth);
  const placement=$derived(tooltipPosition(anchor,hostBounds,viewport,{width:tooltipWidth,height:tooltipHeight}));
  $effect(()=>{if(!tooltip)return;const measure=()=>tooltipHeight=tooltip!.offsetHeight;const observer=new ResizeObserver(measure);observer.observe(tooltip);measure();return()=>observer.disconnect();});
- onMount(()=>{mounted=true;const down=()=>holding=true,up=()=>holding=false;host.addEventListener('mousedown',down);window.addEventListener('mouseup',up);return()=>{host.removeEventListener('mousedown',down);window.removeEventListener('mouseup',up);graph?.destroy();graph=undefined;};});
+ onMount(()=>{
+  mounted=true;
+  const down=()=>holding=true,up=()=>holding=false;
+  function wheel(event:WheelEvent){
+   if(holding||event.ctrlKey||event.metaKey||event.altKey)return;
+   const {deltaMode,deltaX,deltaY,shiftKey}=event;
+   if(!shiftKey&&Math.abs(deltaX)<=Math.abs(deltaY))return;
+   const delta=shiftKey&&!deltaX?deltaY:deltaX;
+   const width=graph?.over.clientWidth;
+   if(!delta||!width)return;
+   const pixelsPerUnit=deltaMode===WheelEvent.DOM_DELTA_PAGE?width:deltaMode===WheelEvent.DOM_DELTA_LINE?16:1;
+   if(onPan(delta*pixelsPerUnit/width))event.preventDefault();
+  }
+  host.addEventListener('mousedown',down);
+  host.addEventListener('wheel',wheel,{passive:false});
+  window.addEventListener('mouseup',up);
+  return()=>{
+   host.removeEventListener('mousedown',down);
+   host.removeEventListener('wheel',wheel);
+   window.removeEventListener('mouseup',up);
+   graph?.destroy();graph=undefined;
+  };
+ });
  $effect(()=>{
   if(holding||!mounted||!host)return;
   markers=events;

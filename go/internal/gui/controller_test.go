@@ -301,6 +301,22 @@ func TestFullRecordingSurvivesHistoryLimit(t *testing.T) {
 	if len(c.State().History) != maxHistory {
 		t.Fatal("chart history was not bounded")
 	}
+	timeline := c.State().Timeline
+	if timeline == nil || timeline.Start.Unix() != 100 || timeline.End.Unix() != maxHistory+101 {
+		t.Fatal("timeline does not cover the recording", timeline)
+	}
+	for _, start := range []int64{100, 100 + checkpointInterval, 100 + maxHistory - 10} {
+		window, err := c.recordingWindow(context.Background(), timeline.ID, start*1000, (start+3)*1000)
+		if err != nil || len(window.Samples) < 4 {
+			t.Fatal("recorded window unavailable", start, err)
+		}
+		if first := window.Samples[0].Time.Unix(); first != max(100, start-1) {
+			t.Fatal("seek skipped the leading sample", start, first)
+		}
+		if last := window.Samples[len(window.Samples)-1].Time.Unix(); last != start+4 {
+			t.Fatal("seek did not return the trailing sample", start, last)
+		}
+	}
 	if filepath.Dir(out) != c.options.ExportDir {
 		t.Fatal("export went outside selected folder")
 	}
