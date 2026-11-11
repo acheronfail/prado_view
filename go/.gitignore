@@ -1,4 +1,5 @@
 /captures/
 /aeb
 /bin/
+/.build/
 /web/node_modules/

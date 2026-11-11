@@ -10,7 +10,7 @@ root=Path(__file__).resolve().parents[1]
 env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'gasscope-build-cache'))
 parts=['GasScope — third-party runtime notices\n']
 def add(name,path):
-    parts.append('\n'+'='*72+'\n'+name+'\n'+'='*72+'\n'+path.read_text()+'\n')
+    parts.append('\n'+'='*72+'\n'+name+'\n'+'='*72+'\n'+path.read_text(encoding='utf-8')+'\n')
 for name,file in [('svelte','LICENSE.md'),('uplot','LICENSE'),('tailwindcss','LICENSE')]:
     base=root/'web/node_modules'/name
     version=json.loads((base/'package.json').read_text())['version']
@@ -28,4 +28,4 @@ goroot=Path(subprocess.check_output(['go','env','GOROOT'],env=env,text=True).str
 go_license=goroot/'LICENSE'
 if not go_license.is_file():go_license=goroot.parent/'LICENSE' # Homebrew layout
 add('Go runtime',go_license)
-(root/'THIRD_PARTY_NOTICES.txt').write_text(''.join(parts))
+(root/'THIRD_PARTY_NOTICES.txt').write_text(''.join(parts),encoding='utf-8')

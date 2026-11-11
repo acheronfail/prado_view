@@ -15,7 +15,7 @@ The requested progress commit is fae1ef0; later work remains uncommitted.
 | Recover cylinder mapping | DFM names/Tag/positions, native control handlers and actual packet lengths | Wire A–I,L to app groups recovered; physical cylinder wiring remains unknown |
 | Reimplement relevant reads in a top-level Go module | go.mod; Client.ReadParameter/ReadPacket; fixed legacy/v2 vectors, serial_smoke.py, CLI commands | Scalar/vector/element/matrix operations implemented; 173 DFM fields and 321 direct native helper call sites inventoried; seven runtime counts deliberately remain unresolved |
 | Match the actual ECU's read profile | 2165 captured checksum-valid official-app exchanges, read-profile, calibration Context and conditional diagnosis reads; gui_serial_smoke.py | Direct Go session now validated1019 snapshots; official screenshot fixture matches24 displayed values; see hardware-validation.md |
-| Cross-platform embedded GUI | Svelte/Tailwind/uPlot assets embedded in Go; native system-webview wrapper; native Mac build/signature; Windows/Linux no-cgo cross-builds | Mac runtime previously checked; Windows/Linux native desktop runtime still unverified |
+| Cross-platform embedded GUI | Svelte/Tailwind/uPlot assets embedded in Go; native Mac build/signature; native Windows amd64 build with Scoop Zig 0.16.0 and WebView2 | Windows demo charts, recording, native file picker, JSONL replay and clean shutdown checked on 2026-11-11; Linux native runtime and Windows live serial hardware remain unverified |
 | Realtime petrol/gas charts with a line per available cylinder channel | Chart.svelte/chartData.ts; six available channels on this profile; demo and PTY samples; visual artifacts | Implemented; ECU labels used until physical mapping is established |
 | Keep charts simple and usable | Shared window/pause/zoom/toggles, compact and desktop visual passes, bounded chart history | Implemented; browser drag zoom/live resume verified; no claim of native drag automation proof |
 | Record, replay and export diagnostic evidence | Controller tests for full recordings beyond retained chart history, simulated provenance, raw recomputation, action records, JSONL/CSV; PTY end-to-end smoke | Implemented; CSV contains telemetry rows, JSONL retains action evidence |
@@ -40,16 +40,19 @@ The requested progress commit is fae1ef0; later work remains uncommitted.
 3. Establish the harness-to-physical-cylinder map from wiring evidence or a
    supervised per-channel check. The saved ECU configuration does not establish
    that vehicle-specific wiring map.
-Windows/Linux native runtime testing is deferred to the user and is explicitly
-outside the revised goal. Cross-build evidence remains historical; it does not
-claim native runtime or real serial-driver validation on those platforms.
+Windows native runtime testing was added on 2026-11-11: the app opened in
+WebView2, plotted demo telemetry, recorded a session and reopened its JSONL
+through the Windows file picker. Closing the window ended the process. No
+serial adapter was attached, so COM-port hardware communication remains an open
+gate. Linux native runtime testing remains deferred.
 
 Hardware was disconnected after the direct Go/official-app validation. No Go
 maintenance writes have been sent. Do not reconnect merely to repeat offline work.
 The initial read/chart milestone is validated. The revised application goal adds
 fuel switching, independent bank overrides, letter/prime labels, byte-compatible
 complete configuration export and a native macOS application menu. Configuration
-serialization and the menu remain unfinished; Windows/Linux testing is excluded.
+serialization and the menu were unfinished at that milestone. Windows offline
+runtime testing has since been added as described above; Linux remains excluded.
 
 ## Verification policy
 

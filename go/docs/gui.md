@@ -133,13 +133,13 @@ runtime licenses. Output is ignored by Git:
 | Platform | Native prerequisite | Output |
 | --- | --- | --- |
 | macOS | Xcode command-line tools; target macOS 13.3+ | `bin/GasScope.app` (ad-hoc signed) |
-| Windows | MinGW-w64 C/C++ toolchain and windres on PATH; WebView2 runtime | `bin/GasScope.exe` |
+| Windows | Zig 0.16+ (`scoop install zig`) or MinGW-w64 C/C++ and windres on PATH; WebView2 runtime | `bin/GasScope.exe` |
 | Linux | C/C++, pkg-config, GTK3 and WebKitGTK development/runtime libraries | `bin/gasscope` |
 
 The green injector-rail icon is shared by the header, browser favicon and native
 window. macOS bundles include `GasScope.icns` for Finder and the Dock; Windows
 builds embed a multi-resolution icon in the executable (set `WINDRES` if the
-resource compiler is not on PATH). Linux builds include `gasscope.svg` and a
+MinGW resource compiler is not on PATH; Zig supplies its own). Linux builds include `gasscope.svg` and a
 `gasscope.desktop` launcher beside the binary. The launcher points at that build
 directory; rebuild after moving it. Desktop environments may require marking the
 launcher trusted before use. No launcher is installed into system directories.
@@ -158,8 +158,24 @@ On Linux the build script selects WebKitGTK 4.1 when installed, otherwise the
 binding's 4.0 dependency. A per-build pkg-config adapter changes the older Go
 binding's package name; its native implementation supports both libraries. This
 changes no system files. Linux native runtime validation is still outstanding.
-Windows native runtime validation also requires a Windows machine; the shared
-backend and serial code have been cross-compiled for both platforms.
+The shared backend and serial code have also been cross-compiled for both
+platforms.
+
+On Windows, build from PowerShell with Go, Node.js 22.18+ (or Node.js 24),
+Python 3 and Zig on PATH:
+
+```powershell
+cd go
+python scripts/build-gui.py
+.\bin\GasScope.exe
+```
+
+The build automatically selects `zig cc`, `zig c++` and `zig rc` when MinGW
+is absent. Explicit `CC`, `CXX` and `WINDRES` settings take precedence. Zig's
+first build also compiles its Windows runtime libraries and can take several
+minutes; subsequent builds reuse its cache. The finished application needs the
+Microsoft Edge WebView2 runtime, but no compiler or Node installation. Use
+Windows adapter names such as `COM3` or `COM12` for CLI `--device` arguments.
 
 For a browser-hosted build without native webview dependencies:
 

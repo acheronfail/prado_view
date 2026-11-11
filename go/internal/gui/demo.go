@@ -30,7 +30,15 @@ func newDemo() *demo {
 	}}}
 }
 func (d *demo) Next(ctx context.Context) (telemetry.Snapshot, error) {
-	return d.at(ctx, time.Now().UTC())
+	return d.nextAt(ctx, time.Now().UTC())
+}
+func (d *demo) nextAt(ctx context.Context, now time.Time) (telemetry.Snapshot, error) {
+	// Windows wall-clock readings can repeat during rapid control commands.
+	// Preserve packet spacing while keeping generated recordings replayable.
+	if d.last != nil && !now.After(d.last.Packets[0].Time) {
+		now = d.last.Packets[0].Time.Add(time.Nanosecond)
+	}
+	return d.at(ctx, now)
 }
 func (d *demo) at(ctx context.Context, now time.Time) (telemetry.Snapshot, error) {
 	if err := ctx.Err(); err != nil {

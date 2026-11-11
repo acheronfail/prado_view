@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -92,7 +93,8 @@ func TestConfigurationSaveOwnerAndFailures(t *testing.T) {
 				t.Fatal(err)
 			}
 			info, _ := os.Stat(files[0])
-			if info.Mode().Perm() != fs.FileMode(0600) {
+			// Windows exposes the read-only attribute, not Unix permission bits.
+			if runtime.GOOS != "windows" && info.Mode().Perm() != fs.FileMode(0600) {
 				t.Fatal(info.Mode())
 			}
 		})

@@ -19,6 +19,20 @@ subprocess.run([npm,'run','build'],cwd=root/'web',check=True)
 output=root/'bin';output.mkdir(exist_ok=True)
 env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'gasscope-build-cache'))
 env['CGO_ENABLED']='1'
+zig=None
+zig_target=None
+if platform.system()=='Windows':
+ # Scoop's Zig supplies both C/C++ and the resource compiler. Preserve explicit
+ # compiler overrides and prefer an existing MinGW installation when present.
+ zig=shutil.which('zig')
+ arch=subprocess.check_output(['go','env','GOARCH'],cwd=root,env=env,text=True).strip()
+ zig_target={'amd64':'x86_64','386':'x86','arm64':'aarch64'}.get(arch)
+ if not zig_target:raise SystemExit('Unsupported Windows architecture: '+arch)
+ if zig and not env.get('CC') and not shutil.which('gcc'):
+  env['CC']='"'+zig+'" cc -target '+zig_target+'-windows-gnu'
+  env.setdefault('CXX','"'+zig+'" c++ -target '+zig_target+'-windows-gnu')
+  # cgo quotes whole arguments (including -I), unlike a shell's -I"path".
+  env['CGO_CPPFLAGS']=(env.get('CGO_CPPFLAGS','')+' "-I'+str(root/'scripts/windows-include')+'"').strip()
 if platform.system()=='Linux':
  pkg=os.environ.get('PKG_CONFIG') or shutil.which('pkg-config')
  if not pkg:raise SystemExit('Install pkg-config, GTK3 and WebKitGTK development packages first.')
@@ -38,14 +52,14 @@ if platform.system()=='Darwin':
  (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='local.gasscope.desktop',CFBundleName='GasScope',CFBundleDisplayName='GasScope',CFBundleExecutable='GasScope',CFBundleIconFile='GasScope.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
 else:
  binary=output/('GasScope.exe' if platform.system()=='Windows' else 'gasscope')
- if platform.system()=='Windows':flags+=' -H windowsgui'
+ if platform.system()=='Windows':flags+=' -H windowsgui -extldflags=-Wl,--subsystem,windows'
 # Windows Explorer reads the executable's icon resource. Keep this temporary
 # object out of ordinary CLI builds and remove it even when compilation fails.
 resource=None
 try:
  if platform.system()=='Windows':
   windres=os.environ.get('WINDRES') or shutil.which('windres')
-  if not windres:raise SystemExit('Install MinGW-w64 windres (or set WINDRES) to embed the application icon.')
+  if not windres and not zig:raise SystemExit('Install Zig (scoop install zig), or MinGW-w64 windres (or set WINDRES) to embed the application icon.')
   arch=subprocess.check_output(['go','env','GOARCH'],cwd=root,env=env,text=True).strip()
   target={'amd64':'pe-x86-64','386':'pe-i386','arm64':'pe-aarch64-little'}.get(arch)
   if not target:raise SystemExit('Unsupported Windows icon resource architecture: '+arch)
@@ -55,7 +69,10 @@ try:
   with tempfile.TemporaryDirectory(prefix='gasscope-icon-') as temporary:
    rc=Path(temporary)/'icon.rc'
    rc.write_text('1 ICON "'+(root/'internal/branding/icon.ico').as_posix()+'"\n')
-   subprocess.run([windres,'--target='+target,'-i',str(rc),'-o',str(resource)],check=True)
+   if windres:
+    subprocess.run([windres,'--target='+target,'-i',str(rc),'-o',str(resource)],check=True)
+   else:
+    subprocess.run([zig,'rc','/:output-format','coff','/:target',zig_target,'/fo',str(resource),str(rc)],env=env,check=True)
  subprocess.run(['go','build','-tags','desktop','-ldflags',flags,'-o',str(binary),'./cmd/aeb'],cwd=root,env=env,check=True)
 finally:
  if resource is not None:resource.unlink(missing_ok=True)

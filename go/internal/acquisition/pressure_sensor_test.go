@@ -31,6 +31,16 @@ func TestPressureSensorOwnerBackupDependenciesAndFailures(t *testing.T) {
 			base.bankCorrections = []byte{250, 251, 252, 253, 254, 255, 0, 1, 2, 3, 4, 5}
 			q := config.Query{Record: 120, Row: -1, Column: -1, Vector: true}
 			p := &pressurePresetPeer{strategyRestorePeer: &strategyRestorePeer{changeoverPeer: base, data: map[config.Query][]byte{q: {100, 0, 244, 1, 123, 0, 55, 2, 35, 0, 58, 3}, {Record: 3, Row: -1, Column: -1, Vector: true}: {128, 36, 137, 0}}, badACK: kind == "bad-ack"}, corrupt: kind == "corrupt"}
+			// The pressure preset also migrates the reducer sensor. Supply its
+			// complete temperature dependencies, as required by the live planner.
+			for query, data := range map[config.Query][]byte{
+				{Record: 117, Row: -1, Column: -1}:              {195},
+				{Record: 81, Row: -1, Column: -1, Vector: true}: {247, 12, 195, 155},
+				{Record: 92, Row: -1, Column: -1, Vector: true}: {0, 38, 50, 67, 88, 100, 113, 127, 141, 255},
+				{Record: 47, Row: -1, Column: -1, Vector: true}: {231, 224, 215, 206, 195, 182, 169, 155, 141},
+			} {
+				p.data[query] = data
+			}
 			s.client.Transport = p
 			before, e := s.InspectConfiguration(context.Background(), "before.ml8")
 			if e != nil {

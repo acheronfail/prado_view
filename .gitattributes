@@ -3,3 +3,6 @@ support/wine/rosetta-workaround.patch -whitespace
 
 # Generated Svelte bundles contain intentional whitespace inside JS literals.
 go/internal/gui/assets/assets/*.js -whitespace
+
+# Evidence hashes and embedded models must have identical bytes on every OS.
+go/**/*.json text eol=lf
