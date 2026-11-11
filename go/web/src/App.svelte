@@ -7,8 +7,8 @@
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
- import {metricGroups,metricValue,metricRange,chartEvents,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
- import {colors,channelName,modeName,duration,active,type State,type Sample,type Channel} from './types';
+ import {metricGroups,metricValue,metricRange,chartEvents,elapsedLabel,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
+ import {colors,channelName,modeName,active,type State,type Sample,type Channel} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
  let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
  let visible=$state(new Set<string>()),paused=$state(false),frozen=$state.raw<Sample[]>([]),zoom=$state<[number,number]|null>(null);
@@ -34,14 +34,17 @@
  const isLive=$derived(session.status==='live'||session.status==='recording');
 
  const latest=$derived(samples[samples.length-1]);
- const recordingElapsed=$derived(latest&&session.recording_started?Math.max(0,(Date.parse(latest.time)-Date.parse(session.recording_started))/1000):0);
  const display=$derived(archivedWindow?.samples??(paused?frozen:painted));
  const started=$derived(session.started&&!session.started.startsWith('0001')?Date.parse(session.started)/1000:Date.now()/1000);
+ const recordingStarted=$derived(session.recording_started&&!session.recording_started.startsWith('0001')?Date.parse(session.recording_started)/1000:undefined);
+ const recordingElapsed=$derived(latest&&recordingStarted!==undefined?Date.parse(latest.time)/1000-recordingStarted:0);
  const end=$derived(display.length?Date.parse(display[display.length-1].time)/1000:started+windowSeconds);
  const bounds=$derived<ChartBounds>(archivedWindow?.bounds??zoom??[Math.max(started,end-windowSeconds),Math.max(started+5,end)]);
  const timelineID=$derived(session.timeline?.id);
  const timelineStart=$derived(session.timeline?Date.parse(session.timeline.start)/1000:0);
  const timelineEnd=$derived(session.timeline?Date.parse(session.timeline.end)/1000:0);
+ const recordingOrigin=$derived(recordingStarted??timelineStart);
+ const chartStarted=$derived(archivedWindow?recordingOrigin:started);
  const timelineDuration=$derived(timelineEnd-timelineStart);
  const latestReplayWindow=$derived.by<ChartBounds|null>(()=>{
   if(requestedWindow||zoom||session.status!=='replay'||!timelineID||!samples.length||session.count<=samples.length)return null;
@@ -55,7 +58,7 @@
  const viewPaused=$derived(paused||reviewing);
  const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
  const timelinePercent=(time:number)=>timelineDuration>0?100*clamp((time-timelineStart)/timelineDuration,0,1):0;
- const timelineLabel=(time:number)=>duration(clamp(time,timelineStart,timelineEnd)-started);
+ const timelineLabel=(time:number)=>elapsedLabel(clamp(time,timelineStart,timelineEnd)-recordingOrigin);
  const selectionLabel=$derived(`${timelineLabel(timelineBounds[0])} – ${timelineLabel(timelineBounds[1])}`);
  // Keep keyboard steps small enough to reach any window in a long recording.
  const sliderSteps=$derived(Math.max(1000,Math.ceil(timelineDuration/clamp(seekSpan/10,.001,1))));
@@ -87,7 +90,7 @@
   const pad=Math.max(.2,(hi-lo)*.15);return [Math.max(0,Math.floor((lo-pad)*2)/2),Math.max(.5,Math.ceil((hi+pad)*2)/2)];
  }
  const yRanges=$derived({petrol:scaleFor('petrol'),gas:scaleFor('gas')});
- const elapsed=$derived(latest?Math.max(0,(Date.parse(latest.time)/1000-started)):0);
+ const elapsed=$derived(timelineID?timelineEnd-recordingOrigin:latest?Date.parse(latest.time)/1000-started:0);
  const chartMode=$derived(displayWindow[displayWindow.length-1]?.mode);
  const gasVisible=$derived(displayWindow.some(s=>s.mode==='gas'&&s.channels.some(c=>visible.has(c.id)&&c.gas!==null)));
  const selected=$derived(visible.size);
@@ -266,7 +269,7 @@
     {#if source==='serial'}<span class="toolbar-divider"></span><label class="control-field port-field"><span>USB adapter</span><select aria-label="USB adapter" bind:value={device} disabled={isActive||busy||ports.length===0}>{#if !ports.length}<option value="">No adapter connected</option>{/if}{#each ports as p}<option value={p}>{portLabel(p)}</option>{/each}</select></label><button class="icon-button" aria-label="Refresh adapters" title="Refresh adapters" onclick={refresh} disabled={isActive||busy}><Icon name="refresh" size={17}/></button>{/if}
    </div>
    <div class="record-controls">
-    {#if session.recording}<span class="record-status"><i></i>Recording <b>{duration(recordingElapsed)}</b></span>{:else if isLive}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
+    {#if session.recording}<span class="record-status"><i></i>Recording <b>{elapsedLabel(recordingElapsed)}</b></span>{:else if isLive}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
     {#if isLive}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy||session.calibration?.active}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
     <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
    </div>
@@ -317,9 +320,9 @@
    <div class="analysis-workspace" class:diagnostics-open={checksOpen&&!!latest}>
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="Diagnostics">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
-    <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{duration(elapsed)} recorded{/if}</span></div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" {started} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" {started} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
+    <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{elapsedLabel(elapsed)} recorded{/if}</span></div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" started={chartStarted} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
     {#each metricPlots as plot (plot.title)}
      <div class="chart-panel">
       <div class="chart-heading">
@@ -336,7 +339,7 @@
        {/if}
        <span class="unit">{plot.unit}</span>
       </div>
-      <Chart compact={checksOpen} {events} {fuelPeriods} pressureLimits={plot.limits} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} {started} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
+      <Chart compact={checksOpen} {events} {fuelPeriods} pressureLimits={plot.limits} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} started={chartStarted} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
       {#if !plot.hasReadings}<div class="chart-empty">{plot.ids.some(id=>metricVisible.has(id))?'No readings in this period':'Select a signal to plot'}</div>{/if}
      </div>
     {/each}

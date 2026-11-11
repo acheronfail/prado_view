@@ -21,10 +21,11 @@ test('a gas-off interval stays a gap while petrol remains available',()=>{
 });
 
 test('zoomed time ticks distinguish subsecond samples and carry over minutes',()=>{
- assert.deepEqual([1.2,1.4,1.6].map(v=>elapsedLabel(v,1)),['00:01.2','00:01.4','00:01.6']);
- assert.equal(elapsedLabel(59.999,1),'01:00.0');
- assert.equal(elapsedLabel(-.001,2),'00:00.00');
- assert.equal(elapsedLabel(154.25,2),'02:34.25');
+ assert.deepEqual([1.2,1.4,1.6].map(v=>elapsedLabel(v,1)),['1.2s','1.4s','1.6s']);
+ assert.equal(elapsedLabel(59.999,1),'1m 0.0s');
+ assert.equal(elapsedLabel(-.001,2),'0.00s');
+ assert.equal(elapsedLabel(154.25,2),'2m 34.25s');
+ assert.equal(elapsedLabel(3599.9999,3),'1h 0m 0.000s');
 });
 
 test('sensor plots preserve unavailable values and inactive gaps without dropping zero',()=>{

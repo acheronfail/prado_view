@@ -111,10 +111,11 @@ export function metricRange(samples:Sample[],metrics:Metric[],visible:Set<string
 
 export function elapsedLabel(seconds:number,precision=0):string {
  const unit=10**precision;
- const rounded=Math.round(Math.max(0,seconds)*unit)/unit;
- const whole=Math.floor(rounded);
- const clock=`${String(Math.floor(whole/60)).padStart(2,'0')}:${String(whole%60).padStart(2,'0')}`;
- return precision?`${clock}.${String(Math.round((rounded-whole)*unit)).padStart(precision,'0')}`:clock;
+ const rounded=Math.round(Math.max(0,seconds)*unit);
+ const hours=Math.floor(rounded/(3600*unit));
+ const minutes=Math.floor(rounded/(60*unit))%60;
+ const remainder=(rounded%(60*unit))/unit;
+ return `${hours?`${hours}h `:''}${hours||minutes?`${minutes}m `:''}${remainder.toFixed(precision)}s`;
 }
 
 export function chartSeries(samples:Sample[],ids:string[],visible:Set<string>,fuel:'petrol'|'gas'):(number|null)[][] {

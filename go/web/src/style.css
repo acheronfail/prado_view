@@ -27,6 +27,7 @@
 .fuel-state-swatch.waiting{background-image:repeating-linear-gradient(135deg,transparent 0 3px,#8a4b0640 3px 4px)}
 .chart-tooltip>.chart-tooltip-heading{display:flex;align-items:center;gap:4px 8px}
 .chart-tooltip>.chart-tooltip-heading.stacked{flex-direction:column;align-items:flex-start}
+.chart-tooltip-date{display:block;margin-bottom:4px;color:#526271;font-weight:600;font-variant-numeric:tabular-nums}
 .chart-tooltip .chart-tooltip-time{color:inherit;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chart-tooltip .chart-tooltip-fuel{color:#526271;font-weight:650;white-space:nowrap}
 .chart-tooltip .injector-timing-row{gap:8px}

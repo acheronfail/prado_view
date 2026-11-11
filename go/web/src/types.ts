@@ -12,4 +12,3 @@ export const colors:Record<string,string>={A:'#214d94',B:'#287bc1',C:'#168d9e',D
 export const channelName=(c:Pick<Channel,'group'|'name'>)=>`${c.name}${c.group===2?"'":""}`;
 export const modeName=(m?:string)=>({gas:'On gas',petrol:'On petrol',waiting:'Switching to gas',inactive:'ECU inactive'}[m??'']??'—');
 export const active=(s:string)=>['connecting','live','recording','stopping'].includes(s);
-export const duration=(seconds:number)=>`${String(Math.floor(Math.max(0,seconds)/60)).padStart(2,'0')}:${String(Math.floor(Math.max(0,seconds)%60)).padStart(2,'0')}`;

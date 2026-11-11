@@ -5,6 +5,10 @@
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
  import {colors,channelName,type Sample} from './types';
+ const dateTimeFormat=new Intl.DateTimeFormat(undefined,{
+  year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
+  hourCycle:'h23',timeZoneName:'short',
+ });
  let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,pressureLimits=[],started,bounds,yRange,onZoom,onPan}: {
   samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
   events?:ChartEvent[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];started:number;bounds:[number,number];yRange:[number,number];
@@ -160,7 +164,7 @@
    graph?.destroy();signature=order;
    graph=new uPlot({width:Math.max(200,host.clientWidth),height,padding:[27,20,0,0],legend:{show:false},
     scales:{x:{time:false,auto:false},y:{auto:false}},
-    axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?2:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>v.toFixed(integerUnits?0:1))}],
+    axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,space:82,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?3:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>v.toFixed(integerUnits?0:1))}],
     series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:metrics?.[i]?.color??colors[id]??'#667788',width:1.8,spanGaps:false,points:{show:false}}))],
     cursor:{
      y:false,
@@ -192,8 +196,12 @@
   {@const hovered=hover.sample}
   {@const hoveredTime=hover.time}
   {@const timeLabel=elapsedLabel(hoveredTime-started,3)}
+  {@const cursorDate=new Date(Math.round(hoveredTime*1000))}
   {@const state=hover.mode&&hover.mode!=='inactive'?fuelStates[hover.mode]:undefined}
   <div class="chart-tooltip" bind:this={tooltip} style:left={`${placement.left}px`} style:top={`${placement.top}px`} style:width={`${placement.width}px`}>
+   {#key cursorDate.getTime()}
+    <time class="chart-tooltip-date" datetime={cursorDate.toISOString()}>{dateTimeFormat.format(cursorDate)}</time>
+   {/key}
    <strong class="chart-tooltip-heading" class:stacked={placement.width<tooltipHeaderWidth}>
     {#key timeLabel}
      <span class="chart-tooltip-time">{timeLabel}</span>
