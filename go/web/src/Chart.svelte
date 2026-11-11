@@ -98,7 +98,12 @@
  $effect(()=>{if(!tooltip)return;const measure=()=>tooltipHeight=tooltip!.offsetHeight;const observer=new ResizeObserver(measure);observer.observe(tooltip);measure();return()=>observer.disconnect();});
  onMount(()=>{
   mounted=true;
-  const down=()=>holding=true,up=()=>holding=false;
+  function down(event:MouseEvent){
+   if(event.button!==0)return;
+   event.preventDefault();
+   holding=true;
+  }
+  const up=()=>holding=false;
   function wheel(event:WheelEvent){
    if(holding||event.ctrlKey||event.metaKey||event.altKey)return;
    const {deltaMode,deltaX,deltaY,shiftKey}=event;
