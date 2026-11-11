@@ -126,10 +126,19 @@
    const {deltaMode,deltaX,deltaY,shiftKey}=event;
    if(!shiftKey&&Math.abs(deltaX)<=Math.abs(deltaY))return;
    const delta=shiftKey&&!deltaX?deltaY:deltaX;
-   const width=graph?.over.clientWidth;
+   const u=graph;
+   if(!u)return;
+   const width=u.over.clientWidth;
    if(!delta||!width)return;
    const pixelsPerUnit=deltaMode===WheelEvent.DOM_DELTA_PAGE?width:deltaMode===WheelEvent.DOM_DELTA_LINE?16:1;
-   if(onPan(delta*pixelsPerUnit/width))event.preventDefault();
+   if(!onPan(delta*pixelsPerUnit/width))return;
+   event.preventDefault();
+   // A wheel gesture can arrive without a preceding mousemove.
+   const plot=u.over.getBoundingClientRect();
+   const left=event.clientX-plot.left,top=event.clientY-plot.top;
+   if(left>=0&&left<width&&top>=0&&top<plot.height&&(left!==u.cursor.left||top!==u.cursor.top)){
+    u.setCursor({left,top});
+   }
   }
   host.addEventListener('mousedown',down);
   host.addEventListener('wheel',wheel,{passive:false});
@@ -165,7 +174,13 @@
   }
   const data=(metrics?metricSeries(samples,metrics,visible):chartSeries(samples,ids,visible,fuel)) as uPlot.AlignedData;
   plottedSamples=samples;
-  graph.batch(()=>{graph!.setData(data,false);ids.forEach((id,i)=>{if(graph!.series[i+1].show!==visible.has(id))graph!.setSeries(i+1,{show:visible.has(id)},false);});graph!.setScale('x',{min:bounds[0],max:bounds[1]});graph!.setScale('y',{min:yRange[0],max:yRange[1]});});
+  graph.batch((u:uPlot)=>{
+   // Refresh the cursor after replacing data, even if both scales are unchanged.
+   u.setData(data);
+   ids.forEach((id,i)=>{if(u.series[i+1].show!==visible.has(id))u.setSeries(i+1,{show:visible.has(id)},false);});
+   u.setScale('x',{min:bounds[0],max:bounds[1]});
+   u.setScale('y',{min:yRange[0],max:yRange[1]});
+  });
  });
  $effect(()=>{
   if(!mounted||!host)return;
@@ -176,10 +191,13 @@
  {#if inside&&hover&&!holding}
   {@const hovered=hover.sample}
   {@const hoveredTime=hover.time}
+  {@const timeLabel=elapsedLabel(hoveredTime-started,3)}
   {@const state=hover.mode&&hover.mode!=='inactive'?fuelStates[hover.mode]:undefined}
   <div class="chart-tooltip" bind:this={tooltip} style:left={`${placement.left}px`} style:top={`${placement.top}px`} style:width={`${placement.width}px`}>
    <strong class="chart-tooltip-heading" class:stacked={placement.width<tooltipHeaderWidth}>
-    <span class="chart-tooltip-time">{elapsedLabel(hover.time-started,3)}</span>
+    {#key timeLabel}
+     <span class="chart-tooltip-time">{timeLabel}</span>
+    {/key}
     <span class="chart-tooltip-fuel">
      <span class="fuel-state-swatch" class:waiting={hover.mode==='waiting'} style:background-color={state?.fill} aria-hidden="true"></span>
      {state?.label??(hover.mode==='inactive'?'ECU inactive':'Fuel state unavailable')}
@@ -190,7 +208,12 @@
     {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}
     {@const c=hovered.channels.find(c=>c.id===id)}
-    <div><span><i style:background={colors[id]}></i>{c?channelName(c):id}</span><b>{fuel==='gas'&&hover.mode!=='gas'?(hover.mode?'Off':'—'):c?.[fuel]?.toFixed(2)??'—'}<small> ms</small></b></div>
+    {@const color=colors[id]??'#667788'}
+    <div class="injector-timing-row">
+     <span><i style:background={color}></i>{c?channelName(c):id}</span>
+     <span class="injector-timing-leader" style:color={color} aria-hidden="true"></span>
+     <b>{fuel==='gas'&&hover.mode!=='gas'?(hover.mode?'Off':'—'):c?.[fuel]?.toFixed(2)??'—'}<small> ms</small></b>
+    </div>
    {/each}{/if}
   </div>
  {/if}
