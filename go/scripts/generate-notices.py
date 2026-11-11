@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 root=Path(__file__).resolve().parents[1]
@@ -25,7 +26,11 @@ for name,files in [('github.com/webview/webview_go',['LICENSE','libs/webview/LIC
     base=cache/(escaped(name)+'@'+escaped(version))
     for file in files:add(name+' '+version+' / '+file,base/file)
 goroot=Path(subprocess.check_output(['go','env','GOROOT'],env=env,text=True).strip())
-go_license=goroot/'LICENSE'
-if not go_license.is_file():go_license=goroot.parent/'LICENSE' # Homebrew layout
+go_licenses=[goroot/'LICENSE',goroot.parent/'LICENSE'] # Official and Homebrew layouts
+if sys.platform=='linux':
+    # Debian relocates the distribution's license into its versioned doc package.
+    go_licenses.append(Path('/usr/share/doc')/goroot.name.replace('go-','golang-',1)/'copyright')
+go_license=next((path for path in go_licenses if path.is_file()),None)
+if go_license is None:raise SystemExit('Cannot find the Go runtime license for '+str(goroot))
 add('Go runtime',go_license)
 (root/'THIRD_PARTY_NOTICES.txt').write_text(''.join(parts),encoding='utf-8')

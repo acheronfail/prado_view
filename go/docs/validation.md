@@ -44,7 +44,11 @@ Windows native runtime testing was added on 2026-11-11: the app opened in
 WebView2, plotted demo telemetry, recorded a session and reopened its JSONL
 through the Windows file picker. Closing the window ended the process. No
 serial adapter was attached, so COM-port hardware communication remains an open
-gate. Linux native runtime testing remains deferred.
+gate. Linux amd64 native build, WebKitGTK launch and clean SIGINT shutdown were
+checked on TUXEDO OS (Debian base) on 2026-11-11. The browser demo and both PTY
+serial smoke scripts passed; the Linux serial transport now restores terminal
+settings on close. Physical USB/ECU communication and native file-picker
+interaction remain unverified. See gui.md for dependencies and details.
 
 Hardware was disconnected after the direct Go/official-app validation. No Go
 maintenance writes have been sent. Do not reconnect merely to repeat offline work.
@@ -52,7 +56,7 @@ The initial read/chart milestone is validated. The revised application goal adds
 fuel switching, independent bank overrides, letter/prime labels, byte-compatible
 complete configuration export and a native macOS application menu. Configuration
 serialization and the menu were unfinished at that milestone. Windows offline
-runtime testing has since been added as described above; Linux remains excluded.
+runtime testing and Linux startup/PTY checks have since been added as described above.
 
 ## Verification policy
 

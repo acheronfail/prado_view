@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the native macOS serial client against a synthetic PTY ECU.
+"""Exercise the native macOS/Linux serial client against a synthetic PTY ECU.
 
 Usage: python3 research/serial_smoke.py /tmp/aeb
 No physical serial device is opened. This is not ECU compatibility validation.
@@ -92,7 +92,7 @@ def exercise(executable,echo,version,calibration=False):
 
 
 if __name__=='__main__':
-    if sys.platform!='darwin': raise SystemExit('This test targets the native macOS serial adapter.')
+    if sys.platform not in ('darwin','linux'): raise SystemExit('This test requires macOS or Linux PTYs.')
     for mode in ['byte','frame','none']:
         for version in [1,2]: exercise(sys.argv[1],mode,version)
         exercise(sys.argv[1],mode,0,calibration=True)

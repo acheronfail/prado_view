@@ -26,7 +26,7 @@ const usage = `aeb — experimental AEB2001N protocol research client
   aeb gui --no-open                      Serve without opening a window
 
   aeb inspect PATH                      Inspect a Windows EXE/DLL offline
-  aeb ports                             List macOS serial port candidates
+  aeb ports                             List serial port candidates
   aeb obd-trims --device PATH           Log early Prado engine fuel trims as CSV
   aeb decode --hex HEX                  Validate an ACK/count/payload/checksum response
   aeb identify --device PATH [options]   Request raw ECU identification

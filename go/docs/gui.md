@@ -136,6 +136,9 @@ runtime licenses. Output is ignored by Git:
 | Windows | Zig 0.16+ (`scoop install zig`) or MinGW-w64 C/C++ and windres on PATH; WebView2 runtime | `bin/GasScope.exe` |
 | Linux | C/C++, pkg-config, GTK3 and WebKitGTK development/runtime libraries | `bin/gasscope` |
 
+On Debian-based Linux systems, install the native prerequisites with
+`sudo apt-get install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
+
 The green injector-rail icon is shared by the header, browser favicon and native
 window. macOS bundles include `GasScope.icns` for Finder and the Dock; Windows
 builds embed a multi-resolution icon in the executable (set `WINDRES` if the
@@ -157,9 +160,14 @@ so direct `go run -tags desktop ./cmd/aeb gui` launches also use the icon.
 On Linux the build script selects WebKitGTK 4.1 when installed, otherwise the
 binding's 4.0 dependency. A per-build pkg-config adapter changes the older Go
 binding's package name; its native implementation supports both libraries. This
-changes no system files. Linux native runtime validation is still outstanding.
-The shared backend and serial code have also been cross-compiled for both
-platforms.
+changes no system files. On 2026-11-11 the native Linux amd64 build launched
+with WebKitGTK 2.52.6 on TUXEDO OS (Debian base) and shut down cleanly on
+SIGINT. The browser UI passed demo telemetry, recording, pause, diagnostics
+and disconnect checks. Both PTY serial smoke scripts passed against the native
+binary, including restoration of terminal settings after a checksum failure.
+Physical Linux USB/ECU communication and native file-picker interaction remain
+unverified. Debian's packaged Go license location is supported by the notices
+generator. The shared backend and serial code also cross-compile for Windows.
 
 On Windows, build from PowerShell with Go, Node.js 22.18+ (or Node.js 24),
 Python 3 and Zig on PATH:
@@ -260,8 +268,9 @@ values and fractional time labels after zooming. Native visual passes cover
 initial/recording/stopped states, channel toggles, pause, saving, normal window
 fit and full-history responsiveness. Browser checks cover the compact layout
 and recording file chooser. A browser pass also verified drag zoom, live resume
-  and fuel/action markers on timing and pressure charts. Car testing and Windows/Linux native runtime checks
-remain separate validation steps.
+  and fuel/action markers on timing and pressure charts. Car testing and further
+native UI checks remain separate validation steps; Linux startup and PTY
+transport checks are described above.
 
 ## Fuel and bank controls
 
