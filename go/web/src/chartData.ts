@@ -83,9 +83,9 @@ export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm';
 export type Metric={key:MetricKey;label:string;color:string};
 export const metricGroups={
  pressure:{title:'Pressure',unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
+ rpm:{title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
  temperature:{title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'}]},
  battery:{title:'Battery voltage',unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
- rpm:{title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
 } satisfies Record<string,{title:string;unit:string;series:Metric[]}>;
 export function metricValue(sample:Sample,key:MetricKey):number|null {
  const value=sample[key];
