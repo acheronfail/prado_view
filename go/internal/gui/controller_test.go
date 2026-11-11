@@ -213,6 +213,55 @@ func TestReplayValidationDoesNotReplaceGoodRecording(t *testing.T) {
 	}
 }
 
+func TestOpenRecordingKeepsOnlyCurrentReplay(t *testing.T) {
+	c := testController(t)
+	s, err := newDemo().Next(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := json.Marshal(s)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
+	open := func() string {
+		t.Helper()
+		req := httptest.NewRequest("POST", "http://127.0.0.1:1234/token/api/open", bytes.NewReader(data))
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		if rec.Code != 200 {
+			t.Fatalf("opening recording returned %d: %s", rec.Code, rec.Body.String())
+		}
+		return c.replay.Name()
+	}
+	checkRemoved := func(path string) {
+		t.Helper()
+		if _, err := os.Stat(path); !errors.Is(err, os.ErrNotExist) {
+			t.Fatalf("replay file still exists at %s: %v", path, err)
+		}
+	}
+
+	first := open()
+	second := open()
+	checkRemoved(first)
+	sessions, err := os.ReadDir(filepath.Join(c.options.DataDir, "sessions"))
+	if err != nil || len(sessions) != 0 {
+		t.Fatalf("replay wrote to the sessions directory: %v, %v", sessions, err)
+	}
+	if _, err := c.Export("csv"); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Connect("demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	checkRemoved(second)
+	c.Stop()
+	waitFor(t, func() bool { return c.State().Status == "stopped" })
+	third := open()
+	c.Close()
+	checkRemoved(third)
+}
+
 func TestSlowClientsAndHistoryAreBounded(t *testing.T) {
 	c := testController(t)
 	_, ch := c.Subscribe()

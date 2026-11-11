@@ -91,8 +91,9 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   evidence. CSV includes a `simulated` column.
 - **Open recording** accepts these JSONL files, CLI monitor output and imported
   Wine captures. Cached engineering values are recomputed from the raw evidence.
-  Long recordings are validated and indexed as they open. Demo data stays
-  labelled after reopening.
+  Recordings are validated and indexed in a temporary file for timeline
+  navigation and export. GasScope removes it when you open another recording,
+  connect, or quit normally. Demo data stays labelled after reopening.
 
 The six active entries are labelled A/B/C and A'/B'/C', grouped under Bank1
 and Bank2. Existing recordings retain their original numeric group fields; only

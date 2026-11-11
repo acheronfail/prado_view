@@ -83,11 +83,12 @@ func (c *Controller) recordingWindow(ctx context.Context, id string, from, to in
 	}
 	c.mu.Lock()
 	timeline := c.state.Timeline
-	if timeline == nil || timeline.ID != id {
+	if c.closed || timeline == nil || timeline.ID != id {
 		c.mu.Unlock()
 		return result, fmt.Errorf("the recording has changed")
 	}
 	path, endOffset := c.file, c.recordingIndex.endOffset
+	f := c.replay
 	checkpoints := c.recordingIndex.checkpoints
 	checkpoint := sort.Search(len(checkpoints), func(i int) bool { return checkpoints[i].milliseconds >= from-margin })
 	offset := checkpoints[max(0, checkpoint-1)].offset
@@ -102,11 +103,14 @@ func (c *Controller) recordingWindow(ctx context.Context, id string, from, to in
 	}
 	c.mu.Unlock()
 
-	f, err := os.Open(path)
-	if err != nil {
-		return result, err
+	if f == nil {
+		var err error
+		f, err = os.Open(path)
+		if err != nil {
+			return result, err
+		}
+		defer f.Close()
 	}
-	defer f.Close()
 	scanner := bufio.NewScanner(io.NewSectionReader(f, offset, endOffset-offset))
 	scanner.Buffer(make([]byte, 65536), 1024*1024)
 	for scanner.Scan() {

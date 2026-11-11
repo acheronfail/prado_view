@@ -157,6 +157,8 @@ type Controller struct {
 	done           chan struct{}
 	commands       chan injectorRequest
 	file           string
+	replay         *os.File
+	closed         bool
 	recordingIndex recordingIndex
 	options        Options
 }
@@ -262,6 +264,9 @@ func (c *Controller) start(source, device string, record bool) error {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	if c.closed {
+		return fmt.Errorf("GasScope is closing")
+	}
 	if active(c.state.Status) {
 		return fmt.Errorf("disconnect the current session first")
 	}
@@ -277,6 +282,7 @@ func (c *Controller) start(source, device string, record bool) error {
 	c.cancel = cancel
 	c.done = make(chan struct{})
 	c.commands = make(chan injectorRequest, 1)
+	c.discardReplayLocked()
 	c.file = ""
 	c.recordingIndex = recordingIndex{}
 	if f != nil {
@@ -431,6 +437,9 @@ func friendlyError(err error) string {
 func (c *Controller) Stop() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	c.stopLocked()
+}
+func (c *Controller) stopLocked() {
 	if c.cancel != nil && c.state.Status != "stopping" {
 		c.state.Status = "stopping"
 		c.cancel()
@@ -438,12 +447,25 @@ func (c *Controller) Stop() {
 	}
 }
 func (c *Controller) Close() {
-	c.Stop()
+	c.close(false)
+}
+func (c *Controller) close(shutdown bool) {
 	c.mu.Lock()
+	c.closed = c.closed || shutdown
+	c.stopLocked()
+	c.discardReplayLocked()
 	done := c.done
 	c.mu.Unlock()
 	if done != nil {
 		<-done
+	}
+}
+
+func (c *Controller) discardReplayLocked() {
+	if c.replay != nil {
+		c.replay.Close()
+		os.Remove(c.replay.Name())
+		c.replay = nil
 	}
 }
 
@@ -471,20 +493,26 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 }
 func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name string) error {
 	c.mu.Lock()
+	closed := c.closed
 	busy := active(c.state.Status)
 	session := c.state.Session
 	c.mu.Unlock()
+	if closed {
+		return fmt.Errorf("GasScope is closing")
+	}
 	if busy {
 		return fmt.Errorf("disconnect before opening a file")
 	}
-	f, err := os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "opened-*.jsonl")
+	// The file picker supplies a stream. Stage decoded records so replay can
+	// seek and export the whole recording while retaining bounded chart history.
+	f, err := os.CreateTemp("", "gasscope-replay-*.jsonl")
 	if err != nil {
 		return err
 	}
 	keep := false
 	defer func() {
-		f.Close()
 		if !keep {
+			f.Close()
 			os.Remove(f.Name())
 		}
 	}()
@@ -554,20 +582,22 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 	if count == 0 && len(actions) == 0 {
 		return fmt.Errorf("the recording is empty")
 	}
-	if err := f.Close(); err != nil {
-		return err
-	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return err
+	}
+	if c.closed {
+		return fmt.Errorf("GasScope is closing")
 	}
 	if active(c.state.Status) || c.state.Session != session {
 		return fmt.Errorf("the session changed while opening the recording")
 	}
 	c.history = history
 	c.historyHead = head
-	c.file = f.Name()
+	c.discardReplayLocked()
+	c.file = ""
+	c.replay = f
 	c.recordingIndex = index
 	c.done = nil
 	name = strings.ReplaceAll(strings.ReplaceAll(name, "\r", " "), "\n", " ")
@@ -589,10 +619,19 @@ func (c *Controller) Export(format string) (string, error) {
 	if c.state.Recording {
 		return "", fmt.Errorf("stop recording before saving a copy")
 	}
-	if (c.state.Count == 0 && len(c.state.Actions) == 0) || c.file == "" {
+	if (c.state.Count == 0 && len(c.state.Actions) == 0) || (c.file == "" && c.replay == nil) {
 		return "", fmt.Errorf("no recording to save")
 	}
-	info, err := os.Stat(c.file)
+	in := c.replay
+	if in == nil {
+		f, err := os.Open(c.file)
+		if err != nil {
+			return "", err
+		}
+		defer f.Close()
+		in = f
+	}
+	info, err := in.Stat()
 	if err != nil {
 		return "", err
 	}
@@ -633,15 +672,11 @@ func (c *Controller) Export(format string) (string, error) {
 			os.Remove(path)
 		}
 	}()
-	in, err := os.Open(c.file)
-	if err != nil {
-		return "", err
-	}
-	defer in.Close()
+	recording := io.NewSectionReader(in, 0, info.Size())
 	if format == "jsonl" {
-		_, err = io.Copy(out, in)
+		_, err = io.Copy(out, recording)
 	} else {
-		err = exportCSV(out, in)
+		err = exportCSV(out, recording)
 	}
 	if err != nil {
 		return "", err

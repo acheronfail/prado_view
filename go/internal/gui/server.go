@@ -50,7 +50,7 @@ func Listen(options Options) (*Server, error) {
 	return s, nil
 }
 func (s *Server) Close() {
-	s.controller.Close()
+	s.controller.close(true)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
 	s.http.Shutdown(ctx)
