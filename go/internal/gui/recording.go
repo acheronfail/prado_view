@@ -112,6 +112,7 @@ func (w *liveWriter) setRecording(enabled bool) error {
 		w.c.state.HasRecording = true
 		w.c.state.RecordingStarted = time.Now().UTC()
 		w.c.state.RecordingCount = 0
+		w.c.state.Markers = nil
 		w.c.state.Status = "recording"
 		w.c.sendLocked("state", w.c.state)
 		w.c.mu.Unlock()
@@ -120,6 +121,9 @@ func (w *liveWriter) setRecording(enabled bool) error {
 	err := errors.Join(w.file.Sync(), w.file.Close())
 	w.file = nil
 	w.c.mu.Lock()
+	if len(w.c.state.Markers) > 0 {
+		err = errors.Join(err, appendMarkers(w.c.file, w.c.state.Markers))
+	}
 	w.c.state.Recording = false
 	w.c.state.Status = "live"
 	w.c.sendLocked("state", w.c.state)

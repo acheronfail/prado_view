@@ -14,6 +14,63 @@ func waitLive(t *testing.T, c *Controller) State {
 	waitFor(t, func() bool { s := c.State(); return s.Status == "live" && s.Count > 0 })
 	return c.State()
 }
+
+func TestRecordingMarkersSurviveExportAndCanBeDeleted(t *testing.T) {
+	c := testController(t)
+	defer c.Close()
+	if err := c.Connect("demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	s := waitLive(t, c)
+	if err := c.SetRecording(context.Background(), s.Session, true); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return c.State().RecordingCount >= 2 })
+	s = c.State()
+	at := s.Timeline.Start.Add(s.Timeline.End.Sub(s.Timeline.Start) / 2)
+	markers, err := c.ChangeMarker(s.Session, &at, "")
+	if err != nil || len(markers) != 1 {
+		t.Fatal(markers, err)
+	}
+	if err := c.SetRecording(context.Background(), s.Session, false); err != nil {
+		t.Fatal(err)
+	}
+	path, err := c.Export("jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other := testController(t)
+	defer other.Close()
+	if err := other.LoadNamed(strings.NewReader(string(raw)), "markers.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if got := other.State().Markers; len(got) != 1 || got[0].ID != markers[0].ID || !got[0].Time.Equal(at) {
+		t.Fatal(got)
+	}
+	if _, err := other.ChangeMarker(other.State().Session, nil, markers[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	path, err = other.Export("jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err = os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	third := testController(t)
+	defer third.Close()
+	if err := third.LoadNamed(strings.NewReader(string(raw)), "deleted.jsonl"); err != nil {
+		t.Fatal(err)
+	}
+	if len(third.State().Markers) != 0 {
+		t.Fatal(third.State().Markers)
+	}
+}
 func TestLiveConnectionAndOptionalRecordings(t *testing.T) {
 	c := testController(t)
 	defer c.Close()

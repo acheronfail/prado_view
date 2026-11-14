@@ -8,6 +8,7 @@
 .signal-toggle{width:auto;white-space:nowrap}.chart-tooltip b{white-space:nowrap}
 
 .recording-timeline{background:#fff;border:1px solid #e1e6eb;border-radius:8px;padding:9px 12px 8px;margin-bottom:12px}
+.marker-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 12px;font-size:11px;color:#667584}.marker-bar strong{color:#9a4629}.marker-hint{margin-right:6px}.marker-item{display:inline-flex;align-items:center;border:1px solid #e7bda9;border-radius:5px;background:#fff6f1;overflow:hidden}.marker-item.outside{opacity:.7}.marker-item button{border:0;background:transparent;color:#934628;padding:5px 7px;font-size:11px;font-variant-numeric:tabular-nums}.marker-item button:hover{background:#f7dfd3}.marker-item .marker-delete{border-left:1px solid #e7bda9;font-size:16px;line-height:12px;padding:6px 7px}
 .timeline-heading,.timeline-endpoints{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-variant-numeric:tabular-nums;color:#546575}
 .timeline-heading label{font-weight:650;color:#344653}
 .timeline-slider{position:relative;height:24px}

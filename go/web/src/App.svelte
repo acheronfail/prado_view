@@ -8,7 +8,7 @@
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
  import {metricGroups,metricValue,metricRange,chartEvents,elapsedLabel,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
- import {colors,channelName,modeName,active,type State,type Sample,type Channel} from './types';
+ import {colors,channelName,modeName,active,type State,type Sample,type Channel,type Marker} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
  let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
  let visible=$state(new Set<string>()),paused=$state(false),frozen=$state.raw<Sample[]>([]),zoom=$state<[number,number]|null>(null);
@@ -41,6 +41,8 @@
  const end=$derived(display.length?Date.parse(display[display.length-1].time)/1000:started+windowSeconds);
  const bounds=$derived<ChartBounds>(archivedWindow?.bounds??zoom??[Math.max(started,end-windowSeconds),Math.max(started+5,end)]);
  const timelineID=$derived(session.timeline?.id);
+ const userMarkers=$derived([...(session.markers??[])].sort((a,b)=>Date.parse(a.time)-Date.parse(b.time)));
+ const visibleMarkers=$derived(userMarkers.filter(m=>{const t=Date.parse(m.time)/1000;return t>=bounds[0]&&t<=bounds[1];}));
  const timelineStart=$derived(session.timeline?Date.parse(session.timeline.start)/1000:0);
  const timelineEnd=$derived(session.timeline?Date.parse(session.timeline.end)/1000:0);
  const recordingOrigin=$derived(recordingStarted??timelineStart);
@@ -146,6 +148,19 @@
  }
  async function stop(){busy=true;error='';try{await api('stop',{});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
+ async function addMarker(time:number){
+  if(!timelineID||busy||time<timelineStart||time>timelineEnd)return;
+  try{const markers:Marker[]=await api('markers',{session:session.session,time:new Date(Math.round(time*1000)).toISOString()});session={...session,markers};}
+  catch(e){error=(e as Error).message;}
+ }
+ async function deleteMarker(id:string){
+  try{const markers:Marker[]=await api('markers',{session:session.session,delete:id});session={...session,markers};}
+  catch(e){error=(e as Error).message;}
+ }
+ function viewMarker(marker:Marker){
+  const time=Date.parse(marker.time)/1000;
+  if(timelineID)seek(time,Math.min(windowSeconds,timelineDuration));
+ }
  function toggle(id:string){const n=new Set(visible);n.has(id)?n.delete(id):n.add(id);visible=n;}
  function toggleMetric(id:string){const n=new Set(metricVisible);n.has(id)?n.delete(id):n.add(id);metricVisible=n;}
  function clearSeek(){
@@ -311,6 +326,17 @@
      {#if seekError}<p class="timeline-error" role="alert">{seekError}</p>{/if}
     </div>
    {/if}
+   {#if timelineID}
+    <div class="marker-bar" aria-label="Recording markers">
+     <strong>Markers</strong><span class="marker-hint">Click a chart to add a marker · Drag to zoom</span>
+     {#each userMarkers as marker (marker.id)}
+      <span class="marker-item" class:outside={!visibleMarkers.includes(marker)}>
+       <button title={new Date(marker.time).toLocaleString()} onclick={()=>viewMarker(marker)}>{elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}</button>
+       <button class="marker-delete" aria-label={`Delete marker at ${elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}`} title="Delete marker" onclick={()=>deleteMarker(marker.id)}>×</button>
+      </span>
+     {/each}
+    </div>
+   {/if}
    <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
     <strong>Fuel state</strong>
     {#each Object.entries(fuelStates) as [mode,state] (mode)}
@@ -321,8 +347,8 @@
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="Diagnostics">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
     <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{elapsedLabel(elapsed)} recorded{/if}</span></div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" started={chartStarted} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" started={chartStarted} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
     {#each metricPlots as plot (plot.title)}
      <div class="chart-panel">
       <div class="chart-heading">
@@ -339,7 +365,7 @@
        {/if}
        <span class="unit">{plot.unit}</span>
       </div>
-      <Chart compact={checksOpen} {events} {fuelPeriods} pressureLimits={plot.limits} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} started={chartStarted} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
+      <Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} pressureLimits={plot.limits} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} started={chartStarted} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
       {#if !plot.hasReadings}<div class="chart-empty">{plot.ids.some(id=>metricVisible.has(id))?'No readings in this period':'Select a signal to plot'}</div>{/if}
      </div>
     {/each}

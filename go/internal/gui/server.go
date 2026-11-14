@@ -263,6 +263,23 @@ func (s *Server) handler(prefix, host string) http.Handler {
 		}
 		w.WriteHeader(http.StatusAccepted)
 	})
+	mux.HandleFunc("POST /api/markers", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Session string     `json:"session"`
+			Time    *time.Time `json:"time"`
+			Delete  string     `json:"delete"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || (body.Time == nil) == (body.Delete == "") {
+			fail(w, 400, fmt.Errorf("choose a marker action"))
+			return
+		}
+		markers, err := c.ChangeMarker(body.Session, body.Time, body.Delete)
+		if err != nil {
+			fail(w, 409, err)
+			return
+		}
+		jsonOut(w, markers)
+	})
 	mux.HandleFunc("POST /api/start", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Source string `json:"source"`

@@ -134,6 +134,7 @@ type State struct {
 	CanSaveConfiguration    bool                       `json:"can_save_configuration"`
 	CanChangeFuel           bool                       `json:"can_change_fuel"`
 	Actions                 []telemetry.InjectorAction `json:"actions,omitempty"`
+	Markers                 []recordingMarker          `json:"markers,omitempty"`
 }
 type event struct {
 	kind string
@@ -202,6 +203,7 @@ func (c *Controller) historyLocked() []Sample {
 func (c *Controller) snapshotLocked(history bool) State {
 	s := c.state
 	s.Actions = append([]telemetry.InjectorAction(nil), s.Actions...)
+	s.Markers = append([]recordingMarker(nil), s.Markers...)
 	if history {
 		s.History = c.historyLocked()
 	}
@@ -527,12 +529,21 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 	var first, last time.Time
 	simulated := false
 	var actions []telemetry.InjectorAction
+	var markers []recordingMarker
 	archive := &recordingFile{File: f}
 	enc := json.NewEncoder(archive)
 	var index recordingIndex
 	for scanner.Scan() {
 		if err := ctx.Err(); err != nil {
 			return err
+		}
+		var markerLine struct {
+			Kind    string            `json:"kind"`
+			Markers []recordingMarker `json:"markers"`
+		}
+		if e := json.Unmarshal(scanner.Bytes(), &markerLine); e == nil && markerLine.Kind == "markers" {
+			markers = markerLine.Markers
+			continue
 		}
 		action, e := telemetry.RecordingAction(scanner.Bytes())
 		if e != nil {
@@ -608,7 +619,7 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 	if runes := []rune(name); len(runes) > 200 {
 		name = string(runes[:200])
 	}
-	c.state = State{Status: "replay", Source: "replay", Title: name, HasRecording: true, Actions: actions, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
+	c.state = State{Status: "replay", Source: "replay", Title: name, HasRecording: true, Actions: actions, Markers: markers, Simulated: simulated, Started: first, Session: filepath.Base(f.Name()), Count: count}
 	if count > 0 {
 		c.state.Timeline = &recordingRange{ID: c.state.Session, Start: first, End: last}
 	}
@@ -678,7 +689,7 @@ func (c *Controller) Export(format string) (string, error) {
 	}()
 	recording := io.NewSectionReader(in, 0, info.Size())
 	if format == "jsonl" {
-		_, err = io.Copy(out, recording)
+		err = exportRecordingJSONL(out, recording, c.state.Markers)
 	} else {
 		err = exportCSV(out, recording)
 	}
@@ -706,6 +717,15 @@ func exportCSV(out io.Writer, in io.Reader) error {
 	scan := bufio.NewScanner(in)
 	scan.Buffer(make([]byte, 65536), 1024*1024)
 	for scan.Scan() {
+		var tag struct {
+			Kind string `json:"kind"`
+		}
+		if err := json.Unmarshal(scan.Bytes(), &tag); err != nil {
+			return err
+		}
+		if tag.Kind == "markers" {
+			continue
+		}
 		a, e := telemetry.RecordingAction(scan.Bytes())
 		if e != nil {
 			return e

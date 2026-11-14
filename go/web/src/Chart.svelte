@@ -4,15 +4,15 @@
  import {tooltipPosition} from './tooltip';
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
- import {colors,channelName,type Sample} from './types';
+ import {colors,channelName,type Sample,type Marker} from './types';
  const dateTimeFormat=new Intl.DateTimeFormat(undefined,{
   year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
   hourCycle:'h23',timeZoneName:'short',
  });
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],fuelPeriods,pressureLimits=[],started,bounds,yRange,onZoom,onPan}: {
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],userMarkers=[],fuelPeriods,pressureLimits=[],started,bounds,yRange,onZoom,onPan,onMarker}: {
   samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
-  events?:ChartEvent[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];started:number;bounds:[number,number];yRange:[number,number];
-  onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean
+  events?:ChartEvent[];userMarkers?:Marker[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];started:number;bounds:[number,number];yRange:[number,number];
+  onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean;onMarker?:(time:number)=>void
  }=$props();
  let host:HTMLDivElement;
  let graph:uPlot|undefined;
@@ -21,6 +21,7 @@
  let tooltip=$state<HTMLDivElement>(),tooltipHeight=$state(180);
  let signature='';let height=$state(160),holding=$state(false);
  let markers:ChartEvent[]=[];
+ let savedMarkers:Marker[]=[];
  let periods:FuelSegment[]=[];
  let limits:PressureLimitSegment[]=[];
  let plottedSamples:Sample[]=[];
@@ -94,6 +95,13 @@
    if(left<right+12*ratio)continue;
    ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(left-2*ratio,box.top,width,13*ratio);ctx.fillStyle='#526271';ctx.fillText(e.label,left+2*ratio,box.top+ratio);right=left+width;
   }
+  ctx.setLineDash([]);ctx.strokeStyle='#c05a33';ctx.lineWidth=2*ratio;
+  for(const marker of savedMarkers){
+   const time=Date.parse(marker.time)/1000;
+   if(time<u.scales.x.min!||time>u.scales.x.max!)continue;
+   const x=Math.round(u.valToPos(time,'x',true));
+   ctx.beginPath();ctx.moveTo(x,box.top);ctx.lineTo(x,box.top+box.height);ctx.stroke();
+  }
   ctx.restore();
  }
  function drawPressureLimits(u:uPlot){
@@ -119,12 +127,21 @@
  $effect(()=>{if(!tooltip)return;const measure=()=>tooltipHeight=tooltip!.offsetHeight;const observer=new ResizeObserver(measure);observer.observe(tooltip);measure();return()=>observer.disconnect();});
  onMount(()=>{
   mounted=true;
+  let downAt:{x:number;y:number}|null=null;
   function down(event:MouseEvent){
    if(event.button!==0)return;
    event.preventDefault();
+   downAt=graph?.over.contains(event.target as Node)?{x:event.clientX,y:event.clientY}:null;
    holding=true;
   }
-  const up=()=>holding=false;
+  const up=(event:MouseEvent)=>{
+   holding=false;
+   const point=downAt;downAt=null;
+   const u=graph;
+   if(!point||!u||!onMarker||!u.over.contains(event.target as Node)||Math.hypot(event.clientX-point.x,event.clientY-point.y)>5)return;
+   const plot=u.over.getBoundingClientRect(),left=event.clientX-plot.left;
+   if(left>=0&&left<=plot.width)onMarker(u.posToVal(left,'x'));
+  };
   function wheel(event:WheelEvent){
    if(holding||event.ctrlKey||event.metaKey||event.altKey)return;
    const {deltaMode,deltaX,deltaY,shiftKey}=event;
@@ -157,6 +174,7 @@
  $effect(()=>{
   if(holding||!mounted||!host)return;
   markers=events;
+  savedMarkers=userMarkers;
   periods=fuelPeriods;
   limits=pressureLimits;
   const order=metrics?metrics.map(m=>m.key+m.color).join(','):ids.join(',');
