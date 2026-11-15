@@ -119,11 +119,24 @@ are not exposed.
 ## Build
 
 Use Go 1.25+, Node.js 22.18+ with npm, Python 3, and the platform's native C/C++
-compiler. Build on the target OS/architecture:
+compiler. From the repository root, omit the platform to build for the current
+OS, or select a target explicitly:
+
+```sh
+just go-build          # Current platform
+just go-build windows  # Windows x64; uses Zig when cross-compiling
+just go-build macos    # macOS (requires a Mac)
+just go-build linux    # Linux (requires its native libraries/toolchain)
+```
+
+The Python entry point accepts the same optional platform (`macos`, `darwin`,
+`windows` or `linux`):
 
 ```sh
 cd go
 python3 scripts/build-gui.py
+# Or, on this Mac:
+python3 scripts/build-gui.py windows
 ```
 
 The script installs locked frontend dependencies, checks/types/tests the UI,
@@ -179,11 +192,19 @@ python scripts/build-gui.py
 ```
 
 The build automatically selects `zig cc`, `zig c++` and `zig rc` when MinGW
-is absent. Explicit `CC`, `CXX` and `WINDRES` settings take precedence. Zig's
-first build also compiles its Windows runtime libraries and can take several
+is absent on Windows. When targeting Windows from another OS, it selects Zig
+even if the host has GCC. Windows cross-builds default to `amd64`; set `GOARCH`
+to override the architecture. Explicit `CC`, `CXX` and `WINDRES` settings take
+precedence. Zig's first build also compiles its Windows runtime libraries and can take several
 minutes; subsequent builds reuse its cache. The finished application needs the
 Microsoft Edge WebView2 runtime, but no compiler or Node installation. Use
 Windows adapter names such as `COM3` or `COM12` for CLI `--device` arguments.
+
+Linux cross-builds need explicit `CC`, `CXX` and `PKG_CONFIG` settings pointing
+at a Linux toolchain and target GTK3/WebKitGTK development libraries. Zig alone
+does not supply these libraries. macOS builds require Xcode command-line tools
+on a Mac. Platform/toolchain selection is checked before installing frontend
+dependencies.
 
 For a browser-hosted build without native webview dependencies:
 

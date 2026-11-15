@@ -20,9 +20,9 @@ test:
 clean:
     python3 -B scripts/build.py clean
 
-# Build the native Go app and its embedded frontend.
-go-build:
-    python3 -B go/scripts/build-gui.py
+# Build GasScope for this platform, or macos, windows or linux.
+go-build platform="":
+    python3 -B go/scripts/build-gui.py "$1"
 
 # Build and run GasScope, forwarding any arguments to the app.
 go-run *args: go-build
