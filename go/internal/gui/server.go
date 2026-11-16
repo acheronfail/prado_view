@@ -103,6 +103,7 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	c := s.controller
 	calibrationRoutes(mux, c)
 	obdRoutes(mux, c)
+	chartPreferenceRoutes(mux, chartPreferencesPath)
 	mux.HandleFunc("GET /api/ports", func(w http.ResponseWriter, r *http.Request) {
 		p, err := c.options.Ports()
 		if err != nil {

@@ -1,6 +1,7 @@
 <script lang="ts">
  import Chart from './Chart.svelte';
- import ChartSource from './ChartSource.svelte';
+ import ChartPanel from './ChartPanel.svelte';
+ import ChartValues from './ChartValues.svelte';
  import Icon from './Icon.svelte';
  import type {EngineSample} from './types';
  import {obdChartSamples} from './obd-history';
@@ -34,12 +35,14 @@
   <button class="button secondary view-button" class:paused onclick={()=>live?pause():reset()} disabled={!history.length||(!live&&!paused&&!zoom)}><Icon name={paused?'play':'pause'} size={16}/>{!live?'Reset view':paused?'Resume live':'Pause view'}</button>
  </div></div>
  {#each plots as plot (plot.title)}
- <div class="chart-panel"><div class="chart-heading"><h2>{plot.title}</h2>
-  <div class="channel-toggles">{#each plot.series as metric}<button class="channel-toggle signal-toggle" class:off={!visible.has(metric.key)} aria-label={`OBD signal ${metric.label}`} aria-pressed={visible.has(metric.key)} onclick={()=>toggle(metric.key)}><i style:background={metric.color}></i>{metric.label}{#if visible.has(metric.key)}<Icon name="check" size={12}/>{/if}</button>{/each}</div><span class="unit">{plot.unit}</span><ChartSource source="obd"/>
- </div>
+ <ChartPanel title={plot.title} source="obd">
+ {#snippet summary()}<ChartValues sample={display[display.length-1]} {visible} metrics={plot.series} unit={plot.unit}/>{/snippet}
+ {#snippet heading()}
+  <div class="channel-toggles">{#each plot.series as metric}<button class="channel-toggle signal-toggle" class:off={!visible.has(metric.key)} aria-label={`OBD signal ${metric.label}`} aria-pressed={visible.has(metric.key)} onclick={()=>toggle(metric.key)}><i style:background={metric.color}></i>{metric.label}{#if visible.has(metric.key)}<Icon name="check" size={12}/>{/if}</button>{/each}</div><span class="unit">{plot.unit}</span>
+ {/snippet}
  <Chart metrics={plot.series} ids={plot.ids} {visible} samples={display} unit={plot.unit} label={`OBD ${plot.title.toLowerCase()} over time, ${plot.unit}`} fuelPeriods={[]} showFuelState={false} {started} {bounds} yRange={plot.yRange} onZoom={inspect} onPan={pan}/>
  {#if !history.length}<div class="chart-empty">Waiting for OBD readings</div>{:else if !plot.ids.some(id=>visible.has(id))}<div class="chart-empty">Select a signal to plot</div>{:else if !display.length}<div class="chart-empty">No readings in this period</div>{/if}
- </div>
+ </ChartPanel>
  {/each}
  <p class="obd-chart-caption">{!history.length?'Waiting for OBD readings':paused?'View paused':live?'Live OBD readings':'OBD disconnected · retained readings'} · {history.length.toLocaleString()} samples</p>
 </section>

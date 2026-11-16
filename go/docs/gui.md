@@ -32,6 +32,13 @@ closing the window, allowing the acquisition owner to finish its cleanup.
 - Petrol and gas have separate charts with matching channel colours and a
   shared time axis. Their vertical scales adjust independently so small
   differences remain visible; read the numbered millisecond axes when comparing.
+- Click a chart’s name or chevron to collapse it to one row showing its name,
+  data source and current values for visible signals. Values follow the latest
+  sample in the displayed period, including paused and recording views.
+  Alt-click (Option-click on macOS) expands or collapses all charts to match
+  the clicked chart’s new state. Charts start expanded; choices persist across
+  app launches in `GasScope/chart-preferences.json` under the user configuration
+  directory, and apply to both combined and standalone OBD charts.
 - Gas data is shown only while the ECU reports gas operation. Off/waiting
   intervals and unavailable channels remain gaps; they are not connected or
   replaced with zero.
