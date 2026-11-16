@@ -82,12 +82,12 @@ export function chartEvents(samples:Sample[],actions:ChartAction[],bounds:[numbe
 export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm'|'stft_bank1_pct'|'stft_bank2_pct';
 export type Metric={key:MetricKey;label:string;color:string};
 export const metricGroups={
- fuelTrim:{title:'Short-term fuel trim',unit:'%',series:[{key:'stft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'stft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
- pressure:{title:'Pressure',unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
- rpm:{title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
- temperature:{title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'}]},
- battery:{title:'Battery voltage',unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
-} satisfies Record<string,{title:string;unit:string;series:Metric[]}>;
+ fuelTrim:{source:'obd',title:'Short-term fuel trim',unit:'%',series:[{key:'stft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'stft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
+ pressure:{source:'gas',title:'Pressure',unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
+ rpm:{source:'gas',title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
+ temperature:{source:'gas',title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'}]},
+ battery:{source:'gas',title:'Battery voltage',unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
+} satisfies Record<string,{source:'gas'|'obd';title:string;unit:string;series:Metric[]}>;
 export function metricValue(sample:Sample,key:MetricKey):number|null {
  if(key==='stft_bank1_pct'||key==='stft_bank2_pct'){
   const engine=sample.engine;

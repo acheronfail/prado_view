@@ -1,6 +1,7 @@
 <script lang="ts">
  import {onMount,tick} from 'svelte';
  import Chart from './Chart.svelte';
+ import ChartSource from './ChartSource.svelte';
  import Configuration from './Configuration.svelte';
  import CalibrationLive from './CalibrationLive.svelte';
  import {calibrationOutcome} from './calibration';
@@ -368,8 +369,8 @@
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="Diagnostics">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
     <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{elapsedLabel(elapsed)} recorded{/if}</span></div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
-    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span></div><Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" started={chartStarted} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Petrol</h2><span class="unit">Injection time · ms</span><ChartSource source="gas"/></div><Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</div>
+    <div class="chart-panel"><div class="chart-heading"><h2>Gas</h2>{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span><ChartSource source="gas"/></div><Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" started={chartStarted} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</div>
     {#each metricPlots as plot (plot.title)}
      <div class="chart-panel">
       <div class="chart-heading">
@@ -384,7 +385,7 @@
        {#if plot.limits.length}
         <span class="pressure-limit"><i aria-hidden="true"></i>Low gas pressure{plot.limits.every(limit=>limit.bar===plot.limits[0].bar)?` · ${plot.limits[0].bar.toFixed(3)} bar`:''}</span>
        {/if}
-       <span class="unit">{plot.unit}</span>
+       <span class="unit">{plot.unit}</span><ChartSource source={plot.source}/>
       </div>
       <Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} {fuelPeriods} pressureLimits={plot.limits} samples={displayWindow} ids={plot.ids} visible={metricVisible} metrics={plot.series} unit={plot.unit} label={`${plot.title} over time, ${plot.unit}`} started={chartStarted} {bounds} yRange={plot.range} onZoom={inspect} onPan={panChart}/>
       {#if !plot.hasReadings}<div class="chart-empty">{plot.ids.some(id=>metricVisible.has(id))?'No readings in this period':'Select a signal to plot'}</div>{/if}

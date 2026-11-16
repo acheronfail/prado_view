@@ -1,5 +1,6 @@
 <script lang="ts">
  import Chart from './Chart.svelte';
+ import ChartSource from './ChartSource.svelte';
  import Icon from './Icon.svelte';
  import type {EngineSample} from './types';
  import {obdChartSamples} from './obd-history';
@@ -33,7 +34,7 @@
   <button class="button secondary view-button" class:paused onclick={()=>live?pause():reset()} disabled={!history.length||(!live&&!paused&&!zoom)}><Icon name={paused?'play':'pause'} size={16}/>{!live?'Reset view':paused?'Resume live':'Pause view'}</button>
  </div></div>
  <div class="chart-panel"><div class="chart-heading"><h2>Short-term fuel trim</h2>
-  <div class="channel-toggles">{#each metrics as metric}<button class="channel-toggle signal-toggle" class:off={!visible.has(metric.key)} aria-label={`OBD signal ${metric.label}`} aria-pressed={visible.has(metric.key)} onclick={()=>toggle(metric.key)}><i style:background={metric.color}></i>{metric.label}{#if visible.has(metric.key)}<Icon name="check" size={12}/>{/if}</button>{/each}</div><span class="unit">%</span>
+  <div class="channel-toggles">{#each metrics as metric}<button class="channel-toggle signal-toggle" class:off={!visible.has(metric.key)} aria-label={`OBD signal ${metric.label}`} aria-pressed={visible.has(metric.key)} onclick={()=>toggle(metric.key)}><i style:background={metric.color}></i>{metric.label}{#if visible.has(metric.key)}<Icon name="check" size={12}/>{/if}</button>{/each}</div><span class="unit">%</span><ChartSource source="obd"/>
  </div>
  <Chart {metrics} {ids} {visible} samples={display} unit="%" label="OBD short-term fuel trim over time, %" fuelPeriods={[]} showFuelState={false} {started} {bounds} {yRange} onZoom={inspect} onPan={pan}/>
  {#if !history.length}<div class="chart-empty">Waiting for OBD readings</div>{:else if !visible.size}<div class="chart-empty">Select a bank to plot</div>{:else if !display.length}<div class="chart-empty">No readings in this period</div>{/if}
