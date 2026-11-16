@@ -236,7 +236,7 @@
     {@const c=hovered.channels.find(c=>c.id===id)}
     {@const color=colors[id]??'#667788'}
     <div class="injector-timing-row">
-     <span><i style:background={color}></i>{c?channelName(c):id}</span>
+     <span><i style:background={color}></i>{c?`Bank ${c.group} • ${channelName(c)}`:id}</span>
      <span class="injector-timing-leader" style:color={color} aria-hidden="true"></span>
      <b>{fuel==='gas'&&hover.mode!=='gas'?(hover.mode?'Off':'—'):c?.[fuel]?.toFixed(2)??'—'}<small> ms</small></b>
     </div>
