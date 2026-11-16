@@ -66,3 +66,7 @@
 .section-heading,.chart-panel{scroll-margin-top:calc(var(--header-height,64px) + 16px)}
 @media(max-width:980px){.diagnostics-panel{top:auto;max-height:65dvh}.app-header{gap:12px}.header-actions .quiet span{display:none}}
 @media(max-width:600px){.app-header{gap:8px}.brand{font-size:18px}.header-actions .button{padding:0 8px}.header-actions .quiet{display:none}.workspace-tabs{order:3}}
+
+.marker-note-editor{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:12px;color:#934628}.marker-note-editor input{flex:1;min-width:140px;max-width:360px;padding:7px 9px;border:1px solid #e7bda9;border-radius:5px;font:inherit}.marker-note-editor .button{height:30px;font-size:11px}.marker-item button{overflow-wrap:anywhere}
+
+.chart-tooltip .chart-marker-note{margin:5px 0;color:#934628;overflow-wrap:anywhere;white-space:normal}

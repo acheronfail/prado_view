@@ -3,10 +3,12 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func waitLive(t *testing.T, c *Controller) State {
@@ -28,7 +30,7 @@ func TestRecordingMarkersSurviveExportAndCanBeDeleted(t *testing.T) {
 	waitFor(t, func() bool { return c.State().RecordingCount >= 2 })
 	s = c.State()
 	at := s.Timeline.Start.Add(s.Timeline.End.Sub(s.Timeline.Start) / 2)
-	markers, err := c.ChangeMarker(s.Session, &at, "")
+	markers, err := c.ChangeMarker(s.Session, markerChange{Time: &at, Description: "  Switched to gas  "})
 	if err != nil || len(markers) != 1 {
 		t.Fatal(markers, err)
 	}
@@ -48,10 +50,48 @@ func TestRecordingMarkersSurviveExportAndCanBeDeleted(t *testing.T) {
 	if err := other.LoadNamed(strings.NewReader(string(raw)), "markers.jsonl"); err != nil {
 		t.Fatal(err)
 	}
-	if got := other.State().Markers; len(got) != 1 || got[0].ID != markers[0].ID || !got[0].Time.Equal(at) {
+	if got := other.State().Markers; len(got) != 1 || got[0].ID != markers[0].ID || !got[0].Time.Equal(at) || got[0].Description != "Switched to gas" {
 		t.Fatal(got)
 	}
-	if _, err := other.ChangeMarker(other.State().Session, nil, markers[0].ID); err != nil {
+	for _, note := range []string{"Updated note 🛠", ""} {
+		updated, err := other.ChangeMarker(other.State().Session, markerChange{ID: markers[0].ID, Description: note})
+		if err != nil || len(updated) != 1 || updated[0].Description != note {
+			t.Fatal(updated, err)
+		}
+		// Edits to loaded recordings survive export and reopening.
+		exported, err := other.Export("jsonl")
+		if err != nil {
+			t.Fatal(err)
+		}
+		saved, err := os.ReadFile(exported)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reopened := testController(t)
+		if err := reopened.LoadNamed(strings.NewReader(string(saved)), "updated.jsonl"); err != nil {
+			t.Fatal(err)
+		}
+		got := reopened.State().Markers
+		reopened.Close()
+		if len(got) != 1 || got[0].Description != note {
+			t.Fatal(got)
+		}
+	}
+	before := other.State().Markers[0]
+	for _, change := range []markerChange{
+		{ID: before.ID, Description: strings.Repeat("é", 121)},
+		{ID: "missing", Description: "note"},
+		{ID: before.ID, Delete: before.ID},
+		{},
+	} {
+		if _, err := other.ChangeMarker(other.State().Session, change); err == nil {
+			t.Fatal("accepted invalid marker change", change)
+		}
+		if got := other.State().Markers; len(got) != 1 || got[0] != before {
+			t.Fatal("invalid change modified markers", got)
+		}
+	}
+	if _, err := other.ChangeMarker(other.State().Session, markerChange{Delete: markers[0].ID}); err != nil {
 		t.Fatal(err)
 	}
 	path, err = other.Export("jsonl")
@@ -228,5 +268,42 @@ func TestLiveConfigurationDoesNotStartRecording(t *testing.T) {
 	files, _ := filepath.Glob(filepath.Join(c.options.DataDir, "sessions", "*.jsonl"))
 	if len(files) != 0 || c.State().Recording {
 		t.Fatal("backup started telemetry recording")
+	}
+}
+
+func TestMarkerNotesAPI(t *testing.T) {
+	c := testController(t)
+	defer c.Close()
+	start := time.Now().UTC()
+	c.state.Session = "notes"
+	c.state.HasRecording = true
+	c.state.Timeline = &recordingRange{Start: start, End: start.Add(time.Minute)}
+	h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
+	post := func(body string) *httptest.ResponseRecorder {
+		t.Helper()
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, httptest.NewRequest("POST", "http://127.0.0.1:1234/token/api/markers", strings.NewReader(body)))
+		return w
+	}
+	raw, _ := json.Marshal(map[string]any{"session": "notes", "time": start, "description": "A note"})
+	w := post(string(raw))
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	var markers []recordingMarker
+	if err := json.Unmarshal(w.Body.Bytes(), &markers); err != nil {
+		t.Fatal(err)
+	}
+	if len(markers) != 1 || markers[0].Description != "A note" {
+		t.Fatal(markers)
+	}
+	raw, _ = json.Marshal(map[string]any{"session": "notes", "id": markers[0].ID, "description": "Edited"})
+	w = post(string(raw))
+	if w.Code != 200 || c.State().Markers[0].Description != "Edited" {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	raw, _ = json.Marshal(map[string]any{"session": "stale", "id": markers[0].ID, "description": "Wrong session"})
+	if w := post(string(raw)); w.Code != 409 {
+		t.Fatal(w.Code, w.Body.String())
 	}
 }

@@ -97,11 +97,27 @@
    ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(left-2*ratio,box.top,width,13*ratio);ctx.fillStyle='#526271';ctx.fillText(e.label,left+2*ratio,box.top+ratio);right=left+width;
   }
   ctx.setLineDash([]);ctx.strokeStyle='#c05a33';ctx.lineWidth=2*ratio;
+  const noteEnds=[-Infinity,-Infinity,-Infinity];
   for(const marker of savedMarkers){
    const time=Date.parse(marker.time)/1000;
    if(time<u.scales.x.min!||time>u.scales.x.max!)continue;
    const x=Math.round(u.valToPos(time,'x',true));
    ctx.beginPath();ctx.moveTo(x,box.top);ctx.lineTo(x,box.top+box.height);ctx.stroke();
+   if(marker.description){
+    // Keep long notes inside the plot; full text is also in the marker list.
+    const maxWidth=Math.min(200*ratio,box.width-8*ratio);
+    const characters=Array.from(marker.description);
+    let text=characters.join('');
+    while(characters.length&&ctx.measureText(text).width>maxWidth){characters.pop();text=characters.join('')+'…';}
+    const width=ctx.measureText(text).width+8*ratio;
+    const left=Math.max(box.left,Math.min(x+4*ratio,box.left+box.width-width));
+    const lane=noteEnds.findIndex(end=>left>end+4*ratio);
+    if(lane<0)continue;
+    noteEnds[lane]=left+width;
+    const top=box.top+(16+lane*17)*ratio;
+    ctx.fillStyle='rgba(255,246,241,.96)';ctx.fillRect(left,top,width,15*ratio);
+    ctx.fillStyle='#934628';ctx.fillText(text,left+4*ratio,top+2*ratio);
+   }
   }
   ctx.restore();
  }
@@ -230,6 +246,9 @@
      {state?.label??(hover.mode==='inactive'?'ECU inactive':'Fuel state unavailable')}
     </span>{/if}
    </strong>
+   {#each userMarkers.filter(m=>m.description&&Math.abs(Date.parse(m.time)/1000-hoveredTime)<=8*(bounds[1]-bounds[0])/Math.max(1,hostBounds.width-64)) as marker (marker.id)}
+    <p class="chart-marker-note">{marker.description}</p>
+   {/each}
    {#if metrics?.some(m=>m.key==='stft_bank1_pct'||m.key==='stft_bank2_pct')&&hovered.engine}
     <p class="chart-tooltip-date">OBD cycle started {dateTimeFormat.format(new Date(hovered.engine.time))}. Banks polled sequentially.</p>
    {/if}

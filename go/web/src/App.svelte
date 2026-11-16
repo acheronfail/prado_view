@@ -166,9 +166,34 @@
  }
  async function stop(){busy=true;error='';try{await api('stop',{});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
+ let markerEditor=$state<{id:string;session:string;description:string}|null>(null);
+ let markerSaving=$state(false);
+ let markerNoteInput=$state<HTMLInputElement>();
+ async function editMarker(marker:Marker){
+  markerEditor={id:marker.id,session:session.session,description:marker.description??''};
+  await tick();markerNoteInput?.focus();
+ }
+ async function saveMarkerNote(event:SubmitEvent){
+  event.preventDefault();
+  const editor=markerEditor;if(!editor||markerSaving)return;
+  markerSaving=true;
+  try{
+   const markers:Marker[]=await api('markers',{session:editor.session,id:editor.id,description:editor.description});
+   if(session.session===editor.session)session={...session,markers};
+   if(markerEditor===editor)markerEditor=null;
+  }catch(e){error=(e as Error).message;}finally{markerSaving=false;}
+ }
+ $effect(()=>{if(markerEditor&&(markerEditor.session!==session.session||!userMarkers.some(m=>m.id===markerEditor!.id)))markerEditor=null;});
  async function addMarker(time:number){
   if(!timelineID||busy||time<timelineStart||time>timelineEnd)return;
-  try{const markers:Marker[]=await api('markers',{session:session.session,time:new Date(Math.round(time*1000)).toISOString()});session={...session,markers};}
+  const markerSession=session.session;
+  const previousIDs=new Set(userMarkers.map(m=>m.id));
+  try{
+   const markers:Marker[]=await api('markers',{session:markerSession,time:new Date(Math.round(time*1000)).toISOString()});
+   if(session.session!==markerSession)return;
+   session={...session,markers};
+   const added=markers.find(m=>!previousIDs.has(m.id));if(added)await editMarker(added);
+  }
   catch(e){error=(e as Error).message;}
  }
  async function deleteMarker(id:string){
@@ -353,11 +378,20 @@
      <strong>Markers</strong><span class="marker-hint">Click a chart to add a marker · Drag to zoom</span>
      {#each userMarkers as marker (marker.id)}
       <span class="marker-item" class:outside={!visibleMarkers.includes(marker)}>
-       <button title={new Date(marker.time).toLocaleString()} onclick={()=>viewMarker(marker)}>{elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}</button>
+       <button title={new Date(marker.time).toLocaleString()} onclick={()=>viewMarker(marker)}>{elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}{#if marker.description} · {marker.description}{/if}</button>
+       <button aria-label={`Edit note for marker at ${elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}`} onclick={()=>editMarker(marker)}>Edit note</button>
        <button class="marker-delete" aria-label={`Delete marker at ${elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}`} title="Delete marker" onclick={()=>deleteMarker(marker.id)}>×</button>
       </span>
      {/each}
     </div>
+    {#if markerEditor}
+     <form class="marker-note-editor" onsubmit={saveMarkerNote}>
+      <label for="marker-note">Marker note</label>
+      <input id="marker-note" bind:this={markerNoteInput} bind:value={markerEditor.description} maxlength="120" placeholder="Add a short note" disabled={markerSaving} onkeydown={event=>{if(event.key==='Escape')markerEditor=null;}}>
+      <button class="button secondary" type="submit" disabled={markerSaving}>Save note</button>
+      <button class="button secondary" type="button" onclick={()=>markerEditor=null}>Cancel</button>
+     </form>
+    {/if}
    {/if}
    <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
     <strong>Fuel state</strong>

@@ -266,15 +266,14 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	})
 	mux.HandleFunc("POST /api/markers", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Session string     `json:"session"`
-			Time    *time.Time `json:"time"`
-			Delete  string     `json:"delete"`
+			Session string `json:"session"`
+			markerChange
 		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil || (body.Time == nil) == (body.Delete == "") {
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
 			fail(w, 400, fmt.Errorf("choose a marker action"))
 			return
 		}
-		markers, err := c.ChangeMarker(body.Session, body.Time, body.Delete)
+		markers, err := c.ChangeMarker(body.Session, body.markerChange)
 		if err != nil {
 			fail(w, 409, err)
 			return
