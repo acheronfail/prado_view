@@ -79,17 +79,32 @@ export function chartEvents(samples:Sample[],actions:ChartAction[],bounds:[numbe
  return events.filter(e=>Number.isFinite(e.time)&&e.time>=bounds[0]&&e.time<=bounds[1]).sort((a,b)=>a.time-b.time);
 }
 
-export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm'|'stft_bank1_pct'|'stft_bank2_pct';
+export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm'|'stft_bank1_pct'|'stft_bank2_pct'|'ltft_bank1_pct'|'ltft_bank2_pct'|'coolant_c';
 export type Metric={key:MetricKey;label:string;color:string};
 export const metricGroups={
  fuelTrim:{source:'obd',title:'Short-term fuel trim',unit:'%',series:[{key:'stft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'stft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
+ longTermTrim:{source:'obd',title:'Long-term fuel trim',unit:'%',series:[{key:'ltft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'ltft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
+ coolant:{source:'obd',title:'Engine coolant',unit:'°C',series:[{key:'coolant_c',label:'Coolant',color:'#d38819'}]},
  pressure:{source:'gas',title:'Pressure',unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
  rpm:{source:'gas',title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
  temperature:{source:'gas',title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'}]},
  battery:{source:'gas',title:'Battery voltage',unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
 } satisfies Record<string,{source:'gas'|'obd';title:string;unit:string;series:Metric[]}>;
+export function metricTimestamp(sample:Sample,key:MetricKey):string|undefined {
+ if(key==='ltft_bank1_pct')return sample.engine?.ltft_bank1?.time;
+ if(key==='ltft_bank2_pct')return sample.engine?.ltft_bank2?.time;
+ if(key==='coolant_c')return sample.engine?.coolant?.time;
+ if(key==='stft_bank1_pct'||key==='stft_bank2_pct')return sample.engine?.time;
+ return sample.time;
+}
 export function metricValue(sample:Sample,key:MetricKey):number|null {
- if(key==='stft_bank1_pct'||key==='stft_bank2_pct'){
+ if(key==='ltft_bank1_pct'||key==='ltft_bank2_pct'||key==='coolant_c'){
+  const field=key==='ltft_bank1_pct'?'ltft_bank1':key==='ltft_bank2_pct'?'ltft_bank2':'coolant';
+  const reading=sample.engine?.[field];
+  const age=reading?Date.parse(sample.time)-Date.parse(reading.time):NaN;
+  return reading&&age>=0&&age<=(field==='coolant'?30000:15000)&&Number.isFinite(reading.value)?reading.value:null;
+ }
+ if(key==='stft_bank1_pct' ||key==='stft_bank2_pct'){
   const engine=sample.engine;
   const age=engine?Date.parse(sample.time)-Date.parse(engine.time):NaN;
   const value=engine?.[key];

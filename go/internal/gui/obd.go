@@ -13,11 +13,12 @@ import (
 )
 
 type OBDState struct {
-	Status string      `json:"status"`
-	Device string      `json:"device,omitempty"`
-	Error  string      `json:"error,omitempty"`
-	RateHz float64     `json:"rate_hz,omitempty"`
-	Sample *obd.Sample `json:"sample,omitempty"`
+	Diagnostics bool        `json:"diagnostics"`
+	Status      string      `json:"status"`
+	Device      string      `json:"device,omitempty"`
+	Error       string      `json:"error,omitempty"`
+	RateHz      float64     `json:"rate_hz,omitempty"`
+	Sample      *obd.Sample `json:"sample,omitempty"`
 }
 
 func (c *Controller) OBD() OBDState {
@@ -30,7 +31,7 @@ func (c *Controller) OBD() OBDState {
 	return state
 }
 
-func (c *Controller) ConnectOBD(name string) error {
+func (c *Controller) ConnectOBD(name string, diagnostics bool) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
@@ -42,8 +43,8 @@ func (c *Controller) ConnectOBD(name string) error {
 	ctx, cancel := context.WithCancel(context.Background())
 	c.obdCancel = cancel
 	c.obdDone = make(chan struct{})
-	c.obdState = OBDState{Status: "connecting", Device: name}
-	go c.runOBD(ctx, name, c.obdDone)
+	c.obdState = OBDState{Status: "connecting", Device: name, Diagnostics: diagnostics}
+	go c.runOBD(ctx, name, diagnostics, c.obdDone)
 	return nil
 }
 
@@ -56,7 +57,7 @@ func (c *Controller) DisconnectOBD() {
 	}
 }
 
-func (c *Controller) runOBD(ctx context.Context, name string, done chan struct{}) {
+func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, done chan struct{}) {
 	var failure error
 	defer func() {
 		c.mu.Lock()
@@ -88,6 +89,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, done chan struct{}
 		failure = err
 		return
 	}
+	client.SetDiagnostics(diagnostics)
 	var previous time.Time
 	var average float64
 	for ctx.Err() == nil {
@@ -147,13 +149,15 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 	mux.HandleFunc("GET /api/obd", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, c.OBD()) })
 	mux.HandleFunc("POST /api/obd/connect", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Device string `json:"device"`
+			Device      string `json:"device"`
+			Diagnostics *bool  `json:"diagnostics"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
 			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth name or UUID"))
 			return
 		}
-		if err := c.ConnectOBD(body.Device); err != nil {
+		diagnostics := body.Diagnostics == nil || *body.Diagnostics
+		if err := c.ConnectOBD(body.Device, diagnostics); err != nil {
 			fail(w, 409, err)
 			return
 		}

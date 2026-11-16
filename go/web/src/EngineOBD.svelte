@@ -4,6 +4,7 @@
  import Icon from './Icon.svelte';
  let {onState}:{onState?:(state:OBDState)=>void}=$props();
  type Device={id:string;name:string;rssi:number};
+ let diagnostics=$state(true);
  let devices=$state<Device[]>([]),scanning=$state(false);
  let obdState=$state<OBDState>({status:'disconnected'}),device=$state(''),error=$state(''),busy=$state(false),now=$state(Date.now());
  const active=$derived(['connecting','connected','stopping'].includes(obdState.status));
@@ -16,10 +17,10 @@
  }
  async function toggle(){
   busy=true;error='';
-  try{await request(active?'/disconnect':'/connect',{device});await refresh();}catch(e){error=(e as Error).message;}finally{busy=false;}
+  try{await request(active?'/disconnect':'/connect',{device,diagnostics});await refresh();}catch(e){error=(e as Error).message;}finally{busy=false;}
  }
  async function refresh(){
-  obdState=await request('');now=Date.now();onState?.(obdState);
+  obdState=await request('');if(active&&obdState.diagnostics!==undefined)diagnostics=obdState.diagnostics;now=Date.now();onState?.(obdState);
   if(active&&obdState.device&&!devices.some(d=>d.id===obdState.device)){
    devices=[...devices,{id:obdState.device,name:'Connected OBD adapter',rssi:0}];device=obdState.device;
   }
@@ -43,12 +44,14 @@
 </script>
 <section class="obd-panel" aria-label="Engine OBD fuel trims">
  <div class="obd-controls"><strong>Engine OBD</strong><label><span class="sr-only">OBD Bluetooth adapter</span><select aria-label="OBD Bluetooth adapter" bind:value={device} disabled={active||busy||scanning||!devices.length}>{#if !devices.length}<option value="">{scanning?'Scanning…':'No OBD adapter found'}</option>{/if}{#each devices as adapter}<option value={adapter.id}>{adapter.name}{devices.filter(d=>d.name===adapter.name).length>1?` · ${adapter.id.slice(0,8)}`:''}</option>{/each}</select></label><button class="icon-button" aria-label="Scan for OBD adapters" title="Scan for OBD adapters" onclick={scan} disabled={active||busy||scanning}><Icon name="refresh" size={17}/></button><button class="button secondary" onclick={toggle} disabled={busy||scanning||obdState.status==='stopping'||(!active&&!device)}>{active?'Disconnect OBD':'Connect OBD'}</button><span role="status">{status}{#if fresh&&obdState.rate_hz} · {obdState.rate_hz.toFixed(1)} samples/s{/if}</span></div>
+ <label class="diagnostic-option"><input type="checkbox" bind:checked={diagnostics} disabled={active||busy}/>Long-term trims and coolant</label>
  {#if error||obdState.error}<p class="obd-error" role="alert">{error||obdState.error}</p>{/if}
  {#if obdState.sample}
   <div class="obd-readings"><span>Bank 1 STFT <b>{trim(obdState.sample.stft_bank1_pct)}</b><small>{loop(0)}</small></span><span>Bank 2 STFT <b>{trim(obdState.sample.stft_bank2_pct)}</b><small>{loop(1)}</small></span>{#if obdState.sample.rpm!==undefined}<span>Engine speed <b>{fresh?Math.round(obdState.sample.rpm):'—'}</b><small>rpm</small></span>{/if}</div>
  {:else}<p>Connect OBD-AUS with the ignition on to plot both banks’ fuel trims. Connect the USB adapter to compare them with LPG telemetry and include them in a recording.</p>{/if}
- {#if active}<p>Both trims each cycle · loop status roughly every 2 seconds · RPM from the gas ECU</p>{/if}
+ {#if active}<p>Both trims each cycle · loop status roughly every 2 seconds · RPM from the gas ECU{#if diagnostics} · LTFT about every 5 seconds, coolant every 10 seconds{/if}</p>{/if}
 </section>
 <style>
+ .diagnostic-option{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:#617082}.diagnostic-option input{accent-color:#137e65}
  .obd-panel{border:1px solid #dce3ea;border-radius:12px;background:white;padding:14px 18px;margin:16px 0}.obd-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.obd-controls select{border:1px solid #dce3ea;border-radius:6px;padding:7px 10px;max-width:260px;min-width:170px;padding-right:28px}.obd-controls>span{font-size:13px;color:#617082}.obd-panel p{font-size:13px;color:#617082;margin:10px 0 0}.obd-panel .obd-error{color:#a12b32}.obd-readings{display:flex;gap:32px;flex-wrap:wrap;margin-top:12px}.obd-readings>span{font-size:13px;color:#617082}.obd-readings b{font-size:18px;color:#243343;margin-left:10px}.obd-readings small{margin-left:8px}
 </style>

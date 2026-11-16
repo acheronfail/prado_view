@@ -86,3 +86,30 @@ recording. The header remained visible after scrolling down to the trim and
 pressure plots. Stopping the recording and disconnecting each adapter updated
 the corresponding indicator independently. Both transports were released at
 the end of the check.
+
+## Long-term trims, coolant and stable signing
+
+`diagnostics-combined.jsonl` retains 238 AEB snapshots from an approximately
+78-second LPG capture with the optional diagnostic fields enabled. The actual
+ECU returned PID 07 / LTFT Bank 1 = +19.53125%, PID 09 / LTFT Bank 2 =
+−20.3125%, and PID 05 / engine coolant = 85°C. These slow fields retain
+individual read timestamps in JSONL and CSV; they are not fresh measurements
+at every STFT or AEB sample. Median read intervals in this recording were
+5.251 s, 5.250 s and 10.920 s respectively. STFT stayed at approximately
+1.8–2.0 pairs/s with optional reads enabled. This capture does not contain a
+matched petrol comparison; the learned trim difference alone is not a diagnosis.
+
+The native app displayed all three fields in combined charts. The later
+signed build also connected successfully and displayed STFT, LTFT and coolant.
+Go tests cover scheduling, absent unsupported fields, immutable cached readings,
+recording/replay and CSV; frontend tests cover separate field ages.
+
+Successive local builds were signed with an installed
+Developer ID Application identity instead of an ad-hoc signature. Both builds
+had exactly the same designated requirement, preserving bundle identifier
+`local.gasscope.desktop` and Developer ID team identity. Bluetooth discovery
+and reconnection worked after rebuilding without a further permission action
+by the agent. The signing configuration is in a Git-ignored local `.env` file;
+no certificate/private key was exported and no Apple account changes or uploads
+were performed. Build tooling supports a flag, environment variable or local
+configuration, and fails rather than falling back if the selected signer fails.

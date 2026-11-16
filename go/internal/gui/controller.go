@@ -727,7 +727,7 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		name := fmt.Sprintf("group%d_%s", telemetry.DisplayGroups[i], telemetry.DisplayChannels[i])
 		header = append(header, "petrol_"+name+"_ms", "gas_"+name+"_ms")
 	}
-	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time")
+	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time")
 	if err := w.Write(header); err != nil {
 		return err
 	}
@@ -806,6 +806,21 @@ func exportCSV(out io.Writer, in io.Reader) error {
 			}
 		} else {
 			row = append(row, "", "", "", "", "", "", "")
+		}
+		readings := [3]*obd.Reading{}
+		if engine != nil {
+			readings = [3]*obd.Reading{engine.LTFT1, engine.LTFT2, engine.Coolant}
+		}
+		for i, reading := range readings {
+			maxAge := 15 * time.Second
+			if i == 2 {
+				maxAge = 30 * time.Second
+			}
+			if reading == nil || s.Time.Before(reading.Time) || s.Time.Sub(reading.Time) > maxAge {
+				row = append(row, "", "")
+			} else {
+				row = append(row, fmt.Sprint(reading.Value), reading.Time.Format(time.RFC3339Nano))
+			}
 		}
 		if err := w.Write(row); err != nil {
 			return err

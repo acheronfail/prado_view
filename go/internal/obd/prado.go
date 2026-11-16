@@ -17,9 +17,21 @@ type Client struct {
 	singleResponse         map[byte]bool
 	singleResponseDisabled map[byte]bool
 	auxiliary              Sample
+	diagnostics            bool
+	diagnosticReadings     [3]*Reading
+	diagnosticAttempt      [3]time.Time
+	diagnosticUnavailable  [3]bool
+}
+
+type Reading struct {
+	Time  time.Time `json:"time"`
+	Value float64   `json:"value"`
 }
 
 type Sample struct {
+	LTFT1   *Reading  `json:"ltft_bank1,omitempty"`
+	LTFT2   *Reading  `json:"ltft_bank2,omitempty"`
+	Coolant *Reading  `json:"coolant,omitempty"`
 	Time    time.Time `json:"time"`
 	AuxTime time.Time `json:"aux_time,omitempty"`
 	RPM     *float64  `json:"rpm,omitempty"`
@@ -53,6 +65,39 @@ func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error)
 	return client, nil
 }
 
+// SetDiagnostics enables slower LTFT and coolant reads. Configure before polling.
+func (c *Client) SetDiagnostics(enabled bool) { c.diagnostics = enabled }
+
+// readDiagnostic limits each cycle to one extra request, with separate actual
+// measurement timestamps. Unsupported optional PIDs stay absent for this link.
+func (c *Client) readDiagnostic(ctx context.Context) error {
+	now := time.Now().UTC()
+	for i, field := range []struct {
+		pid      byte
+		interval time.Duration
+	}{{0x07, 5 * time.Second}, {0x09, 5 * time.Second}, {0x05, 10 * time.Second}} {
+		if c.diagnosticUnavailable[i] || (!c.diagnosticAttempt[i].IsZero() && now.Sub(c.diagnosticAttempt[i]) < field.interval) {
+			continue
+		}
+		data, err := c.readPID(ctx, field.pid, 1)
+		if err != nil {
+			return err
+		}
+		c.diagnosticAttempt[i] = now
+		if data == nil {
+			c.diagnosticUnavailable[i] = true
+			return nil
+		}
+		value := (float64(data[0]) - 128) * 100 / 128
+		if field.pid == 0x05 {
+			value = float64(data[0]) - 40
+		}
+		c.diagnosticReadings[i] = &Reading{Time: now, Value: value}
+		return nil
+	}
+	return nil
+}
+
 func (c *Client) Next(ctx context.Context) (Sample, error) { return c.next(ctx, true, true) }
 
 // NextTrims prioritizes both trim PIDs, refreshing loop status every
@@ -72,12 +117,26 @@ func (c *Client) next(ctx context.Context, refreshAux bool, readRPM bool) (Sampl
 			return sample, err
 		}
 		copy(sample.Status[:], data)
+		sample.AuxTime = sample.Time
 	} else {
 		sample.Status = c.auxiliary.Status
 		if readRPM {
 			sample.RPM = c.auxiliary.RPM
 		}
 		sample.AuxTime = c.auxiliary.AuxTime
+	}
+	// Status already consumes this cycle's extra-query budget. Spread the
+	// optional fields over other cycles instead of delaying one frame by all three.
+	if c.diagnostics && (!refreshAux || readRPM) {
+		if err := c.readDiagnostic(ctx); err != nil {
+			return sample, err
+		}
+	}
+	sample.Time = time.Now().UTC()
+	if c.diagnostics {
+		sample.LTFT1 = c.diagnosticReadings[0]
+		sample.LTFT2 = c.diagnosticReadings[1]
+		sample.Coolant = c.diagnosticReadings[2]
 	}
 	for _, reading := range []struct {
 		pid  byte
@@ -101,7 +160,6 @@ func (c *Client) next(ctx context.Context, refreshAux bool, readRPM bool) (Sampl
 			}
 		}
 		if err == nil {
-			sample.AuxTime = sample.Time
 			c.auxiliary = sample
 		}
 	}

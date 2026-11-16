@@ -60,7 +60,12 @@ bin/GasScope.app/Contents/MacOS/GasScope obd-trims --ble OBD-AUS --count 10 \
 ```
 
 Use `--count 0` to log until Ctrl-C. By default both trims are read each cycle,
-loop status roughly every two seconds, and RPM is left to the gas ECU. Use
+loop status roughly every two seconds, and RPM is left to the gas ECU.
+Long-term trims (both banks, about every five seconds) and engine coolant
+(about every ten seconds) are enabled by default; uncheck **Long-term trims
+and coolant** before connecting, or pass `--diagnostics=false` to the CLI to
+disable them. Each slow field retains its own measurement timestamp.
+Only one extra slow request is sent per trim cycle. Use
 `--full` to request status, both trims and OBD RPM every cycle for standalone
 logging. There is no added pause unless `--interval` is set. CSV rows retain
 the trim-cycle time and separate auxiliary-cycle time, plus status bytes in hex
@@ -234,3 +239,34 @@ engine-off capture has out-of-range temperature inputs, so those converted
 numbers do not establish actual sensor temperatures. Missing context never
 silently supplies a default curve or battery factor. These offline comparisons
 verify arithmetic, while physical sensor and direct-client checks remain.
+
+## macOS signing and Bluetooth permission
+
+Ad-hoc signatures identify a particular build, so rebuilding can prompt for
+Bluetooth permission again. To keep a stable app identity, use the same Apple
+signing identity and bundle identifier for successive builds:
+
+```sh
+python3 scripts/build-gui.py --sign-identity 'Developer ID Application: Your Name (TEAMID)'
+```
+
+Alternatively copy the repository-root `.env.example` to `.env` and set
+`APPLE_TEAM_ID` locally. The build selects the unique installed **Developer ID
+Application** certificate for that team. If selection is ambiguous, set
+`APPLE_SIGN_IDENTITY` to the certificate name or SHA-1 fingerprint instead.
+The `.env` file is ignored by Git; never commit account IDs, certificate
+fingerprints or personal signing names. The tracked example contains empty
+values only.
+
+The explicit flag takes precedence over environment variables, which take
+precedence over `.env`. `GASSCOPE_SIGN_IDENTITY` remains supported as an
+explicit environment override. Without signing configuration, builds remain
+ad-hoc signed and print a reminder. A configured signer that cannot be resolved
+or used fails the build rather than silently falling back to ad-hoc signing.
+The local file is parsed as data; shell commands and interpolation are never
+evaluated.
+Local builds disable timestamping; this does not perform notarization or upload
+anything to Apple. Changing from an ad-hoc signature to an Apple identity may
+require one new permission grant.
+
+See [Apple's designated-requirement guidance](https://developer.apple.com/documentation/technotes/tn3127-inside-code-signing-requirements).

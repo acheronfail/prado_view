@@ -47,6 +47,12 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 					reply = "410672\r>"
 				case "0108":
 					reply = "41088A\r>"
+				case "0107":
+					reply = "410790\r>"
+				case "0109":
+					reply = "410970\r>"
+				case "0105":
+					reply = "41057D\r>"
 				case "010C":
 					reply = "410C0BB8\r>"
 				}
@@ -57,10 +63,10 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		}()
 		return client, nil
 	}
-	if err := c.ConnectOBD("OBD-AUS"); err != nil {
+	if err := c.ConnectOBD("OBD-AUS", true); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.ConnectOBD("OBD-AUS"); err == nil {
+	if err := c.ConnectOBD("OBD-AUS", true); err == nil {
 		t.Fatal("duplicate connection accepted")
 	}
 	deadline := time.After(2 * time.Second)
@@ -86,7 +92,7 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		t.Fatal(state)
 	}
 	c.close(true)
-	if err := c.ConnectOBD("OBD-AUS"); err == nil {
+	if err := c.ConnectOBD("OBD-AUS", true); err == nil {
 		t.Fatal("connected after shutdown")
 	}
 }
@@ -98,7 +104,7 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 		t.Fatal(err)
 	}
 	trim1, trim2, rpm := -10.9375, 0.0, 750.0
-	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}}
+	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}, LTFT1: &obd.Reading{Time: s.Time.Add(-time.Second), Value: 12.5}, Coolant: &obd.Reading{Time: s.Time.Add(-2 * time.Second), Value: 85}}
 	c.state.Source = "serial"
 	c.obdState = OBDState{Status: "connected", Sample: engine}
 	var recorded bytes.Buffer
@@ -127,6 +133,9 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 	columns := map[string]string{}
 	for i, name := range rows[0] {
 		columns[name] = rows[1][i]
+	}
+	if columns["ltft_bank1_pct"] != "12.5" || columns["coolant_c"] != "85" {
+		t.Fatal("diagnostic CSV values lost", columns)
 	}
 	if columns["stft_bank1_pct"] != "-10.9375" || columns["stft_bank2_pct"] != "0" || columns["fuel_system1_status_hex"] != "02" || columns["obd_time"] != engine.Time.Format(time.RFC3339Nano) {
 		t.Fatal(columns)

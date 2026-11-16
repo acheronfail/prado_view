@@ -1,6 +1,6 @@
 <script lang="ts">
  import {onMount} from 'svelte';
- import {chartSeries,elapsedLabel,metricSeries,metricValue,fuelStates,fuelModeAtTime,isFuelMode,type Metric,type ChartEvent,type FuelMode,type FuelSegment,type PressureLimitSegment} from './chartData';
+ import {chartSeries,elapsedLabel,metricSeries,metricValue,metricTimestamp,fuelStates,fuelModeAtTime,isFuelMode,type Metric,type ChartEvent,type FuelMode,type FuelSegment,type PressureLimitSegment} from './chartData';
  import {tooltipPosition} from './tooltip';
  import uPlot from 'uplot';
  import 'uplot/dist/uPlot.min.css';
@@ -233,7 +233,7 @@
    {#if metrics?.some(m=>m.key==='stft_bank1_pct'||m.key==='stft_bank2_pct')&&hovered.engine}
     <p class="chart-tooltip-date">OBD cycle started {dateTimeFormat.format(new Date(hovered.engine.time))}. Banks polled sequentially.</p>
    {/if}
-   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit}</small></b></div>{/each}
+   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
     {@const limit=pressureLimits.find(({from,to})=>from<=hoveredTime&&hoveredTime<to)}
     {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}

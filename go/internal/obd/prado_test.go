@@ -8,6 +8,7 @@ import (
 	"net"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestPradoWithFragmentedOBDAUSReplies(t *testing.T) {
@@ -120,5 +121,45 @@ func TestTrimPriorityOmitsRPMAndTimestampsCachedStatus(t *testing.T) {
 	}
 	if got := requests.String(); got != "0103\r0106\r0108\r01061\r01081\r" {
 		t.Fatalf("unexpected polling sequence %q", got)
+	}
+}
+
+func TestOptionalDiagnosticsSchedulingAndUnsupportedPID(t *testing.T) {
+	var requests bytes.Buffer
+	c := &Client{input: bufio.NewReader(strings.NewReader("410790\r>410970\r>41057D\r>410791\r>")), output: &requests, singleResponse: make(map[byte]bool)}
+	c.SetDiagnostics(true)
+	for range 3 {
+		if err := c.readDiagnostic(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	first := c.diagnosticReadings[0]
+	if first == nil || first.Value != 12.5 || c.diagnosticReadings[1].Value != -12.5 || c.diagnosticReadings[2].Value != 85 {
+		t.Fatal(c.diagnosticReadings)
+	}
+	if err := c.readDiagnostic(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if got := requests.String(); got != "0107\r0109\r0105\r" {
+		t.Fatalf("slow values repolled before due: %q", got)
+	}
+	c.diagnosticAttempt[0] = time.Now().Add(-6 * time.Second)
+	if err := c.readDiagnostic(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if c.diagnosticReadings[0] == first || first.Value != 12.5 || c.diagnosticReadings[0].Value != 13.28125 {
+		t.Fatal("cached readings mutated")
+	}
+	if !strings.HasSuffix(requests.String(), "01071\r") {
+		t.Fatal(requests.String())
+	}
+	c2 := &Client{input: bufio.NewReader(strings.NewReader("NO DATA\r>410980\r>410578\r>")), output: io.Discard}
+	for range 4 {
+		if err := c2.readDiagnostic(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !c2.diagnosticUnavailable[0] || c2.diagnosticReadings[0] != nil {
+		t.Fatal("unsupported PID manufactured a measurement")
 	}
 }

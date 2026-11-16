@@ -9,10 +9,12 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from build_signing import resolve_identity
 
 root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('platform',nargs='?',default='',metavar='PLATFORM',choices=['','macos','darwin','windows','linux'],help='macos, darwin, windows or linux (default: current platform)')
+parser.add_argument('--sign-identity',default='',help='macOS signing identity (name or SHA-1; overrides environment and local .env)')
 args=parser.parse_args()
 host={'Darwin':'darwin','Windows':'windows','Linux':'linux'}.get(platform.system())
 if not host:raise SystemExit('Unsupported build host: '+platform.system())
@@ -97,7 +99,9 @@ finally:
 subprocess.run([sys.executable,str(root/'scripts/generate-notices.py')],cwd=root,env=env,check=True)
 if target=='darwin':
  shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',contents/'Resources/THIRD_PARTY_NOTICES.txt')
- subprocess.run(['codesign','--force','--deep','--sign','-',str(app)],check=True)
+ identity=resolve_identity(root.parent,args.sign_identity)
+ print('Signing GasScope with '+('ad-hoc identity (Bluetooth permission may be requested after rebuilds)' if identity=='-' else 'configured Apple identity'),flush=True)
+ subprocess.run(['codesign','--force','--deep','--timestamp=none','--sign',identity,str(app)],check=True)
  # Finder may have cached this locally built bundle before it had an icon.
  # Notify Launch Services about this bundle only; don't reset global caches.
  app.touch()
