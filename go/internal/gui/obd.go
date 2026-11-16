@@ -156,7 +156,7 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 			Compressor  *bool  `json:"compressor"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
-			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth name or UUID"))
+			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth adapter"))
 			return
 		}
 		diagnostics := body.Diagnostics == nil || *body.Diagnostics

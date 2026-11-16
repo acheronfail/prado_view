@@ -21,7 +21,7 @@ versions={r['Path']:r['Version'] for r in requirements['Require']}
 cache=Path(subprocess.check_output(['go','env','GOMODCACHE'],env=env,text=True).strip())
 def escaped(s):
     return ''.join('!'+c.lower() if 'A'<=c<='Z' else c for c in s)
-for name,files in [('github.com/webview/webview_go',['LICENSE','libs/webview/LICENSE','libs/mswebview2/LICENSE']),('go.bug.st/serial',['LICENSE']),('golang.org/x/sys',['LICENSE'])]:
+for name,files in [('github.com/webview/webview_go',['LICENSE','libs/webview/LICENSE','libs/mswebview2/LICENSE']),('go.bug.st/serial',['LICENSE']),('golang.org/x/sys',['LICENSE']),('tinygo.org/x/bluetooth',['LICENSE']),('github.com/go-ole/go-ole',['LICENSE']),('github.com/saltosystems/winrt-go',['LICENSE'])]:
     version=versions[name]
     base=cache/(escaped(name)+'@'+escaped(version))
     for file in files:add(name+' '+version+' / '+file,base/file)

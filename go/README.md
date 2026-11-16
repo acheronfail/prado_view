@@ -45,9 +45,10 @@ go build -o /tmp/aeb ./cmd/aeb
 
 `obd-trims` is an experimental logger for the Toyota engine ECU using an
 ELM327-compatible adapter exposed as a serial port, or OBD-AUS over Bluetooth
-Low Energy on macOS. Select a serial adapter from `aeb ports`; its host baud
-defaults to 38400 and can be set with `--baud`. For BLE, build GasScope and use
-its bundled executable so macOS has the Bluetooth usage description:
+Low Energy on macOS and Windows 10/11 with a BLE-capable Bluetooth radio.
+Select a serial adapter from `aeb ports`; its host baud defaults to 38400 and
+can be set with `--baud`. On macOS, build GasScope and use its bundled executable
+so it has the Bluetooth usage description:
 
 ```sh
 # macOS OBD-AUS BLE (name or CoreBluetooth peripheral UUID):
@@ -58,6 +59,14 @@ bin/GasScope.app/Contents/MacOS/GasScope obd-trims --ble OBD-AUS --count 10 \
 /tmp/aeb obd-trims --device /dev/cu.usbserial-OBD --count 10 \
   --trace /tmp/prado-obd-wire.jsonl > /tmp/prado-trims.csv
 ```
+
+On Windows, the desktop OBD dropdown discovers the same FFF0 BLE service;
+no virtual COM port is needed. The CLI accepts `--ble OBD-AUS` or the scanned
+Bluetooth address, for example `GasScope.exe obd-trims --ble AA:BB:CC:DD:EE:FF`.
+Enable Bluetooth in Windows Settings and close phone apps using the adapter.
+The Windows backend uses WinRT without requiring cgo; the desktop webview build
+still requires cgo. Live adapter validation has been performed on macOS;
+Windows discovery/connection needs a hardware smoke test on a Windows PC.
 
 Use `--count 0` to log until Ctrl-C. By default both trims are read each cycle,
 loop status roughly every two seconds, and RPM is left to the gas ECU.
@@ -80,8 +89,9 @@ so bank readings are not simultaneous; the timestamp marks the start of a cycle.
 
 In the desktop app, the OBD selector scans nearby compatible BLE adapters on
 startup. Use its refresh button to scan again, select OBD-AUS, then choose
-**Connect OBD** with the ignition on. The selector uses a peripheral UUID to
-distinguish adapters with the same name. The sticky header shows separate USB,
+**Connect OBD** with the ignition on. The selector uses a peripheral UUID on
+macOS and a Bluetooth address on Windows to distinguish adapters with the
+same name. The sticky header shows separate USB,
 OBD and recording indicators; hover for their status. The OBD panel shows the
 measured sample rate.
 The panel and fuel-trim chart work independently of the AEB USB connection.

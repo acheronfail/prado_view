@@ -21,7 +21,7 @@ func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) erro
 	fs := flag.NewFlagSet("obd-trims", flag.ContinueOnError)
 	fs.SetOutput(errout)
 	device := fs.String("device", "", "ELM327 serial device")
-	ble := fs.String("ble", "", "OBD-AUS BLE name or peripheral UUID (macOS)")
+	ble := fs.String("ble", "", "OBD-AUS BLE name, macOS peripheral UUID or Windows Bluetooth address")
 	baud := fs.Int("baud", 38400, "computer-to-adapter baud rate")
 	compressor := fs.Bool("compressor", true, "record Toyota A/C compressor clutch status")
 	probe := fs.Bool("probe-ac", false, "capture undecoded read-only Toyota compressor candidate replies as JSONL")
