@@ -60,3 +60,9 @@
 .configuration-workspace .settings-card input[placeholder]{width:110px}
 .configuration-workspace :is(.editor-footer,.edit-footer,.map-panel footer){display:flex;align-items:center;justify-content:flex-end;gap:8px;margin:18px 0 0}
 .configuration-workspace .edit-footer .actions{margin-left:auto}
+
+.app-header{position:sticky;top:0;z-index:40;box-shadow:0 2px 8px #24394c08}
+.diagnostics-panel{top:calc(var(--header-height,64px) + 16px);max-height:calc(100dvh - var(--header-height,64px) - 32px)}
+.section-heading,.chart-panel{scroll-margin-top:calc(var(--header-height,64px) + 16px)}
+@media(max-width:980px){.diagnostics-panel{top:auto;max-height:65dvh}.app-header{gap:12px}.header-actions .quiet span{display:none}}
+@media(max-width:600px){.app-header{gap:8px}.brand{font-size:18px}.header-actions .button{padding:0 8px}.header-actions .quiet{display:none}.workspace-tabs{order:3}}

@@ -63,6 +63,14 @@ func (w *liveWriter) Sync() error {
 }
 
 func (c *Controller) captureSample(s telemetry.Snapshot, w *liveWriter, enc *json.Encoder, publish bool) error {
+	c.mu.Lock()
+	if c.state.Source == "serial" && c.obdState.Status == "connected" {
+		engine := c.obdState.Sample
+		if engine != nil && !s.Time.Before(engine.Time) && s.Time.Sub(engine.Time) <= 5*time.Second {
+			s.Engine = engine
+		}
+	}
+	c.mu.Unlock()
 	var offset int64
 	if w.file != nil {
 		offset = w.file.offset

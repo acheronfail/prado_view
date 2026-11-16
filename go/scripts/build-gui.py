@@ -68,7 +68,7 @@ if target=='darwin':
  binary.parent.mkdir(parents=True,exist_ok=True)
  (contents/'Resources').mkdir(exist_ok=True)
  shutil.copyfile(root/'internal/branding/icon.icns',contents/'Resources/GasScope.icns')
- (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='local.gasscope.desktop',CFBundleName='GasScope',CFBundleDisplayName='GasScope',CFBundleExecutable='GasScope',CFBundleIconFile='GasScope.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
+ (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='local.gasscope.desktop',CFBundleName='GasScope',CFBundleDisplayName='GasScope',CFBundleExecutable='GasScope',CFBundleIconFile='GasScope.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='GasScope uses Bluetooth to read engine fuel trims from your OBD adapter.',LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
 else:
  binary=output/('GasScope.exe' if target=='windows' else 'gasscope')
  if target=='windows':flags+=' -H windowsgui -extldflags=-Wl,--subsystem,windows'

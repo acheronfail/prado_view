@@ -12,20 +12,24 @@ import (
 )
 
 type Client struct {
-	input  *bufio.Reader
-	output io.Writer
+	input                  *bufio.Reader
+	output                 io.Writer
+	singleResponse         map[byte]bool
+	singleResponseDisabled map[byte]bool
+	auxiliary              Sample
 }
 
 type Sample struct {
-	Time   time.Time
-	RPM    *float64
-	STFT1  *float64
-	STFT2  *float64
-	Status [2]byte
+	Time    time.Time `json:"time"`
+	AuxTime time.Time `json:"aux_time,omitempty"`
+	RPM     *float64  `json:"rpm,omitempty"`
+	STFT1   *float64  `json:"stft_bank1_pct,omitempty"`
+	STFT2   *float64  `json:"stft_bank2_pct,omitempty"`
+	Status  [2]byte   `json:"fuel_system_status"`
 }
 
 func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error) {
-	client := &Client{input: bufio.NewReader(transport), output: transport}
+	client := &Client{input: bufio.NewReader(transport), output: transport, singleResponse: make(map[byte]bool)}
 	if _, err := client.command(ctx, "ATZ"); err != nil {
 		return nil, err
 	}
@@ -49,13 +53,32 @@ func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error)
 	return client, nil
 }
 
-func (c *Client) Next(ctx context.Context) (Sample, error) {
+func (c *Client) Next(ctx context.Context) (Sample, error) { return c.next(ctx, true, true) }
+
+// NextTrims prioritizes both trim PIDs, refreshing loop status every
+// two seconds. RPM is supplied by the gas ECU; use Next for standalone RPM.
+// AuxTime preserves when the slower loop-status fields were actually read.
+func (c *Client) NextTrims(ctx context.Context) (Sample, error) {
+	return c.next(ctx, c.auxiliary.AuxTime.IsZero() || time.Since(c.auxiliary.AuxTime) >= 2*time.Second, false)
+}
+
+func (c *Client) next(ctx context.Context, refreshAux bool, readRPM bool) (Sample, error) {
 	sample := Sample{Time: time.Now().UTC()}
-	data, err := c.readPID(ctx, 0x03, 2)
-	if err != nil {
-		return sample, err
+	var data []byte
+	var err error
+	if refreshAux {
+		data, err = c.readPID(ctx, 0x03, 2)
+		if err != nil {
+			return sample, err
+		}
+		copy(sample.Status[:], data)
+	} else {
+		sample.Status = c.auxiliary.Status
+		if readRPM {
+			sample.RPM = c.auxiliary.RPM
+		}
+		sample.AuxTime = c.auxiliary.AuxTime
 	}
-	copy(sample.Status[:], data)
 	for _, reading := range []struct {
 		pid  byte
 		dest **float64
@@ -69,10 +92,18 @@ func (c *Client) Next(ctx context.Context) (Sample, error) {
 			*reading.dest = &trim
 		}
 	}
-	data, err = c.readPID(ctx, 0x0c, 2)
-	if err == nil && data != nil {
-		rpm := float64(int(data[0])*256+int(data[1])) / 4
-		sample.RPM = &rpm
+	if refreshAux {
+		if readRPM {
+			data, err = c.readPID(ctx, 0x0c, 2)
+			if err == nil && data != nil {
+				rpm := float64(int(data[0])*256+int(data[1])) / 4
+				sample.RPM = &rpm
+			}
+		}
+		if err == nil {
+			sample.AuxTime = sample.Time
+			c.auxiliary = sample
+		}
 	}
 	return sample, err
 }
@@ -115,7 +146,22 @@ func (c *Client) command(ctx context.Context, command string) ([]string, error) 
 
 func (c *Client) readPID(ctx context.Context, pid byte, size int) ([]byte, error) {
 	command := fmt.Sprintf("01%02X", pid)
+	// Only shorten the adapter's final wait after an unrestricted query has
+	// established that this addressed ECU returns exactly one response.
+	limited := c.singleResponse[pid]
+	if limited {
+		command += "1"
+	}
 	lines, err := c.command(ctx, command)
+	if err == nil && limited && len(lines) == 1 && lines[0] == "?" {
+		delete(c.singleResponse, pid)
+		if c.singleResponseDisabled == nil {
+			c.singleResponseDisabled = make(map[byte]bool)
+		}
+		c.singleResponseDisabled[pid] = true
+		command = fmt.Sprintf("01%02X", pid)
+		lines, err = c.command(ctx, command)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -145,6 +191,9 @@ func (c *Client) readPID(ctx context.Context, pid byte, size int) ([]byte, error
 	}
 	if result == nil && !unavailable || result != nil && unavailable {
 		return nil, fmt.Errorf("ambiguous or empty reply to %s: %q", command, lines)
+	}
+	if result != nil && c.singleResponse != nil && !c.singleResponseDisabled[pid] {
+		c.singleResponse[pid] = true
 	}
 	return result, nil
 }

@@ -3,6 +3,7 @@
 package telemetry
 
 import (
+	"aeb.local/client/internal/obd"
 	_ "embed"
 	"encoding/binary"
 	"encoding/hex"
@@ -68,16 +69,17 @@ type Main struct {
 }
 
 type Snapshot struct {
-	Simulated      bool       `json:"simulated,omitempty"`
-	Time           time.Time  `json:"time"`
-	Timebase       uint16     `json:"timebase"`
-	TimebaseSource string     `json:"timebase_source"`
-	Main           Main       `json:"main"`
-	Petrol         []Cylinder `json:"petrol"`
-	Gas            []Cylinder `json:"gas"`
-	Packets        []Packet   `json:"packets"`
-	Context        *Context   `json:"context,omitempty"`
-	Diagnosis      *Diagnosis `json:"diagnosis,omitempty"`
+	Engine         *obd.Sample `json:"engine,omitempty"`
+	Simulated      bool        `json:"simulated,omitempty"`
+	Time           time.Time   `json:"time"`
+	Timebase       uint16      `json:"timebase"`
+	TimebaseSource string      `json:"timebase_source"`
+	Main           Main        `json:"main"`
+	Petrol         []Cylinder  `json:"petrol"`
+	Gas            []Cylinder  `json:"gas"`
+	Packets        []Packet    `json:"packets"`
+	Context        *Context    `json:"context,omitempty"`
+	Diagnosis      *Diagnosis  `json:"diagnosis,omitempty"`
 }
 
 func Timing(raw uint16, timebase uint16) float64 { return float64(raw) * float64(timebase) / 1e6 }

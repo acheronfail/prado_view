@@ -155,3 +155,15 @@ test('verified map resets have their own recording marker',()=>{
  const base={time,kind:'configuration_action',operation:'reset_map'};
  assert.deepEqual(chartEvents([],['prepared','verified','unverified','rejected'].map(result=>({...base,result})),[start,start+1]).map(e=>e.label),['Calibration map reset']);
 });
+
+test('OBD trims retain negative and zero values and leave stale or future readings blank',()=>{
+ const engine={time:'2026-11-16T05:24:00Z',stft_bank1_pct:-10.9375,stft_bank2_pct:0};
+ const point=seconds=>({time:new Date(Date.parse(engine.time)+seconds*1000).toISOString(),mode:'petrol',engine});
+ const {series,unit}=metricGroups.fuelTrim;
+ const visible=new Set(series.map(m=>m.key));
+ const samples=[point(0),point(.5),point(1)];
+ assert.deepEqual(metricSeries(samples,series,visible).slice(1),[[-10.9375,-10.9375,-10.9375],[0,0,0]]);
+ assert.deepEqual(metricSeries([point(5.1),point(-1)],series,visible).slice(1),[[null,null],[null,null]]);
+ assert.ok(metricRange(samples,series,visible,unit)[0]<-10.9375);
+ assert.deepEqual(metricSeries([{...point(0),engine:undefined}],series,visible).slice(1),[[null],[null]]);
+});

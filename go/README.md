@@ -44,26 +44,53 @@ go build -o /tmp/aeb ./cmd/aeb
 ## Early Prado engine fuel trims
 
 `obd-trims` is an experimental logger for the Toyota engine ECU using an
-ELM327-compatible adapter exposed as a serial port. Select the OBD adapter's
-port from `aeb ports`. The computer-to-adapter baud defaults to 38400
-and can be set with `--baud`.
+ELM327-compatible adapter exposed as a serial port, or OBD-AUS over Bluetooth
+Low Energy on macOS. Select a serial adapter from `aeb ports`; its host baud
+defaults to 38400 and can be set with `--baud`. For BLE, build GasScope and use
+its bundled executable so macOS has the Bluetooth usage description:
 
 ```sh
+# macOS OBD-AUS BLE (name or CoreBluetooth peripheral UUID):
+bin/GasScope.app/Contents/MacOS/GasScope obd-trims --ble OBD-AUS --count 10 \
+  --trace /tmp/prado-obd-wire.jsonl > /tmp/prado-trims.csv
+
+# Serial adapter:
 /tmp/aeb obd-trims --device /dev/cu.usbserial-OBD --count 10 \
   --trace /tmp/prado-obd-wire.jsonl > /tmp/prado-trims.csv
 ```
 
-Use `--count 0` to log until Ctrl-C. CSV rows contain UTC time, RPM, short-term
-fuel trim for each bank, and the two fuel-system status bytes in hex
+Use `--count 0` to log until Ctrl-C. By default both trims are read each cycle,
+loop status roughly every two seconds, and RPM is left to the gas ECU. Use
+`--full` to request status, both trims and OBD RPM every cycle for standalone
+logging. There is no added pause unless `--interval` is set. CSV rows retain
+the trim-cycle time and separate auxiliary-cycle time, plus status bytes in hex
 (`02` is closed loop). Unavailable values leave blank cells. UTC timestamps
-can be compared with the LPG recording. Bluetooth adapters that only expose a
-BLE service need a transport beyond the serial interface in this command.
+can be compared with the LPG recording. The requested PIDs are queried sequentially,
+so bank readings are not simultaneous; the timestamp marks the start of a cycle.
+
+In the desktop app, the OBD selector scans nearby compatible BLE adapters on
+startup. Use its refresh button to scan again, select OBD-AUS, then choose
+**Connect OBD** with the ignition on. The selector uses a peripheral UUID to
+distinguish adapters with the same name. The sticky header shows separate USB,
+OBD and recording indicators; hover for their status. The OBD panel shows the
+measured sample rate.
+The panel and fuel-trim chart work independently of the AEB USB connection.
+OBD-only charts have bank toggles, time windows, pause/zoom and retained
+readings after disconnect; their bounded history lives in the open app view. When a real AEB
+connection is live, recent OBD samples join the short-term trim chart and JSONL
+recording, with their own timestamps retained. CSV exports append OBD time,
+optional OBD RPM, both trims, fuel-system status and auxiliary time. Samples older than five seconds are
+omitted; disconnects stop fresh values appearing. Demo data never acquires real
+OBD readings. Allow macOS Bluetooth access when prompted, and disconnect phone
+apps using the adapter before connecting GasScope.
 
 The connection uses the [published early-Prado initialization
 settings](https://obd2australia.com.au/2004-2006-toyota-prado-working-with-obd2/)
 and [ELM327 commands](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf)
-to request SAE Mode 01 data. A trace from the vehicle is needed to verify
-initialization and both trim PIDs on its engine ECU.
+to request SAE Mode 01 data. Initialization and both trim PIDs were verified
+on the Australian 2004 Prado
+4.0 V6 four-speed auto on 2026-11-16. See
+[hardware evidence and limitations](research/obd-aus-20261116/README.md).
 
 ## Capture and graph
 

@@ -9,9 +9,9 @@
   year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
   hourCycle:'h23',timeZoneName:'short',
  });
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],userMarkers=[],fuelPeriods,pressureLimits=[],started,bounds,yRange,onZoom,onPan,onMarker}: {
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],userMarkers=[],fuelPeriods,pressureLimits=[],showFuelState=true,started,bounds,yRange,onZoom,onPan,onMarker}: {
   samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
-  events?:ChartEvent[];userMarkers?:Marker[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];started:number;bounds:[number,number];yRange:[number,number];
+  events?:ChartEvent[];userMarkers?:Marker[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];showFuelState?:boolean;started:number;bounds:[number,number];yRange:[number,number];
   onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean;onMarker?:(time:number)=>void
  }=$props();
  let host:HTMLDivElement;
@@ -44,6 +44,7 @@
   anchor={x:plot.left-box.left+left,y:plot.top-box.top+top};
  }
  function drawFuelState(u:uPlot){
+  if(!showFuelState)return;
   const ctx=u.ctx,box=u.bbox,ratio=uPlot.pxRatio;
   const top=box.top-21*ratio,height=16*ratio;
   ctx.save();
@@ -224,11 +225,14 @@
     {#key timeLabel}
      <span class="chart-tooltip-time">{timeLabel}</span>
     {/key}
-    <span class="chart-tooltip-fuel">
+    {#if showFuelState}<span class="chart-tooltip-fuel">
      <span class="fuel-state-swatch" class:waiting={hover.mode==='waiting'} style:background-color={state?.fill} aria-hidden="true"></span>
      {state?.label??(hover.mode==='inactive'?'ECU inactive':'Fuel state unavailable')}
-    </span>
+    </span>{/if}
    </strong>
+   {#if metrics?.some(m=>m.key==='stft_bank1_pct'||m.key==='stft_bank2_pct')&&hovered.engine}
+    <p class="chart-tooltip-date">OBD cycle started {dateTimeFormat.format(new Date(hovered.engine.time))}. Banks polled sequentially.</p>
+   {/if}
    {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit}</small></b></div>{/each}
     {@const limit=pressureLimits.find(({from,to})=>from<=hoveredTime&&hoveredTime<to)}
     {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}

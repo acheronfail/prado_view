@@ -1,0 +1,163 @@
+package gui
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"time"
+
+	"aeb.local/client/internal/obd"
+	"aeb.local/client/internal/obdble"
+)
+
+type OBDState struct {
+	Status string      `json:"status"`
+	Device string      `json:"device,omitempty"`
+	Error  string      `json:"error,omitempty"`
+	RateHz float64     `json:"rate_hz,omitempty"`
+	Sample *obd.Sample `json:"sample,omitempty"`
+}
+
+func (c *Controller) OBD() OBDState {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	state := c.obdState
+	if state.Status == "" {
+		state.Status = "disconnected"
+	}
+	return state
+}
+
+func (c *Controller) ConnectOBD(name string) error {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.closed {
+		return fmt.Errorf("GasScope is closing")
+	}
+	if c.obdCancel != nil {
+		return fmt.Errorf("disconnect the OBD adapter before reconnecting")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	c.obdCancel = cancel
+	c.obdDone = make(chan struct{})
+	c.obdState = OBDState{Status: "connecting", Device: name}
+	go c.runOBD(ctx, name, c.obdDone)
+	return nil
+}
+
+func (c *Controller) DisconnectOBD() {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.obdCancel != nil {
+		c.obdState.Status = "stopping"
+		c.obdCancel()
+	}
+}
+
+func (c *Controller) runOBD(ctx context.Context, name string, done chan struct{}) {
+	var failure error
+	defer func() {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		c.obdCancel = nil
+		c.obdState.Status = "disconnected"
+		if failure != nil && ctx.Err() == nil {
+			c.obdState.Status = "error"
+			c.obdState.Error = failure.Error()
+		}
+		close(done)
+	}()
+	open := c.options.OpenOBD
+	if open == nil {
+		open = func(ctx context.Context, name string) (io.ReadWriteCloser, error) {
+			return obdble.Open(ctx, name, 25*time.Second)
+		}
+	}
+	port, err := open(ctx, name)
+	if err != nil {
+		failure = err
+		return
+	}
+	defer port.Close()
+	stop := context.AfterFunc(ctx, func() { port.Close() })
+	defer stop()
+	client, err := obd.ConnectPrado(ctx, port)
+	if err != nil {
+		failure = err
+		return
+	}
+	var previous time.Time
+	var average float64
+	for ctx.Err() == nil {
+		sample, err := client.NextTrims(ctx)
+		if err != nil {
+			failure = err
+			return
+		}
+		c.mu.Lock()
+		if ctx.Err() == nil {
+			c.obdState.Status = "connected"
+			c.obdState.Sample = &sample
+			if !previous.IsZero() {
+				seconds := sample.Time.Sub(previous).Seconds()
+				if average == 0 {
+					average = seconds
+				} else {
+					average = .8*average + .2*seconds
+				}
+				if average > 0 {
+					c.obdState.RateHz = 1 / average
+				}
+			}
+			previous = sample.Time
+		}
+		c.mu.Unlock()
+
+	}
+}
+
+func obdRoutes(mux *http.ServeMux, c *Controller) {
+	mux.HandleFunc("POST /api/obd/scan", func(w http.ResponseWriter, r *http.Request) {
+		if !c.obdScan.TryLock() {
+			fail(w, 409, fmt.Errorf("Bluetooth scan already in progress"))
+			return
+		}
+		defer c.obdScan.Unlock()
+		state := c.OBD()
+		if state.Status == "connecting" || state.Status == "connected" || state.Status == "stopping" {
+			fail(w, 409, fmt.Errorf("disconnect OBD before scanning"))
+			return
+		}
+		scan := c.options.ScanOBD
+		if scan == nil {
+			scan = obdble.Scan
+		}
+		devices, err := scan(r.Context(), 5*time.Second)
+		if err != nil {
+			fail(w, 500, err)
+			return
+		}
+		if devices == nil {
+			devices = []obdble.Device{}
+		}
+		jsonOut(w, devices)
+	})
+	mux.HandleFunc("GET /api/obd", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, c.OBD()) })
+	mux.HandleFunc("POST /api/obd/connect", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Device string `json:"device"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
+			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth name or UUID"))
+			return
+		}
+		if err := c.ConnectOBD(body.Device); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/obd/disconnect", func(w http.ResponseWriter, r *http.Request) { c.DisconnectOBD(); w.WriteHeader(http.StatusAccepted) })
+}

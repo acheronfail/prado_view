@@ -7,6 +7,20 @@
  import Icon from './Icon.svelte';
  import Checks from './Checks.svelte';
  import FuelSwitch from './FuelSwitch.svelte';
+ import EngineOBD from './EngineOBD.svelte';
+ import OBDCharts from './OBDCharts.svelte';
+ import {appendOBDHistory} from './obd-history';
+ import ConnectionIndicators from './ConnectionIndicators.svelte';
+ import type {OBDState,EngineSample} from './types';
+ let obdState=$state<OBDState>({status:'disconnected'});
+ let obdHistory=$state.raw<EngineSample[]>([]);
+ function receiveOBD(value:OBDState){
+  if(value.status==='connecting'&&obdState.status!=='connecting')obdHistory=[];
+  obdState=value;
+  obdHistory=appendOBDHistory(obdHistory,value);
+ }
+ let appHeader:HTMLElement;
+ let headerHeight=$state(64);
  import {metricGroups,metricValue,metricRange,chartEvents,elapsedLabel,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
  import {colors,channelName,modeName,active,type State,type Sample,type Channel,type Marker} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
@@ -31,6 +45,7 @@
  let metricVisible=$state(new Set<string>(metricCharts.flatMap(group=>group.ids)));
  let lastPaint=0;let lastSession='';let knownIds=new Set<string>();let toastTimer:ReturnType<typeof setTimeout>;
  const isActive=$derived(active(session.status));
+ const standaloneOBD=$derived(!isActive&&session.status!=='replay'&&((!samples.length&&obdHistory.length>0)||['connecting','connected','stopping'].includes(obdState.status)));
  const isLive=$derived(session.status==='live'||session.status==='recording');
 
  const latest=$derived(samples[samples.length-1]);
@@ -78,7 +93,7 @@
  const fuelPeriods=$derived(fuelSegments(display,bounds));
  const events=$derived(chartEvents(display,archivedWindow?.actions??session.actions??[],[bounds[0],archivedWindow?bounds[1]:Math.min(bounds[1],end)]));
  const pressureLimits=$derived(metricVisible.has('pressure')?pressureLimitSegments(display,bounds):[]);
- const metricPlots=$derived(metricCharts.map(group=>{
+ const metricPlots=$derived(metricCharts.filter(group=>group.title!=='Short-term fuel trim'||display.some(s=>s.engine)).map(group=>{
   const limits=group.ids.includes('pressure')?pressureLimits:[];
   return {
    ...group,limits,
@@ -128,6 +143,8 @@
   if(s.source)source=s.source;
  }
  onMount(()=>{
+  const headerObserver=new ResizeObserver(([entry])=>{headerHeight=entry.target.getBoundingClientRect().height;});
+  headerObserver.observe(appHeader);
   refresh();const stream=new EventSource('api/events');
   stream.onopen=()=>connected=true;
   stream.onerror=()=>connected=false;
@@ -141,7 +158,7 @@
    session={...session,timeline,count:session.count+1,recording_count:(session.recording_count??0)+(session.recording?1:0)};
    const now=performance.now();if(!paused&&(windowSeconds<=300||now-lastPaint>=1000)){painted=samples;lastPaint=now;}
   });
-  return()=>{stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
+  return()=>{headerObserver.disconnect();stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
  });
  async function start(kind=source){
   if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});source=kind;}catch(e){error=(e as Error).message;}finally{busy=false;}
@@ -264,10 +281,11 @@
 
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape')saveMenu=false;}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
 <svelte:head><title>GasScope · Live data</title></svelte:head>
-<div class="app-shell">
- <header class="app-header">
+<div class="app-shell" style:--header-height={`${headerHeight}px`}>
+ <header class="app-header" bind:this={appHeader}>
   <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>GasScope</span></div>
   <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>Live</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
+  <ConnectionIndicators {session} obd={obdState} {connected}/>
   <div class="header-actions">
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
@@ -293,8 +311,11 @@
   {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
   {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
   <div hidden={page!=='live'}>
+  <EngineOBD onState={receiveOBD}/>
   <CalibrationLive {session}/>
-  {#if !samples.length&&!isActive}
+  {#if standaloneOBD}
+   <OBDCharts history={obdHistory} live={obdState.status==='connected'}/>
+  {:else if !samples.length&&!isActive}
    <section class="empty-screen">
     <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="#e4e9ee"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="#12856b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="#3976d2" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>See what your injectors are doing.</h1><p>Connect your USB adapter to view live data.</p>

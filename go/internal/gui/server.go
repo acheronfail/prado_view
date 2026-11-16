@@ -102,6 +102,7 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	mux := http.NewServeMux()
 	c := s.controller
 	calibrationRoutes(mux, c)
+	obdRoutes(mux, c)
 	mux.HandleFunc("GET /api/ports", func(w http.ResponseWriter, r *http.Request) {
 		p, err := c.options.Ports()
 		if err != nil {

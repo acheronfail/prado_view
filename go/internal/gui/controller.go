@@ -17,6 +17,8 @@ import (
 
 	"aeb.local/client/internal/acquisition"
 	"aeb.local/client/internal/config"
+	"aeb.local/client/internal/obd"
+	"aeb.local/client/internal/obdble"
 	"aeb.local/client/internal/serial"
 	"aeb.local/client/internal/telemetry"
 )
@@ -31,20 +33,21 @@ type Channel struct {
 	Gas    *float64 `json:"gas"`
 }
 type Sample struct {
-	Level          *byte      `json:"level,omitempty"`
-	LevelCapture   bool       `json:"level_capture"`
-	PetrolMS       *float64   `json:"petrol_ms,omitempty"`
-	Time           time.Time  `json:"time"`
-	RPM            uint16     `json:"rpm"`
-	Mode           string     `json:"mode"`
-	Pressure       float64    `json:"pressure"`
-	LowGasPressure *float64   `json:"low_gas_pressure,omitempty"`
-	MAP            float64    `json:"map"`
-	Channels       []Channel  `json:"channels"`
-	Reducer        *float64   `json:"reducer,omitempty"`
-	GasTemp        *float64   `json:"gas_temp,omitempty"`
-	Battery        *float64   `json:"battery,omitempty"`
-	Diagnosis      *CheckData `json:"diagnosis,omitempty"`
+	Engine         *obd.Sample `json:"engine,omitempty"`
+	Level          *byte       `json:"level,omitempty"`
+	LevelCapture   bool        `json:"level_capture"`
+	PetrolMS       *float64    `json:"petrol_ms,omitempty"`
+	Time           time.Time   `json:"time"`
+	RPM            uint16      `json:"rpm"`
+	Mode           string      `json:"mode"`
+	Pressure       float64     `json:"pressure"`
+	LowGasPressure *float64    `json:"low_gas_pressure,omitempty"`
+	MAP            float64     `json:"map"`
+	Channels       []Channel   `json:"channels"`
+	Reducer        *float64    `json:"reducer,omitempty"`
+	GasTemp        *float64    `json:"gas_temp,omitempty"`
+	Battery        *float64    `json:"battery,omitempty"`
+	Diagnosis      *CheckData  `json:"diagnosis,omitempty"`
 }
 
 type CheckData struct {
@@ -59,7 +62,7 @@ type CheckData struct {
 }
 
 func view(s telemetry.Snapshot) Sample {
-	v := Sample{Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, MAP: s.Main.ManifoldPressureBar, Battery: s.Main.BatteryV}
+	v := Sample{Engine: s.Engine, Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, MAP: s.Main.ManifoldPressureBar, Battery: s.Main.BatteryV}
 	if s.Context != nil {
 		v.LowGasPressure = s.Context.LowGasPressureBar()
 	}
@@ -145,6 +148,8 @@ type reader interface {
 	Close() error
 }
 type Options struct {
+	ScanOBD     func(context.Context, time.Duration) ([]obdble.Device, error)
+	OpenOBD     func(context.Context, string) (io.ReadWriteCloser, error)
 	DemoHistory time.Duration
 	DataDir     string
 	ExportDir   string
@@ -152,6 +157,10 @@ type Options struct {
 	Open        func(string) (reader, error)
 }
 type Controller struct {
+	obdScan        sync.Mutex
+	obdState       OBDState
+	obdCancel      context.CancelFunc
+	obdDone        chan struct{}
 	calibrationJob *calibrationJob
 	mu             sync.Mutex
 	state          State
@@ -458,12 +467,19 @@ func (c *Controller) Close() {
 func (c *Controller) close(shutdown bool) {
 	c.mu.Lock()
 	c.closed = c.closed || shutdown
+	if c.obdCancel != nil {
+		c.obdCancel()
+	}
 	c.stopLocked()
 	c.discardReplayLocked()
 	done := c.done
+	obdDone := c.obdDone
 	c.mu.Unlock()
 	if done != nil {
 		<-done
+	}
+	if obdDone != nil {
+		<-obdDone
 	}
 }
 
@@ -487,6 +503,7 @@ func recompute(s telemetry.Snapshot) (telemetry.Snapshot, error) {
 	if err == nil && s.Diagnosis != nil {
 		v.Diagnosis, err = telemetry.DecodeDiagnosis(s.Diagnosis.Parameters)
 	}
+	v.Engine = s.Engine
 	v.Simulated = s.Simulated || strings.Contains(s.TimebaseSource, "SIMULATED")
 	return v, err
 }
@@ -710,7 +727,7 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		name := fmt.Sprintf("group%d_%s", telemetry.DisplayGroups[i], telemetry.DisplayChannels[i])
 		header = append(header, "petrol_"+name+"_ms", "gas_"+name+"_ms")
 	}
-	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v")
+	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time")
 	if err := w.Write(header); err != nil {
 		return err
 	}
@@ -763,6 +780,32 @@ func exportCSV(out io.Writer, in io.Reader) error {
 			} else {
 				row = append(row, fmt.Sprint(*n))
 			}
+		}
+
+		engine := v.Engine
+		if engine != nil && !s.Time.Before(engine.Time) && s.Time.Sub(engine.Time) <= 5*time.Second {
+			row = append(row, engine.Time.Format(time.RFC3339Nano))
+			for _, n := range []*float64{engine.RPM, engine.STFT1, engine.STFT2} {
+				if n == nil {
+					row = append(row, "")
+				} else {
+					row = append(row, fmt.Sprint(*n))
+				}
+			}
+			for _, status := range engine.Status {
+				if status == 0 {
+					row = append(row, "")
+				} else {
+					row = append(row, fmt.Sprintf("%02X", status))
+				}
+			}
+			if engine.AuxTime.IsZero() {
+				row = append(row, "")
+			} else {
+				row = append(row, engine.AuxTime.Format(time.RFC3339Nano))
+			}
+		} else {
+			row = append(row, "", "", "", "", "", "", "")
 		}
 		if err := w.Write(row); err != nil {
 			return err
