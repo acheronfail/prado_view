@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -727,7 +728,7 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		name := fmt.Sprintf("group%d_%s", telemetry.DisplayGroups[i], telemetry.DisplayChannels[i])
 		header = append(header, "petrol_"+name+"_ms", "gas_"+name+"_ms")
 	}
-	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time")
+	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time", "ac_compressor_on", "ac_compressor_time")
 	if err := w.Write(header); err != nil {
 		return err
 	}
@@ -821,6 +822,15 @@ func exportCSV(out io.Writer, in io.Reader) error {
 			} else {
 				row = append(row, fmt.Sprint(reading.Value), reading.Time.Format(time.RFC3339Nano))
 			}
+		}
+		var compressor *obd.SwitchReading
+		if engine != nil {
+			compressor = engine.ACCompressor
+		}
+		if compressor == nil || s.Time.Before(compressor.Time) || s.Time.Sub(compressor.Time) > 5*time.Second {
+			row = append(row, "", "")
+		} else {
+			row = append(row, strconv.FormatBool(compressor.On), compressor.Time.Format(time.RFC3339Nano))
 		}
 		if err := w.Write(row); err != nil {
 			return err

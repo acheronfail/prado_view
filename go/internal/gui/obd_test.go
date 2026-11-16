@@ -47,6 +47,10 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 					reply = "410672\r>"
 				case "0108":
 					reply = "41088A\r>"
+				case "01E0":
+					reply = "41E0911205F0\r>"
+				case "01EF":
+					reply = "41EF204202\r>"
 				case "0107":
 					reply = "410790\r>"
 				case "0109":
@@ -63,10 +67,10 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		}()
 		return client, nil
 	}
-	if err := c.ConnectOBD("OBD-AUS", true); err != nil {
+	if err := c.ConnectOBD("OBD-AUS", true, true); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.ConnectOBD("OBD-AUS", true); err == nil {
+	if err := c.ConnectOBD("OBD-AUS", true, true); err == nil {
 		t.Fatal("duplicate connection accepted")
 	}
 	deadline := time.After(2 * time.Second)
@@ -92,7 +96,7 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		t.Fatal(state)
 	}
 	c.close(true)
-	if err := c.ConnectOBD("OBD-AUS", true); err == nil {
+	if err := c.ConnectOBD("OBD-AUS", true, true); err == nil {
 		t.Fatal("connected after shutdown")
 	}
 }
@@ -104,7 +108,7 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 		t.Fatal(err)
 	}
 	trim1, trim2, rpm := -10.9375, 0.0, 750.0
-	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}, LTFT1: &obd.Reading{Time: s.Time.Add(-time.Second), Value: 12.5}, Coolant: &obd.Reading{Time: s.Time.Add(-2 * time.Second), Value: 85}}
+	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}, ACCompressor: &obd.SwitchReading{Time: s.Time.Add(-time.Second), On: false}, LTFT1: &obd.Reading{Time: s.Time.Add(-time.Second), Value: 12.5}, Coolant: &obd.Reading{Time: s.Time.Add(-2 * time.Second), Value: 85}}
 	c.state.Source = "serial"
 	c.obdState = OBDState{Status: "connected", Sample: engine}
 	var recorded bytes.Buffer
@@ -133,6 +137,9 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 	columns := map[string]string{}
 	for i, name := range rows[0] {
 		columns[name] = rows[1][i]
+	}
+	if columns["ac_compressor_on"] != "false" || columns["ac_compressor_time"] == "" {
+		t.Fatal("off state lost in CSV", columns)
 	}
 	if columns["ltft_bank1_pct"] != "12.5" || columns["coolant_c"] != "85" {
 		t.Fatal("diagnostic CSV values lost", columns)

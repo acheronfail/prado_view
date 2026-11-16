@@ -199,8 +199,8 @@
    graph?.destroy();signature=order;
    graph=new uPlot({width:Math.max(200,host.clientWidth),height,padding:[27,20,0,0],legend:{show:false},
     scales:{x:{time:false,auto:false},y:{auto:false}},
-    axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,space:82,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?3:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>v.toFixed(integerUnits?0:1))}],
-    series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:metrics?.[i]?.color??colors[id]??'#667788',width:1.8,spanGaps:false,points:{show:false}}))],
+    axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,space:82,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?3:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>unit==='on/off'?(v===0?'Off':v===1?'On':''):v.toFixed(integerUnits?0:1))}],
+    series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:metrics?.[i]?.color??colors[id]??'#667788',width:1.8,paths:unit==='on/off'?uPlot.paths.stepped!({align:1}):undefined,spanGaps:false,points:{show:false}}))],
     cursor:{
      y:false,
      sync:{key:'telemetry',scales:['x',null],filters:{pub:type=>type==='mousemove'}},
@@ -252,7 +252,7 @@
    {#if metrics?.some(m=>m.key==='stft_bank1_pct'||m.key==='stft_bank2_pct')&&hovered.engine}
     <p class="chart-tooltip-date">OBD cycle started {dateTimeFormat.format(new Date(hovered.engine.time))}. Banks polled sequentially.</p>
    {/if}
-   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={m.color}></i>{m.label}</span><b>{metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
+   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={m.color}></i>{m.label}</span><b>{unit==='on/off'?(metricValue(hovered,m.key)===null?'—':metricValue(hovered,m.key)===1?'On':'Off'):metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit==='on/off'?'':unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c','ac_compressor'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
     {@const limit=pressureLimits.find(({from,to})=>from<=hoveredTime&&hoveredTime<to)}
     {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}

@@ -96,7 +96,7 @@
  const fuelPeriods=$derived(fuelSegments(display,bounds));
  const events=$derived(chartEvents(display,archivedWindow?.actions??session.actions??[],[bounds[0],archivedWindow?bounds[1]:Math.min(bounds[1],end)]));
  const pressureLimits=$derived(metricVisible.has('pressure')?pressureLimitSegments(display,bounds):[]);
- const metricPlots=$derived(metricCharts.filter(group=>!['Short-term fuel trim','Long-term fuel trim','Engine coolant'].includes(group.title)||display.some(s=>group.series.some(m=>metricValue(s,m.key)!==null))).map(group=>{
+ const metricPlots=$derived(metricCharts.filter(group=>!['Short-term fuel trim','Long-term fuel trim','Engine coolant','A/C compressor'].includes(group.title)||display.some(s=>group.series.some(m=>metricValue(s,m.key)!==null))).map(group=>{
   const limits=group.ids.includes('pressure')?pressureLimits:[];
   return {
    ...group,limits,

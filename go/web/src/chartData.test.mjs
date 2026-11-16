@@ -179,3 +179,12 @@ test('slow OBD metrics retain their own ages and unavailable fields stay gaps',(
  assert.deepEqual(metricSeries([later],metricGroups.longTermTrim.series,visible).slice(1),[[null],[null]]);
  assert.deepEqual(metricSeries([later],metricGroups.coolant.series,visible).slice(1),[[null]]);
 });
+
+test('compressor off is a real state and missing or stale observations are unknown',()=>{
+ const time='2026-11-16T07:09:30Z';
+ const point=on=>({time,mode:'unknown',engine:{time,ac_compressor:{time,on}}});
+ const {series,unit}=metricGroups.compressor,visible=new Set(['ac_compressor']);
+ assert.deepEqual(metricSeries([point(false),point(true)],series,visible)[1],[0,1]);
+ assert.deepEqual(metricRange([point(false),point(true)],series,visible,unit),[-.1,1.1]);
+ assert.deepEqual(metricSeries([{...point(false),engine:{time}},{...point(false),time:'2026-11-16T07:09:36Z'}],series,visible)[1],[null,null]);
+});

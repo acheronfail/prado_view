@@ -4,7 +4,7 @@
  import Icon from './Icon.svelte';
  let {onState}:{onState?:(state:OBDState)=>void}=$props();
  type Device={id:string;name:string;rssi:number};
- let diagnostics=$state(true);
+ let diagnostics=$state(true),compressor=$state(true);
  let devices=$state<Device[]>([]),scanning=$state(false);
  let obdState=$state<OBDState>({status:'disconnected'}),device=$state(''),error=$state(''),busy=$state(false),now=$state(Date.now());
  const active=$derived(['connecting','connected','stopping'].includes(obdState.status));
@@ -17,10 +17,10 @@
  }
  async function toggle(){
   busy=true;error='';
-  try{await request(active?'/disconnect':'/connect',{device,diagnostics});await refresh();}catch(e){error=(e as Error).message;}finally{busy=false;}
+  try{await request(active?'/disconnect':'/connect',{device,diagnostics,compressor});await refresh();}catch(e){error=(e as Error).message;}finally{busy=false;}
  }
  async function refresh(){
-  obdState=await request('');if(active&&obdState.diagnostics!==undefined)diagnostics=obdState.diagnostics;now=Date.now();onState?.(obdState);
+  obdState=await request('');if(active&&obdState.compressor_enabled!==undefined)compressor=obdState.compressor_enabled;if(active&&obdState.diagnostics!==undefined)diagnostics=obdState.diagnostics;now=Date.now();onState?.(obdState);
   if(active&&obdState.device&&!devices.some(d=>d.id===obdState.device)){
    devices=[...devices,{id:obdState.device,name:'Connected OBD adapter',rssi:0}];device=obdState.device;
   }
@@ -45,10 +45,12 @@
 <section class="obd-panel" aria-label="Engine OBD fuel trims">
  <div class="obd-controls"><strong>Engine OBD</strong><label><span class="sr-only">OBD Bluetooth adapter</span><select aria-label="OBD Bluetooth adapter" bind:value={device} disabled={active||busy||scanning||!devices.length}>{#if !devices.length}<option value="">{scanning?'Scanning…':'No OBD adapter found'}</option>{/if}{#each devices as adapter}<option value={adapter.id}>{adapter.name}{devices.filter(d=>d.name===adapter.name).length>1?` · ${adapter.id.slice(0,8)}`:''}</option>{/each}</select></label><button class="icon-button" aria-label="Scan for OBD adapters" title="Scan for OBD adapters" onclick={scan} disabled={active||busy||scanning}><Icon name="refresh" size={17}/></button><button class="button secondary" onclick={toggle} disabled={busy||scanning||obdState.status==='stopping'||(!active&&!device)}>{active?'Disconnect OBD':'Connect OBD'}</button><span role="status">{status}{#if fresh&&obdState.rate_hz} · {obdState.rate_hz.toFixed(1)} samples/s{/if}</span></div>
  <label class="diagnostic-option"><input type="checkbox" bind:checked={diagnostics} disabled={active||busy}/>Long-term trims and coolant</label>
+ <label class="diagnostic-option"><input type="checkbox" bind:checked={compressor} disabled={active||busy}/>A/C compressor status</label>
  {#if error||obdState.error}<p class="obd-error" role="alert">{error||obdState.error}</p>{/if}
  {#if obdState.sample}
   <div class="obd-readings"><span>Bank 1 STFT <b>{trim(obdState.sample.stft_bank1_pct)}</b><small>{loop(0)}</small></span><span>Bank 2 STFT <b>{trim(obdState.sample.stft_bank2_pct)}</b><small>{loop(1)}</small></span>{#if obdState.sample.rpm!==undefined}<span>Engine speed <b>{fresh?Math.round(obdState.sample.rpm):'—'}</b><small>rpm</small></span>{/if}</div>
  {/if}
+ {#if active&&compressor}<p>A/C compressor: <strong>{fresh&&obdState.sample?.ac_compressor&&now-Date.parse(obdState.sample.ac_compressor.time)<=5000?(obdState.sample.ac_compressor.on?'On':'Off'):'Unknown'}</strong></p>{/if}
  {#if active}<p>Both trims each cycle · loop status roughly every 2 seconds · RPM from the gas ECU{#if diagnostics} · LTFT about every 5 seconds, coolant every 10 seconds{/if}</p>{/if}
 </section>
 <style>

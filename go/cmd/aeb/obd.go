@@ -23,6 +23,8 @@ func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) erro
 	device := fs.String("device", "", "ELM327 serial device")
 	ble := fs.String("ble", "", "OBD-AUS BLE name or peripheral UUID (macOS)")
 	baud := fs.Int("baud", 38400, "computer-to-adapter baud rate")
+	compressor := fs.Bool("compressor", true, "record Toyota A/C compressor clutch status")
+	probe := fs.Bool("probe-ac", false, "capture undecoded read-only Toyota compressor candidate replies as JSONL")
 	diagnostics := fs.Bool("diagnostics", true, "record slower long-term trims and coolant")
 	full := fs.Bool("full", false, "query RPM and loop status every cycle instead of prioritizing trims")
 	count := fs.Int("count", 0, "samples to record (0 continues until Ctrl-C)")
@@ -55,15 +57,45 @@ func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) erro
 		defer file.Close()
 		transport = &traced{ReadWriter: port, encoder: json.NewEncoder(file)}
 	}
-	return writeOBDTrims(ctx, transport, out, *count, *interval, *full, *diagnostics)
+	if *probe {
+		client, err := obd.ConnectPrado(ctx, transport)
+		if err != nil {
+			return err
+		}
+		encoder := json.NewEncoder(out)
+		for i := 0; *count == 0 || i < *count; i++ {
+			replies, err := client.ProbeCompressor(ctx)
+			if err != nil {
+				return err
+			}
+			for _, reply := range replies {
+				if err := encoder.Encode(reply); err != nil {
+					return err
+				}
+			}
+			if *count > 0 && i+1 == *count {
+				break
+			}
+			timer := time.NewTimer(*interval)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return nil
+			case <-timer.C:
+			}
+		}
+		return nil
+	}
+	return writeOBDTrims(ctx, transport, out, *count, *interval, *full, *diagnostics, *compressor)
 }
 
-func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, count int, interval time.Duration, full bool, diagnostics bool) error {
+func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, count int, interval time.Duration, full bool, diagnostics bool, compressor bool) error {
 	client, err := obd.ConnectPrado(ctx, transport)
 	if err != nil {
 		return err
 	}
 	client.SetDiagnostics(diagnostics)
+	client.SetCompressor(compressor)
 	writer := csv.NewWriter(out)
 	write := func(row []string) error {
 		if err := writer.Write(row); err != nil {
@@ -72,7 +104,7 @@ func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, 
 		writer.Flush()
 		return writer.Error()
 	}
-	if err := write([]string{"time_utc", "rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "aux_time_utc", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time"}); err != nil {
+	if err := write([]string{"time_utc", "rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "aux_time_utc", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time", "ac_compressor_on", "ac_compressor_time"}); err != nil {
 		return err
 	}
 	for i := 0; count == 0 || i < count; i++ {
@@ -99,6 +131,11 @@ func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, 
 			} else {
 				row = append(row, obdNumber(&reading.Value), reading.Time.Format(time.RFC3339Nano))
 			}
+		}
+		if sample.ACCompressor == nil {
+			row = append(row, "", "")
+		} else {
+			row = append(row, strconv.FormatBool(sample.ACCompressor.On), sample.ACCompressor.Time.Format(time.RFC3339Nano))
 		}
 		if err := write(row); err != nil {
 			return err

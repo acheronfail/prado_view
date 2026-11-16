@@ -17,6 +17,11 @@ type Client struct {
 	singleResponse         map[byte]bool
 	singleResponseDisabled map[byte]bool
 	auxiliary              Sample
+	compressorEnabled      bool
+	compressorChecked      bool
+	compressorUnavailable  bool
+	compressorAttempt      time.Time
+	compressorReading      *SwitchReading
 	diagnostics            bool
 	diagnosticReadings     [3]*Reading
 	diagnosticAttempt      [3]time.Time
@@ -29,15 +34,16 @@ type Reading struct {
 }
 
 type Sample struct {
-	LTFT1   *Reading  `json:"ltft_bank1,omitempty"`
-	LTFT2   *Reading  `json:"ltft_bank2,omitempty"`
-	Coolant *Reading  `json:"coolant,omitempty"`
-	Time    time.Time `json:"time"`
-	AuxTime time.Time `json:"aux_time,omitempty"`
-	RPM     *float64  `json:"rpm,omitempty"`
-	STFT1   *float64  `json:"stft_bank1_pct,omitempty"`
-	STFT2   *float64  `json:"stft_bank2_pct,omitempty"`
-	Status  [2]byte   `json:"fuel_system_status"`
+	ACCompressor *SwitchReading `json:"ac_compressor,omitempty"`
+	LTFT1        *Reading       `json:"ltft_bank1,omitempty"`
+	LTFT2        *Reading       `json:"ltft_bank2,omitempty"`
+	Coolant      *Reading       `json:"coolant,omitempty"`
+	Time         time.Time      `json:"time"`
+	AuxTime      time.Time      `json:"aux_time,omitempty"`
+	RPM          *float64       `json:"rpm,omitempty"`
+	STFT1        *float64       `json:"stft_bank1_pct,omitempty"`
+	STFT2        *float64       `json:"stft_bank2_pct,omitempty"`
+	Status       [2]byte        `json:"fuel_system_status"`
 }
 
 func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error) {
@@ -127,12 +133,21 @@ func (c *Client) next(ctx context.Context, refreshAux bool, readRPM bool) (Sampl
 	}
 	// Status already consumes this cycle's extra-query budget. Spread the
 	// optional fields over other cycles instead of delaying one frame by all three.
-	if c.diagnostics && (!refreshAux || readRPM) {
-		if err := c.readDiagnostic(ctx); err != nil {
-			return sample, err
+	if !refreshAux || readRPM {
+		if c.compressorDue(time.Now()) {
+			if err := c.readCompressor(ctx); err != nil {
+				return sample, err
+			}
+		} else if c.diagnostics {
+			if err := c.readDiagnostic(ctx); err != nil {
+				return sample, err
+			}
 		}
 	}
 	sample.Time = time.Now().UTC()
+	if c.compressorEnabled {
+		sample.ACCompressor = c.compressorReading
+	}
 	if c.diagnostics {
 		sample.LTFT1 = c.diagnosticReadings[0]
 		sample.LTFT2 = c.diagnosticReadings[1]

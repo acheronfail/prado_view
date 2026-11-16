@@ -65,7 +65,12 @@ Long-term trims (both banks, about every five seconds) and engine coolant
 (about every ten seconds) are enabled by default; uncheck **Long-term trims
 and coolant** before connecting, or pass `--diagnostics=false` to the CLI to
 disable them. Each slow field retains its own measurement timestamp.
-Only one extra slow request is sent per trim cycle. Use
+Only one extra request is sent per trim cycle. **A/C compressor status** is a
+separate optional checkbox (CLI: `--compressor=false` disables it). Its
+ECU-reported clutch state has a timestamped on/off chart, appears in JSONL and
+CSV, and is left unknown when unsupported or stale. Polling targets one second
+but shares the query budget with other fields, so observed updates can be
+slower. See the [Prado off/on/off validation](research/obd-ac-20261116/README.md). Use
 `--full` to request status, both trims and OBD RPM every cycle for standalone
 logging. There is no added pause unless `--interval` is set. CSV rows retain
 the trim-cycle time and separate auxiliary-cycle time, plus status bytes in hex
