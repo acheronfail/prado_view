@@ -48,7 +48,7 @@
  {#if error||obdState.error}<p class="obd-error" role="alert">{error||obdState.error}</p>{/if}
  {#if obdState.sample}
   <div class="obd-readings"><span>Bank 1 STFT <b>{trim(obdState.sample.stft_bank1_pct)}</b><small>{loop(0)}</small></span><span>Bank 2 STFT <b>{trim(obdState.sample.stft_bank2_pct)}</b><small>{loop(1)}</small></span>{#if obdState.sample.rpm!==undefined}<span>Engine speed <b>{fresh?Math.round(obdState.sample.rpm):'—'}</b><small>rpm</small></span>{/if}</div>
- {:else}<p>Connect OBD-AUS with the ignition on to plot both banks’ fuel trims. Connect the USB adapter to compare them with LPG telemetry and include them in a recording.</p>{/if}
+ {/if}
  {#if active}<p>Both trims each cycle · loop status roughly every 2 seconds · RPM from the gas ECU{#if diagnostics} · LTFT about every 5 seconds, coolant every 10 seconds{/if}</p>{/if}
 </section>
 <style>
