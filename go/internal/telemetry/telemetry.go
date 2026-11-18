@@ -69,6 +69,7 @@ type Main struct {
 }
 
 type Snapshot struct {
+	EngineOnly     bool        `json:"engine_only,omitempty"`
 	Engine         *obd.Sample `json:"engine,omitempty"`
 	Simulated      bool        `json:"simulated,omitempty"`
 	Time           time.Time   `json:"time"`

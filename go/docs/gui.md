@@ -9,9 +9,10 @@ network account, CDN or bundled Chromium is needed to run the finished app.
 
 On this Mac, open `go/bin/GasScope.app` from the repository root. Choose
 **Try the demo** to explore without a cable. To use the ECU, close the official
-AEB app, select **Vehicle ECU** and the USB adapter, then **Connect**. Charts and diagnostics work immediately; **Record** optionally
-saves telemetry. **Stop recording** keeps the live connection open. **Disconnect**
-releases the adapter and restores owned injector overrides.
+AEB app, select **Vehicle ECU** and the USB adapter, then **Connect**.
+GasScope starts recording automatically when the vehicle ECU or Engine OBD
+connects. **Stop recording** keeps the live connections open. **Disconnect**
+releases the gas adapter and restores owned injector overrides.
 
 To open a recording directly from the repository root on macOS, run
 `open -a "$PWD/go/bin/GasScope.app" "path/to/recording.jsonl"`. To pass a
@@ -325,21 +326,23 @@ demand. The panel scrolls independently and its close button returns keyboard
 focus to the toolbar. Opening/closing it preserves chart pause, selections,
 zoom and diagnostic disclosure/comparison state. It never stops acquisition.
 
-## Optional telemetry recording
+## Telemetry recording
 
-Connect starts live polling without creating a telemetry file. Record starts a
-new JSONL file from the current connection; Stop recording flushes/closes it
-without changing live history, diagnostics, fuel selection or injector overrides.
-Multiple recordings can be made during one connection. Save can export the last
-completed recording while live readings continue. Calibration travels with each
-snapshot, so recordings begun mid-connection remain independently replayable.
+GasScope starts a JSONL recording when the gas ECU or Engine OBD connects.
+With both vehicle adapters connected, they share one recording. If one
+disconnects, recording continues for the other. Disconnecting the last source
+closes the file. Engine OBD recordings can be reopened in GasScope and exported
+as JSONL or CSV.
 
-With recording off, telemetry stays only in bounded chart history. Maintenance
+**Stop recording** closes the file and leaves live charts, diagnostics, fuel
+selection and injector overrides running. Use **Record** to start a new file or
+**Save** to export the completed recording. Calibration travels with each
+gas ECU snapshot, so recordings begun mid-connection remain replayable.
+
+With recording off, telemetry stays in bounded chart history. Maintenance
 actions retain separate JSONL audit files under the data directory's `actions/`,
 including diagnosis preserved and synced before a fault clear. Configuration
-backups are explicit saves and also work without telemetry recording. Legacy
-internal `/api/start` keeps its combined connect-and-record behaviour; the UI
-uses `/api/connect` and session-guarded `/api/recording` independently.
+backups are explicit saves and also work without telemetry recording.
 
 ## Configuration edit controls
 

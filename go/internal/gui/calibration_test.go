@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
@@ -311,23 +312,6 @@ func TestCalibrationKeepsLiveTimingsAndOptionalRecording(t *testing.T) {
 	}
 }
 
-type calibrationSampleFailure struct{}
-
-type calibrationSampleCancellation struct{ cancel context.CancelFunc }
-
-func (w calibrationSampleCancellation) Write(b []byte) (int, error) {
-	var tag struct {
-		Kind string `json:"kind"`
-	}
-	if err := json.Unmarshal(b, &tag); err != nil {
-		return 0, err
-	}
-	if tag.Kind == "" && w.cancel != nil {
-		w.cancel()
-	}
-	return len(b), nil
-}
-
 type calibrationAuditCapture struct {
 	*demo
 	events []telemetry.ECUAction
@@ -337,19 +321,6 @@ func (r *calibrationAuditCapture) DrainInjectorActions() []telemetry.InjectorAct
 	events := r.demo.DrainInjectorActions()
 	r.events = append(r.events, events...)
 	return events
-}
-
-func (calibrationSampleFailure) Write(b []byte) (int, error) {
-	var tag struct {
-		Kind string `json:"kind"`
-	}
-	if err := json.Unmarshal(b, &tag); err != nil {
-		return 0, err
-	}
-	if tag.Kind == "" {
-		return 0, fmt.Errorf("sample disk full")
-	}
-	return len(b), nil
 }
 
 func TestCalibrationSampleStorageFailureCancelsBeforeFinalise(t *testing.T) {
@@ -367,7 +338,9 @@ func TestCalibrationSampleStorageFailureCancelsBeforeFinalise(t *testing.T) {
 	c.state.Calibration = &CalibrationState{ID: job.id, Active: true, CanStop: true}
 	c.calibrationJob = job
 	q := injectorRequest{ctx: ctx, calibration: job, reply: make(chan error, 1)}
-	err = c.runInjector(context.Background(), q, d, json.NewEncoder(calibrationSampleFailure{}), func() error { return nil })
+	err = c.runInjector(context.Background(), q, d, json.NewEncoder(io.Discard), func() error { return nil }, func(telemetry.Snapshot, bool) error {
+		return fmt.Errorf("sample disk full")
+	})
 	if err == nil || !strings.Contains(err.Error(), "sample disk full") || job.persistenceErr == nil {
 		t.Fatal("sample failure lost", err, job.persistenceErr)
 	}
@@ -378,8 +351,7 @@ func TestCalibrationSampleStorageFailureCancelsBeforeFinalise(t *testing.T) {
 		t.Fatal("failed sample published")
 	}
 	found := false
-	// Encoder errors are sticky: the final audit cannot be persisted or
-	// published as successful. Inspect the owner's drained command evidence.
+	// The interrupted calibration must report that it never finalised.
 	for _, a := range d.events {
 		if a.Kind == "calibration_action" {
 			found = true
@@ -407,11 +379,13 @@ func TestCalibrationFinalSyncFailureCannotPublishCompletionOrHideBehindCancel(t 
 		c.state.Status = "live"
 		c.state.Calibration = &CalibrationState{ID: job.id, Active: true, CanStop: true}
 		c.calibrationJob = job
-		var onSample context.CancelFunc
-		if stop {
-			onSample = cancel
+		captureLocked := func(s telemetry.Snapshot, publish bool) error {
+			if stop {
+				cancel()
+			}
+			return c.captureSampleLocked(s, publish)
 		}
-		enc := json.NewEncoder(calibrationSampleCancellation{cancel: onSample})
+		enc := json.NewEncoder(io.Discard)
 		q := injectorRequest{ctx: ctx, calibration: job, reply: make(chan error, 1)}
 		syncs := 0
 		err = c.runInjector(context.Background(), q, d, enc, func() error {
@@ -420,7 +394,7 @@ func TestCalibrationFinalSyncFailureCannotPublishCompletionOrHideBehindCancel(t 
 				return fmt.Errorf("final audit sync failed")
 			}
 			return nil
-		})
+		}, captureLocked)
 		cancel()
 		if err == nil || !strings.Contains(err.Error(), "final audit sync failed") || job.persistenceErr == nil || job.after == "" {
 			t.Fatal(stop, err, job.persistenceErr, job.after)

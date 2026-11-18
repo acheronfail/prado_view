@@ -48,14 +48,23 @@
  let metricVisible=$state(new Set<string>(metricCharts.flatMap(group=>group.ids)));
  let lastPaint=0;let lastSession='';let knownIds=new Set<string>();let toastTimer:ReturnType<typeof setTimeout>;
  const isActive=$derived(active(session.status));
- const standaloneOBD=$derived(!isActive&&session.status!=='replay'&&((!samples.length&&obdHistory.length>0)||['connecting','connected','stopping'].includes(obdState.status)));
  const isLive=$derived(session.status==='live'||session.status==='recording');
+ const obdActive=$derived(['connecting','connected','stopping'].includes(obdState.status));
+ const canRecord=$derived(isLive||(!isActive&&obdState.status==='connected'));
 
- const latest=$derived(samples[samples.length-1]);
+ const latest=$derived.by(()=>{
+  for(let i=samples.length-1;i>=0;i--)if(!samples[i].engine_only)return samples[i];
+ });
+ const standaloneOBD=$derived(!isActive&&((session.status!=='replay'&&obdActive)||(!latest&&(samples.length>0||(session.status!=='replay'&&obdHistory.length>0)))));
+ const standaloneHistory=$derived.by(()=>{
+  if(!standaloneOBD)return [];
+  if(session.status!=='replay'&&obdHistory.length)return obdHistory;
+  return samples.flatMap(s=>s.engine?[s.engine]:[]);
+ });
  const display=$derived(archivedWindow?.samples??(paused?frozen:painted));
  const started=$derived(session.started&&!session.started.startsWith('0001')?Date.parse(session.started)/1000:Date.now()/1000);
  const recordingStarted=$derived(session.recording_started&&!session.recording_started.startsWith('0001')?Date.parse(session.recording_started)/1000:undefined);
- const recordingElapsed=$derived(latest&&recordingStarted!==undefined?Date.parse(latest.time)/1000-recordingStarted:0);
+ const recordingElapsed=$derived(session.timeline&&recordingStarted!==undefined?Date.parse(session.timeline.end)/1000-recordingStarted:0);
  const end=$derived(display.length?Date.parse(display[display.length-1].time)/1000:started+windowSeconds);
  const bounds=$derived<ChartBounds>(archivedWindow?.bounds??zoom??[Math.max(started,end-windowSeconds),Math.max(started+5,end)]);
  const timelineID=$derived(session.timeline?.id);
@@ -144,6 +153,7 @@
   if(history){samples=history;registerChannels(history);painted=samples;}
   if(!active(s.status))painted=samples;
   if(s.source)source=s.source;
+  else if(source==='replay')source='serial';
  }
  onMount(()=>{
   void chartCollapse.load();
@@ -317,7 +327,7 @@
   <ConnectionIndicators {session} obd={obdState} {connected}/>
   <div class="header-actions">
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
-   <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
+   <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||obdActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
    <div class="save-wrap"><button class="button secondary" onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
     {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={()=>save('jsonl')}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
@@ -331,8 +341,8 @@
     {#if source==='serial'}<span class="toolbar-divider"></span><label class="control-field port-field"><span>USB adapter</span><select aria-label="USB adapter" bind:value={device} disabled={isActive||busy||ports.length===0}>{#if !ports.length}<option value="">No adapter connected</option>{/if}{#each ports as p}<option value={p}>{portLabel(p)}</option>{/each}</select></label><button class="icon-button" aria-label="Refresh adapters" title="Refresh adapters" onclick={refresh} disabled={isActive||busy}><Icon name="refresh" size={17}/></button>{/if}
    </div>
    <div class="record-controls">
-    {#if session.recording}<span class="record-status"><i></i>Recording <b>{elapsedLabel(recordingElapsed)}</b></span>{:else if isLive}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
-    {#if isLive}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy||session.calibration?.active}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
+    {#if session.recording}<span class="record-status"><i></i>Recording <b>{elapsedLabel(recordingElapsed)}</b></span>{:else if canRecord}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
+    {#if canRecord}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy||session.calibration?.active}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
     <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
    </div>
   </section>
@@ -343,7 +353,7 @@
   <EngineOBD onState={receiveOBD}/>
   <CalibrationLive {session}/>
   {#if standaloneOBD}
-   <OBDCharts history={obdHistory} live={obdState.status==='connected'}/>
+   <OBDCharts history={standaloneHistory} live={session.status!=='replay'&&obdState.status==='connected'}/>
   {:else if !samples.length&&!isActive}
    <section class="empty-screen">
     <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="#e4e9ee"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="#12856b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="#3976d2" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>

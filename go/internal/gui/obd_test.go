@@ -11,6 +11,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -46,6 +47,7 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 				case "0106":
 					reply = "410672\r>"
 				case "0108":
+					time.Sleep(10 * time.Millisecond)
 					reply = "41088A\r>"
 				case "01E0":
 					reply = "41E0911205F0\r>"
@@ -86,6 +88,65 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	if state.Sample == nil || state.Sample.STFT1 == nil || *state.Sample.STFT1 != -10.9375 || state.Sample.STFT2 == nil || *state.Sample.STFT2 != 7.8125 {
 		t.Fatalf("wrong trim data: %+v", state.Sample)
 	}
+	recording := c.State()
+	if !recording.Recording || recording.RecordingCount == 0 || recording.Timeline == nil || !recording.History[0].EngineOnly {
+		t.Fatal("OBD did not automatically begin recording", recording.RecordingCount)
+	}
+	if err := c.SetRecording(context.Background(), recording.Session, false); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return c.State().Count > recording.Count })
+	if c.State().Recording || c.OBD().Status != "connected" {
+		t.Fatal("stopping recording changed the OBD connection")
+	}
+	csvPath, err := c.Export("csv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := os.ReadFile(csvPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err := csv.NewReader(bytes.NewReader(raw)).ReadAll()
+	if err != nil || len(rows) < 2 {
+		t.Fatal("export did not include OBD readings", err)
+	}
+	for i, name := range rows[0] {
+		switch name {
+		case "rpm", "gas_pressure_bar", "petrol_group1_A_ms", "manifold_pressure_bar":
+			if rows[1][i] != "" {
+				t.Fatalf("OBD-only row has a gas ECU reading in %s: %q", name, rows[1][i])
+			}
+		case "stft_bank1_pct":
+			if rows[1][i] != "-10.9375" {
+				t.Fatalf("wrong saved trim: %q", rows[1][i])
+			}
+		}
+	}
+	if err := c.SetRecording(context.Background(), recording.Session, true); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return c.State().RecordingCount > 0 })
+	timeline := c.State().Timeline.ID
+	c.options.Open = func(string) (reader, error) { return newDemo(), nil }
+	if err := c.Connect("serial", "test-port"); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		state := c.State()
+		return state.Status == "recording" && !state.History[len(state.History)-1].EngineOnly
+	})
+	if state := c.State(); state.Timeline.ID != timeline {
+		t.Fatal("connecting the gas ECU replaced the ongoing recording")
+	}
+	c.Stop()
+	waitFor(t, func() bool {
+		state := c.State()
+		return state.Status == "stopped" && state.History[len(state.History)-1].EngineOnly
+	})
+	if state := c.State(); !state.Recording || state.Timeline.ID != timeline {
+		t.Fatal("disconnecting the gas ECU stopped the OBD capture")
+	}
 	c.DisconnectOBD()
 	select {
 	case <-c.obdDone:
@@ -94,6 +155,48 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	}
 	if state := c.OBD(); state.Status != "disconnected" || state.Error != "" {
 		t.Fatal(state)
+	}
+	if c.State().Recording {
+		t.Fatal("recording did not stop when the last source disconnected")
+	}
+	path, err := c.Export("jsonl")
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	replay := testController(t)
+	defer replay.Close()
+	if err := replay.Load(file); err != nil {
+		t.Fatal(err)
+	}
+	if state := replay.State(); !state.History[0].EngineOnly || state.Count != c.State().RecordingCount {
+		t.Fatal("replay lost OBD samples", state.Count)
+	}
+	if _, err := replay.Export("csv"); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Connect("serial", "test-port"); err != nil {
+		t.Fatal(err)
+	}
+	gas := stopInitialRecording(t, c)
+	if err := c.ConnectOBD("OBD-AUS", true, true); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool {
+		s := c.State()
+		return s.Recording && s.RecordingCount > 0 && s.History[len(s.History)-1].Engine != nil
+	})
+	if state := c.State(); state.Session != gas.Session || state.Timeline.ID == gas.Timeline.ID {
+		t.Fatal("OBD did not restart recording on the existing gas ECU connection")
+	}
+	c.DisconnectOBD()
+	waitFor(t, func() bool { return c.OBD().Status == "disconnected" })
+	if !c.State().Recording {
+		t.Fatal("disconnecting OBD stopped the gas ECU capture")
 	}
 	c.close(true)
 	if err := c.ConnectOBD("OBD-AUS", true, true); err == nil {
@@ -111,12 +214,21 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}, ACCompressor: &obd.SwitchReading{Time: s.Time.Add(-time.Second), On: false}, LTFT1: &obd.Reading{Time: s.Time.Add(-time.Second), Value: 12.5}, Coolant: &obd.Reading{Time: s.Time.Add(-2 * time.Second), Value: 85}}
 	c.state.Source = "serial"
 	c.obdState = OBDState{Status: "connected", Sample: engine}
-	var recorded bytes.Buffer
-	if err := c.captureSample(s, &liveWriter{}, json.NewEncoder(&recorded), false); err != nil {
+	if err := c.beginRecordingLocked(s.Time); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.captureSample(s, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.finishRecordingLocked(); err != nil {
+		t.Fatal(err)
+	}
+	recorded, err := os.ReadFile(c.file)
+	if err != nil {
 		t.Fatal(err)
 	}
 	var saved telemetry.Snapshot
-	if err := json.Unmarshal(recorded.Bytes(), &saved); err != nil {
+	if err := json.Unmarshal(recorded, &saved); err != nil {
 		t.Fatal(err)
 	}
 	replay, err := recompute(saved)
@@ -127,7 +239,7 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 		t.Fatal("OBD reading lost in replay", got)
 	}
 	var output bytes.Buffer
-	if err := exportCSV(&output, bytes.NewReader(recorded.Bytes())); err != nil {
+	if err := exportCSV(&output, bytes.NewReader(recorded)); err != nil {
 		t.Fatal(err)
 	}
 	rows, err := csv.NewReader(&output).ReadAll()
@@ -149,16 +261,12 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 	}
 	for _, status := range []string{"connected", "disconnected"} {
 		c.obdState.Status = status
-		engine.Time = s.Time.Add(-6 * time.Second)
-		var out bytes.Buffer
-		if err := c.captureSample(s, &liveWriter{}, json.NewEncoder(&out), false); err != nil {
+		s.Time = s.Time.Add(6 * time.Second)
+		if err := c.captureSample(s, false); err != nil {
 			t.Fatal(err)
 		}
-		var stale telemetry.Snapshot
-		if err := json.Unmarshal(out.Bytes(), &stale); err != nil {
-			t.Fatal(err)
-		}
-		if stale.Engine != nil {
+		history := c.State().History
+		if history[len(history)-1].Engine != nil {
 			t.Fatal("stale OBD reading attached")
 		}
 	}

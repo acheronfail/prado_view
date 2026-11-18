@@ -44,6 +44,6 @@
  {#if !history.length}<div class="chart-empty">Waiting for OBD readings</div>{:else if !plot.ids.some(id=>visible.has(id))}<div class="chart-empty">Select a signal to plot</div>{:else if !display.length}<div class="chart-empty">No readings in this period</div>{/if}
  </ChartPanel>
  {/each}
- <p class="obd-chart-caption">{!history.length?'Waiting for OBD readings':paused?'View paused':live?'Live OBD readings':'OBD disconnected · retained readings'} · {history.length.toLocaleString()} samples</p>
+ <p class="obd-chart-caption">{!history.length?'Waiting for OBD readings':paused?'View paused':live?'Live OBD readings':'Retained OBD readings'} · {history.length.toLocaleString()} samples</p>
 </section>
 <style>.obd-chart-caption{font-size:11px;color:#72808d;margin:8px 0 18px}</style>

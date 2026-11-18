@@ -13,7 +13,19 @@ import (
 
 func waitLive(t *testing.T, c *Controller) State {
 	t.Helper()
-	waitFor(t, func() bool { s := c.State(); return s.Status == "live" && s.Count > 0 })
+	waitFor(t, func() bool { s := c.State(); return (s.Status == "live" || s.Status == "recording") && s.Count > 0 })
+	return c.State()
+}
+
+func stopInitialRecording(t *testing.T, c *Controller) State {
+	t.Helper()
+	s := waitLive(t, c)
+	if !s.Recording {
+		t.Fatal("connection did not start recording automatically")
+	}
+	if err := c.SetRecording(context.Background(), s.Session, false); err != nil {
+		t.Fatal(err)
+	}
 	return c.State()
 }
 
@@ -261,12 +273,12 @@ func TestLiveConfigurationDoesNotStartRecording(t *testing.T) {
 	if err := c.Connect("serial", "test-port"); err != nil {
 		t.Fatal(err)
 	}
-	s := waitLive(t, c)
+	s := stopInitialRecording(t, c)
 	if _, err := c.SaveConfiguration(context.Background(), s.Session); err != nil {
 		t.Fatal(err)
 	}
 	files, _ := filepath.Glob(filepath.Join(c.options.DataDir, "sessions", "*.jsonl"))
-	if len(files) != 0 || c.State().Recording {
+	if len(files) != 1 || c.State().Recording {
 		t.Fatal("backup started telemetry recording")
 	}
 }

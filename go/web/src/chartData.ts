@@ -118,7 +118,7 @@ export function metricValue(sample:Sample,key:MetricKey):number|null {
   return age>=0&&age<=5000&&typeof value==='number'&&Number.isFinite(value)?value:null;
  }
  const value=sample[key];
- return sample.mode!=='inactive'&&typeof value==='number'&&Number.isFinite(value)?value:null;
+ return !sample.engine_only&&sample.mode!=='inactive'&&typeof value==='number'&&Number.isFinite(value)?value:null;
 }
 // A long configuration read pauses sampling. Break the line at its first
 // resumed sample instead of drawing an invented trajectory through the pause.

@@ -10,6 +10,7 @@ import (
 
 	"aeb.local/client/internal/obd"
 	"aeb.local/client/internal/obdble"
+	"aeb.local/client/internal/telemetry"
 )
 
 type OBDState struct {
@@ -49,6 +50,11 @@ func (c *Controller) ConnectOBD(name string, diagnostics bool, compressor bool) 
 	return nil
 }
 
+// A connected adapter still owns its side of the capture while it shuts down.
+func (c *Controller) obdLiveLocked() bool {
+	return c.obdCancel != nil && c.obdState.Sample != nil
+}
+
 func (c *Controller) DisconnectOBD() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
@@ -64,6 +70,12 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		c.obdCancel = nil
+		if c.cancel == nil && c.recording != nil {
+			if err := c.finishRecordingLocked(); err != nil {
+				c.state.Error = fmt.Sprintf("Save recording: %v", err)
+			}
+			c.sendLocked("state", c.state)
+		}
 		c.obdState.Status = "disconnected"
 		if failure != nil && ctx.Err() == nil {
 			c.obdState.Status = "error"
@@ -102,8 +114,29 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		}
 		c.mu.Lock()
 		if ctx.Err() == nil {
+			if previous.IsZero() && c.recording == nil {
+				if c.cancel == nil {
+					c.resetRecordingLocked()
+					c.state = State{Status: "ready", Started: sample.Time, Session: fmt.Sprintf("obd-%d", sample.Time.UnixNano())}
+				}
+				if err := c.beginRecordingLocked(sample.Time); err != nil {
+					c.obdState.Error = fmt.Sprintf("Start recording: %v", err)
+				}
+				c.sendLocked("state", c.state)
+			}
 			c.obdState.Status = "connected"
 			c.obdState.Sample = &sample
+			// Serial snapshots already carry the latest OBD cycle. Save OBD
+			// on its own when those snapshots are unavailable. Demo history
+			// is backfilled before adding any current OBD readings.
+			gasSuppliesOBD := c.state.Source == "serial" && (c.state.Status == "live" || c.state.Status == "recording")
+			fillingDemoHistory := c.state.Source == "demo" && c.state.Status == "connecting"
+			if !gasSuppliesOBD && !fillingDemoHistory {
+				s := telemetry.Snapshot{Time: sample.Time, Engine: &sample, EngineOnly: true}
+				if err := c.captureSampleLocked(s, true); err != nil {
+					c.obdState.Error = fmt.Sprintf("Save recording: %v", err)
+				}
+			}
 			if !previous.IsZero() {
 				seconds := sample.Time.Sub(previous).Seconds()
 				if average == 0 {
@@ -118,7 +151,6 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 			previous = sample.Time
 		}
 		c.mu.Unlock()
-
 	}
 }
 

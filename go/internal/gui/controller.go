@@ -34,6 +34,7 @@ type Channel struct {
 	Gas    *float64 `json:"gas"`
 }
 type Sample struct {
+	EngineOnly     bool        `json:"engine_only,omitempty"`
 	Engine         *obd.Sample `json:"engine,omitempty"`
 	Level          *byte       `json:"level,omitempty"`
 	LevelCapture   bool        `json:"level_capture"`
@@ -63,6 +64,9 @@ type CheckData struct {
 }
 
 func view(s telemetry.Snapshot) Sample {
+	if s.EngineOnly {
+		return Sample{EngineOnly: true, Engine: s.Engine, Time: s.Time, Mode: "unknown", Channels: []Channel{}}
+	}
 	v := Sample{Engine: s.Engine, Time: s.Time, RPM: s.Main.RPM, Mode: s.Main.FuelMode, Pressure: s.Main.GasPressureBar, MAP: s.Main.ManifoldPressureBar, Battery: s.Main.BatteryV}
 	if s.Context != nil {
 		v.LowGasPressure = s.Context.LowGasPressureBar()
@@ -172,6 +176,7 @@ type Controller struct {
 	done           chan struct{}
 	commands       chan injectorRequest
 	file           string
+	recording      *recordingFile
 	replay         *os.File
 	closed         bool
 	recordingIndex recordingIndex
@@ -256,10 +261,14 @@ func (c *Controller) addLocked(v Sample) {
 	c.state.Count++
 }
 
-// Start preserves the original combined connect-and-record API.
-func (c *Controller) Start(source, device string) error   { return c.start(source, device, true) }
-func (c *Controller) Connect(source, device string) error { return c.start(source, device, false) }
-func (c *Controller) start(source, device string, record bool) error {
+// Start preserves the original API for connecting and recording.
+func (c *Controller) Start(source, device string) error { return c.connect(source, device, true) }
+
+func (c *Controller) Connect(source, device string) error {
+	return c.connect(source, device, source == "serial")
+}
+
+func (c *Controller) connect(source, device string, record bool) error {
 	if source != "demo" && source != "serial" {
 		return fmt.Errorf("choose a vehicle or demonstration")
 	}
@@ -286,47 +295,44 @@ func (c *Controller) start(source, device string, record bool) error {
 	if active(c.state.Status) {
 		return fmt.Errorf("disconnect the current session first")
 	}
-	var f *os.File
-	if record {
-		var err error
-		f, err = os.CreateTemp(filepath.Join(c.options.DataDir, "sessions"), "session-"+time.Now().Format("20060102-150405")+"-*.jsonl")
-		if err != nil {
-			return err
-		}
-	}
 	ctx, cancel := context.WithCancel(context.Background())
 	c.cancel = cancel
 	c.done = make(chan struct{})
 	c.commands = make(chan injectorRequest, 1)
-	c.discardReplayLocked()
-	c.file = ""
-	c.recordingIndex = recordingIndex{}
-	if f != nil {
-		c.file = f.Name()
-	}
-	c.history = nil
-	c.historyHead = 0
 	started := time.Now().UTC()
-	if source == "demo" {
-		started = started.Add(-c.options.DemoHistory)
+	var demoHistory time.Duration
+	if source == "demo" && c.recording == nil {
+		demoHistory = c.options.DemoHistory
+		started = started.Add(-demoHistory)
 	}
-	c.state = State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: fmt.Sprintf("live-%d", time.Now().UnixNano()), Recording: record, HasRecording: record}
-	if record {
-		c.state.Session = filepath.Base(c.file)
-		c.state.RecordingStarted = started
+	next := State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: fmt.Sprintf("live-%d", time.Now().UnixNano())}
+	if c.recording != nil {
+		next.Started = c.state.Started
+		next.Count = c.state.Count
+		next.Recording = true
+		next.HasRecording = true
+		next.RecordingStarted = c.state.RecordingStarted
+		next.RecordingCount = c.state.RecordingCount
+		next.Timeline = c.state.Timeline
+		next.Markers = c.state.Markers
+	} else {
+		c.resetRecordingLocked()
 	}
-	c.sendLocked("state", c.state)
-	go c.run(ctx, source, device, started, f, c.done, c.commands)
+	c.state = next
+	c.sendLocked("state", c.snapshotLocked(true))
+	go c.run(ctx, source, device, started, demoHistory, record, c.done, c.commands)
 	return nil
 }
-func (c *Controller) run(ctx context.Context, source, device string, started time.Time, f *os.File, done chan struct{}, commands chan injectorRequest) {
+func (c *Controller) run(ctx context.Context, source, device string, started time.Time, demoHistory time.Duration, record bool, done chan struct{}, commands chan injectorRequest) {
 	var failure error
 	defer func() {
 		c.mu.Lock()
 		c.cancel()
 		c.cancel = nil
 		c.state.Status = "stopped"
-		c.state.Recording = false
+		if c.recording != nil && !c.obdLiveLocked() {
+			failure = errors.Join(failure, c.finishRecordingLocked())
+		}
 		if failure != nil {
 			c.state.Status = "error"
 			c.state.Error = friendlyError(failure)
@@ -344,29 +350,28 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		r, failure = c.options.Open(device)
 	}
 	if failure != nil {
-		if f != nil {
-			f.Close()
-		}
 		if ctx.Err() != nil {
 			failure = nil
 		}
 		return
 	}
 	w := &liveWriter{c: c}
-	if f != nil {
-		w.file = &recordingFile{File: f}
-	}
 	enc := json.NewEncoder(w)
 	defer func() { failure = errors.Join(failure, r.Close(), c.saveInjector(r, enc), w.Close()) }()
-	if ctx.Err() != nil {
+	c.mu.Lock()
+	if ctx.Err() == nil && record && c.recording == nil {
+		failure = c.beginRecordingLocked(started)
+	}
+	c.mu.Unlock()
+	if failure != nil || ctx.Err() != nil {
 		return
 	}
 	if err := c.saveInjector(r, enc); err != nil {
 		failure = err
 		return
 	}
-	if d, ok := r.(*demo); ok && c.options.DemoHistory > 0 {
-		for offset := time.Duration(0); offset < c.options.DemoHistory; offset += 200 * time.Millisecond {
+	if d, ok := r.(*demo); ok {
+		for offset := time.Duration(0); offset < demoHistory; offset += 200 * time.Millisecond {
 			if ctx.Err() != nil {
 				return
 			}
@@ -375,7 +380,7 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 				failure = err
 				return
 			}
-			if err := c.captureSample(s, w, enc, false); err != nil {
+			if err := c.captureSample(s, false); err != nil {
 				failure = err
 				return
 			}
@@ -387,7 +392,7 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		if c.state.Recording {
 			c.state.Status = "recording"
 		}
-		c.sendLocked("state", c.snapshotLocked(c.options.DemoHistory > 0 && source == "demo"))
+		c.sendLocked("state", c.snapshotLocked(demoHistory > 0))
 	}
 	c.mu.Unlock()
 	for ctx.Err() == nil {
@@ -410,7 +415,7 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 			}
 			return
 		}
-		if err := c.captureSample(s, w, enc, true); err != nil {
+		if err := c.captureSample(s, true); err != nil {
 			failure = fmt.Errorf("save recording: %w", err)
 			return
 		}
@@ -493,6 +498,12 @@ func (c *Controller) discardReplayLocked() {
 }
 
 func recompute(s telemetry.Snapshot) (telemetry.Snapshot, error) {
+	if s.EngineOnly {
+		if s.Engine == nil || s.Engine.Time.IsZero() || !s.Time.Equal(s.Engine.Time) || len(s.Packets) != 0 || s.Simulated {
+			return telemetry.Snapshot{}, fmt.Errorf("invalid OBD sample")
+		}
+		return telemetry.Snapshot{EngineOnly: true, Engine: s.Engine, Time: s.Time}, nil
+	}
 	v, err := telemetry.DecodePackets(s.Packets, s.Timebase, s.TimebaseSource)
 	if err != nil {
 		return v, err
@@ -518,7 +529,7 @@ func (c *Controller) LoadNamed(input io.Reader, name string) (err error) {
 func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name string) error {
 	c.mu.Lock()
 	closed := c.closed
-	busy := active(c.state.Status)
+	busy := active(c.state.Status) || c.obdCancel != nil
 	session := c.state.Session
 	c.mu.Unlock()
 	if closed {
@@ -623,7 +634,7 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 	if c.closed {
 		return fmt.Errorf("GasScope is closing")
 	}
-	if active(c.state.Status) || c.state.Session != session {
+	if active(c.state.Status) || c.obdCancel != nil || c.state.Session != session {
 		return fmt.Errorf("the session changed while opening the recording")
 	}
 	c.history = history
@@ -762,6 +773,10 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		}
 		v := view(s)
 		row := []string{v.Time.Format(time.RFC3339Nano), v.Mode, fmt.Sprint(s.Simulated), fmt.Sprint(v.RPM), fmt.Sprint(v.Pressure)}
+		if s.EngineOnly {
+			row[1], row[3], row[4] = "", "", ""
+			row = append(row, make([]string, 2*len(telemetry.Channels))...)
+		}
 		for _, ch := range v.Channels {
 			for _, n := range []*float64{ch.Petrol, ch.Gas} {
 				if n == nil {
@@ -772,7 +787,7 @@ func exportCSV(out io.Writer, in io.Reader) error {
 			}
 		}
 		var manifold *float64
-		if v.Mode != "inactive" {
+		if !s.EngineOnly && v.Mode != "inactive" {
 			manifold = &v.MAP
 		}
 		for _, n := range []*float64{manifold, v.Reducer, v.GasTemp, v.Battery} {

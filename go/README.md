@@ -95,10 +95,10 @@ same name. The sticky header shows separate USB,
 OBD and recording indicators; hover for their status. The OBD panel shows the
 measured sample rate.
 The panel and fuel-trim chart work independently of the AEB USB connection.
-OBD-only charts have bank toggles, time windows, pause/zoom and retained
-readings after disconnect; their bounded history lives in the open app view. When a real AEB
-connection is live, recent OBD samples join the short-term trim chart and JSONL
-recording, with their own timestamps retained. CSV exports append OBD time,
+GasScope starts recording when either adapter connects. OBD-only charts have
+bank toggles, time windows, pause/zoom and retained readings after disconnect.
+When a real AEB connection is live, recent OBD samples join the short-term trim
+chart and the same JSONL recording, with their own timestamps retained. CSV exports append OBD time,
 optional OBD RPM, both trims, fuel-system status and auxiliary time. Samples older than five seconds are
 omitted; disconnects stop fresh values appearing. Demo data never acquires real
 OBD readings. Allow macOS Bluetooth access when prompted, and disconnect phone

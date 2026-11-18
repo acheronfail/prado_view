@@ -146,15 +146,12 @@ func (c *Controller) saveInjectorAndSync(r reader, enc *json.Encoder, sync func(
 	return nil
 }
 func (c *Controller) appendActionLocked(a telemetry.InjectorAction) {
-	if c.state.Recording {
-		c.recordingIndex.addAction(a)
-	}
 	c.state.Actions = append(c.state.Actions, a)
 	if len(c.state.Actions) > 256 {
 		c.state.Actions = append([]telemetry.InjectorAction(nil), c.state.Actions[len(c.state.Actions)-256:]...)
 	}
 }
-func (c *Controller) runInjector(parent context.Context, q injectorRequest, r reader, enc *json.Encoder, sync func() error) error {
+func (c *Controller) runInjector(parent context.Context, q injectorRequest, r reader, enc *json.Encoder, sync func() error, captureLocked func(telemetry.Snapshot, bool) error) error {
 	ctx, cancel := context.WithCancel(q.ctx)
 	defer cancel()
 	stop := context.AfterFunc(parent, cancel)
@@ -174,7 +171,7 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 	}
 	var recordingErr error
 	if q.calibration != nil {
-		err, recordingErr = c.runCalibration(ctx, q.calibration, r, enc, sync)
+		err, recordingErr = c.runCalibration(ctx, q.calibration, r, enc, sync, captureLocked)
 	} else if q.configuration != nil {
 		var finish func()
 		ctx, finish = c.configurationProgress(ctx)

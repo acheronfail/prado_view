@@ -142,7 +142,7 @@ func (c *Controller) StopCalibration(session string) error {
 	return nil
 }
 
-func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r reader, enc *json.Encoder, sync func() error) (error, error) {
+func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r reader, enc *json.Encoder, sync func() error, captureLocked func(telemetry.Snapshot, bool) error) (error, error) {
 	job.ownerStarted = true
 	runner, ok := r.(calibrationRunner)
 	if !ok {
@@ -151,13 +151,6 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 	var storageErr error
 	defer func() { job.persistenceErr = storageErr }()
 	publish := func(p acquisition.CalibrationProgress) {
-		if p.Sample != nil && storageErr == nil {
-			storageErr = enc.Encode(*p.Sample)
-			if storageErr != nil {
-				job.cancel()
-				return
-			}
-		}
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		if c.calibrationJob != job || c.state.Session != job.session {
@@ -165,14 +158,12 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 		}
 		state := *c.state.Calibration
 		if p.Sample != nil && storageErr == nil {
-			sample := view(*p.Sample)
-			c.addLocked(sample)
-			if c.state.Recording {
-				c.state.RecordingCount++
+			if storageErr = captureLocked(*p.Sample, true); storageErr != nil {
+				job.cancel()
+				return
 			}
-			rpm := sample.RPM
+			rpm := p.Sample.Main.RPM
 			state.RPM = &rpm
-			c.sendLocked("sample", sample)
 		}
 		if p.Stage != "" {
 			state.Stage = p.Stage

@@ -293,6 +293,9 @@ func buildReport(args []string, out, errout io.Writer) (result error) {
 		if err := json.Unmarshal(scanner.Bytes(), &s); err != nil {
 			return fmt.Errorf("line %d: %w", len(samples)+1, err)
 		}
+		if s.EngineOnly {
+			continue
+		}
 		// Recompute decoded fields from the raw packet evidence. This prevents a
 		// modified/older capture's cached numbers from silently driving the report.
 		decoded, err := telemetry.DecodePackets(s.Packets, s.Timebase, s.TimebaseSource)
