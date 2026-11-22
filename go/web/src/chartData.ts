@@ -81,16 +81,17 @@ export function chartEvents(samples:Sample[],actions:ChartAction[],bounds:[numbe
 
 export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm'|'stft_bank1_pct'|'stft_bank2_pct'|'ltft_bank1_pct'|'ltft_bank2_pct'|'coolant_c'|'ac_compressor';
 export type Metric={key:MetricKey;label:string;color:string};
+export type ChartSource='gas'|'obd'|'mixed';
+export const engineCoolantMetric:Metric={key:'coolant_c',label:'Engine coolant',color:'#b34372'};
 export const metricGroups={
  fuelTrim:{source:'obd',title:'Short-term fuel trim',unit:'%',series:[{key:'stft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'stft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
  longTermTrim:{source:'obd',title:'Long-term fuel trim',unit:'%',series:[{key:'ltft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'ltft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
  compressor:{source:'obd',title:'A/C compressor',unit:'on/off',series:[{key:'ac_compressor',label:'Clutch',color:'#0d8c84'}]},
- coolant:{source:'obd',title:'Engine coolant',unit:'°C',series:[{key:'coolant_c',label:'Coolant',color:'#d38819'}]},
  pressure:{source:'gas',title:'Pressure',unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
  rpm:{source:'gas',title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
- temperature:{source:'gas',title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'}]},
+ temperature:{source:'mixed',title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'},engineCoolantMetric]},
  battery:{source:'gas',title:'Battery voltage',unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
-} satisfies Record<string,{source:'gas'|'obd';title:string;unit:string;series:Metric[]}>;
+} satisfies Record<string,{source:ChartSource;title:string;unit:string;series:Metric[]}>;
 export function metricTimestamp(sample:Sample,key:MetricKey):string|undefined {
  if(key==='ac_compressor')return sample.engine?.ac_compressor?.time;
  if(key==='ltft_bank1_pct')return sample.engine?.ltft_bank1?.time;

@@ -5,10 +5,11 @@
  import Icon from './Icon.svelte';
  import type {EngineSample} from './types';
  import {obdChartSamples} from './obd-history';
- import {metricGroups,metricRange,metricValue} from './chartData';
+ import {engineCoolantMetric,metricGroups,metricRange,metricValue} from './chartData';
  let {history,live}:{history:EngineSample[];live:boolean}=$props();
  let windowSeconds=$state(60),paused=$state(false),frozen=$state.raw<EngineSample[]>([]),zoom=$state<[number,number]|null>(null);
- const groups=[metricGroups.fuelTrim,metricGroups.longTermTrim,metricGroups.coolant,metricGroups.compressor];
+ const coolant={title:'Engine coolant',unit:metricGroups.temperature.unit,series:[engineCoolantMetric]};
+ const groups=[metricGroups.fuelTrim,metricGroups.longTermTrim,coolant,metricGroups.compressor];
  const ids=groups.flatMap(group=>group.series.map(m=>m.key));
  let visible=$state(new Set<string>(ids));
  const selectedHistory=$derived(paused?frozen:history);

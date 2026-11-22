@@ -57,7 +57,8 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   suppressed to preserve readability.
 - Injector timings, pressure, temperature, battery voltage and engine speed
   (RPM) are stacked. Pressure plots gas pressure above manifold alongside
-  manifold pressure, and temperature plots reducer and gas readings. Signal
+  manifold pressure. Temperature plots reducer and gas readings from the gas
+  ECU alongside engine coolant from OBD when available. Signal
   buttons hide/show individual pressure and temperature lines. All charts share
   the time window, hover cursor, pause and drag-to-zoom controls.
   Unavailable/inactive readings stay gaps, and extrapolated temperatures are
@@ -92,7 +93,13 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   selected overrides, cutoff and mismatched/missing channels prevent comparison.
   A result is a measurement, not a mechanical verdict or calibration instruction.
 - **Pause view** freezes the charts while recording continues. Drag across a
-  chart to zoom into a time interval. **Resume live** returns to the live view.
+  chart with the mouse to zoom into a time interval. On a touchscreen, touch
+  and hold the plot or drag sideways to inspect readings. Swipe vertically to
+  scroll the page. **Resume live** returns to the live view.
+- To place a marker on a recording with a touchscreen, tap **Add marker**,
+  then tap the desired time on a chart. Add an optional note in the editor.
+  **Cancel placement** exits marker placement. With a mouse, click a chart
+  to place a marker directly.
 - The **Recording timeline** moves the current chart window anywhere in the
   saved session, including while recording. The charts update as you drag.
   Scroll horizontally over any chart or hold **Shift** while scrolling to pan

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,chartEvents,fuelSegments,fuelModeAtTime,pressureLimitSegments} from './chartData.ts';
+import {chartSeries,elapsedLabel,metricGroups,metricSeries,metricRange,metricTimestamp,chartEvents,fuelSegments,fuelModeAtTime,pressureLimitSegments} from './chartData.ts';
 
 test('pressure limits follow recorded settings and leave unknown intervals blank',()=>{
  const point=(seconds,bar)=>({time:new Date(seconds*1000).toISOString(),low_gas_pressure:bar,mode:'gas',pressure:1.3});
@@ -33,7 +33,7 @@ test('sensor plots preserve unavailable values and inactive gaps without droppin
  const samples=[point,{...point,mode:'inactive'},{...point,gas_temp:25}];
  const visible=new Set(['pressure','map','reducer','gas_temp','battery']);
  assert.deepEqual(metricSeries(samples,metricGroups.pressure.series,visible).slice(1),[[0,null,0],[.4,null,.4]]);
- assert.deepEqual(metricSeries(samples,metricGroups.temperature.series,visible).slice(1),[[-15,null,-15],[null,null,25]]);
+ assert.deepEqual(metricSeries(samples,metricGroups.temperature.series,visible).slice(1),[[-15,null,-15],[null,null,25],[null,null,null]]);
  assert.deepEqual(metricSeries(samples,metricGroups.battery.series,new Set())[1],[null,null,null]);
  assert.ok(metricRange(samples,metricGroups.temperature.series,visible,'°C')[0]<-15);
  assert.deepEqual(metricRange([],metricGroups.temperature.series,visible,'°C'),[0,100]);
@@ -174,10 +174,24 @@ test('slow OBD metrics retain their own ages and unavailable fields stay gaps',(
  const point={time,mode:'unknown',engine};
  const visible=new Set(['ltft_bank1_pct','ltft_bank2_pct','coolant_c']);
  assert.deepEqual(metricSeries([point],metricGroups.longTermTrim.series,visible).slice(1),[[-12.5],[null]]);
- assert.deepEqual(metricSeries([point],metricGroups.coolant.series,visible).slice(1),[[85]]);
+ const temperature=metricGroups.temperature;
+ assert.deepEqual(metricSeries([point],temperature.series,visible).slice(1),[[null],[null],[85]]);
  const later={...point,time:'2026-11-16T05:00:25Z'};
  assert.deepEqual(metricSeries([later],metricGroups.longTermTrim.series,visible).slice(1),[[null],[null]]);
- assert.deepEqual(metricSeries([later],metricGroups.coolant.series,visible).slice(1),[[null]]);
+ assert.deepEqual(metricSeries([later],temperature.series,visible).slice(1),[[null],[null],[null]]);
+});
+
+test('the shared temperature chart scales for visible coolant and preserves its OBD timestamp',()=>{
+ const time='2026-11-16T05:00:10Z',coolant={time:'2026-11-16T05:00:08Z',value:85};
+ const point={time,mode:'gas',reducer:42,gas_temp:23,engine:{time,coolant}};
+ const withoutOBD={...point,time:'2026-11-16T05:00:10.200Z',engine:undefined};
+ const {series,unit}=metricGroups.temperature;
+ const visible=new Set(series.map(m=>m.key));
+ assert.deepEqual(metricSeries([point,withoutOBD],series,visible).slice(1),[[42,42],[23,23],[85,null]]);
+ assert.equal(metricTimestamp(point,'coolant_c'),coolant.time);
+ assert.ok(metricRange([point],series,visible,unit)[1]>85);
+ visible.delete('coolant_c');
+ assert.ok(metricRange([point],series,visible,unit)[1]<85);
 });
 
 test('compressor off is a real state and missing or stale observations are unknown',()=>{

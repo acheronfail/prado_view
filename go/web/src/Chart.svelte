@@ -9,10 +9,10 @@
   year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',
   hourCycle:'h23',timeZoneName:'short',
  });
- let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],userMarkers=[],fuelPeriods,pressureLimits=[],showFuelState=true,started,bounds,yRange,onZoom,onPan,onMarker}: {
+ let {samples,ids,visible,fuel='petrol',metrics,unit='ms',compact=false,label,events=[],userMarkers=[],fuelPeriods,pressureLimits=[],showFuelState=true,started,bounds,yRange,onZoom,onPan,onMarker,onTouchMarker}: {
   samples:Sample[];ids:string[];visible:Set<string>;fuel?:'petrol'|'gas';metrics?:Metric[];unit?:string;compact?:boolean;label?:string;
   events?:ChartEvent[];userMarkers?:Marker[];fuelPeriods:FuelSegment[];pressureLimits?:PressureLimitSegment[];showFuelState?:boolean;started:number;bounds:[number,number];yRange:[number,number];
-  onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean;onMarker?:(time:number)=>void
+  onZoom:(b:[number,number])=>void;onPan:(fraction:number)=>boolean;onMarker?:(time:number)=>void;onTouchMarker?:(time:number)=>void
  }=$props();
  let host:HTMLDivElement;
  let graph:uPlot|undefined;
@@ -20,6 +20,7 @@
  let hover=$state.raw<{sample:Sample;time:number;mode?:FuelMode|'inactive'}|null>(null);
  let tooltip=$state<HTMLDivElement>(),tooltipHeight=$state(180);
  let signature='';let height=$state(160),holding=$state(false);
+ let inspectionPointer=$state<number|null>(null);
  let markers:ChartEvent[]=[];
  let savedMarkers:Marker[]=[];
  let periods:FuelSegment[]=[];
@@ -145,6 +146,8 @@
  onMount(()=>{
   mounted=true;
   let downAt:{x:number;y:number}|null=null;
+  let markerTap:{x:number;y:number;startedAt:number;plot:HTMLElement}|null=null;
+  const tapSlop=8,tapDuration=500;
   function down(event:MouseEvent){
    if(event.button!==0)return;
    event.preventDefault();
@@ -159,6 +162,44 @@
    const plot=u.over.getBoundingClientRect(),left=event.clientX-plot.left;
    if(left>=0&&left<=plot.width)onMarker(u.posToVal(left,'x'));
   };
+  function inspectPointer(event:PointerEvent){
+   if(event.pointerId!==inspectionPointer||!graph)return;
+   if(markerTap&&Math.hypot(event.clientX-markerTap.x,event.clientY-markerTap.y)>tapSlop)markerTap=null;
+   const plot=graph.over.getBoundingClientRect();
+   if(!plot.width||!plot.height)return;
+   const left=Math.max(0,Math.min(plot.width,event.clientX-plot.left));
+   const top=Math.max(0,Math.min(plot.height,event.clientY-plot.top));
+   graph.setCursor({left,top});
+  }
+  function startInspection(event:PointerEvent){
+   const plot=graph?.over;
+   if(event.pointerType==='mouse'||!plot?.contains(event.target as Node))return;
+   // Suppress the compatibility mouse events that uPlot and markers use.
+   event.preventDefault();
+   if(inspectionPointer!==null){markerTap=null;return;}
+   if(!event.isPrimary||event.button!==0||holding)return;
+   plot.setPointerCapture(event.pointerId);
+   inspectionPointer=event.pointerId;
+   markerTap=onTouchMarker?{x:event.clientX,y:event.clientY,startedAt:event.timeStamp,plot}:null;
+   inspectPointer(event);
+  }
+  function endInspection(event:PointerEvent){
+   if(event.pointerId!==inspectionPointer)return;
+   inspectionPointer=null;
+   const tap=markerTap,u=graph;
+   markerTap=null;
+   u?.setCursor({left:-10,top:-10});
+   if(event.type!=='pointerup'||!tap||!u||tap.plot!==u.over||!onTouchMarker)return;
+   if(event.timeStamp-tap.startedAt>=tapDuration||Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>tapSlop)return;
+   const plot=u.over.getBoundingClientRect(),left=event.clientX-plot.left,top=event.clientY-plot.top;
+   if(left>=0&&left<plot.width&&top>=0&&top<plot.height)onTouchMarker(u.posToVal(left,'x'));
+  }
+  function contextMenu(event:MouseEvent){
+   if(inspectionPointer!==null||(event instanceof PointerEvent&&['touch','pen'].includes(event.pointerType))){
+    markerTap=null;
+    event.preventDefault();
+   }
+  }
   function wheel(event:WheelEvent){
    if(holding||event.ctrlKey||event.metaKey||event.altKey)return;
    const {deltaMode,deltaX,deltaY,shiftKey}=event;
@@ -179,12 +220,24 @@
    }
   }
   host.addEventListener('mousedown',down);
+  host.addEventListener('pointerdown',startInspection);
+  host.addEventListener('pointermove',inspectPointer);
+  host.addEventListener('lostpointercapture',endInspection);
+  host.addEventListener('contextmenu',contextMenu);
   host.addEventListener('wheel',wheel,{passive:false});
   window.addEventListener('mouseup',up);
+  window.addEventListener('pointerup',endInspection);
+  window.addEventListener('pointercancel',endInspection);
   return()=>{
    host.removeEventListener('mousedown',down);
+   host.removeEventListener('pointerdown',startInspection);
+   host.removeEventListener('pointermove',inspectPointer);
+   host.removeEventListener('lostpointercapture',endInspection);
+   host.removeEventListener('contextmenu',contextMenu);
    host.removeEventListener('wheel',wheel);
    window.removeEventListener('mouseup',up);
+   window.removeEventListener('pointerup',endInspection);
+   window.removeEventListener('pointercancel',endInspection);
    graph?.destroy();graph=undefined;
   };
  });
@@ -226,8 +279,8 @@
   const resize=()=>{height=compact&&window.innerWidth<=980?130:Math.max(145,Math.min(200,Math.floor(window.innerHeight/5)));if(graph&&host.clientWidth>0)graph.setSize({width:host.clientWidth,height});};const ro=new ResizeObserver(resize);ro.observe(host);window.addEventListener('resize',resize);resize();return()=>{ro.disconnect();window.removeEventListener('resize',resize);};
  });
 </script>
-<div class="chart-host" style:height={`${height}px`} bind:this={host} onmouseenter={()=>inside=true} onmouseleave={()=>inside=false} role="img" aria-label={label??`${fuel==='gas'?'Gas':'Petrol'} injection timing chart, milliseconds over time`}>
- {#if inside&&hover&&!holding}
+<div class="chart-host" style:height={`${height}px`} bind:this={host} onpointerenter={event=>{if(event.pointerType==='mouse')inside=true;}} onpointerleave={event=>{if(event.pointerType==='mouse')inside=false;}} role="img" aria-label={label??`${fuel==='gas'?'Gas':'Petrol'} injection timing chart, milliseconds over time`}>
+ {#if (inside||inspectionPointer!==null)&&hover&&!holding}
   {@const hovered=hover.sample}
   {@const hoveredTime=hover.time}
   {@const timeLabel=elapsedLabel(hoveredTime-started,3)}
@@ -267,3 +320,6 @@
   </div>
  {/if}
 </div>
+<style>
+ .chart-host :global(.u-over){touch-action:pan-y pinch-zoom}
+</style>

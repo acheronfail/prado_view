@@ -3,8 +3,10 @@
  import ChartSource from './ChartSource.svelte';
  import Icon from './Icon.svelte';
  import {chartCollapse} from './chart-collapse';
- let {title,source,summary,heading,children}:{title:string;source:'gas'|'obd';summary:Snippet;heading:Snippet;children:Snippet}=$props();
- const id=$derived(`${source}:${title}`);
+ import type {ChartSource as Source} from './chartData';
+ let {title,source,summary,heading,children}:{title:string;source:Source;summary:Snippet;heading:Snippet;children:Snippet}=$props();
+ // The mixed Temperature chart inherits the existing Gas ECU chart preference.
+ const id=$derived(`${source==='mixed'?'gas':source}:${title}`);
  const collapsed=$derived($chartCollapse.charts[id]??$chartCollapse.allCollapsed);
  const contentId=$props.id();
 </script>

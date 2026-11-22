@@ -1,6 +1,7 @@
 <script lang="ts">
- let {source}:{source:'gas'|'obd'}=$props();
- const label=$derived(source==='obd'?'OBD adapter':'Gas ECU');
+ import type {ChartSource} from './chartData';
+ let {source}:{source:ChartSource}=$props();
+ const label=$derived(source==='mixed'?'Gas ECU + OBD':source==='obd'?'OBD adapter':'Gas ECU');
 </script>
 
 <span class="chart-source" class:obd={source==='obd'} aria-label={`Data source: ${label}`}>{label}</span>
