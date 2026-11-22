@@ -79,24 +79,32 @@ export function chartEvents(samples:Sample[],actions:ChartAction[],bounds:[numbe
  return events.filter(e=>Number.isFinite(e.time)&&e.time>=bounds[0]&&e.time<=bounds[1]).sort((a,b)=>a.time-b.time);
 }
 
-export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm'|'stft_bank1_pct'|'stft_bank2_pct'|'ltft_bank1_pct'|'ltft_bank2_pct'|'coolant_c'|'ac_compressor';
+export type MetricKey='pressure'|'map'|'reducer'|'gas_temp'|'battery'|'rpm'|'stft_bank1_pct'|'stft_bank2_pct'|'ltft_bank1_pct'|'ltft_bank2_pct'|'coolant_c'|'ac_compressor'|'vehicle_speed_kmh';
 export type Metric={key:MetricKey;label:string;color:string};
 export type ChartSource='gas'|'obd'|'mixed';
 export const engineCoolantMetric:Metric={key:'coolant_c',label:'Engine coolant',color:'#b34372'};
 export const metricGroups={
  fuelTrim:{source:'obd',title:'Short-term fuel trim',unit:'%',series:[{key:'stft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'stft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
  longTermTrim:{source:'obd',title:'Long-term fuel trim',unit:'%',series:[{key:'ltft_bank1_pct',label:'Bank 1',color:'#3976d2'},{key:'ltft_bank2_pct',label:'Bank 2',color:'#c26b19'}]},
+ vehicleSpeed:{source:'obd',title:'Vehicle speed',unit:'km/h',series:[{key:'vehicle_speed_kmh',label:'Vehicle speed',color:'#19748a'}]},
  compressor:{source:'obd',title:'A/C compressor',unit:'on/off',series:[{key:'ac_compressor',label:'Clutch',color:'#0d8c84'}]},
  pressure:{source:'gas',title:'Pressure',unit:'bar',series:[{key:'pressure',label:'Gas above manifold',color:'#12856b'},{key:'map',label:'Manifold',color:'#3976d2'}]},
  rpm:{source:'gas',title:'Engine speed',unit:'rpm',series:[{key:'rpm',label:'Engine speed',color:'#6454a4'}]},
  temperature:{source:'mixed',title:'Temperature',unit:'°C',series:[{key:'reducer',label:'Reducer',color:'#d38819'},{key:'gas_temp',label:'Gas',color:'#3976d2'},engineCoolantMetric]},
  battery:{source:'gas',title:'Battery voltage',unit:'V',series:[{key:'battery',label:'Battery',color:'#12856b'}]},
 } satisfies Record<string,{source:ChartSource;title:string;unit:string;series:Metric[]}>;
+const slowOBDFields={
+ ltft_bank1_pct:'ltft_bank1',
+ ltft_bank2_pct:'ltft_bank2',
+ coolant_c:'coolant',
+ vehicle_speed_kmh:'vehicle_speed',
+} as const;
+function isSlowOBDMetric(key:MetricKey):key is keyof typeof slowOBDFields {
+ return key in slowOBDFields;
+}
 export function metricTimestamp(sample:Sample,key:MetricKey):string|undefined {
  if(key==='ac_compressor')return sample.engine?.ac_compressor?.time;
- if(key==='ltft_bank1_pct')return sample.engine?.ltft_bank1?.time;
- if(key==='ltft_bank2_pct')return sample.engine?.ltft_bank2?.time;
- if(key==='coolant_c')return sample.engine?.coolant?.time;
+ if(isSlowOBDMetric(key))return sample.engine?.[slowOBDFields[key]]?.time;
  if(key==='stft_bank1_pct'||key==='stft_bank2_pct')return sample.engine?.time;
  return sample.time;
 }
@@ -106,8 +114,8 @@ export function metricValue(sample:Sample,key:MetricKey):number|null {
   const age=reading?Date.parse(sample.time)-Date.parse(reading.time):NaN;
   return reading&&typeof reading.on==='boolean'&&age>=0&&age<=5000?(reading.on?1:0):null;
  }
- if(key==='ltft_bank1_pct'||key==='ltft_bank2_pct'||key==='coolant_c'){
-  const field=key==='ltft_bank1_pct'?'ltft_bank1':key==='ltft_bank2_pct'?'ltft_bank2':'coolant';
+ if(isSlowOBDMetric(key)){
+  const field=slowOBDFields[key];
   const reading=sample.engine?.[field];
   const age=reading?Date.parse(sample.time)-Date.parse(reading.time):NaN;
   return reading&&age>=0&&age<=(field==='coolant'?30000:15000)&&Number.isFinite(reading.value)?reading.value:null;
@@ -134,8 +142,8 @@ export function metricRange(samples:Sample[],metrics:Metric[],visible:Set<string
  let lo=Infinity,hi=-Infinity;
  for(const s of samples)for(const m of metrics){const value=visible.has(m.key)?metricValue(s,m.key):null;if(value!==null){lo=Math.min(lo,value);hi=Math.max(hi,value);}}
  for(const {bar} of references){lo=Math.min(lo,bar);hi=Math.max(hi,bar);}
- if(lo===Infinity)return unit==='rpm'?[0,1000]:unit==='°C'?[0,100]:unit==='V'?[0,16]:unit==='%'?[-10,10]:[0,2];
- const step=unit==='rpm'?100:unit==='°C'?1:unit==='V'?.5:unit==='%'?1:.1;
+ if(lo===Infinity)return unit==='rpm'?[0,1000]:unit==='km/h'?[0,10]:unit==='°C'?[0,100]:unit==='V'?[0,16]:unit==='%'?[-10,10]:[0,2];
+ const step=unit==='rpm'?100:unit==='°C'||unit==='km/h'?1:unit==='V'?.5:unit==='%'?1:.1;
  const pad=Math.max(step,(hi-lo)*.15);
  return [unit==='°C'||unit==='%'?Math.floor((lo-pad)/step)*step:Math.max(0,Math.floor((lo-pad)/step)*step),Math.ceil((hi+pad)/step)*step];
 }

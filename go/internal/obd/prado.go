@@ -23,9 +23,9 @@ type Client struct {
 	compressorAttempt      time.Time
 	compressorReading      *SwitchReading
 	diagnostics            bool
-	diagnosticReadings     [3]*Reading
-	diagnosticAttempt      [3]time.Time
-	diagnosticUnavailable  [3]bool
+	diagnosticReadings     [4]*Reading
+	diagnosticAttempt      [4]time.Time
+	diagnosticUnavailable  [4]bool
 }
 
 type Reading struct {
@@ -38,6 +38,7 @@ type Sample struct {
 	LTFT1        *Reading       `json:"ltft_bank1,omitempty"`
 	LTFT2        *Reading       `json:"ltft_bank2,omitempty"`
 	Coolant      *Reading       `json:"coolant,omitempty"`
+	VehicleSpeed *Reading       `json:"vehicle_speed,omitempty"` // km/h
 	Time         time.Time      `json:"time"`
 	AuxTime      time.Time      `json:"aux_time,omitempty"`
 	RPM          *float64       `json:"rpm,omitempty"`
@@ -71,7 +72,7 @@ func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error)
 	return client, nil
 }
 
-// SetDiagnostics enables slower LTFT and coolant reads. Configure before polling.
+// SetDiagnostics enables slower LTFT, coolant and vehicle speed reads. Configure before polling.
 func (c *Client) SetDiagnostics(enabled bool) { c.diagnostics = enabled }
 
 // readDiagnostic limits each cycle to one extra request, with separate actual
@@ -81,7 +82,7 @@ func (c *Client) readDiagnostic(ctx context.Context) error {
 	for i, field := range []struct {
 		pid      byte
 		interval time.Duration
-	}{{0x07, 5 * time.Second}, {0x09, 5 * time.Second}, {0x05, 10 * time.Second}} {
+	}{{0x07, 5 * time.Second}, {0x09, 5 * time.Second}, {0x05, 10 * time.Second}, {0x0d, 5 * time.Second}} {
 		if c.diagnosticUnavailable[i] || (!c.diagnosticAttempt[i].IsZero() && now.Sub(c.diagnosticAttempt[i]) < field.interval) {
 			continue
 		}
@@ -94,9 +95,12 @@ func (c *Client) readDiagnostic(ctx context.Context) error {
 			c.diagnosticUnavailable[i] = true
 			return nil
 		}
-		value := (float64(data[0]) - 128) * 100 / 128
-		if field.pid == 0x05 {
-			value = float64(data[0]) - 40
+		value := float64(data[0])
+		switch field.pid {
+		case 0x07, 0x09:
+			value = (value - 128) * 100 / 128
+		case 0x05:
+			value -= 40
 		}
 		c.diagnosticReadings[i] = &Reading{Time: now, Value: value}
 		return nil
@@ -132,7 +136,7 @@ func (c *Client) next(ctx context.Context, refreshAux bool, readRPM bool) (Sampl
 		sample.AuxTime = c.auxiliary.AuxTime
 	}
 	// Status already consumes this cycle's extra-query budget. Spread the
-	// optional fields over other cycles instead of delaying one frame by all three.
+	// optional fields over other cycles instead of delaying one frame by all of them.
 	if !refreshAux || readRPM {
 		if c.compressorDue(time.Now()) {
 			if err := c.readCompressor(ctx); err != nil {
@@ -152,6 +156,7 @@ func (c *Client) next(ctx context.Context, refreshAux bool, readRPM bool) (Sampl
 		sample.LTFT1 = c.diagnosticReadings[0]
 		sample.LTFT2 = c.diagnosticReadings[1]
 		sample.Coolant = c.diagnosticReadings[2]
+		sample.VehicleSpeed = c.diagnosticReadings[3]
 	}
 	for _, reading := range []struct {
 		pid  byte

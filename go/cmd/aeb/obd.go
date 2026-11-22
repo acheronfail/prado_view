@@ -25,7 +25,7 @@ func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) erro
 	baud := fs.Int("baud", 38400, "computer-to-adapter baud rate")
 	compressor := fs.Bool("compressor", true, "record Toyota A/C compressor clutch status")
 	probe := fs.Bool("probe-ac", false, "capture undecoded read-only Toyota compressor candidate replies as JSONL")
-	diagnostics := fs.Bool("diagnostics", true, "record slower long-term trims and coolant")
+	diagnostics := fs.Bool("diagnostics", true, "record slower long-term trims, coolant and vehicle speed")
 	full := fs.Bool("full", false, "query RPM and loop status every cycle instead of prioritizing trims")
 	count := fs.Int("count", 0, "samples to record (0 continues until Ctrl-C)")
 	interval := fs.Duration("interval", 0, "delay between samples")
@@ -104,7 +104,7 @@ func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, 
 		writer.Flush()
 		return writer.Error()
 	}
-	if err := write([]string{"time_utc", "rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "aux_time_utc", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time", "ac_compressor_on", "ac_compressor_time"}); err != nil {
+	if err := write([]string{"time_utc", "rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "aux_time_utc", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time", "ac_compressor_on", "ac_compressor_time", "vehicle_speed_kmh", "vehicle_speed_time"}); err != nil {
 		return err
 	}
 	for i := 0; count == 0 || i < count; i++ {
@@ -125,18 +125,22 @@ func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, 
 			obdNumber(sample.STFT1), obdNumber(sample.STFT2),
 			obdStatus(sample.Status[0]), obdStatus(sample.Status[1]), sample.AuxTime.Format(time.RFC3339Nano),
 		}
-		for _, reading := range []*obd.Reading{sample.LTFT1, sample.LTFT2, sample.Coolant} {
+		appendReading := func(reading *obd.Reading) {
 			if reading == nil {
 				row = append(row, "", "")
 			} else {
 				row = append(row, obdNumber(&reading.Value), reading.Time.Format(time.RFC3339Nano))
 			}
 		}
+		appendReading(sample.LTFT1)
+		appendReading(sample.LTFT2)
+		appendReading(sample.Coolant)
 		if sample.ACCompressor == nil {
 			row = append(row, "", "")
 		} else {
 			row = append(row, strconv.FormatBool(sample.ACCompressor.On), sample.ACCompressor.Time.Format(time.RFC3339Nano))
 		}
+		appendReading(sample.VehicleSpeed)
 		if err := write(row); err != nil {
 			return err
 		}

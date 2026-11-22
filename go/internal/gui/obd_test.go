@@ -59,6 +59,8 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 					reply = "410970\r>"
 				case "0105":
 					reply = "41057D\r>"
+				case "010D":
+					reply = "410D00\r>"
 				case "010C":
 					reply = "410C0BB8\r>"
 				}
@@ -88,6 +90,10 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	if state.Sample == nil || state.Sample.STFT1 == nil || *state.Sample.STFT1 != -10.9375 || state.Sample.STFT2 == nil || *state.Sample.STFT2 != 7.8125 {
 		t.Fatalf("wrong trim data: %+v", state.Sample)
 	}
+	waitFor(t, func() bool {
+		sample := c.OBD().Sample
+		return sample != nil && sample.VehicleSpeed != nil && sample.VehicleSpeed.Value == 0
+	})
 	recording := c.State()
 	if !recording.Recording || recording.RecordingCount == 0 || recording.Timeline == nil || !recording.History[0].EngineOnly {
 		t.Fatal("OBD did not automatically begin recording", recording.RecordingCount)
@@ -211,7 +217,7 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 		t.Fatal(err)
 	}
 	trim1, trim2, rpm := -10.9375, 0.0, 750.0
-	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}, ACCompressor: &obd.SwitchReading{Time: s.Time.Add(-time.Second), On: false}, LTFT1: &obd.Reading{Time: s.Time.Add(-time.Second), Value: 12.5}, Coolant: &obd.Reading{Time: s.Time.Add(-2 * time.Second), Value: 85}}
+	engine := &obd.Sample{Time: s.Time.Add(-time.Second), STFT1: &trim1, STFT2: &trim2, RPM: &rpm, Status: [2]byte{2, 2}, ACCompressor: &obd.SwitchReading{Time: s.Time.Add(-time.Second), On: false}, LTFT1: &obd.Reading{Time: s.Time.Add(-time.Second), Value: 12.5}, Coolant: &obd.Reading{Time: s.Time.Add(-2 * time.Second), Value: 85}, VehicleSpeed: &obd.Reading{Time: s.Time.Add(-3 * time.Second), Value: 0}}
 	c.state.Source = "serial"
 	c.obdState = OBDState{Status: "connected", Sample: engine}
 	if err := c.beginRecordingLocked(s.Time); err != nil {
@@ -238,6 +244,9 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 	if got := view(replay).Engine; got == nil || got.Time != engine.Time || got.STFT1 == nil || *got.STFT1 != trim1 {
 		t.Fatal("OBD reading lost in replay", got)
 	}
+	if got := view(replay).Engine.VehicleSpeed; got == nil || got.Value != 0 || !got.Time.Equal(engine.VehicleSpeed.Time) {
+		t.Fatal("vehicle speed lost in replay", got)
+	}
 	var output bytes.Buffer
 	if err := exportCSV(&output, bytes.NewReader(recorded)); err != nil {
 		t.Fatal(err)
@@ -252,6 +261,9 @@ func TestOBDRecordingReplayAndCSV(t *testing.T) {
 	}
 	if columns["ac_compressor_on"] != "false" || columns["ac_compressor_time"] == "" {
 		t.Fatal("off state lost in CSV", columns)
+	}
+	if columns["vehicle_speed_kmh"] != "0" || columns["vehicle_speed_time"] != engine.VehicleSpeed.Time.Format(time.RFC3339Nano) {
+		t.Fatal("vehicle speed lost in CSV", columns)
 	}
 	if columns["ltft_bank1_pct"] != "12.5" || columns["coolant_c"] != "85" {
 		t.Fatal("diagnostic CSV values lost", columns)

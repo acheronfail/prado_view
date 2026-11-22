@@ -58,7 +58,9 @@ closing the window, allowing the acquisition owner to finish its cleanup.
 - Injector timings, pressure, temperature, battery voltage and engine speed
   (RPM) are stacked. Pressure plots gas pressure above manifold alongside
   manifold pressure. Temperature plots reducer and gas readings from the gas
-  ECU alongside engine coolant from OBD when available. Signal
+  ECU alongside engine coolant from OBD when available. The OBD vehicle speed
+  chart shows km/h on the same timeline as the fuel trims. Speed and its
+  measurement timestamp are retained in recordings and CSV exports. Signal
   buttons hide/show individual pressure and temperature lines. All charts share
   the time window, hover cursor, pause and drag-to-zoom controls.
   Unavailable/inactive readings stay gaps, and extrapolated temperatures are

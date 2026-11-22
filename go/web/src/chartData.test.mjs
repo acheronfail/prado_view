@@ -170,13 +170,18 @@ test('OBD trims retain negative and zero values and leave stale or future readin
 
 test('slow OBD metrics retain their own ages and unavailable fields stay gaps',()=>{
  const time='2026-11-16T05:00:10Z';
- const engine={time,ltft_bank1:{time:'2026-11-16T05:00:00Z',value:-12.5},coolant:{time:'2026-11-16T04:59:50Z',value:85}};
+ const vehicle_speed={time:'2026-11-16T05:00:06Z',value:0};
+ const engine={time,ltft_bank1:{time:'2026-11-16T05:00:00Z',value:-12.5},coolant:{time:'2026-11-16T04:59:50Z',value:85},vehicle_speed};
  const point={time,mode:'unknown',engine};
- const visible=new Set(['ltft_bank1_pct','ltft_bank2_pct','coolant_c']);
+ const visible=new Set(['ltft_bank1_pct','ltft_bank2_pct','coolant_c','vehicle_speed_kmh']);
  assert.deepEqual(metricSeries([point],metricGroups.longTermTrim.series,visible).slice(1),[[-12.5],[null]]);
  const temperature=metricGroups.temperature;
  assert.deepEqual(metricSeries([point],temperature.series,visible).slice(1),[[null],[null],[85]]);
  const later={...point,time:'2026-11-16T05:00:25Z'};
+ const speed=metricGroups.vehicleSpeed;
+ assert.deepEqual(metricSeries([point],speed.series,visible)[1],[0]);
+ assert.equal(metricTimestamp(point,'vehicle_speed_kmh'),vehicle_speed.time);
+ assert.deepEqual(metricSeries([later],speed.series,visible)[1],[null]);
  assert.deepEqual(metricSeries([later],metricGroups.longTermTrim.series,visible).slice(1),[[null],[null]]);
  assert.deepEqual(metricSeries([later],temperature.series,visible).slice(1),[[null],[null],[null]]);
 });

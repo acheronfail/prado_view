@@ -138,7 +138,7 @@
   ctx.stroke();
   ctx.restore();
  }
- const integerUnits=$derived(unit==='°C'||unit==='rpm');
+ const integerUnits=$derived(unit==='°C'||unit==='rpm'||unit==='km/h');
  const tooltipHeaderWidth=220;
  const tooltipWidth=$derived(metrics?270:tooltipHeaderWidth);
  const placement=$derived(tooltipPosition(anchor,hostBounds,viewport,{width:tooltipWidth,height:tooltipHeight}));
@@ -305,7 +305,7 @@
    {#if metrics?.some(m=>m.key==='stft_bank1_pct'||m.key==='stft_bank2_pct')&&hovered.engine}
     <p class="chart-tooltip-date">OBD cycle started {dateTimeFormat.format(new Date(hovered.engine.time))}. Banks polled sequentially.</p>
    {/if}
-   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={m.color}></i>{m.label}</span><b>{unit==='on/off'?(metricValue(hovered,m.key)===null?'—':metricValue(hovered,m.key)===1?'On':'Off'):metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit==='on/off'?'':unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c','ac_compressor'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
+   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={m.color}></i>{m.label}</span><b>{unit==='on/off'?(metricValue(hovered,m.key)===null?'—':metricValue(hovered,m.key)===1?'On':'Off'):metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit==='on/off'?'':unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c','ac_compressor','vehicle_speed_kmh'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
     {@const limit=pressureLimits.find(({from,to})=>from<=hoveredTime&&hoveredTime<to)}
     {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}

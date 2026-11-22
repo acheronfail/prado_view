@@ -70,10 +70,11 @@ Windows discovery/connection needs a hardware smoke test on a Windows PC.
 
 Use `--count 0` to log until Ctrl-C. By default both trims are read each cycle,
 loop status roughly every two seconds, and RPM is left to the gas ECU.
-Long-term trims (both banks, about every five seconds) and engine coolant
-(about every ten seconds) are enabled by default; uncheck **Long-term trims
-and coolant** before connecting, or pass `--diagnostics=false` to the CLI to
-disable them. Each slow field retains its own measurement timestamp.
+Long-term trims and vehicle speed (km/h) are polled about every five seconds.
+Engine coolant is polled about every ten seconds. These readings are enabled
+by default. Uncheck **Long-term trims, coolant and vehicle speed** before
+connecting or pass `--diagnostics=false` to disable them. Each reading retains
+its own measurement timestamp.
 Only one extra request is sent per trim cycle. **A/C compressor status** is a
 separate optional checkbox (CLI: `--compressor=false` disables it). Its
 ECU-reported clutch state has a timestamped on/off chart, appears in JSONL and

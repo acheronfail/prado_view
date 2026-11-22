@@ -762,7 +762,7 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		name := fmt.Sprintf("group%d_%s", telemetry.DisplayGroups[i], telemetry.DisplayChannels[i])
 		header = append(header, "petrol_"+name+"_ms", "gas_"+name+"_ms")
 	}
-	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time", "ac_compressor_on", "ac_compressor_time")
+	header = append(header, "manifold_pressure_bar", "reducer_temperature_c", "gas_temperature_c", "battery_v", "obd_time", "obd_rpm", "stft_bank1_pct", "stft_bank2_pct", "fuel_system1_status_hex", "fuel_system2_status_hex", "obd_aux_time", "ltft_bank1_pct", "ltft_bank1_time", "ltft_bank2_pct", "ltft_bank2_time", "coolant_c", "coolant_time", "ac_compressor_on", "ac_compressor_time", "vehicle_speed_kmh", "vehicle_speed_time")
 	if err := w.Write(header); err != nil {
 		return err
 	}
@@ -846,15 +846,7 @@ func exportCSV(out io.Writer, in io.Reader) error {
 		} else {
 			row = append(row, "", "", "", "", "", "", "")
 		}
-		readings := [3]*obd.Reading{}
-		if engine != nil {
-			readings = [3]*obd.Reading{engine.LTFT1, engine.LTFT2, engine.Coolant}
-		}
-		for i, reading := range readings {
-			maxAge := 15 * time.Second
-			if i == 2 {
-				maxAge = 30 * time.Second
-			}
+		appendReading := func(reading *obd.Reading, maxAge time.Duration) {
 			if reading == nil || s.Time.Before(reading.Time) || s.Time.Sub(reading.Time) > maxAge {
 				row = append(row, "", "")
 			} else {
@@ -862,14 +854,22 @@ func exportCSV(out io.Writer, in io.Reader) error {
 			}
 		}
 		var compressor *obd.SwitchReading
+		var vehicleSpeed *obd.Reading
 		if engine != nil {
+			appendReading(engine.LTFT1, 15*time.Second)
+			appendReading(engine.LTFT2, 15*time.Second)
+			appendReading(engine.Coolant, 30*time.Second)
 			compressor = engine.ACCompressor
+			vehicleSpeed = engine.VehicleSpeed
+		} else {
+			row = append(row, "", "", "", "", "", "")
 		}
 		if compressor == nil || s.Time.Before(compressor.Time) || s.Time.Sub(compressor.Time) > 5*time.Second {
 			row = append(row, "", "")
 		} else {
 			row = append(row, strconv.FormatBool(compressor.On), compressor.Time.Format(time.RFC3339Nano))
 		}
+		appendReading(vehicleSpeed, 15*time.Second)
 		if err := w.Write(row); err != nil {
 			return err
 		}
