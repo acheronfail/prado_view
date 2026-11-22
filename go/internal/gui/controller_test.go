@@ -12,6 +12,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -150,6 +151,47 @@ func TestDemoRecordStopExportAndReopen(t *testing.T) {
 	}
 	if _, err := c.Export("../csv"); err == nil {
 		t.Fatal("invalid export format accepted")
+	}
+}
+
+func TestRecordingExportLabel(t *testing.T) {
+	c := testController(t)
+	sample, err := newDemo().Next(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var recording bytes.Buffer
+	if err := json.NewEncoder(&recording).Encode(sample); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Load(&recording); err != nil {
+		t.Fatal(err)
+	}
+	h := (&Server{controller: c}).handler("/token/", "127.0.0.1:1234")
+	for _, test := range []struct{ label, suffix string }{
+		{"  Rough idle / after warm-up?  ", "-Rough-idle-after-warm-up"},
+		{" \t ", ""},
+		{`../\:*?`, ""},
+		{strings.Repeat("🚗", 60), "-" + strings.Repeat("🚗", 48)},
+	} {
+		body, err := json.Marshal(map[string]string{"format": "jsonl", "label": test.label})
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := httptest.NewRequest("POST", "http://127.0.0.1:1234/token/api/export", bytes.NewReader(body))
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		var saved struct{ Name, Folder string }
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &saved) != nil {
+			t.Fatalf("export failed for %q: %d %s", test.label, w.Code, w.Body.String())
+		}
+		pattern := `^GasScope-demo-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}` + regexp.QuoteMeta(test.suffix) + `(-\d+)?\.jsonl$`
+		if !regexp.MustCompile(pattern).MatchString(saved.Name) || saved.Folder != c.options.ExportDir {
+			t.Fatalf("unexpected export for %q: %+v", test.label, saved)
+		}
+		if _, err := os.Stat(filepath.Join(saved.Folder, saved.Name)); err != nil {
+			t.Fatal(err)
+		}
 	}
 }
 

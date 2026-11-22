@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode"
 
 	"aeb.local/client/internal/acquisition"
 	"aeb.local/client/internal/config"
@@ -658,6 +659,25 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 }
 
 func (c *Controller) Export(format string) (string, error) {
+	return c.export(format, "")
+}
+
+func recordingFilenameLabel(label string) string {
+	label = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) || strings.ContainsRune(`<>:"/\|?*`, r) {
+			return ' '
+		}
+		return r
+	}, label)
+	label = strings.Trim(strings.Join(strings.Fields(label), "-"), ".-")
+	// Leave room for the timestamp, extension and duplicate number even with four-byte runes.
+	if runes := []rune(label); len(runes) > 48 {
+		label = strings.TrimRight(string(runes[:48]), ".-")
+	}
+	return label
+}
+
+func (c *Controller) export(format, label string) (string, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.state.Recording {
@@ -693,6 +713,9 @@ func (c *Controller) Export(format string) (string, error) {
 		base += "demo-"
 	}
 	base += time.Now().Format("2006-01-02_15-04-05")
+	if label := recordingFilenameLabel(label); label != "" {
+		base += "-" + label
+	}
 	var path string
 	var out *os.File
 	for n := 0; n < 1000; n++ {

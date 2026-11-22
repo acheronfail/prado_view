@@ -40,6 +40,9 @@
  let windowRequest:{id:string;abort:AbortController}|undefined;
  let nextWindowRead=0;
  let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false),savingConfiguration=$state(false);
+ let saveButton:HTMLButtonElement;
+ let saveRecordingDialog:HTMLDialogElement;
+ let recordingLabel=$state('');
  let fileInput:HTMLInputElement; let chartToolbar=$state<HTMLDivElement>(); let diagnosticsButton=$state<HTMLButtonElement>();
  async function toggleDiagnostics(){checksOpen=!checksOpen;if(checksOpen&&window.innerWidth<=980){await tick();chartToolbar?.scrollIntoView({block:'start'});}}
  function closeDiagnostics(){checksOpen=false;diagnosticsButton?.focus();}
@@ -314,7 +317,29 @@
    const response=await fetch('api/open',{method:'POST',headers:{'X-Recording-Name':encodeURIComponent(file.name)},body:file});if(!response.ok){const b=await response.json();throw new Error(b.error);}
   }catch(e){error=e instanceof TypeError?'The file could not be opened. Select it again or try another recording.':(e as Error).message;}finally{busy=false;fileInput.value='';}
  }
- async function save(format='jsonl'){saveMenu=false;savingConfiguration=format==='ml8';busy=true;error='';try{const r=await api(format==='ml8'?'configuration':'export',format==='ml8'?{session:session.session}:{format});notify(`${format==='ml8'?'ECU configuration':format==='csv'?'CSV':'Recording'} saved to ${r.folder.split(/[\\/]/).filter(Boolean).pop()}.`);}catch(e){error=(e as Error).message;}finally{busy=false;savingConfiguration=false;}}
+ function promptForRecordingLabel(){
+  saveMenu=false;
+  recordingLabel='';
+  saveButton.focus();
+  saveRecordingDialog.showModal();
+ }
+ function saveRecording(event:SubmitEvent){
+  event.preventDefault();
+  saveRecordingDialog.close();
+  void save('jsonl',recordingLabel);
+ }
+ async function save(format:'jsonl'|'csv'|'ml8',label?:string){
+  saveMenu=false;
+  savingConfiguration=format==='ml8';
+  busy=true;
+  error='';
+  try{
+   const r=await api(format==='ml8'?'configuration':'export',format==='ml8'?{session:session.session}:{format,label});
+   const folder=r.folder.split(/[\\/]/).filter(Boolean).pop();
+   const name=format==='ml8'?'ECU configuration':format==='csv'?'CSV':r.name;
+   notify(`${name} saved to ${folder}.`);
+  }catch(e){error=(e as Error).message;}finally{busy=false;savingConfiguration=false;}
+ }
  const portLabel=(p:string)=>p.replace('/dev/cu.','').replace('/dev/','');
 </script>
 
@@ -322,6 +347,15 @@
  .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:#647281;font-size:11px}
  .pressure-limit i{width:15px;border-top:2px dotted #748291}
  @media(any-pointer:coarse){.marker-placement{min-height:44px}}
+ .save-recording-dialog{width:min(420px,calc(100% - 32px));padding:24px;border:1px solid #dce2e8;border-radius:10px;color:inherit;background:#fff;box-shadow:0 12px 36px #14263826}
+ .save-recording-dialog::backdrop{background:#18243166}
+ .save-recording-dialog h2{margin:0 0 16px;font-size:18px}
+ .save-recording-dialog label{display:block;margin-bottom:6px;font-weight:600}
+ .save-recording-dialog input{width:100%;padding:9px 10px;border:1px solid #cdd8de;border-radius:6px;color:inherit}
+ .save-recording-dialog input:focus-visible{outline:2px solid #287b65;outline-offset:2px}
+ .save-recording-dialog p{margin:8px 0 20px;color:#626f7d;font-size:13px}
+ .save-recording-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
+ .save-recording-actions .primary{min-width:0;height:40px}
 </style>
 
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape'){saveMenu=false;placingMarker=false;}}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
@@ -334,8 +368,8 @@
   <div class="header-actions">
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||obdActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
-   <div class="save-wrap"><button class="button secondary" onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
-    {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={()=>save('jsonl')}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
+   <div class="save-wrap"><button class="button secondary" bind:this={saveButton} onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
+    {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={promptForRecordingLabel}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
   </div>
  </header>
@@ -454,4 +488,16 @@
   <div hidden={page!=='configuration'}><Configuration {session} sample={latest}/></div>
  </main>
  <input class="sr-only" type="file" accept=".jsonl,.ndjson" bind:this={fileInput} onchange={openFile} aria-label="Open a recording file" tabindex="-1"/>
+ <dialog class="save-recording-dialog" bind:this={saveRecordingDialog} aria-labelledby="save-recording-title">
+  <form onsubmit={saveRecording}>
+   <h2 id="save-recording-title">Save recording</h2>
+   <label for="recording-label">Label (optional)</label>
+   <input id="recording-label" type="text" bind:value={recordingLabel} maxlength={48} placeholder="e.g. Rough idle" aria-describedby="recording-label-help"/>
+   <p id="recording-label-help">The label is added after the date and time in the filename.</p>
+   <div class="save-recording-actions">
+    <button type="button" class="button secondary" onclick={()=>saveRecordingDialog.close()}>Cancel</button>
+    <button type="submit" class="button primary">Save</button>
+   </div>
+  </form>
+ </dialog>
 </div>

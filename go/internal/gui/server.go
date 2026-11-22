@@ -1143,12 +1143,13 @@ func (s *Server) handler(prefix, host string) http.Handler {
 	mux.HandleFunc("POST /api/export", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Format string `json:"format"`
+			Label  string `json:"label"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 4096)).Decode(&body); err != nil {
 			fail(w, 400, err)
 			return
 		}
-		path, err := c.Export(body.Format)
+		path, err := c.export(body.Format, body.Label)
 		if err != nil {
 			fail(w, 409, err)
 			return
