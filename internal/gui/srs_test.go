@@ -144,3 +144,24 @@ func TestDisconnectFinishesRecordingBeforeDiagnostics(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSRSClearRequiresLiveSnapshot(t *testing.T) {
+	c := testController(t)
+	c.options.OpenOBD = func(context.Context, string) (io.ReadWriteCloser, error) { t.Fatal("unexpected open"); return nil, nil }
+	mux := http.NewServeMux()
+	obdRoutes(mux, c)
+	for _, test := range []struct {
+		body   string
+		status int
+	}{
+		{`{"device":"OBD-AUS","snapshot_id":"id"}`, 400},
+		{`{"device":"OBD-AUS","confirmation":"CLEAR SRS"}`, 400},
+		{`{"device":"OBD-AUS","snapshot_id":"id","confirmation":"CLEAR SRS"}`, 409},
+	} {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("POST", "/api/obd/srs/clear", strings.NewReader(test.body)))
+		if w.Code != test.status {
+			t.Fatal(w.Code, w.Body.String())
+		}
+	}
+}

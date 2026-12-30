@@ -1,7 +1,7 @@
 # Prado 120 SRS snapshot
 
-This experimental mode makes one read-only attempt through the OBD-AUS
-Bluetooth adapter. A 2004 Australian Prado Grande returned three valid SRS
+Each **Read SRS once** request is read-only. The GUI offers a separate
+experimental clear action on the connected OBD-AUS adapter. A 2004 Australian Prado Grande returned three valid SRS
 responses at address 58. Their interpretation is still experimental.
 OBD2 Australia [advertises engine/general faults only](https://obd2australia.com.au/product/obd-aus-bluetooth-scan-tool-obd2-scan-tool/).
 
@@ -36,6 +36,34 @@ traffic, including any partial replies. The JSON result goes to standard output.
 bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
   --trace "$HOME/Desktop/prado-srs-$(date +%Y%m%d-%H%M%S).jsonl"
 ```
+
+## Compare readings after a clear request
+
+Clearing may erase **all SRS fault history** and cannot repair a fault.
+Keep any evidence needed for diagnosis before clearing. This request has
+only been tested with simulated replies. The Prado may reject it.
+
+1. Park with the ignition on, engine off and diagnostic jumper removed.
+   Keep the vehicle stationary throughout. Choose **Read SRS once**.
+2. With a complete, unambiguous read containing a candidate code, the GUI
+   saves the original report as `sessions/srs-*.json` in its data directory.
+   Choose **Clear SRS codes…** only if you intend to erase the history.
+3. Type `CLEAR SRS` and choose **Clear all SRS codes**. The confirmation
+   applies once to the latest snapshot on this connection for five minutes.
+   Prado View checks speed and RPM directly, then repeats the SRS reads.
+   Missing data, movement, a running engine or changed replies block the request.
+4. After polling resumes, choose **Read SRS once** to compare the raw replies.
+   The comparison stays in the app for that adapter until dismissed, replaced
+   or the app closes. An acknowledgement does not establish that a code was
+   erased. An unchanged code could have persisted or returned immediately.
+   After an uncertain outcome, read again before considering further action.
+
+Toyota RM990E page 05-1125 describes clearing with a hand-held tester but
+does not specify the wire format. Prado View uses one physically addressed
+[ISO 14230-3 §8.5](https://www.internetsomething.com/kwp/KWP2000%20ISO%2014230-3.pdf#page=62)
+service `14` without a group parameter. Only a single valid `54` response
+counts as acknowledgement. There is no retry or alternative command.
+The CLI remains read-only.
 
 ## What the snapshot means
 
@@ -95,6 +123,6 @@ for testing. The CLI exposes each validated identifier payload in
   [ELM327 data sheet](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf)
   describes protocol selection and KWP framing. Frames must match the
   expected addresses, length, checksum and response service.
-- Only the three fixed diagnostic reads are requested. No clearing,
-  actuator tests, coding, address sweep or generic command entry is provided.
+- Ordinary reads send only the three fixed diagnostic queries. There are no
+  actuator tests, coding, address sweeps or generic command entry.
   The CLI runs only the snapshot. The GUI resumes its existing engine session.

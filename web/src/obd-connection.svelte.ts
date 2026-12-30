@@ -1,10 +1,14 @@
 import type {OBDState} from './types';
 import {api} from './api';
 
+type SRSReply={request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]};
+export type SRSReport={adapter:string;note:string;error?:string;reads:SRSReply[]|null;snapshot_id?:string;clear_attempted?:boolean;clear_reply?:SRSReply};
+export type Snapshot={report:SRSReport;captured:string;device:string};
 type Device={id:string;name:string;rssi:number};
 
 // Keep discovery, the selected adapter and engine settings across workspaces.
 export class OBDConnection {
+ comparison=$state<{before:Snapshot;outcome:string}|null>(null);
  state=$state<OBDState>({status:'disconnected'});
  device=$state('');
  devices=$state<Device[]>([]);

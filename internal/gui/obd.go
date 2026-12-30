@@ -113,6 +113,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		failure = err
 		return
 	}
+	var baseline srsBaseline
 	firstSample := true
 	var previous time.Time
 	var average float64
@@ -133,7 +134,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 			c.obdState.Status = "srs"
 			c.obdState.RateHz = 0
 			c.mu.Unlock()
-			report, readErr := obd.ReadPradoSRS(req.ctx, port)
+			report, readErr := baseline.run(req, client, port, c.options.DataDir)
 			req.result <- srsResult{report, readErr}
 			c.mu.Lock()
 			if ctx.Err() == nil {
@@ -211,6 +212,23 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 			return
 		}
 		// Preserve partial replies if a later read failed.
+		jsonOut(w, report)
+	})
+	mux.HandleFunc("POST /api/obd/srs/clear", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Device       string `json:"device"`
+			SnapshotID   string `json:"snapshot_id"`
+			Confirmation string `json:"confirmation"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || body.SnapshotID == "" || body.Confirmation != "CLEAR SRS" {
+			fail(w, 400, fmt.Errorf("confirm clearing all SRS codes for the latest snapshot"))
+			return
+		}
+		report, err := c.srsSession(r.Context(), body.Device, body.SnapshotID)
+		if err != nil && report.Error == "" {
+			fail(w, 409, err)
+			return
+		}
 		jsonOut(w, report)
 	})
 	mux.HandleFunc("POST /api/obd/scan", func(w http.ResponseWriter, r *http.Request) {

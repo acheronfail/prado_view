@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -83,7 +84,9 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 				case "010D":
 					reply = "410D00\r>"
 				case "010C":
-					reply = "410C0BB8\r>"
+					reply = "410C0000\r>"
+				case "14":
+					reply = "81F058541D\r>"
 				}
 				if _, err = io.WriteString(peer, reply); err != nil {
 					return
@@ -207,6 +210,27 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	if state := c.State(); state.Status != "recording" || state.Timeline.ID != timeline {
 		t.Fatal("SRS interrupted LPG recording")
 	}
+	before = c.OBD().Sample.Time
+	snapshot, err := c.ReadSRS(t.Context(), "OBD-AUS")
+	if err != nil || snapshot.SnapshotID == "" {
+		t.Fatal(snapshot, err)
+	}
+	data, err := os.ReadFile(filepath.Join(c.options.DataDir, "sessions", snapshot.SnapshotID))
+	if err != nil || !bytes.Contains(data, []byte("84F0585301915304")) {
+		t.Fatal("missing original reply", err)
+	}
+	waitFor(t, resumed)
+	before = c.OBD().Sample.Time
+	clear, err := c.srsSession(t.Context(), "OBD-AUS", snapshot.SnapshotID)
+	if err != nil || !clear.ClearAttempted || clear.ClearReply == nil {
+		t.Fatal(clear, err)
+	}
+	waitFor(t, resumed)
+	before = c.OBD().Sample.Time
+	if _, err = c.srsSession(t.Context(), "OBD-AUS", snapshot.SnapshotID); err == nil {
+		t.Fatal("reused confirmation")
+	}
+	waitFor(t, resumed)
 	c.Stop()
 	waitFor(t, func() bool {
 		state := c.State()

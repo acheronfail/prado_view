@@ -2,15 +2,20 @@ package gui
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
+	"os"
+	"path/filepath"
 	"time"
 
 	"github.com/acheronfail/prado_view/internal/obd"
 )
 
 type srsRequest struct {
-	ctx    context.Context
-	result chan srsResult
+	clearID string
+	ctx     context.Context
+	result  chan srsResult
 }
 type srsResult struct {
 	report obd.SRSReport
@@ -20,6 +25,10 @@ type srsResult struct {
 // ReadSRS reserves the same adapter as engine polling, but never starts a
 // recording. Holding obdScan also excludes discovery during a one-shot read.
 func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport, error) {
+	return c.srsSession(parent, name, "")
+}
+
+func (c *Controller) srsSession(parent context.Context, name, clearID string) (obd.SRSReport, error) {
 	if !c.obdScan.TryLock() {
 		return obd.SRSReport{}, fmt.Errorf("OBD adapter busy")
 	}
@@ -30,7 +39,7 @@ func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport
 		c.mu.Unlock()
 		ctx, cancel := context.WithTimeout(parent, 45*time.Second)
 		defer cancel()
-		req := srsRequest{ctx, make(chan srsResult, 1)}
+		req := srsRequest{clearID, ctx, make(chan srsResult, 1)}
 		select {
 		case requests <- req:
 		case <-ctx.Done():
@@ -47,7 +56,7 @@ func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport
 			return obd.SRSReport{}, ctx.Err()
 		}
 	}
-	if c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
+	if clearID != "" || c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
 		c.mu.Unlock()
 		return obd.SRSReport{}, fmt.Errorf("OBD adapter unavailable for SRS")
 	}
@@ -72,4 +81,51 @@ func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport
 	stop := context.AfterFunc(ctx, func() { port.Close() })
 	defer stop()
 	return obd.ReadPradoSRS(ctx, port)
+}
+
+// Owned by one runOBD goroutine. A reconnect, new read or clear attempt
+// invalidates any earlier confirmation, even if the adapter name is reused.
+type srsBaseline struct {
+	report   obd.SRSReport
+	captured time.Time
+}
+
+func (b *srsBaseline) run(req srsRequest, engine *obd.Client, port io.ReadWriter, dir string) (obd.SRSReport, error) {
+	previous := *b
+	*b = srsBaseline{}
+	if req.clearID != "" {
+		if req.clearID != previous.report.SnapshotID || time.Since(previous.captured) > 5*time.Minute {
+			return obd.SRSReport{}, fmt.Errorf("take a fresh SRS snapshot before clearing")
+		}
+		return engine.ClearPradoSRS(req.ctx, port, previous.report)
+	}
+	report, err := obd.ReadPradoSRS(req.ctx, port)
+	if err != nil || len(report.Reads) != 3 || len(report.Reads[2].Candidates) == 0 {
+		return report, err
+	}
+	for _, r := range report.Reads {
+		if r.Negative != "" || len(r.Frames) != 1 {
+			return report, nil
+		}
+	}
+	// Only offer clearing when the original frames are safely on disk.
+	now := time.Now().UTC()
+	f, err := os.CreateTemp(filepath.Join(dir, "sessions"), "srs-"+now.Format("20060102T150405Z")+"-*.json")
+	if err == nil {
+		report.SnapshotID = filepath.Base(f.Name())
+		err = json.NewEncoder(f).Encode(report)
+		if err == nil {
+			err = f.Sync()
+		}
+		if closeErr := f.Close(); err == nil {
+			err = closeErr
+		}
+	}
+	if err != nil {
+		report.SnapshotID = ""
+		report.Error = fmt.Sprintf("Could not save SRS snapshot. Clearing disabled: %v", err)
+		return report, err
+	}
+	*b = srsBaseline{report, now}
+	return report, nil
 }

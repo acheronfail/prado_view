@@ -1,16 +1,45 @@
 <script lang="ts">
  import {onDestroy} from 'svelte';
  import {api} from './api';
- import type {OBDConnection} from './obd-connection.svelte';
+ import type {OBDConnection,SRSReport,Snapshot} from './obd-connection.svelte';
  import Icon from './Icon.svelte';
  let {obd,disabled,cancel,reading=$bindable()}:{obd:OBDConnection;disabled:boolean;cancel:()=>void;reading:boolean}=$props();
- type SRSReport={adapter:string;note:string;error?:string;reads:{request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]}[]|null};
- let result=$state<{report:SRSReport;captured:string;device:string}|null>(null);
+ let result=$state<Snapshot|null>(null);
+ let confirming=$state(false),confirmation=$state(''),clearing=$state(false);
+ const comparison=$derived(obd.comparison?.before.device===obd.device?obd.comparison:null);
+ async function clearCodes(){
+  const before=result;
+  if(!before?.report.snapshot_id||before.device!==obd.device||!ready||disabled||reading||clearing||!confirming||confirmation!=='CLEAR SRS')return;
+  clearing=true;
+  obd.busy=true;
+  confirming=false;
+  error='';
+  result=null;
+  let outcome='Clear outcome unknown. Read again before taking further action.';
+  try{
+   const report:SRSReport=await api('obd/srs/clear',{device:before.device,snapshot_id:before.report.snapshot_id,confirmation});
+   const reply=report.clear_reply;
+   if(reply&&!reply.negative_response){
+    outcome='ECU acknowledged the request. Read again to see which codes are reported.';
+   }else if(!report.clear_attempted)outcome='Clear blocked. Take a new snapshot.';
+   else if(reply?.negative_response)outcome='ECU did not confirm clearing. Read again.';
+   if(reply)outcome+=' Reply '+reply.frames.join(' / ')+'.';
+   error=report.error??'';
+  }catch(e){error=(e as Error).message;}
+  finally{
+   obd.comparison={before,outcome};
+   confirmation='';
+   clearing=false;
+   obd.busy=false;
+  }
+ }
  let error=$state('');
  let controller:AbortController|undefined;
  const ready=$derived(obd.available&&obd.fresh&&obd.state.device===obd.device&&!!obd.device);
  async function read(){
-  if(disabled||reading||!ready)return;
+  if(disabled||reading||clearing||!ready)return;
+  confirming=false;
+  confirmation='';
   const device=obd.device;
   reading=true;
   result=null;
@@ -31,14 +60,16 @@
  <h1 id="diagnostics-title">Diagnostics</h1>
  <div class="panel">
   <div class="heading"><Icon name="diagnostics" size={23}/><h2>Airbag SRS</h2><span>Experimental</span></div>
-  <p>Engine polling pauses for one read-only snapshot and resumes automatically. LPG logging continues. This does not clear codes.</p>
+  <p>Reading does not clear codes. Engine polling pauses during SRS operations and resumes automatically. LPG logging continues.</p>
   <ol>
    <li>Check that the Prado is parked and the diagnostic jumper is removed.</li>
    <li>Leave the adapter plugged in with the ignition on and the engine off.</li>
   </ol>
   <div class="controls">
    <span class="device"><Icon name="bluetooth" size={16}/>{obd.devices.find(d=>d.id===obd.device)?.name||obd.device}</span>
-   {#if reading||obd.state.status==='srs'}
+   {#if clearing}
+    <span role="status">Checking the vehicle and requesting a clear…</span>
+   {:else if reading||obd.state.status==='srs'}
     <button class="button secondary stop" disabled={disabled} onclick={cancel}>Cancel read</button>
     <span role="status">Reading SRS…</span>
    {:else}
@@ -49,6 +80,23 @@
   {#if error}<p class="failure" role="alert">{error}</p>{/if}
   <p class="warning">Treat codes as unconfirmed and have an active SRS warning checked by a qualified technician.</p>
  </div>
+ {#if comparison}
+  <div class="panel" aria-live="polite">
+   <h2>Before and after</h2>
+   <p>{comparison.outcome}</p>
+   <p>Before at {comparison.before.captured} · {comparison.before.report.snapshot_id}</p>
+   {#each comparison.before.report.reads??[] as prior}
+    {@const next=result?.device===obd.device?result.report.reads?.find(r=>r.request===prior.request):undefined}
+    {@const same=next&&prior.frames.join()===next.frames.join()}
+    <div class="reply">
+     <strong>{prior.request}</strong> · {next?(same?'Unchanged':'Different reply'):'Awaiting a new reading'}
+     <code>Before  {prior.frames.join(' / ')}</code>
+     {#if next}<code>Latest  {next.frames.join(' / ')}</code>{/if}
+    </div>
+   {/each}
+   <button class="button secondary" disabled={reading||clearing} onclick={()=>obd.comparison=null}>Dismiss comparison</button>
+  </div>
+ {/if}
  {#if result&&result.device===obd.device}
   {@const report=result.report}
   {@const codes=report.reads?.flatMap(reply=>reply.candidate_dtcs??[])??[]}
@@ -72,6 +120,22 @@
      {#each reply.frames??[] as frame}<code>{frame}</code>{/each}
     </div>
    {/each}
+   {#if report.snapshot_id}
+    <div class="reply">
+     <p>Saved in sessions · {report.snapshot_id}</p>
+     {#if confirming}
+      <p class="failure">This experimental request may erase all stored SRS codes and diagnostic history. Support on this Prado is unverified. Clearing cannot repair a fault.</p>
+      <p>Confirm the car is parked, ignition on, engine off, jumper removed. Keep it stationary until the request finishes.</p>
+      <label>Type CLEAR SRS to confirm <input autocomplete="off" spellcheck="false" bind:value={confirmation}/></label>
+      <div class="controls">
+       <button class="button secondary" onclick={()=>confirming=false}>Cancel</button>
+       <button class="button secondary failure" disabled={disabled||!ready||confirmation!=='CLEAR SRS'} onclick={clearCodes}>Clear all SRS codes</button>
+      </div>
+     {:else}
+      <button class="button secondary failure" disabled={disabled||!ready} onclick={()=>{confirmation='';confirming=true}}>Clear SRS codes…</button>
+     {/if}
+    </div>
+   {/if}
   </div>
  {/if}
 </section>
@@ -87,6 +151,10 @@
  .controls{margin:22px 0}
  .device{display:inline-flex;gap:6px;align-items:center;font-weight:600;margin-right:6px}
  .warning{border-top:1px solid #e1e6eb;padding-top:16px;font-size:13px}
+ label{display:block;margin-top:12px}
+ input{border:1px solid #aebdcc;padding:6px;border-radius:6px}
+ .reply>button{margin-top:12px}
+ .panel{overflow-wrap:anywhere}
  .failure{color:#a12b32}
  .finding{margin-top:16px;padding:14px;background:#fff6e4;border-radius:8px}
  .finding p{margin-top:5px;color:#58431e}

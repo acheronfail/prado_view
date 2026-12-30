@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"io"
+	"reflect"
 	"strings"
 )
 
@@ -20,15 +21,45 @@ type SRSRead struct {
 }
 
 type SRSReport struct {
-	Error   string    `json:"error,omitempty"`
-	Adapter string    `json:"adapter"`
-	Reads   []SRSRead `json:"reads"`
-	Note    string    `json:"note"`
+	SnapshotID     string    `json:"snapshot_id,omitempty"`
+	ClearAttempted bool      `json:"clear_attempted,omitempty"`
+	ClearReply     *SRSRead  `json:"clear_reply,omitempty"`
+	Error          string    `json:"error,omitempty"`
+	Adapter        string    `json:"adapter"`
+	Reads          []SRSRead `json:"reads"`
+	Note           string    `json:"note"`
 }
 
 // ReadPradoSRS is a single experimental session. Never return an engine
 // polling client for this address. No caller-supplied headers or services.
-func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (report SRSReport, err error) {
+func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (SRSReport, error) {
+	return pradoSRS(ctx, transport, nil)
+}
+
+// ClearPradoSRS is only for a confirmed, saved snapshot on the same connection.
+// Check speed and RPM on the engine profile before switching physical targets.
+func (engine *Client) ClearPradoSRS(ctx context.Context, transport io.ReadWriter, before SRSReport) (SRSReport, error) {
+	if before.Error != "" || len(before.Reads) != 3 || len(before.Reads[2].Candidates) == 0 {
+		return SRSReport{}, fmt.Errorf("read the SRS codes before clearing")
+	}
+	for _, pid := range []struct {
+		id   byte
+		size int
+	}{{0x0d, 1}, {0x0c, 2}} {
+		data, err := engine.readPID(ctx, pid.id, pid.size)
+		if err != nil || len(data) != pid.size {
+			return SRSReport{}, fmt.Errorf("cannot verify speed and RPM, clear blocked")
+		}
+		for _, b := range data {
+			if b != 0 {
+				return SRSReport{}, fmt.Errorf("park with the engine off before clearing SRS codes")
+			}
+		}
+	}
+	return pradoSRS(ctx, transport, &before)
+}
+
+func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport) (report SRSReport, err error) {
 	defer func() {
 		if err != nil {
 			report.Error = err.Error()
@@ -80,6 +111,34 @@ func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (report SRSRepor
 	if !positive {
 		return report, fmt.Errorf("SRS controller declined all reads")
 	}
+	if before != nil {
+		if before.Adapter != report.Adapter || !reflect.DeepEqual(before.Reads, report.Reads) {
+			return report, fmt.Errorf("SRS responses changed, read again before clearing")
+		}
+		for _, r := range report.Reads {
+			if r.Negative != "" || len(r.Frames) != 1 {
+				return report, fmt.Errorf("clear blocked by incomplete or ambiguous snapshot")
+			}
+		}
+		if err := ctx.Err(); err != nil {
+			return report, err
+		}
+		// ISO 14230-3 §8.5. One physically addressed request without a
+		// manufacturer-specific group. Never retry, even on a lost reply.
+		report.ClearAttempted = true
+		lines, e := c.srsCommand(ctx, "14")
+		if e != nil {
+			return report, fmt.Errorf("clear outcome unknown: %w", e)
+		}
+		reply, e := parseSRS("14", lines)
+		if e != nil || len(reply.Frames) != 1 {
+			return report, fmt.Errorf("unverified clear reply %q, outcome unknown", lines)
+		}
+		report.ClearReply = &reply
+		if reply.Negative != "" {
+			return report, fmt.Errorf("clear not acknowledged (NRC %s)", reply.Negative)
+		}
+	}
 	return report, nil
 }
 
@@ -122,7 +181,7 @@ func parseSRS(request string, lines []string) (SRSRead, error) {
 			continue
 		}
 		frame, err := hex.DecodeString(s)
-		if err != nil || len(frame) < 6 || frame[0]&0xc0 != 0x80 || int(frame[0]&0x3f) != len(frame)-4 {
+		if err != nil || len(frame) < 5 || frame[0]&0xc0 != 0x80 || int(frame[0]&0x3f) != len(frame)-4 {
 			return read, fmt.Errorf("missing or malformed KWP frame %q", line)
 		}
 		if frame[1] != 0xf0 || frame[2] != 0x58 {
@@ -142,6 +201,8 @@ func parseSRS(request string, lines []string) (SRSRead, error) {
 		switch {
 		case len(data) == 3 && data[0] == 0x7f && fmt.Sprintf("%02X", data[1]) == request[:2]:
 			read.Negative = fmt.Sprintf("%02X", data[2])
+		case request == "14" && len(data) == 1 && data[0] == 0x54:
+			// Acknowledgement only. A new snapshot is needed to check the result.
 		case request == "13" && data[0] == 0x53:
 			// The 2004 Prado returned a single uncounted pair matching
 			// independent lamp code 25. Do not guess other short layouts

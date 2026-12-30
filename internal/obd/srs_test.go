@@ -1,6 +1,7 @@
 package obd
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"fmt"
@@ -129,5 +130,49 @@ func TestSRSSetupFailure(t *testing.T) {
 	tx.Reset()
 	if _, err := ReadPradoSRS(ctx, port); err == nil || tx.Len() != 0 {
 		t.Fatalf("cancel %q %v", tx.String(), err)
+	}
+}
+
+func TestConfirmedPradoClear(t *testing.T) {
+	frames := []string{"84F05861E1010110", "84F05861E2010111", "83F05853915302"}
+	before, err := testSRS(t, []string{"21E1", "21E2", "13"}, frames)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, speed, rpm, dtc, reply string
+		attempted, ack               bool
+	}{
+		{"ack", "410D00", "410C0000", frames[2], srsFrame(0x54), true, true},
+		{"moving", "410D01", "410C0000", frames[2], "", false, false},
+		{"engine running", "410D00", "410C1000", frames[2], "", false, false},
+		{"unknown RPM", "410D00", "NO DATA", frames[2], "", false, false},
+		{"changed", "410D00", "410C0000", srsFrame(0x53, 0), "", false, false},
+		{"declined", "410D00", "410C0000", frames[2], srsFrame(0x7f, 0x14, 0x11), true, false},
+		{"lost", "410D00", "410C0000", frames[2], "NO DATA", true, false},
+		{"bad checksum", "410D00", "410C0000", frames[2], "81F0585400", true, false},
+		{"wrong response", "410D00", "410C0000", frames[2], srsFrame(0x53), true, false},
+		{"ambiguous", "410D00", "410C0000", frames[2], srsFrame(0x54) + "\r" + srsFrame(0x54), true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var tx bytes.Buffer
+			engine := &Client{input: bufio.NewReader(strings.NewReader(tc.speed + "\r>" + tc.rpm + "\r>")), output: &tx}
+			rx := "ELM327 V1.5\r>" + strings.Repeat("OK\r>", 9) + strings.Join([]string{frames[0], frames[1], tc.dtc, tc.reply, "OK", ""}, "\r>")
+			port := struct {
+				io.Reader
+				io.Writer
+			}{strings.NewReader(rx), &tx}
+			got, err := engine.ClearPradoSRS(t.Context(), port, before)
+			if (err == nil) != tc.ack || got.ClearAttempted != tc.attempted || (tc.ack && got.ClearReply == nil) {
+				t.Fatalf("%+v %v", got, err)
+			}
+			want := 0
+			if tc.attempted {
+				want = 1
+			}
+			if strings.Count(tx.String(), "\r14\r") != want || tc.attempted && !strings.HasSuffix(tx.String(), "21E1\r21E2\r13\r14\rATPC\r") {
+				t.Fatal(tx.String())
+			}
+		})
 	}
 }
