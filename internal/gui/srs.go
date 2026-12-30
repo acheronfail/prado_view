@@ -16,9 +16,9 @@ func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport
 	}
 	defer c.obdScan.Unlock()
 	c.mu.Lock()
-	if c.closed || c.obdCancel != nil {
+	if c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
 		c.mu.Unlock()
-		return obd.SRSReport{}, fmt.Errorf("disconnect engine OBD before reading SRS")
+		return obd.SRSReport{}, fmt.Errorf("disconnect LPG and engine OBD before reading SRS")
 	}
 	ctx, cancel := context.WithTimeout(parent, 45*time.Second)
 	c.obdCancel = cancel

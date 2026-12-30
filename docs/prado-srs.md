@@ -9,7 +9,7 @@ OBD2 Australia [advertises engine/general faults only](https://obd2australia.com
 ## First test on a Mac
 
 Build Prado View on a Mac with Xcode Command Line Tools, Go 1.25+, Python 3
-and Node 22.13+ with npm. Run these commands from the go directory.
+and Node 22.18+ with npm. Run these commands from the repository root.
 
 ```sh
 go mod download
@@ -19,10 +19,12 @@ open bin/PradoView.app
 
 1. Park, turn the ignition off, remove the TC–CG jumper and plug in the
    OBD-AUS. Close other OBD apps. Turn the ignition on with the engine off.
-2. In Prado View's live view, select OBD-AUS under **Engine OBD**.
-   Disconnect engine polling if running. Allow Bluetooth access if prompted.
-3. Expand **Prado 120 · Airbag diagnostics** and click **Read SRS once**.
-   This connects independently and disconnects when finished.
+2. In **Connections**, select OBD-AUS under **OBD adapter**. Allow
+   Bluetooth access if prompted. Choose **Connect OBD** and wait for live data.
+   Choose **Diagnostics** to stop logging and release the adapters.
+3. Choose **Read SRS once**. The reader connects independently and disconnects
+   when finished. **Cancel read** or **← Connections** cancels a pending read
+   and returns to adapter selection.
 4. Keep the full result, including raw frames or the exact error. Compare
    any candidate codes with the SRS lamp. Do not use this tool to certify
    a repair. Have an active SRS warning checked by a qualified technician.

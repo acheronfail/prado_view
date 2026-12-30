@@ -24,8 +24,8 @@
  const ms=(n:number|null|undefined)=>n==null?'—':n.toFixed(2);
  const hours=(n:number|undefined)=>n===undefined?'—':`${Math.floor(n/60).toLocaleString()} h ${String(n%60).padStart(2,'0')} min`;
 </script>
-<section class="checks" aria-label="ECU diagnostics">
- <div class="checks-heading"><h2>Diagnostics</h2><button class="close-diagnostics" onclick={onClose} aria-label="Close diagnostics"><Icon name="close" size={18}/></button></div>
+<section class="checks" aria-label="LPG checks">
+ <div class="checks-heading"><h2>LPG checks</h2><button class="close-diagnostics" onclick={onClose} aria-label="Close LPG checks"><Icon name="close" size={18}/></button></div>
  <div class="checks-body">
   <div class="fault-report"><h3>Reported faults</h3>
    {#if !report}<p class="muted">No diagnosis data available</p>

@@ -19,3 +19,12 @@ export function connectionStatus(session:State,obd:OBDState,appConnected:boolean
  const recording:Indicator=!appConnected?{tone:'busy',label:'Recording status unavailable'}:session.recording?{tone:'recording',label:'Recording in progress'}:{tone:'off',label:'Not recording'};
  return {serial,obd:engine,recording};
 }
+
+// Discovery alone isn't a connection. Use the same readiness signals as the header.
+export function workspaceAccess(session:State,obd:OBDState,connected:boolean,now=Date.now()){
+ const indicators=connectionStatus(session,obd,connected,now);
+ return {
+  lpg:indicators.serial.tone==='on'&&!session.simulated,
+  diagnostics:indicators.obd.tone==='on'&&!!obd.device
+ };
+}

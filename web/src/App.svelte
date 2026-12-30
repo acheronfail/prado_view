@@ -1,5 +1,9 @@
 <script lang="ts">
  import {onMount,tick} from 'svelte';
+ import Connections from './Connections.svelte';
+ import Diagnostics from './Diagnostics.svelte';
+ import {OBDConnection} from './obd-connection.svelte';
+ import {api} from './api';
  import Chart from './Chart.svelte';
  import ChartPanel from './ChartPanel.svelte';
  import ChartValues from './ChartValues.svelte';
@@ -15,11 +19,13 @@
  import {appendOBDHistory} from './obd-history';
  import ConnectionIndicators from './ConnectionIndicators.svelte';
  import type {OBDState,EngineSample} from './types';
- let obdState=$state<OBDState>({status:'disconnected'});
+ const obd=new OBDConnection(receiveOBD);
+ const obdState=$derived(obd.state);
+ let screen=$state<'connections'|'lpg'|'diagnostics'>('connections');
+ let installing=$state(false),switching=$state(false),readingSRS=$state(false);
  let obdHistory=$state.raw<EngineSample[]>([]);
- function receiveOBD(value:OBDState){
-  if(value.status==='connecting'&&obdState.status!=='connecting')obdHistory=[];
-  obdState=value;
+ function receiveOBD(value:OBDState,previous:OBDState){
+  if((value.status==='connecting'||value.status==='connected')&&previous.status!=='connecting'&&previous.status!=='connected')obdHistory=[];
   obdHistory=appendOBDHistory(obdHistory,value);
  }
  let appHeader:HTMLElement;
@@ -40,7 +46,7 @@
  let windowRequest:{id:string;abort:AbortController}|undefined;
  let nextWindowRead=0;
  let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false),savingConfiguration=$state(false);
- let saveButton:HTMLButtonElement;
+ let saveButton=$state<HTMLButtonElement>();
  let saveRecordingDialog:HTMLDialogElement;
  let recordingLabel=$state('');
  let fileInput:HTMLInputElement; let chartToolbar=$state<HTMLDivElement>(); let diagnosticsButton=$state<HTMLButtonElement>();
@@ -52,7 +58,7 @@
  let lastPaint=0;let lastSession='';let knownIds=new Set<string>();let toastTimer:ReturnType<typeof setTimeout>;
  const isActive=$derived(active(session.status));
  const isLive=$derived(session.status==='live'||session.status==='recording');
- const obdActive=$derived(['connecting','connected','stopping','srs'].includes(obdState.status));
+ const obdActive=$derived(obd.active);
  const canRecord=$derived(isLive||(!isActive&&obdState.status==='connected'));
 
  const latest=$derived.by(()=>{
@@ -130,10 +136,32 @@
   if(!latest)return null;const fuel=latest.mode==='gas'?'gas':'petrol';const vals=latest.channels.filter(c=>visible.has(c.id)).map(c=>c[fuel]).filter((v):v is number=>v!==null);
   return vals.length>1?Math.max(...vals)-Math.min(...vals):null;
  });
- async function api(path:string,body?:unknown){
-  const r=await fetch(`api/${path}`,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(!r.ok){const b=await r.json().catch(()=>({error:'The app could not complete that action.'}));throw new Error(b.error);}
-  return r.status===202?null:r.json();
+ const locked=$derived(busy||obd.busy||switching||installing||!!session.configuration_progress||!!session.calibration?.active);
+ function showLPG(){
+  page='live';
+  screen='lpg';
+  window.scrollTo(0,0);
+ }
+ async function switchScreen(target:'connections'|'diagnostics'){
+  if(locked)return;
+  switching=true;
+  error='';
+  try{
+   // End both acquisition owners before handing the adapter to another task.
+   await api('disconnect',{});
+   await obd.refresh();
+   screen=target;
+   page='live';
+   checksOpen=false;
+   placingMarker=false;
+   markerEditor=null;
+   saveMenu=false;
+   toast='';
+   resetView();
+   if(target==='connections')void refresh();
+   window.scrollTo(0,0);
+  }catch(e){error=(e as Error).message;}
+  finally{switching=false;}
  }
  async function refresh(){try{ports=await api('ports');if(!ports.includes(device))device=ports.find(p=>/usb|COM|ACM/i.test(p))??ports[0]??'';}catch(e){error=(e as Error).message;}}
  function notify(s:string){toast=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast='',7000);}
@@ -148,11 +176,13 @@
   visible=new Set([...visible,...discovered.keys()]);
  }
  function applyState(s:State){
+  // File launches and native Open Document events bypass the landing screen.
+  if(s.status==='replay'&&s.session!==lastSession)showLPG();
   if(s.timeline?.id!==session.timeline?.id){
    placingMarker=false;
    if(reviewing||archivedWindow)resetView();
   }
-  if(s.session!==lastSession){lastSession=s.session;samples=[];painted=[];definitions=[];paused=false;zoom=null;visible=new Set();knownIds=new Set();}
+  if(s.session!==lastSession){if(!obd.active)obdHistory=[];lastSession=s.session;samples=[];painted=[];definitions=[];paused=false;zoom=null;visible=new Set();knownIds=new Set();}
   const outcome=calibrationOutcome(session.calibration,s.calibration);
   const {history,...metadata}=s;session=metadata;
   if(page==='live'&&outcome){if(outcome.error)error=outcome.message;else notify(outcome.message);}
@@ -161,7 +191,7 @@
   if(s.source)source=s.source;
   else if(source==='replay')source='serial';
  }
- let current=$state(''),updateVersion=$state(''),checking=$state(false),installing=$state(false);
+ let current=$state(''),updateVersion=$state(''),checking=$state(false);
  async function checkUpdate(manual=false){
   if(checking||installing)return;
   checking=true;
@@ -183,6 +213,7 @@
    if(info.failed)error='The update failed to start. Your previous version was restored.';
    else void checkUpdate();
   }).catch(()=>{});
+  const stopPolling=obd.watch();
   void chartCollapse.load();
   const headerObserver=new ResizeObserver(([entry])=>{headerHeight=entry.target.getBoundingClientRect().height;});
   headerObserver.observe(appHeader);
@@ -199,10 +230,10 @@
    session={...session,timeline,count:session.count+1,recording_count:(session.recording_count??0)+(session.recording?1:0)};
    const now=performance.now();if(!paused&&(windowSeconds<=300||now-lastPaint>=1000)){painted=samples;lastPaint=now;}
   });
-  return()=>{headerObserver.disconnect();stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
+  return()=>{stopPolling();headerObserver.disconnect();stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
  });
  async function start(kind=source){
-  if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});source=kind;}catch(e){error=(e as Error).message;}finally{busy=false;}
+  if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});source=kind;if(kind==='demo')showLPG();}catch(e){error=(e as Error).message;}finally{busy=false;}
  }
  async function stop(){busy=true;error='';try{await api('stop',{});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
@@ -341,7 +372,7 @@
  function promptForRecordingLabel(){
   saveMenu=false;
   recordingLabel='';
-  saveButton.focus();
+  saveButton?.focus();
   saveRecordingDialog.showModal();
  }
  function saveRecording(event:SubmitEvent){
@@ -365,6 +396,23 @@
 </script>
 
 <style>
+ .back{margin-right:auto}
+ .app-header .brand{white-space:nowrap}
+ @media(max-width:1160px){
+  .app-header{gap:10px;padding-inline:18px}
+  .app-header .workspace-tabs{margin-left:0}
+  .header-actions .quiet span{display:none}
+ }
+ @media(max-width:1000px){
+  .app-header{flex-wrap:wrap;height:auto;min-height:64px;padding-block:10px}
+  .app-header .workspace-tabs{order:3;flex-basis:100%}
+ }
+ @media(min-width:730px) and (max-width:1000px){
+  .app-header:has(.workspace-tabs){display:grid;grid-template-columns:auto 1fr auto}
+  .app-header .workspace-tabs{grid-row:2;grid-column:1/3}
+  .app-header .header-actions{grid-row:2;grid-column:3;justify-self:end}
+  .app-header :global(.connection-indicators){justify-self:end}
+ }
  .update-check{font:inherit;letter-spacing:inherit;color:inherit;white-space:nowrap;cursor:pointer}
  .update-check:hover{text-decoration:underline}
  .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:#647281;font-size:11px}
@@ -382,21 +430,45 @@
 </style>
 
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape'){saveMenu=false;placingMarker=false;}}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
-<svelte:head><title>Prado View · Live data</title></svelte:head>
+<svelte:head><title>Prado View · {screen==='lpg'?'LPG':screen==='diagnostics'?'Diagnostics':'Connections'}</title></svelte:head>
 <div class="app-shell" style:--header-height={`${headerHeight}px`}>
  <header class="app-header" bind:this={appHeader}>
   <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">{#if current}<button class="update-check" title={`Prado View ${current} · Check for updates`} disabled={checking||installing} onclick={()=>checkUpdate(true)}>Prado View</button>{:else}<span>Prado View</span>{/if}</div>
-  <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>Live</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
+  {#if screen!=='connections'}
+   <button class="button quiet back" disabled={locked} onclick={()=>switchScreen('connections')} title="Stop the current session and return to Connections"><Icon name="back" size={16}/>{switching?'Closing…':'Connections'}</button>
+  {/if}
+  {#if screen==='lpg'}
+  <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>LPG</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
+  {/if}
   <ConnectionIndicators {session} obd={obdState} {connected}/>
-  <div class="header-actions">
+  {#if screen==='lpg'}
+  <div class="header-actions" inert={switching}>
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
    <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||obdActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
    <div class="save-wrap"><button class="button secondary" bind:this={saveButton} onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
     {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={promptForRecordingLabel}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
   </div>
+  {/if}
  </header>
- <main>
+ <main inert={switching}>
+  {#if updateVersion}
+   <div class="message success" role="status">
+    <span>Prado View {updateVersion} is available. {isActive||obdActive?'Disconnect both adapters to update.':'Save any work before restarting.'}</span>
+    <button class="button secondary" disabled={!connected||locked||isActive||obdActive||readingSRS} onclick={installUpdate}>{installing?'Updating…':'Install and restart'}</button>
+    <button class="icon-button" aria-label="Dismiss update" disabled={installing} onclick={()=>updateVersion=''}><Icon name="close" size={17}/></button>
+   </div>
+  {/if}
+  {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}
+  {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
+  {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
+  {#if screen==='connections'}
+   <Connections {obd} {session} {ports} bind:device disabled={!connected||locked} {refresh}
+    toggleGas={()=>isActive?stop():start('serial')} inspect={showLPG}
+    diagnose={()=>switchScreen('diagnostics')} demo={()=>start('demo')} openFile={()=>fileInput.click()}/>
+  {:else if screen==='diagnostics'}
+   <Diagnostics {obd} disabled={switching||!connected||installing} bind:reading={readingSRS} cancel={()=>switchScreen('connections')}/>
+  {:else}
   <section class="connection-bar" aria-label="Connection and recording controls">
    <div class="source-controls">
     <div class="source-symbol"><Icon name={source==='demo'?'chart':'plug'} size={21}/></div>
@@ -409,18 +481,8 @@
     <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
    </div>
   </section>
-  {#if updateVersion}
-   <div class="message success" role="status">
-    <span>Prado View {updateVersion} is available. {isActive||obdActive?'Disconnect both adapters to update.':'Save any work before restarting.'}</span>
-    <button class="button secondary" disabled={!connected||busy||isActive||obdActive||installing} onclick={installUpdate}>{installing?'Updating…':'Install and restart'}</button>
-    <button class="icon-button" aria-label="Dismiss update" disabled={installing} onclick={()=>updateVersion=''}><Icon name="close" size={17}/></button>
-   </div>
-  {/if}
-  {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}
-  {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
-  {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
   <div hidden={page!=='live'}>
-  <EngineOBD onState={receiveOBD}/>
+  <EngineOBD {obd} disabled={switching||!connected}/>
   <CalibrationLive {session}/>
   {#if standaloneOBD}
    <OBDCharts history={standaloneHistory} live={session.status!=='replay'&&obdState.status==='connected'}/>
@@ -437,7 +499,7 @@
     <div class="stat"><span>Fuel</span><div class="fuel-value"><i class:gas={latest?.mode==='gas'}></i>{modeName(latest?.mode)}</div>{#if latest}<FuelSwitch sample={latest} sessionState={session}/>{/if}</div>
     <div class="stat"><span>Channel spread <small>{latest?.mode==='gas'?'gas':'petrol'}</small></span><div>{spread===null?'—':spread.toFixed(2)}<small>ms</small></div></div>
    </div>
-    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1><div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label><button class:paused={viewPaused} class="button secondary view-button" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">Diagnostics</button></div></div>
+    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1><div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label><button class:paused={viewPaused} class="button secondary view-button" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">LPG checks</button></div></div>
    {#if timelineID&&timelineDuration>0}
     <div class="recording-timeline">
      <div class="timeline-heading">
@@ -485,7 +547,7 @@
     {/each}
    </div>
    <div class="analysis-workspace" class:diagnostics-open={checksOpen&&!!latest}>
-   {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="Diagnostics">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
+   {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="LPG checks">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
     <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{elapsedLabel(elapsed)} recorded{/if}</span></div>
     <ChartPanel title="Petrol" source="gas">{#snippet summary()}<ChartValues sample={displayWindow[displayWindow.length-1]} {visible} fuel="petrol"/>{/snippet}{#snippet heading()}<span class="unit">Injection time · ms</span>{/snippet}<Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} onTouchMarker={placingMarker?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</ChartPanel>
@@ -516,6 +578,7 @@
   {/if}
   </div>
   <div hidden={page!=='configuration'}><Configuration {session} sample={latest}/></div>
+  {/if}
  </main>
  <input class="sr-only" type="file" accept=".jsonl,.ndjson" bind:this={fileInput} onchange={openFile} aria-label="Open a recording file" tabindex="-1"/>
  <dialog class="save-recording-dialog" bind:this={saveRecordingDialog} aria-labelledby="save-recording-title">

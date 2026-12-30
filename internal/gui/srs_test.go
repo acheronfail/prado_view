@@ -66,3 +66,81 @@ func TestSRSBusy(t *testing.T) {
 		t.Fatal("expected busy")
 	}
 }
+
+func TestDisconnectCancelsSRSAndReleasesAdapter(t *testing.T) {
+	c := testController(t)
+	opened := make(chan struct{})
+	c.options.OpenOBD = func(ctx context.Context, _ string) (io.ReadWriteCloser, error) {
+		close(opened)
+		<-ctx.Done()
+		return nil, ctx.Err()
+	}
+	done := make(chan error, 1)
+	go func() { _, err := c.ReadSRS(t.Context(), "OBD-AUS"); done <- err }()
+	<-opened
+	if err := c.Connect("demo", ""); err == nil {
+		t.Fatal("demo started during SRS")
+	}
+	if err := c.Disconnect(); err != nil {
+		t.Fatal(err)
+	}
+	if c.OBD().Status != "disconnected" {
+		t.Fatal("still reserved")
+	}
+	if err := <-done; err != context.Canceled {
+		t.Fatalf("got %v", err)
+	}
+	if err := c.Connect("demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.ReadSRS(t.Context(), "OBD-AUS"); err == nil {
+		t.Fatal("SRS started during LPG")
+	}
+	if err := c.Disconnect(); err != nil {
+		t.Fatal(err)
+	}
+	if active(c.State().Status) {
+		t.Fatal("still connected")
+	}
+}
+
+func TestDisconnectPreservesReplay(t *testing.T) {
+	c := testController(t)
+	const replay = `{"time":"2026-01-02T03:04:05Z","engine_only":true,"engine":{"time":"2026-01-02T03:04:05Z"}}`
+	if err := c.Load(strings.NewReader(replay)); err != nil {
+		t.Fatal(err)
+	}
+	if err := c.Disconnect(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Export("jsonl"); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestDisconnectFinishesRecordingBeforeDiagnostics(t *testing.T) {
+	c := testController(t)
+	if err := c.Start("demo", ""); err != nil {
+		t.Fatal(err)
+	}
+	waitFor(t, func() bool { return c.State().RecordingCount > 0 })
+	c.mu.Lock()
+	c.state.Calibration = &CalibrationState{Active: true}
+	c.mu.Unlock()
+	if err := c.Disconnect(); err == nil {
+		t.Fatal("disconnected during calibration")
+	}
+	c.mu.Lock()
+	c.state.Calibration = nil
+	c.mu.Unlock()
+	if err := c.Disconnect(); err != nil {
+		t.Fatal(err)
+	}
+	state := c.State()
+	if active(state.Status) || state.Recording || !state.HasRecording {
+		t.Fatalf("incomplete disconnect: %s", state.Status)
+	}
+	if _, err := c.Export("jsonl"); err != nil {
+		t.Fatal(err)
+	}
+}

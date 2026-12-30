@@ -14,7 +14,10 @@ Install Go 1.25+, Node.js 22.18+ with npm, Python 3, [just](https://just.systems
 
 ## Connect your Prado
 
-Use an AEB USB cable for the AEB2001N LPG ECU, an OBD-AUS Bluetooth adapter for engine data on macOS or Windows, or both. Recording starts when you connect.
+- **LPG** — Connect the AEB2001N gas ECU over USB. Add an OBD-AUS Bluetooth adapter for engine data on macOS or Windows. Recording starts when you connect.
+- **Diagnostics** — Connect the OBD adapter for an [experimental airbag code read](docs/prado-srs.md).
+
+Choose **← Connections** to stop and switch tasks.
 
 **ECU writes are experimental.** Check the [hardware validation notes](docs/hardware-validation.md) before changing settings.
 

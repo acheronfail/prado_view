@@ -1,7 +1,6 @@
 package gui
 
 import (
-	"github.com/acheronfail/prado_view/internal/config"
 	"context"
 	"crypto/rand"
 	"embed"
@@ -18,6 +17,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/acheronfail/prado_view/internal/config"
 )
 
 //go:embed assets/* assets/assets/*
@@ -292,6 +293,13 @@ func (s *Server) handler(prefix, host string) http.Handler {
 			return
 		}
 		if err := c.Start(body.Source, body.Device); err != nil {
+			fail(w, 409, err)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	})
+	mux.HandleFunc("POST /api/disconnect", func(w http.ResponseWriter, r *http.Request) {
+		if err := c.Disconnect(); err != nil {
 			fail(w, 409, err)
 			return
 		}

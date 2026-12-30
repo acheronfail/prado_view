@@ -24,13 +24,13 @@ def frame(payload):
 def run(binary):
     master,slave=pty.openpty()
     original=termios.tcgetattr(slave)
-    with tempfile.TemporaryDirectory(prefix='gasscope-serial-test-') as folder:
+    with tempfile.TemporaryDirectory(prefix='pradoview-serial-test-') as folder:
         process=subprocess.Popen([binary,'gui','--no-open','--data-dir',folder,'--device',os.ttyname(slave)],stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True)
         stream=None
         try:
             line=process.stdout.readline().strip()
-            assert line.startswith('GasScope: '),line
-            base=line.split(' ',1)[1]
+            assert line.startswith('Prado View: '),line
+            base=line.removeprefix('Prado View: ')
             process.stdout.readline()
             def api(path,body=None):
                 data=None if body is None else (body if isinstance(body,bytes) else json.dumps(body).encode())
@@ -70,7 +70,7 @@ def run(binary):
                 except BaseException as e:errors.append(e)
             peer=threading.Thread(target=emulate,daemon=True);peer.start()
             stream=urllib.request.urlopen(base+'api/events',timeout=7)
-            api('start',{'source':'serial','device':os.ttyname(slave)})
+            api('connect',{'source':'serial','device':os.ttyname(slave)})
             samples=[];event=''
             while True:
                 line=stream.readline().decode().strip()
@@ -102,6 +102,7 @@ def run(binary):
             rows=[json.loads(x) for x in raw.splitlines()]
             assert len(rows)==4 and len(rows[0]['packets'])==3 and rows[0]['timebase']==2560
             api('open',raw)
+            api('disconnect',{})  # Returning to Connections keeps the replay available.
             state=api('state');assert state['status']=='replay' and state['count']==4 and not state['simulated']
             assert state['history'][0]['low_gas_pressure']==0.739
             restored=termios.tcgetattr(slave)

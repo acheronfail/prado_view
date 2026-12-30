@@ -7,12 +7,23 @@ network account, CDN or bundled Chromium is needed to run the finished app.
 
 ## Run
 
-On macOS, open `bin/PradoView.app` from the repository root. Choose
-**Try the demo** to explore without a cable. To use the ECU, close the official
-AEB app, select **Prado LPG ECU** and the USB adapter, then **Connect**.
-Prado View starts recording automatically when the vehicle ECU or Engine OBD
-connects. **Stop recording** keeps the live connections open. **Disconnect**
-releases the gas adapter and restores owned injector overrides.
+On macOS, open `bin/PradoView.app` from the repository root. The app starts
+on **Connections**. Choose **Try the demo** to explore without a cable.
+
+- **LPG** opens the live charts, LPG checks and configuration once the gas ECU is connected.
+  Close the official AEB app before connecting the gas ECU over USB. For
+  engine data, select a Bluetooth adapter and choose **Connect OBD**.
+  You can use either connection or both. Recording starts automatically.
+  **Stop recording** keeps the connections open.
+- **Diagnostics** opens the [experimental airbag reader](prado-srs.md).
+  Select the OBD adapter and choose **Connect OBD**. Once the connection is live,
+  opening Diagnostics stops logging and releases both adapters. **Read SRS once**
+  reconnects to the same OBD adapter for a single snapshot.
+
+Use **← Connections** to end the current operation, finish recording and
+release both adapters. Choose **Review last recording** to review or export your data
+before starting a new session. **Disconnect** inside LPG releases only the
+gas adapter and restores owned injector overrides.
 
 To open a recording directly from the repository root on macOS, run
 `open -a "$PWD/bin/PradoView.app" "path/to/recording.jsonl"`. To pass a
@@ -65,7 +76,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   the time window, hover cursor, pause and drag-to-zoom controls.
   Unavailable/inactive readings stay gaps, and extrapolated temperatures are
   omitted. Hover values include the fuel mode at that point in time.
-- **Diagnostics** opens ECU-reported faults, injector timings and petrol-substitution
+- **LPG checks** opens ECU-reported faults, injector timings and petrol-substitution
   status. The captured ECU profile polls diagnosis every three seconds. Missing
   diagnosis in older/unsupported recordings is explicit; unknown fault bits are
   retained. JSONL retains raw
@@ -74,13 +85,13 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   from raw evidence. Unavailable new sensor columns stay empty.
   ECU operating time shows gas/petrol hours and minutes when both counter
   components are available. It is not a computed service-due interval.
-- **Diagnostics → Clear faults** appears for reported faults during a live supported
+- **LPG checks → Clear faults** appears for reported faults during a live supported
   session. It saves and syncs the diagnosis before issuing any clear, then reads
   status again. **Before clear** reveals the original reported faults and survives
   reopen/export. Active faults may return; clearing does not establish a repair.
   Operating-hour counters are preserved. Demo introduces an injector signal fault
   after ten seconds so this flow can be explored without a vehicle.
-- **Diagnostics → Petrol override** places one switch in each injector row (A/B/C and
+- **LPG checks → Petrol override** places one switch in each injector row (A/B/C and
   A'/B'/C' for the six-channel profile). On runs that channel on petrol; Off
   restores gas without changing other selections. Overrides remain selected
   until switched off, the connection closes or fuel operation changes. There is no
@@ -88,7 +99,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   state; foreign masks and conflicting checks are refused. Demo supports the same
   independent selections. JSONL retains action/write/readback evidence, including
   restoration, and replay displays it without enabling controls.
-- **Diagnostics → Compare fuels** compares petrol injection times while running on
+- **LPG checks → Compare fuels** compares petrol injection times while running on
   petrol versus gas. It finds steady periods at similar RPM and manifold
   pressure in retained history and shows each channel's measured change.
   Use a warm engine at steady load. Missing/stale diagnosis, reported faults,
@@ -322,9 +333,9 @@ external changes. Earlier bank-wide hardware tests passed; the new individual
 row endpoint is covered by ECU-peer, controller/replay and native demo checks,
 and has not yet been tested on the vehicle. See hardware-validation.md.
 
-## Docked diagnostics workspace
+## Docked LPG checks
 
-Diagnostics is opened from the chart toolbar. At desktop widths it occupies a
+Open **LPG checks** from the chart toolbar. At desktop widths it occupies a
 350px right panel beside the charts. At narrower widths it
 opens above the charts and can be resized vertically. Opening it on a
 small window brings the chart toolbar into view. Faults and six injector

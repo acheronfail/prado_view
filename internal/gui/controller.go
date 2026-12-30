@@ -294,7 +294,7 @@ func (c *Controller) connect(source, device string, record bool) error {
 	if c.closed {
 		return fmt.Errorf("Prado View is closing")
 	}
-	if active(c.state.Status) {
+	if active(c.state.Status) || c.obdState.Status == "srs" || c.obdState.Status == "stopping" {
 		return fmt.Errorf("disconnect the current session first")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -475,11 +475,28 @@ func (c *Controller) Close() {
 func (c *Controller) close(shutdown bool) {
 	c.mu.Lock()
 	c.closed = c.closed || shutdown
+	c.discardReplayLocked()
+	c.disconnectLocked()
+}
+
+// Disconnect waits for both acquisition owners to finish recording and release
+// their devices. Keep replay files and the last recording available for review.
+func (c *Controller) Disconnect() error {
+	c.mu.Lock()
+	if c.state.ConfigurationProgress != nil || (c.state.Calibration != nil && c.state.Calibration.Active) {
+		c.mu.Unlock()
+		return fmt.Errorf("finish the current ECU operation before switching screens")
+	}
+	c.disconnectLocked()
+	return nil
+}
+
+// Called with mu held. Release it before waiting for the owners' deferred cleanup.
+func (c *Controller) disconnectLocked() {
 	if c.obdCancel != nil {
 		c.obdCancel()
 	}
 	c.stopLocked()
-	c.discardReplayLocked()
 	done := c.done
 	obdDone := c.obdDone
 	c.mu.Unlock()
