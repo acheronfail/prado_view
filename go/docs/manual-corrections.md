@@ -1,6 +1,6 @@
 # Manual calibration corrections: native effects
 
-GasScope provides the ordinary12×12 coupled editor under Calibration map →
+Prado View provides the ordinary12×12 coupled editor under Calibration map →
 Adjust by load. Four load rows have Idle / Off idle levels, with separate −5 all
 and +5 all actions. Every action stages a complete candidate file and opens the
 existing comparison; it does not immediately write the ECU. Vehicle validation
@@ -74,7 +74,7 @@ staged change; it must not send an opposite adjustment to the ECU.
 
 `ButtonMinusClick`474400 and `ButtonPlusClick`474464 are on the acceleration
 panel. They move its−50..50 trackbar by5 and use engineering enum116, saved as
-`Sez0003.Prt0003`. They are not global149 correction actions. GasScope already
+`Sez0003.Prt0003`. They are not global149 correction actions. Prado View already
 provides their clamped five-point controls in Transient response, backed by the
 existing `transient_settings_evidence.json`. The coverage manifest now maps
 these two declarations to that implementation. No duplicate adjustment UI or

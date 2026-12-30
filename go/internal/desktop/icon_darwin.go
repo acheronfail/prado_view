@@ -4,7 +4,7 @@ package desktop
 
 /*
 #cgo LDFLAGS: -framework Cocoa
-void gasscope_set_icon(const void *data, unsigned long size);
+void pradoview_set_icon(const void *data, unsigned long size);
 */
 import "C"
 import (
@@ -13,6 +13,6 @@ import (
 )
 
 func installIcon(unsafe.Pointer) func() {
-	C.gasscope_set_icon(unsafe.Pointer(&branding.ICNS[0]), C.ulong(len(branding.ICNS)))
+	C.pradoview_set_icon(unsafe.Pointer(&branding.ICNS[0]), C.ulong(len(branding.ICNS)))
 	return func() {}
 }

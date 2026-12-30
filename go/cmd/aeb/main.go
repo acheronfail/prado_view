@@ -21,7 +21,7 @@ import (
 
 const usage = `aeb — experimental AEB2001N protocol research client
 
-  aeb gui [RECORDING]                   Open GasScope, optionally in replay mode
+  aeb gui [RECORDING]                   Open Prado View, optionally in replay mode
   aeb gui --browser                     Open in the system browser
   aeb gui --no-open                      Serve without opening a window
 

@@ -134,7 +134,7 @@ captured request/response layouts and invalid lifecycle envelopes. HTTP/demo
 checks and visual review cover expanded loading, unavailable fields and unknown
 settings blocking a load.
 
-AEB's unchanged-file restore is hardware-captured. The new GasScope full restore
+AEB's unchanged-file restore is hardware-captured. The new Prado View full restore
 has been validated offline; its first end-to-end vehicle load is still a manual
 check to perform with a fresh backup and a small reviewed change. Windows/Linux
 runtime testing remains deferred.

@@ -22,7 +22,7 @@ func Open(ctx context.Context, url string, openRecording func(context.Context, s
 		return fmt.Errorf("could not create the system webview")
 	}
 	defer w.Destroy()
-	w.SetTitle("GasScope")
+	w.SetTitle("Prado View")
 	removeIcon := installIcon(w.Window())
 	defer removeIcon()
 	w.SetSize(1200, 860, webview.HintNone)

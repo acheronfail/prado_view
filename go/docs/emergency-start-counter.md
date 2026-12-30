@@ -1,6 +1,6 @@
 # Used emergency-start counter
 
-GasScope implements AEB's independent **Azzera partenze** action under Live →
+Prado View implements AEB's independent **Azzera partenze** action under Live →
 Diagnostics → Emergency starts. A measured count and one Reset count button are
 shown; zero is displayed as zero, missing data is omitted, and the reset button
 is absent for zero or a replay. This changes the used count, not allowance213.
@@ -26,7 +26,7 @@ bounded write proof used a zero cached count and therefore missed this dependenc
 The independent reset uses neither a bulk configuration preamble nor reconnect.
 
 The original fault-clear event4a9248..4a925c calls the same enum78 setter after
-its five fault-byte clears, so it has this dependency too. GasScope now verifies
+its five fault-byte clears, so it has this dependency too. Prado View now verifies
 the marker update in both paths. Its fault-clear button names both effects when
 the measured count is nonzero. The independent reset never writes fault29,
 allowance213, override172, operating-hour59/60/86 or any calibration data.

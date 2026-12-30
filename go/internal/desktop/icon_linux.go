@@ -5,7 +5,7 @@ package desktop
 /*
 #cgo pkg-config: gtk+-3.0
 #include <gtk/gtk.h>
-static void gasscope_set_icon(void *window, const void *data, size_t size) {
+static void pradoview_set_icon(void *window, const void *data, size_t size) {
     GdkPixbufLoader *loader = gdk_pixbuf_loader_new();
     if (gdk_pixbuf_loader_write(loader, data, size, NULL) &&
         gdk_pixbuf_loader_close(loader, NULL)) {
@@ -14,9 +14,9 @@ static void gasscope_set_icon(void *window, const void *data, size_t size) {
     }
     g_object_unref(loader);
 }
-static void gasscope_icon_identity(void) {
-    g_set_prgname("gasscope");
-    gdk_set_program_class("GasScope");
+static void pradoview_icon_identity(void) {
+    g_set_prgname("pradoview");
+    gdk_set_program_class("PradoView");
 }
 */
 import "C"
@@ -25,9 +25,9 @@ import (
 	"unsafe"
 )
 
-func init() { C.gasscope_icon_identity() }
+func init() { C.pradoview_icon_identity() }
 
 func installIcon(window unsafe.Pointer) func() {
-	C.gasscope_set_icon(window, unsafe.Pointer(&branding.PNG[0]), C.size_t(len(branding.PNG)))
+	C.pradoview_set_icon(window, unsafe.Pointer(&branding.PNG[0]), C.size_t(len(branding.PNG)))
 	return func() {}
 }

@@ -28,7 +28,7 @@ type configurationResult struct {
 // SaveConfiguration queues ECU reads on the recording owner and saves only a
 // complete file. An exclusive create avoids replacing any existing backup.
 func (c *Controller) SaveConfiguration(ctx context.Context, session string) (string, error) {
-	result := &configurationResult{name: "GasScope-" + time.Now().Format("2006-01-02_15-04-05.000000000") + ".ml8"}
+	result := &configurationResult{name: "PradoView-" + time.Now().Format("2006-01-02_15-04-05.000000000") + ".ml8"}
 	if err := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)}); err != nil {
 		return "", err
 	}

@@ -37,7 +37,7 @@ func (c *Controller) ConnectOBD(name string, diagnostics bool, compressor bool) 
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
-		return fmt.Errorf("GasScope is closing")
+		return fmt.Errorf("Prado View is closing")
 	}
 	if c.obdCancel != nil {
 		return fmt.Errorf("disconnect the OBD adapter before reconnecting")

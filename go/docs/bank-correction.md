@@ -15,7 +15,7 @@ independent of this editor.
 The [AEB-authored manual, p.11](https://lpgautosupplies.co.uk/wp-content/uploads/2021/03/AEB-SOFTWARE-MANUAL.pdf)
 describes this control as altering the second bank's gas fuelling when banks are
 out of balance. Its harness description differs between four-cylinder and
-six/eight-cylinder installations. GasScope does not infer physical cylinder
+six/eight-cylinder installations. Prado View does not infer physical cylinder
 numbers or change chart channel assignments from that description.
 
 ## Native evidence

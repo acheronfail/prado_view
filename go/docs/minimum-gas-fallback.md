@@ -16,7 +16,7 @@ handler cases and40 capability/enable contexts.
 The native5079c0 predicate requires positive194 availability and byte8 mask2.
 Refresh45c83c..45c89f also requires advance injection sequence to be unchecked.
 That refresh explicitly hides the checkbox even when enabled; visibility is
-independent of the firmware predicate. GasScope intentionally provides its own
+independent of the firmware predicate. Prado View intentionally provides its own
 small configuration control after these measured eligibility checks. It does
 not claim to reproduce AEB login/product visibility or prove physical behaviour.
 
@@ -25,7 +25,7 @@ not claim to reproduce AEB login/product visibility or prove physical behaviour.
 0x20. Eight bounded45d464..45d4d8 setter prefixes confirm that mask and sibling
 preservation. These prefixes are not the complete advance-sequence workflow:
 its later checks, fuel-radio callbacks and other writes remain separate work.
-GasScope's ordinary profile already excludes0x20; this increment does not add
+Prado View's ordinary profile already excludes0x20; this increment does not add
 an advance-sequence switch or widen that profile.
 
 `minimum_gas_capture_evidence.py/.json` verifies positive3/192/194 read shapes,

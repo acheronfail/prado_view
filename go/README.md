@@ -1,6 +1,6 @@
-# AEB client and GasScope
+# AEB client and Prado View
 
-Independent Go CLI and GasScope desktop GUI for AEB2001N telemetry and
+Prado View is a desktop dashboard for a Toyota Land Cruiser Prado with an AEB2001N LPG ECU and OBD-AUS engine adapter. The companion Go CLI supports telemetry and
 injector timing analysis. Go 1.25+; native desktop builds use the system webview
 and cgo. Serial access and browser mode support macOS, Windows and Linux.
 Offline tools and browser mode also build without cgo.
@@ -16,10 +16,10 @@ the vehicle on 2026-11-09; actuator writes remain hardware-unvalidated.**
 cd go
 python3 scripts/build-gui.py
 # On macOS:
-open bin/GasScope.app
+open bin/PradoView.app
 ```
 
-GasScope plots a line for each available injector channel on separate petrol/gas
+Prado View plots a line for each available injector channel on separate petrol/gas
 charts. It includes start/stop, pause/zoom, a cable-free demo, recording-file
 review and JSONL/CSV saving. The Svelte/Tailwind/uPlot bundle is embedded in Go;
 no frontend server or Node installation is needed by the person running it.
@@ -44,7 +44,7 @@ go build -o /tmp/aeb ./cmd/aeb
 ## Prado 120 airbag diagnostics
 
 See [Prado SRS snapshot](docs/prado-srs.md) to try one experimental read
-with the engine OBD connection idle, either from GasScope or with
+with the engine OBD connection idle, either from Prado View or with
 `obd-srs --ble OBD-AUS`. Vehicle compatibility is unconfirmed.
 
 ## Early Prado engine fuel trims
@@ -53,12 +53,12 @@ with the engine OBD connection idle, either from GasScope or with
 ELM327-compatible adapter exposed as a serial port, or OBD-AUS over Bluetooth
 Low Energy on macOS and Windows 10/11 with a BLE-capable Bluetooth radio.
 Select a serial adapter from `aeb ports`; its host baud defaults to 38400 and
-can be set with `--baud`. On macOS, build GasScope and use its bundled executable
+can be set with `--baud`. On macOS, build Prado View and use its bundled executable
 so it has the Bluetooth usage description:
 
 ```sh
 # macOS OBD-AUS BLE (name or CoreBluetooth peripheral UUID):
-bin/GasScope.app/Contents/MacOS/GasScope obd-trims --ble OBD-AUS --count 10 \
+bin/PradoView.app/Contents/MacOS/PradoView obd-trims --ble OBD-AUS --count 10 \
   --trace /tmp/prado-obd-wire.jsonl > /tmp/prado-trims.csv
 
 # Serial adapter:
@@ -68,7 +68,7 @@ bin/GasScope.app/Contents/MacOS/GasScope obd-trims --ble OBD-AUS --count 10 \
 
 On Windows, the desktop OBD dropdown discovers the same FFF0 BLE service;
 no virtual COM port is needed. The CLI accepts `--ble OBD-AUS` or the scanned
-Bluetooth address, for example `GasScope.exe obd-trims --ble AA:BB:CC:DD:EE:FF`.
+Bluetooth address, for example `PradoView.exe obd-trims --ble AA:BB:CC:DD:EE:FF`.
 Enable Bluetooth in Windows Settings and close phone apps using the adapter.
 The Windows backend uses WinRT without requiring cgo; the desktop webview build
 still requires cgo. Live adapter validation has been performed on macOS;
@@ -102,14 +102,14 @@ same name. The sticky header shows separate USB,
 OBD and recording indicators; hover for their status. The OBD panel shows the
 measured sample rate.
 The panel and fuel-trim chart work independently of the AEB USB connection.
-GasScope starts recording when either adapter connects. OBD-only charts have
+Prado View starts recording when either adapter connects. OBD-only charts have
 bank toggles, time windows, pause/zoom and retained readings after disconnect.
 When a real AEB connection is live, recent OBD samples join the short-term trim
 chart and the same JSONL recording, with their own timestamps retained. CSV exports append OBD time,
 optional OBD RPM, both trims, fuel-system status and auxiliary time. Samples older than five seconds are
 omitted; disconnects stop fresh values appearing. Demo data never acquires real
 OBD readings. Allow macOS Bluetooth access when prompted, and disconnect phone
-apps using the adapter before connecting GasScope.
+apps using the adapter before connecting PradoView.
 
 The connection uses the [published early-Prado initialization
 settings](https://obd2australia.com.au/2004-2006-toyota-prado-working-with-obd2/)

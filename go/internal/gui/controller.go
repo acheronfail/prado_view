@@ -291,7 +291,7 @@ func (c *Controller) connect(source, device string, record bool) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
-		return fmt.Errorf("GasScope is closing")
+		return fmt.Errorf("Prado View is closing")
 	}
 	if active(c.state.Status) {
 		return fmt.Errorf("disconnect the current session first")
@@ -534,14 +534,14 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 	session := c.state.Session
 	c.mu.Unlock()
 	if closed {
-		return fmt.Errorf("GasScope is closing")
+		return fmt.Errorf("Prado View is closing")
 	}
 	if busy {
 		return fmt.Errorf("disconnect before opening a file")
 	}
 	// The file picker supplies a stream. Stage decoded records so replay can
 	// seek and export the whole recording while retaining bounded chart history.
-	f, err := os.CreateTemp("", "gasscope-replay-*.jsonl")
+	f, err := os.CreateTemp("", "pradoview-replay-*.jsonl")
 	if err != nil {
 		return err
 	}
@@ -593,7 +593,7 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 		}
 		var raw telemetry.Snapshot
 		if err := json.Unmarshal(scanner.Bytes(), &raw); err != nil {
-			return fmt.Errorf("this is not a GasScope JSONL recording (line %d)", count+1)
+			return fmt.Errorf("this is not a Prado View JSONL recording (line %d)", count+1)
 		}
 		s, err := recompute(raw)
 		if err != nil {
@@ -633,7 +633,7 @@ func (c *Controller) loadRecording(ctx context.Context, input io.Reader, name st
 		return err
 	}
 	if c.closed {
-		return fmt.Errorf("GasScope is closing")
+		return fmt.Errorf("Prado View is closing")
 	}
 	if active(c.state.Status) || c.obdCancel != nil || c.state.Session != session {
 		return fmt.Errorf("the session changed while opening the recording")
@@ -708,7 +708,7 @@ func (c *Controller) export(format, label string) (string, error) {
 	if err := os.MkdirAll(c.options.ExportDir, 0700); err != nil {
 		return "", err
 	}
-	base := "GasScope-"
+	base := "PradoView-"
 	if c.state.Simulated {
 		base += "demo-"
 	}

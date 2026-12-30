@@ -76,7 +76,7 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 	if preserve == nil {
 		return result, fmt.Errorf("configuration loading requires a saved backup")
 	}
-	before, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Backing up configuration"), "GasScope-before-restore.ml8")
+	before, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Backing up configuration"), "PradoView-before-restore.ml8")
 	if e != nil {
 		return result, e
 	}
@@ -137,7 +137,7 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 	}
 	// Re-read the WHOLE reviewed baseline after backup/sync, including fields
 	// outside this plan. A slow disk or another ECU client must invalidate it.
-	fresh, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Checking ECU settings"), "GasScope-current.ml8")
+	fresh, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Checking ECU settings"), "PradoView-current.ml8")
 	if e != nil {
 		return result, e
 	}
@@ -265,7 +265,7 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 		return result, fmt.Errorf("ECU serial number changed during restore")
 	}
 	event.Reconnected = true
-	result, err = s.InspectConfiguration(config.WithProgressStage(verify, "Verifying configuration"), "GasScope-configuration.ml8")
+	result, err = s.InspectConfiguration(config.WithProgressStage(verify, "Verifying configuration"), "PradoView-configuration.ml8")
 	if err != nil {
 		return
 	}
@@ -324,7 +324,7 @@ func (s *Session) restoreConfiguration(ctx context.Context, expected, target []b
 			return result, fmt.Errorf("level references did not clear")
 		}
 		event.Parameters = append(event.Parameters, telemetry.Parameter{Record: 18, Time: reference.Time, Hex: "0000"})
-		result, err = s.InspectConfiguration(config.WithProgressStage(verify, "Verifying level calibration"), "GasScope-configuration.ml8")
+		result, err = s.InspectConfiguration(config.WithProgressStage(verify, "Verifying level calibration"), "PradoView-configuration.ml8")
 		if err != nil {
 			return
 		}

@@ -87,7 +87,7 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 			values[s.Name+"."+e.Key] = e.Value
 		}
 	}
-	if fileSource && values["Sez0000.Prt0001"] == "GasScope demo" {
+	if fileSource && config.IsDemoMarker(values["Sez0000.Prt0001"]) {
 		source = "demo"
 	}
 	available := func(code uint16) bool {
@@ -306,7 +306,7 @@ func projectConfiguration(data []byte, name, source, session string, reads []con
 	return view, nil
 }
 func (c *Controller) InspectConfiguration(ctx context.Context, session string) (configurationView, error) {
-	result := &configurationResult{name: "GasScope-configuration.ml8", inspect: true}
+	result := &configurationResult{name: "PradoView-configuration.ml8", inspect: true}
 	if err := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)}); err != nil {
 		return configurationView{}, err
 	}
@@ -649,7 +649,7 @@ func (d *demo) InspectConfiguration(ctx context.Context, name string) (config.Re
 		if doc[i].Name == "Sez0000" {
 			for j := range doc[i].Entries {
 				if doc[i].Entries[j].Key == "Prt0001" {
-					doc[i].Entries[j].Value = "GasScope demo"
+					doc[i].Entries[j].Value = "PradoView demo"
 				}
 			}
 		}
@@ -670,9 +670,9 @@ func (c *Controller) SaveConfigurationCopy(data []byte, demo bool) (string, erro
 	if err != nil {
 		return "", err
 	}
-	prefix := "GasScope-configuration-"
+	prefix := "PradoView-configuration-"
 	if demo {
-		prefix = "GasScope-demo-configuration-"
+		prefix = "PradoView-demo-configuration-"
 	}
 	name := prefix + time.Now().Format("2006-01-02_15-04-05.000000000") + ".ml8"
 	return c.writeConfigurationCopy(name, data)

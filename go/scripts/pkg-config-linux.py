@@ -3,6 +3,6 @@
 import os
 import sys
 
-real=os.environ['GASSCOPE_PKG_CONFIG_REAL']
+real=os.environ['PRADOVIEW_PKG_CONFIG_REAL']
 args=['webkit2gtk-4.1' if a=='webkit2gtk-4.0' else a for a in sys.argv[1:]]
 os.execv(real,[real,*args])

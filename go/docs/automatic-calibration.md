@@ -2,7 +2,7 @@
 
 The installed AEB binary contains two separate workflows: the legacy
 `FormVisualizza` calibration routine and the newer `AutoCalUI` acquisition and
-automatch workspace. GasScope now exposes basic calibration in Configuration →
+automatch workspace. Prado View now exposes basic calibration in Configuration →
 Calibrate, using the exclusive acquisition owner. A saved
 AutoCal section alone does not establish that the connected ECU supports the
 newer workflow.
@@ -53,7 +53,7 @@ previous state. State one attempts stop, then invokes a three-second wait,
 the reconnect helper with argument20000, and an internal-flag reset, returning
 to local state zero. The native stop path does this even when the intercepted
 transport reports failure; that is evidence of AEB behaviour, not a reason to
-claim successful cancellation in GasScope.
+claim successful cancellation in PradoView.
 
 The poll parser at `0x4dfa14` first checks response byte1 for an error. For the
 normal path it treats byte0 as signed, dispatches stages0 through12, and normally
@@ -78,7 +78,7 @@ That loop requires the native read value172 (`ac`), polling every500ms.
 Immediate success, delayed connection, delayed readiness, connection timeout
 and readiness timeout are covered; the original timer state is restored.
 Connection and readiness failure both return false. The outer completion branch
-ignores this return value too, reinforcing why GasScope must verify success.
+ignores this return value too, reinforcing why Prado View must verify success.
 
 An earlier interpretation of `0x4fc004` as a configuration refresh was incorrect:
 the whole routine only writes zero to object byte `0x37e0`. Three isolated
@@ -131,7 +131,7 @@ When enabled in synthetic inputs, detail byte2 bit`01` selects nozzle-too-small
 (language902); only if that bit is clear can bit`02` select nozzle-too-large
 (903). Both bits set therefore select902, not both messages. With the gate false,
 bit80 absent, or neither detail bit set, this branch adds no nozzle message.
-GasScope retains the unclassified numeric fault and complete detail byte on the
+Prado View retains the unclassified numeric fault and complete detail byte on the
 verified installed profile; an ECU detail bit alone must not imply a nozzle
 diagnosis or a different product profile.
 
@@ -313,14 +313,14 @@ only when the reported reply length is nonzero and its first byte is1. It does
 **not** check the transport function's Boolean return. The6,144 executed cases
 cover each subcommand, both predicate/transport results, lengths0/1 and all256
 reply-byte values. Thus a synthetic transport failure plus length1/byte1 still
-returns true in AEB. This must not be adopted as verified GasScope success.
+returns true in AEB. This must not be adopted as verified Prado View success.
 These are EXE-level transport arguments; this artifact does not independently
 execute DLL serialization or prove actual ECU reply shapes. That routing artifact establishes subcommand1's call site in the advanced
 active-mode branch. The follow-up lifecycle artifact below binds all three
 subcommands to their named native controls rather than inferring their meanings
 from numeric order.
 
-GasScope's I/O-free `DecodeRuntimeMode` requires the complete ten-byte vector,
+Prado View's I/O-free `DecodeRuntimeMode` requires the complete ten-byte vector,
 retains every raw byte and classifies only byte0/bit0. The basic acquisition
 preflight uses that model, records the complete reply and rejects active advanced
 mode before starting basic calibration. Tests compare every native handler case,
@@ -384,7 +384,7 @@ collection loop still require investigation. Neither
 a complete file backup nor a message box proves those runtime states are saved
 or restored.
 
-GasScope now contains internal protocol primitives for all three requests, with
+Prado View now contains internal protocol primitives for all three requests, with
 legacy-version gating, transport/checksum/status validation, exact one-byte reply
 shape and no retry or implicit refresh. They return the raw byte, including0 and
 unknown values; the caller must not treat a nil error as successful calibration
@@ -445,7 +445,7 @@ finish change, and verify the post-command state. Restoring an ordinary file
 alone must not claim to restore these runtime parameters. Missing233 must not be
 replaced with the initialized defaults.
 
-GasScope now provides an internal exact-length legacy `ReadAdvancedCalibrationParameters`
+Prado View now provides an internal exact-length legacy `ReadAdvancedCalibrationParameters`
 primitive that reads233 only, validates transport/status and retains all ten
 bytes without a refresh, retry or state write. The I/O-free `DecodeAdvancedParameters`
 model copies the raw block and projects the six region requirements, preserving
@@ -478,7 +478,7 @@ contains these same transactions and is not an independent observation.
 connected/model/status/stale-cache combinations. With an unavailable-record
 status, native advanced eligibility is false regardless of the stale217 cache.
 Its disconnected special-model fallback and permissive handling of other error
-flags are not implemented in GasScope. A further512 cases establish predicate
+flags are not implemented in PradoView. A further512 cases establish predicate
 507abc: record194 byte9/mask8 selects the active advanced Reset-style branch.
 That bit alone does not establish general advanced support. It is clear in the
 captured reply; the unavailable217/233 replies establish the fitted profile's

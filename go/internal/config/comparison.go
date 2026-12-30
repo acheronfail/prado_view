@@ -285,5 +285,9 @@ func RestoreSettings(before, target []byte) (Changeover, Changeover, error) {
 }
 func IsDemoConfiguration(data []byte) bool {
 	doc, e := OpenDocument(data)
-	return e == nil && documentValues(doc)["Sez0000.Prt0001"] == "GasScope demo"
+	return e == nil && IsDemoMarker(documentValues(doc)["Sez0000.Prt0001"])
+}
+
+func IsDemoMarker(value string) bool {
+	return value == "GasScope demo" || value == "PradoView demo"
 }

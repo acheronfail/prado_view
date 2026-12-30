@@ -44,7 +44,7 @@ func ReadValvePreactivation(doc Document, reads []ReadResult) (ValvePreactivatio
 
 // Native474898 changes only Flag1 mask80 through setter500058 (enum19).
 // Its informational dialog follows the write; no timing or calibration resets
-// occur. GasScope stages the setting and uses the complete restore owner.
+// occur. PradoView stages the setting and uses the complete restore owner.
 func EditValvePreactivation(data []byte, enabled bool) ([]byte, error) {
 	doc, err := OpenDocument(data)
 	if err != nil {

@@ -20,10 +20,10 @@ test:
 clean:
     python3 -B scripts/build.py clean
 
-# Build GasScope for this platform, or macos, windows or linux.
+# Build Prado View for this platform, or macos, windows or linux.
 go-build platform="":
     python3 -B go/scripts/build-gui.py "$1"
 
-# Build and run GasScope, forwarding any arguments to the app.
+# Build and run Prado View, forwarding any arguments to the app.
 go-run *args: go-build
-    "go/bin/{{if os() == "macos" { "GasScope.app/Contents/MacOS/GasScope" } else if os() == "windows" { "GasScope.exe" } else { "gasscope" }}}" "$@"
+    "go/bin/{{if os() == "macos" { "PradoView.app/Contents/MacOS/PradoView" } else if os() == "windows" { "PradoView.exe" } else { "pradoview" }}}" "$@"

@@ -21,7 +21,7 @@ Private captures are under ignored `captures/2026-11-09-direct/`:
   negative ECU replies; these are retained separately from framing failures.
 - `official-transactions-final.jsonl`, petrol/gas screenshot matches and
   `validation-summary.json`:derived evidence. The native screenshots show both
-  the official numerical Display and actual GasScope petrol/gas charts.
+  the official numerical Display and actual Prado View petrol/gas charts.
 
 The user started the engine on petrol, used the usual brief throttle input to
 permit gas changeover, selected petrol with the dashboard control, and later

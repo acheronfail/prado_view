@@ -93,7 +93,7 @@ the backup; final verification compares exact bytes rather than rounded Celsius.
 Older clients may omit temperature while editing speed/delay, preserving it.
 
 These native setters can clear vector53[0] bit7 as a dependent operation through
-`0x5052a4`. GasScope refuses that baseline rather than changing an additional
+`0x5052a4`. Prado View refuses that baseline rather than changing an additional
 setting whose semantics have not been fully established. Start-on-gas (zero
 threshold) and cylinder count can now be restored from a complete reviewed file;
 the staged editor remains limited to its verified engineering controls. Fuel-type

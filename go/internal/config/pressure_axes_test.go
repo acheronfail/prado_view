@@ -49,7 +49,7 @@ func TestPressureAxesMatchNativeGrid(t *testing.T) {
 		}
 		data, _ := EncodeDocument(doc)
 		target, err := EditPressureAxes(data, []PressureAxisEdit{{tc.Index, tc.Requested}})
-		// GasScope also rejects zero and post-truncation neighbour collisions, while
+		// PradoView also rejects zero and post-truncation neighbour collisions, while
 		// preserving unchanged values without re-quantising the native current input.
 		same := tc.Requested == tc.Axis[tc.Index]
 		expected := same || (tc.Accepted && tc.Stored > 0 && (tc.Index == 0 || tc.Stored > tc.Axis[tc.Index-1]) && (tc.Index == 14 || tc.Stored < tc.Axis[tc.Index+1]))

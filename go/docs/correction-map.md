@@ -1,6 +1,6 @@
 # Correction map
 
-GasScope now displays, compares and stages edits to the ordinary MODELLO_2568D correction map
+Prado View now displays, compares and stages edits to the ordinary MODELLO_2568D correction map
 under Configuration → Calibration map → Correction map. This is a snapshot:
 Read ECU refreshes it. Its values are distinct from K coefficients, bank
 correction158, manual correction149, advanced-calibration differences216 and

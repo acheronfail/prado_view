@@ -101,7 +101,7 @@ func (s *Session) CaptureLevelRange(ctx context.Context, expectedData []byte, ex
 	if _, e = config.OpenDocument(expectedData); e != nil {
 		return result, e
 	}
-	before, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Backing up level calibration"), "GasScope-before-level-capture.ml8")
+	before, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Backing up level calibration"), "PradoView-before-level-capture.ml8")
 	if e != nil {
 		return result, e
 	}
@@ -158,7 +158,7 @@ func (s *Session) CaptureLevelRange(ctx context.Context, expectedData []byte, ex
 	if err != nil {
 		return result, fmt.Errorf("save level calibration backup: %w", err)
 	}
-	fresh, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Checking level calibration"), "GasScope-current.ml8")
+	fresh, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Checking level calibration"), "PradoView-current.ml8")
 	if e != nil {
 		return result, e
 	}

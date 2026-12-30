@@ -8,18 +8,18 @@ OBD2 Australia [advertises engine/general faults only](https://obd2australia.com
 
 ## First test on a Mac
 
-Build GasScope on a Mac with Xcode Command Line Tools, Go 1.25+, Python 3
+Build Prado View on a Mac with Xcode Command Line Tools, Go 1.25+, Python 3
 and Node 22.13+ with npm. Run these commands from the go directory.
 
 ```sh
 go mod download
 python3 scripts/build-gui.py macos
-open bin/GasScope.app
+open bin/PradoView.app
 ```
 
 1. Park, turn the ignition off, remove the TC–CG jumper and plug in the
    OBD-AUS. Close other OBD apps. Turn the ignition on with the engine off.
-2. In GasScope's live view, select OBD-AUS under **Engine OBD**.
+2. In Prado View's live view, select OBD-AUS under **Engine OBD**.
    Disconnect engine polling if running. Allow Bluetooth access if prompted.
 3. Expand **Prado 120 · Airbag diagnostics** and click **Read SRS once**.
    This connects independently and disconnects when finished.
@@ -32,7 +32,7 @@ Use a fresh trace name for each run. The trace contains timestamped adapter
 traffic, including any partial replies. The JSON result goes to standard output.
 
 ```sh
-bin/GasScope.app/Contents/MacOS/GasScope obd-srs --ble OBD-AUS \
+bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
   --trace "$HOME/Desktop/prado-srs-$(date +%Y%m%d-%H%M%S).jsonl"
 ```
 

@@ -39,7 +39,7 @@ func (s *Session) applyChangeover(ctx context.Context, expected, desired config.
 		return
 	}
 	// Read all settings afresh, both for the backup and to reject stale edits.
-	before, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Backing up configuration"), "GasScope-before-changeover.ml8")
+	before, e := s.InspectConfiguration(config.WithProgressStage(ctx, "Backing up configuration"), "PradoView-before-changeover.ml8")
 	if e != nil {
 		err = e
 		return
@@ -170,7 +170,7 @@ func (s *Session) applyChangeover(ctx context.Context, expected, desired config.
 		}
 	}
 	event.Acknowledged = true
-	result, err = s.InspectConfiguration(config.WithProgressStage(context.WithoutCancel(ctx), "Verifying changes"), "GasScope-configuration.ml8")
+	result, err = s.InspectConfiguration(config.WithProgressStage(context.WithoutCancel(ctx), "Verifying changes"), "PradoView-configuration.ml8")
 	if err != nil {
 		return
 	}

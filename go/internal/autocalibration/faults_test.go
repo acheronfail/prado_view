@@ -82,7 +82,7 @@ func TestNativeFaultDispatch(t *testing.T) {
 
 // Resource personalization is separate from the ECU reply. The installed AEB
 // product disables the nozzle interpretation; neither detail bit alone licenses
-// GasScope to replace an unclassified fault with a nozzle diagnosis.
+// PradoView to replace an unclassified fault with a nozzle diagnosis.
 func TestNativeNozzleRoutingKeepsInstalledProfileUnclassified(t *testing.T) {
 	data, err := os.ReadFile("../../research/autocal_nozzle_evidence.json")
 	if err != nil {

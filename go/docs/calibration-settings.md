@@ -31,7 +31,7 @@ those words again.
 The reader/editor keeps the audited ordinary LPG model/profile; CNG/other
 injection strategies are not newly admitted. Native enum1 tests Flag1 mask2 to
 select the default-time column: LPG0, CNG1. Both native paths are audited; only
-LPG is edited under GasScope's existing ordinary profile. The point indices are
+LPG is edited under Prado View's existing ordinary profile. The point indices are
 not cylinder or bank numbers.
 
 Temperature144 uses the selected **gas-sensor curve**, despite AEB's water-

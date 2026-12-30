@@ -44,7 +44,7 @@ func (c *Controller) CaptureLevelRange(ctx context.Context, session string, expe
 	if _, e := refs.Bytes(); e != nil {
 		return changeoverApplied{}, e
 	}
-	result := &configurationResult{name: "GasScope-configuration.ml8", levelCapture: &levelCaptureRequest{expected, refs, operation}}
+	result := &configurationResult{name: "PradoView-configuration.ml8", levelCapture: &levelCaptureRequest{expected, refs, operation}}
 	if e := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)}); e != nil {
 		return changeoverApplied{}, e
 	}

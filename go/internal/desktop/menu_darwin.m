@@ -19,16 +19,16 @@ static NSMenuItem *command(NSMenu *menu, NSString *title, SEL action, NSString *
     return item;
 }
 
-void gasscope_install_menu(void *handle) {
+void pradoview_install_menu(void *handle) {
     @autoreleasepool {
         NSWindow *window = (NSWindow *)handle;
         previousMenu = [[NSApp mainMenu] retain];
         previousWindowsMenu = [[NSApp windowsMenu] retain];
         NSMenu *bar = [[[NSMenu alloc] initWithTitle:@""] autorelease];
-        NSMenu *app = submenu(bar, @"GasScope");
-        command(app, @"About GasScope", @selector(orderFrontStandardAboutPanel:), @"", NSApp);
+        NSMenu *app = submenu(bar, @"Prado View");
+        command(app, @"About Prado View", @selector(orderFrontStandardAboutPanel:), @"", NSApp);
         [app addItem:[NSMenuItem separatorItem]];
-        command(app, @"Hide GasScope", @selector(hide:), @"h", NSApp);
+        command(app, @"Hide Prado View", @selector(hide:), @"h", NSApp);
         NSMenuItem *hideOthers = command(app, @"Hide Others", @selector(hideOtherApplications:), @"h", NSApp);
         [hideOthers setKeyEquivalentModifierMask:NSEventModifierFlagCommand | NSEventModifierFlagOption];
         command(app, @"Show All", @selector(unhideAllApplications:), @"", NSApp);
@@ -36,7 +36,7 @@ void gasscope_install_menu(void *handle) {
         // Closing the webview exits its run loop, allowing Go's acquisition owner
         // to restore owned overrides and close the recording/serial port. Calling
         // NSApp terminate: here would bypass that cleanup.
-        command(app, @"Quit GasScope", @selector(performClose:), @"q", window);
+        command(app, @"Quit Prado View", @selector(performClose:), @"q", window);
 
         NSMenu *edit = submenu(bar, @"Edit");
         command(edit, @"Undo", @selector(undo:), @"z", nil);
@@ -58,7 +58,7 @@ void gasscope_install_menu(void *handle) {
     }
 }
 
-void gasscope_remove_menu(void) {
+void pradoview_remove_menu(void) {
     @autoreleasepool {
         [NSApp setWindowsMenu:previousWindowsMenu];
         [NSApp setMainMenu:previousMenu];

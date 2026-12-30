@@ -21,7 +21,7 @@ The event then refreshes the form and grid.
 
 The setter uses unsigned comparisons. Exactly0 stores0;1..255 store themselves;
 values above255 **and negative arithmetic results store255**. It does not skip
-out-of-range cells like manual load corrections. GasScope preserves this measured
+out-of-range cells like manual load corrections. Prado View preserves this measured
 behaviour and displays a contextual status when a decrement underflows. Changes
 remain staged, visible in the grid and reviewed before loading.
 

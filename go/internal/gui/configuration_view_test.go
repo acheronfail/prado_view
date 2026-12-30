@@ -127,7 +127,7 @@ func TestConfigurationWorkspaceEndpointsAndSave(t *testing.T) {
 	}
 	var saved map[string]string
 	json.Unmarshal(w.Body.Bytes(), &saved)
-	if !strings.HasPrefix(saved["name"], "GasScope-demo-") {
+	if !strings.HasPrefix(saved["name"], "PradoView-demo-") {
 		t.Fatal(saved)
 	}
 	b, err := os.ReadFile(saved["folder"] + string(os.PathSeparator) + saved["name"])

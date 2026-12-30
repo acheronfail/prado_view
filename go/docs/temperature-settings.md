@@ -21,7 +21,7 @@ Checkbox handler479e34 sets index2 to -40°C when unchecked and 0°C when checke
 Refresh44f4b5 checks converted threshold > -40°C. The off sentinel is ADC247 for
 the default curve and is re-encoded for the selected reducer curve. It is not a
 separate feature-enable bit. For reducer1 (1k Landi), native -40°C encodesADC255
-but displays-38°C, so the refresh remains checked. GasScope exposes
+but displays-38°C, so the refresh remains checked. Prado View exposes
 `can_disable=false`, disables that Off action with an accessible explanation and
 rejects a programmatic Off request rather than claiming it was disabled. Low
 threshold and high diagnosis edits remain available. This describes native host

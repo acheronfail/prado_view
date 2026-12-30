@@ -38,7 +38,7 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 		if err != nil {
 			return err
 		}
-		*data = filepath.Join(base, "GasScope")
+		*data = gui.UserDataDir(base)
 		home, err := os.UserHomeDir()
 		if err != nil {
 			return err
@@ -70,7 +70,7 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 			return err
 		}
 	}
-	fmt.Fprintln(out, "GasScope:", server.URL)
+	fmt.Fprintln(out, "Prado View:", server.URL)
 	fmt.Fprintln(out, "Recordings:", filepath.Join(*data, "sessions"))
 	if !*noOpen {
 		if desktop.Available && !*browser {

@@ -31,7 +31,7 @@ clock2560; getter501c64 returns the resulting time. No interpolation/regridding 
 K values occurs. Metadata follows the existing native update.
 
 An invalid time axis can therefore leave AEB's RPM changes already applied.
-GasScope validates the whole staged candidate before offering a load. It writes
+Prado View validates the whole staged candidate before offering a load. It writes
 only actual changes through the existing complete-file transaction. Its stored
 ordering guard also prevents raw collisions; the native floating comparison alone
 can admit distinct arbitrary fractions that round to the same word. Those extra
@@ -77,7 +77,7 @@ in `map_axis_interpolation_evidence.py/.json`. Formatting/parser boundaries are
 explicit models. All7801 RPM maxima and26 time maxima match. Seventy-two complete
 combined generation/OK events assert exact axes, writes, unchanged K/149 data and
 completion. The widget's integer setter preserves generated values below its
-manual input minimum: maximum200 produces16,32,...176,200. GasScope retains this
+manual input minimum: maximum200 produces16,32,...176,200. Prado View retains this
 native generator behaviour while continuing to validate direct entries separately.
 
 Generation is performed before explicit point overrides, independent of request

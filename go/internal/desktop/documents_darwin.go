@@ -5,8 +5,8 @@ package desktop
 /*
 #cgo LDFLAGS: -framework Cocoa
 #include <stdint.h>
-void *gasscope_install_open_documents(uintptr_t handler);
-void gasscope_remove_open_documents(void *observer);
+void *pradoview_install_open_documents(uintptr_t handler);
+void pradoview_remove_open_documents(void *observer);
 */
 import "C"
 
@@ -22,16 +22,16 @@ func installOpenDocuments(ctx context.Context, openRecording func(context.Contex
 	handler := cgo.NewHandle(func(path string) {
 		workers.Go(func() { openRecording(ctx, path) })
 	})
-	observer := C.gasscope_install_open_documents(C.uintptr_t(handler))
+	observer := C.pradoview_install_open_documents(C.uintptr_t(handler))
 	return func() {
-		C.gasscope_remove_open_documents(observer)
+		C.pradoview_remove_open_documents(observer)
 		handler.Delete()
 		cancel()
 		workers.Wait()
 	}
 }
 
-//export gasscope_open_recording
-func gasscope_open_recording(handler C.uintptr_t, path *C.char) {
+//export pradoview_open_recording
+func pradoview_open_recording(handler C.uintptr_t, path *C.char) {
 	cgo.Handle(handler).Value().(func(string))(C.GoString(path))
 }

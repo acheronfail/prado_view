@@ -23,13 +23,13 @@ no write or finalisation. Accepted MultiAir writes the flag then calls4fd5ac;
 Valvetronik shows an informational message when enabled, without another reset.
 
 4fd5ac checks the transport, submits command18 with the native payload and waits
-for completion. GasScope uses the already established complete-load finalisation,
+for completion. Prado View uses the already established complete-load finalisation,
 reconnect and verification sequence, rather than introducing a second immediate
 writer. Opening/cancelling/reviewing an edit never sends an ECU command.
 
 Native UI44f3a2/44f3ec enables both controls through50790c (or a global override
 whose meaning is not assumed here).50790c requires available194 and byte6 bit128.
-GasScope uses that measured capability, fresh192/Flag4, and the established
+Prado View uses that measured capability, fresh192/Flag4, and the established
 ordinary flag/sensor profile. Missing/malformed capability or stale flags blocks
 a changed adaptation. A file-only draft can be prepared offline; its connected
 load must independently pass these checks. Existing saved values remain visible

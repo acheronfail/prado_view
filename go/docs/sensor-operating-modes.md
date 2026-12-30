@@ -22,7 +22,7 @@ The handler writes the flag vector twice; it does not write calibration120.
 The internal radio has Tag1; the external radio has Tag0. Its refresh has not been
 executed in this proof. The guided pressure wizard454d0c remains a separate task.
 
-Current GasScope's ordinary profile supports the three0/0x10/0x2000 modes used by
+Current Prado View's ordinary profile supports the three0/0x10/0x2000 modes used by
 its MAP/preset workflows. The fourth0x2010 combination and input-source bit0x08
 need their own layout/conversion/capability audit; finding a native handler is
 not permission to extend those guards or infer which live reading is absolute.

@@ -194,9 +194,9 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 		}{job.session, &state})
 	}
 	preserve := func(before config.Readback, event telemetry.ECUAction) (string, error) {
-		prefix := "GasScope-before-calibration-"
+		prefix := "PradoView-before-calibration-"
 		if job.simulated {
-			prefix = "GasScope-demo-before-calibration-"
+			prefix = "PradoView-demo-before-calibration-"
 		}
 		path, err := c.saveConfigurationBytes(prefix+job.id+".ml8", before.Data)
 		if err != nil {
@@ -229,9 +229,9 @@ func (c *Controller) runCalibration(ctx context.Context, job *calibrationJob, r 
 	data, err := runner.RunBasicCalibration(ctx, job.expected, preserve, publish)
 	job.data = data
 	if len(data.Data) > 0 {
-		prefix := "GasScope-after-calibration-"
+		prefix := "PradoView-after-calibration-"
 		if job.simulated {
-			prefix = "GasScope-demo-after-calibration-"
+			prefix = "PradoView-demo-after-calibration-"
 		}
 		var fileErr error
 		job.after, fileErr = c.saveConfigurationBytes(prefix+job.id+".ml8", data.Data)

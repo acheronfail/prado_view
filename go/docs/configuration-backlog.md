@@ -4,7 +4,7 @@ This audit replaces the open-ended “other extensions” entries with native co
 names and an investigation order. The base revision for this update is `fae1b0b`; the report retains the referenced
 source hashes, including bank editing and extra-injection compatibility. It does not
 claim completion of the active goal: vehicle validation remains required, and
-several configuration families still lack a dedicated GasScope editor.
+several configuration families still lack a dedicated Prado View editor.
 
 ## What was inventoried
 
@@ -64,7 +64,7 @@ focused investigations outside this primary configuration form.
 Twenty additional declarations outside individual tabs are unreviewed; they are
 included in the totals. No missing tab or unmatched coverage entry is silently
 accepted by the generator. The ledger is a research index, not a proposed UI:
-GasScope should continue grouping technician tasks into small existing editors.
+Prado View should continue grouping technician tasks into small existing editors.
 
 ## Investigation order
 
@@ -232,7 +232,7 @@ vehicle validation remain.
 ordinary-profile staged checkbox, positive fitted capability evidence, sequence
 guard,768 complete core/component contexts, named review, original backup and
 verified restore. One declaration joins the implemented ledger. AEB explicitly
-hides its checkbox independently of capability; GasScope provides its own
+hides its checkbox independently of capability; Prado View provides its own
 capability-gated task UI. The unlabeled160/0 and160/2 timings, full advance-
 sequence workflow and other product routing remain research work.
 

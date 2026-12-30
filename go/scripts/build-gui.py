@@ -21,7 +21,7 @@ if not host:raise SystemExit('Unsupported build host: '+platform.system())
 target={'macos':'darwin'}.get(args.platform,args.platform) or host
 if target=='darwin' and host!='darwin':
  raise SystemExit('macOS desktop builds require a Mac with Xcode command-line tools.')
-env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'gasscope-build-cache'))
+env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'pradoview-build-cache'))
 env['CGO_ENABLED']='1'
 env['GOOS']=target
 # A Windows cross-build should run on ordinary x64 PCs, even from an ARM Mac.
@@ -52,7 +52,7 @@ if target=='linux':
  if not pkg:raise SystemExit('Install pkg-config, GTK3 and WebKitGTK development packages first.')
  if subprocess.run([pkg,'--exists','webkit2gtk-4.1']).returncode==0:
   wrapper=root/'scripts/pkg-config-linux.py';wrapper.chmod(0o755)
-  env['GASSCOPE_PKG_CONFIG_REAL']=str(Path(pkg).resolve())
+  env['PRADOVIEW_PKG_CONFIG_REAL']=str(Path(pkg).resolve())
   env['PKG_CONFIG']=str(wrapper)
 npm=shutil.which('npm.cmd' if os.name=='nt' else 'npm')
 if not npm:raise SystemExit('Install Node.js and npm before building the GUI.')
@@ -66,13 +66,13 @@ if target=='darwin':
  deployment=env.setdefault('MACOSX_DEPLOYMENT_TARGET','13.3')
  for flag in ['CGO_CFLAGS','CGO_CXXFLAGS','CGO_LDFLAGS']:
   env[flag]=(env.get(flag,'')+' -mmacosx-version-min='+deployment).strip()
- app=output/'GasScope.app';contents=app/'Contents';binary=contents/'MacOS/GasScope'
+ app=output/'PradoView.app';contents=app/'Contents';binary=contents/'MacOS/PradoView'
  binary.parent.mkdir(parents=True,exist_ok=True)
  (contents/'Resources').mkdir(exist_ok=True)
- shutil.copyfile(root/'internal/branding/icon.icns',contents/'Resources/GasScope.icns')
- (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='local.gasscope.desktop',CFBundleName='GasScope',CFBundleDisplayName='GasScope',CFBundleExecutable='GasScope',CFBundleIconFile='GasScope.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='GasScope uses Bluetooth to read engine data and airbag diagnostic codes from your OBD adapter.',LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
+ shutil.copyfile(root/'internal/branding/icon.icns',contents/'Resources/PradoView.icns')
+ (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='fail.acheron.pradoview',CFBundleName='Prado View',CFBundleDisplayName='Prado View',CFBundleExecutable='PradoView',CFBundleIconFile='PradoView.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='Prado View uses Bluetooth to read engine data and airbag diagnostic codes from your OBD adapter.',LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
 else:
- binary=output/('GasScope.exe' if target=='windows' else 'gasscope')
+ binary=output/('PradoView.exe' if target=='windows' else 'pradoview')
  if target=='windows':flags+=' -H windowsgui -extldflags=-Wl,--subsystem,windows'
 # Windows Explorer reads the executable's icon resource. Keep this temporary
 # object out of ordinary CLI builds and remove it even when compilation fails.
@@ -83,10 +83,10 @@ try:
   if not windres and not zig:raise SystemExit('Install Zig (scoop install zig), or MinGW-w64 windres (or set WINDRES) to embed the application icon.')
   resource_target={'amd64':'pe-x86-64','386':'pe-i386','arm64':'pe-aarch64-little'}.get(arch)
   if not resource_target:raise SystemExit('Unsupported Windows icon resource architecture: '+arch)
-  candidate=root/'cmd/aeb'/('gasscope_icon_windows_'+arch+'.syso')
+  candidate=root/'cmd/aeb'/('pradoview_icon_windows_'+arch+'.syso')
   if candidate.exists():raise SystemExit('Refusing to overwrite '+str(candidate))
   resource=candidate
-  with tempfile.TemporaryDirectory(prefix='gasscope-icon-') as temporary:
+  with tempfile.TemporaryDirectory(prefix='pradoview-icon-') as temporary:
    rc=Path(temporary)/'icon.rc'
    rc.write_text('1 ICON "'+(root/'internal/branding/icon.ico').as_posix()+'"\n')
    if windres:
@@ -100,7 +100,7 @@ subprocess.run([sys.executable,str(root/'scripts/generate-notices.py')],cwd=root
 if target=='darwin':
  shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',contents/'Resources/THIRD_PARTY_NOTICES.txt')
  identity=resolve_identity(root.parent,args.sign_identity)
- print('Signing GasScope with '+('ad-hoc identity (Bluetooth permission may be requested after rebuilds)' if identity=='-' else 'configured Apple identity'),flush=True)
+ print('Signing Prado View with '+('ad-hoc identity (Bluetooth permission may be requested after rebuilds)' if identity=='-' else 'configured Apple identity'),flush=True)
  subprocess.run(['codesign','--force','--deep','--timestamp=none','--sign',identity,str(app)],check=True)
  # Finder may have cached this locally built bundle before it had an icon.
  # Notify Launch Services about this bundle only; don't reset global caches.
@@ -113,11 +113,11 @@ if target=='darwin':
 else:
  shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',output/'THIRD_PARTY_NOTICES.txt')
  if target=='linux':
-  shutil.copyfile(root/'web/public/icon.svg',output/'gasscope.svg')
+  shutil.copyfile(root/'web/public/icon.svg',output/'pradoview.svg')
   # Desktop-entry escaping is separate from shell quoting; Exec also expands %.
   def desktop_value(value):
    return str(value).replace('\\','\\\\').replace('\n','\\n').replace('\r','\\r')
   executable=str(binary).replace('\\','\\\\').replace('"','\\"').replace('`','\\`').replace('$','\\$').replace('%','%%')
   executable=desktop_value('"'+executable+'"')
-  (output/'gasscope.desktop').write_text('[Desktop Entry]\nType=Application\nName=GasScope\nComment=Injector timing and ECU telemetry\nExec='+executable+' gui\nIcon='+desktop_value(output/'gasscope.svg')+'\nTerminal=false\nCategories=Utility;\nStartupWMClass=GasScope\n')
+  (output/'pradoview.desktop').write_text('[Desktop Entry]\nType=Application\nName=Prado View\nComment=Injector timing and ECU telemetry\nExec='+executable+' gui\nIcon='+desktop_value(output/'pradoview.svg')+'\nTerminal=false\nCategories=Utility;\nStartupWMClass=PradoView\n')
 print('Built',app if target=='darwin' else binary)

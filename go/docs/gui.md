@@ -1,25 +1,25 @@
-# GasScope desktop GUI
+# Prado View desktop GUI
 
-GasScope is a local injector timing recorder with supervised injector checks. The Svelte/Tailwind UI
+Prado View is a local injector timing recorder with supervised injector checks. The Svelte/Tailwind UI
 and uPlot charts are compiled into the Go executable. The native window uses
 WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. No Wine, Node.js,
 network account, CDN or bundled Chromium is needed to run the finished app.
 
 ## Run
 
-On this Mac, open `go/bin/GasScope.app` from the repository root. Choose
+On this Mac, open `go/bin/PradoView.app` from the repository root. Choose
 **Try the demo** to explore without a cable. To use the ECU, close the official
 AEB app, select **Vehicle ECU** and the USB adapter, then **Connect**.
-GasScope starts recording automatically when the vehicle ECU or Engine OBD
+Prado View starts recording automatically when the vehicle ECU or Engine OBD
 connects. **Stop recording** keeps the live connections open. **Disconnect**
 releases the gas adapter and restores owned injector overrides.
 
 To open a recording directly from the repository root on macOS, run
-`open -a "$PWD/go/bin/GasScope.app" "path/to/recording.jsonl"`. To pass a
+`open -a "$PWD/go/bin/PradoView.app" "path/to/recording.jsonl"`. To pass a
 recording path as a command-line argument, use
 `just go-run "path/to/recording.jsonl"` or `aeb gui "path/to/recording.jsonl"`.
 
-The macOS menu bar provides GasScope (About, Hide and Quit), Edit and Window
+The macOS menu bar provides Prado View (About, Hide and Quit), Edit and Window
 menus with standard keyboard shortcuts. Quit follows the same shutdown path as
 closing the window, allowing the acquisition owner to finish its cleanup.
 
@@ -38,7 +38,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   sample in the displayed period, including paused and recording views.
   Alt-click (Option-click on macOS) expands or collapses all charts to match
   the clicked chart’s new state. Charts start expanded; choices persist across
-  app launches in `GasScope/chart-preferences.json` under the user configuration
+  app launches in `PradoView/chart-preferences.json` under the user configuration
   directory, and apply to both combined and standalone OBD charts.
 - Gas data is shown only while the ECU reports gas operation. Off/waiting
   intervals and unavailable channels remain gaps; they are not connected or
@@ -114,7 +114,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
 - **Open recording** accepts these JSONL files, CLI monitor output and imported
   Wine captures. Cached engineering values are recomputed from the raw evidence.
   Recordings are validated and indexed in a temporary file for timeline
-  navigation and export. GasScope removes it when you open another recording,
+  navigation and export. Prado View removes it when you open another recording,
   connect, or quit normally. Demo data stays labelled after reopening.
 
 The six active entries are labelled A/B/C and A'/B'/C', grouped under Bank1
@@ -162,18 +162,18 @@ runtime licenses. Output is ignored by Git:
 
 | Platform | Native prerequisite | Output |
 | --- | --- | --- |
-| macOS | Xcode command-line tools; target macOS 13.3+ | `bin/GasScope.app` (ad-hoc signed) |
-| Windows | Zig 0.16+ (`scoop install zig`) or MinGW-w64 C/C++ and windres on PATH; WebView2 runtime | `bin/GasScope.exe` |
-| Linux | C/C++, pkg-config, GTK3 and WebKitGTK development/runtime libraries | `bin/gasscope` |
+| macOS | Xcode command-line tools; target macOS 13.3+ | `bin/PradoView.app` (ad-hoc signed) |
+| Windows | Zig 0.16+ (`scoop install zig`) or MinGW-w64 C/C++ and windres on PATH; WebView2 runtime | `bin/PradoView.exe` |
+| Linux | C/C++, pkg-config, GTK3 and WebKitGTK development/runtime libraries | `bin/pradoview` |
 
 On Debian-based Linux systems, install the native prerequisites with
 `sudo apt-get install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
 
 The green injector-rail icon is shared by the header, browser favicon and native
-window. macOS bundles include `GasScope.icns` for Finder and the Dock; Windows
+window. macOS bundles include `PradoView.icns` for Finder and the Dock; Windows
 builds embed a multi-resolution icon in the executable (set `WINDRES` if the
-MinGW resource compiler is not on PATH; Zig supplies its own). Linux builds include `gasscope.svg` and a
-`gasscope.desktop` launcher beside the binary. The launcher points at that build
+MinGW resource compiler is not on PATH; Zig supplies its own). Linux builds include `pradoview.svg` and a
+`pradoview.desktop` launcher beside the binary. The launcher points at that build
 directory; rebuild after moving it. Desktop environments may require marking the
 launcher trusted before use. No launcher is installed into system directories.
 
@@ -205,7 +205,7 @@ Python 3 and Zig on PATH:
 ```powershell
 cd go
 python scripts/build-gui.py
-.\bin\GasScope.exe
+.\bin\PradoView.exe
 ```
 
 The build automatically selects `zig cc`, `zig c++` and `zig rc` when MinGW
@@ -239,13 +239,13 @@ shuts down its server. A normal build preserves the existing CLI; a native
 Useful development options (not normal mechanic-facing controls):
 
 ```sh
-./aeb gui --no-open --data-dir /tmp/gasscope-test
+./aeb gui --no-open --data-dir /tmp/pradoview-test
 ./aeb gui --device /dev/ttys012       # explicit adapter omitted by discovery
 ./aeb gui --demo-history 30m          # fill demo history for rendering stress tests
 ```
 
 `--data-dir` keeps sessions and exports under that directory for tests. Normal
-sessions are automatically stored under `os.UserConfigDir()/GasScope/sessions`:
+sessions are automatically stored under `os.UserConfigDir()/PradoView/sessions`:
 Library/Application Support on macOS, AppData/Roaming on Windows and the user
 config directory on Linux. **Save** creates a separate copy in Downloads and
 refuses to overwrite existing files. No recording is automatically deleted.
@@ -337,10 +337,10 @@ zoom and diagnostic disclosure/comparison state. It never stops acquisition.
 
 ## Telemetry recording
 
-GasScope starts a JSONL recording when the gas ECU or Engine OBD connects.
+Prado View starts a JSONL recording when the gas ECU or Engine OBD connects.
 With both vehicle adapters connected, they share one recording. If one
 disconnects, recording continues for the other. Disconnecting the last source
-closes the file. Engine OBD recordings can be reopened in GasScope and exported
+closes the file. Engine OBD recordings can be reopened in Prado View and exported
 as JSONL or CSV.
 
 **Stop recording** closes the file and leaves live charts, diagnostics, fuel

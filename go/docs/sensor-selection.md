@@ -6,7 +6,7 @@ backup, hidden raw dependencies and complete readback are implemented and tested
 offline. Physical validation remains pending. Earlier gate descriptions below
 record research checkpoints; the final integration section supersedes them.
 
-GasScope now displays configured reducer and gas sensor names in the existing
+Prado View now displays configured reducer and gas sensor names in the existing
 Gas temperature card. Values come from file selector134 or actual available live
 selector evidence. They describe ECU configuration, not physical sensor detection.
 Unknown IDs remain unresolved. The lookup model is shared with live/replayed
@@ -234,7 +234,7 @@ independently verified tables using `trace_native_restore.py --sensor-curves`.
 
 This establishes a canonical configuration-file route that does not depend on the
 legacy sensor-handler axis. It does not explain or claim to fix AEB's original
-GUI behaviour. GasScope's existing canonical bank-vector planner agrees with this
+GUI behaviour. Prado View's existing canonical bank-vector planner agrees with this
 layout on every profile and preserves all neighbouring signed trims in tests.
 A sensor migration must retain this canonical vector, not invoke the ambiguous
 nine-point routine.

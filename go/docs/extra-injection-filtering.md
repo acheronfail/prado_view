@@ -50,7 +50,7 @@ physical filtering/cut behaviour.
 
 ## Complete configuration compatibility
 
-Turning sensitivity off sets Flag1 mask0x0200. Earlier GasScope compatibility
+Turning sensitivity off sets Flag1 mask0x0200. Earlier Prado View compatibility
 checks rejected that state. This is a shared complete-file concern, not simply
 a missing checkbox: a new toggle cannot be considered usable if readback rejects
 its result.

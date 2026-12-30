@@ -14,7 +14,7 @@ then calls500058 with enum19. This sets or clears **Flag1 mask0x80**, transmitte
 with Flag2 in vector3. Other flags, timings and calibrations survive unchanged.
 The informational dialog follows the write, and its reply does not gate it.
 Initialisation guard1190 suppresses all writes. There is no direct handler
-finalisation; GasScope's complete restore owner handles the load transaction.
+finalisation; Prado View's complete restore owner handles the load transaction.
 
 `research/valve_preactivation_evidence.py` executes this complete handler and
 real flag setter in isolation across960 synthetic contexts, plus all256 values

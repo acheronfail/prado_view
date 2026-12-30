@@ -108,7 +108,7 @@ index2 unchanged. The DFM sets whole precision and maximum15; translation775
 labels the number of injections between cylinder changeovers. Record226 is a
 four-word unsigned vector, serialized as `Accensione-Cambio.Prt00250..3`.
 
-GasScope changes words0/2 and preserves words1/3 exactly. A nonzero word0 reset
+Prado View changes words0/2 and preserves words1/3 exactly. A nonzero word0 reset
 appears as Changeover transition control in comparison, with its numeric values
 and an explanation that AEB clears it when the count changes. The physical meaning
 of every possible control word has not been established. The ordinary manufacturer

@@ -1,4 +1,4 @@
-GasScope — third-party runtime notices
+Prado View — third-party runtime notices
 
 ========================================================================
 svelte 5.57.3

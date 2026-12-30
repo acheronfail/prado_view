@@ -24,14 +24,14 @@ Native5039f8 recognises zero as mode2. This is established routing, not a guess
 based on an RPM of zero. Native503a10 remembers the previous speed temporarily at
 object5b0 when selecting mode2. On return it uses that cache, otherwise the current
 nonzero speed, otherwise1600rpm, then applies the requested mode bit. That cache
-is not a saved file field. GasScope preserves the current input when toggling
+is not a saved file field. Prado View preserves the current input when toggling
 within a draft; editing a freshly read gas-start configuration has no saved RPM,
 so it presents the verified1600rpm default for a return to normal changeover.
 
 The native helper writes16 and official state53; the ordinary combo path also
 submits unchanged flags3 while clearing the already-clear special enum0 bit.
 The ordinary three-mode investigation excluded that special flag; its dedicated
-Monofuel investigation now admits the audited profile. GasScope's normal restore
+Monofuel investigation now admits the audited profile. Prado View's normal restore
 planner writes only changed values, preserving all unrelated settings.
 
 `starting_evidence.py` checks2160 ordinary combo write paths across48 supported

@@ -359,10 +359,10 @@
 </style>
 
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape'){saveMenu=false;placingMarker=false;}}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
-<svelte:head><title>GasScope · Live data</title></svelte:head>
+<svelte:head><title>Prado View · Live data</title></svelte:head>
 <div class="app-shell" style:--header-height={`${headerHeight}px`}>
  <header class="app-header" bind:this={appHeader}>
-  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>GasScope</span></div>
+  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>Prado View</span></div>
   <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>Live</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
   <ConnectionIndicators {session} obd={obdState} {connected}/>
   <div class="header-actions">
@@ -377,7 +377,7 @@
   <section class="connection-bar" aria-label="Connection and recording controls">
    <div class="source-controls">
     <div class="source-symbol"><Icon name={source==='demo'?'chart':'plug'} size={21}/></div>
-    <label class="control-field source-field"><span>Source</span><select aria-label="Data source" bind:value={source} disabled={isActive||busy}><option value="serial">Vehicle ECU</option><option value="demo">Demonstration</option>{#if source==='replay'}<option value="replay" disabled>Recording file</option>{/if}</select></label>
+    <label class="control-field source-field"><span>Source</span><select aria-label="Data source" bind:value={source} disabled={isActive||busy}><option value="serial">Prado LPG ECU</option><option value="demo">Demonstration</option>{#if source==='replay'}<option value="replay" disabled>Recording file</option>{/if}</select></label>
     {#if source==='serial'}<span class="toolbar-divider"></span><label class="control-field port-field"><span>USB adapter</span><select aria-label="USB adapter" bind:value={device} disabled={isActive||busy||ports.length===0}>{#if !ports.length}<option value="">No adapter connected</option>{/if}{#each ports as p}<option value={p}>{portLabel(p)}</option>{/each}</select></label><button class="icon-button" aria-label="Refresh adapters" title="Refresh adapters" onclick={refresh} disabled={isActive||busy}><Icon name="refresh" size={17}/></button>{/if}
    </div>
    <div class="record-controls">

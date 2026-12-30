@@ -7,7 +7,7 @@ remain excluded. No serial connection is needed for the offline evidence.
 AEB's `EditBassaPressioneKeyPress` handler at47b524 rebuilds the entire15-point
 curve when low pressure changes. It retains working pressure from axis index11.
 `EditBassaPressione` has precision0.005 bar; constructor434c00 installs limits
-from object2770/2778, initialized to0.4/2.0 by the native defaults. GasScope also
+from object2770/2778, initialized to0.4/2.0 by the native defaults. Prado View also
 requires low<working and a strictly increasing resulting stored axis.
 
 For low pressure L and working pressure N (bar), the native upper endpoint is
@@ -47,7 +47,7 @@ in [vehicle-test-checklist.md](vehicle-test-checklist.md).
 AEB's grid double-click handler458f7c/458fe0 edits axis index11. Its validation
 at4591c0 requires the requested bar value to lie strictly between indices10 and12;
 setter506394 truncates bar×1000 into record123/index11. This changes neither the
-other axis points nor any correction coefficient. GasScope additionally rejects a
+other axis points nor any correction coefficient. Prado View additionally rejects a
 stored value that collapses onto a neighbour after truncation. An unchanged input
 preserves the existing raw value and the complete file.
 
@@ -104,7 +104,7 @@ The retained summary is `research/map_profile_evidence.json`.
 
 This is core-layout evidence, not a claim about component callbacks, firmware or
 vehicle behaviour. Read transport replies are modelled success while preserving
-seeded values; the metadata-width probe remains unresolved. GasScope's current
+seeded values; the metadata-width probe remains unresolved. Prado View's current
 profile support is now integrated as described below. Firmware and vehicle
 behaviour remain separate validation requirements.
 
@@ -156,7 +156,7 @@ Physical validation is pending in the consolidated vehicle checklist.
 AEB stores twelve independent low rail-pressure thresholds in unsigned-word
 vector189, fields `Accensione-Cambio.Prt00190` through `Prt001911`. Getter505dd0
 divides by1000 bar; setter505e0c clamps to0..12 bar and truncates bar×1000 using
-53-bit arithmetic. GasScope rejects out-of-range requests instead of silently
+53-bit arithmetic. Prado View rejects out-of-range requests instead of silently
 clamping. Existing unedited raw values remain unchanged.
 
 DrawGridRailLowPressDrawCell4895bc obtains its read-only petrol timing headings
@@ -166,7 +166,7 @@ a threshold preserves all timing words and every other threshold.
 
 The original PanelMapNotPresent refresh48936c also has a personalization gate
 through432b30; the installed product selector does not establish unconditional
-panel visibility. GasScope exposes its tab only for the verified MAP-absent
+panel visibility. Prado View exposes its tab only for the verified MAP-absent
 profile and complete matching live3/120/121/55/189 evidence, including timing
 scale2560 and twelve increasing headings. Saved defaults alone do not establish
 ECU support. File views can inspect stored supported-profile values.

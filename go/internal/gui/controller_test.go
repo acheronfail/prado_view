@@ -185,7 +185,7 @@ func TestRecordingExportLabel(t *testing.T) {
 		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &saved) != nil {
 			t.Fatalf("export failed for %q: %d %s", test.label, w.Code, w.Body.String())
 		}
-		pattern := `^GasScope-demo-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}` + regexp.QuoteMeta(test.suffix) + `(-\d+)?\.jsonl$`
+		pattern := `^PradoView-demo-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}` + regexp.QuoteMeta(test.suffix) + `(-\d+)?\.jsonl$`
 		if !regexp.MustCompile(pattern).MatchString(saved.Name) || saved.Folder != c.options.ExportDir {
 			t.Fatalf("unexpected export for %q: %+v", test.label, saved)
 		}

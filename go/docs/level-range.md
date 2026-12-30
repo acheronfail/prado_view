@@ -47,7 +47,7 @@ clears18 afterwards. Invalid endpoint direction returns before the clear. On a
 successful native path, four indexed37 writes are followed by18=0; Confirm's
 finalisation precedes that clear.
 
-GasScope's staged calculation returns an error for duplicate points or invalid
+Prado View's staged calculation returns an error for duplicate points or invalid
 endpoints and never clears runtime state by itself. A failure to calculate must
 not be shown as a successful calibration. The owner performs and verifies the intended18 clear only after reviewed
 threshold loading, finalisation, reconnect and complete file verification. It then

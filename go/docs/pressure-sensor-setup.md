@@ -46,7 +46,7 @@ from the MAP-presence checkbox, which chooses0x10 for any non35/826 pair. Do not
 normalise the pressure-selector result using the checkbox's rule.
 
 The preset calls the reducer migration even if its selector is unchanged.
-GasScope preserves same-preset drafts byte-for-byte and preserves unchanged-curve
+Prado View preserves same-preset drafts byte-for-byte and preserves unchanged-curve
 values rather than re-quantising them. A genuine curve change uses the existing
 engineering-preserving migration, including component temperatures and untouched
 bank corrections. Gas selector bits, injector identity, engine setup, pressure
@@ -116,7 +116,7 @@ All13,004 integer inputs in the installed DFM domains are checked: offsets−200
 MAP slope0..2000 and pressure slope0..3000, with unit steps. Missing DFM MinValue
 is interpreted as zero; the audit does not claim unexecuted widget error dialogs.
 The getter truncates(value+0.5), so a newly entered negative integer stores one
-unit higher. GasScope previews that stored value, rejects out-of-range/fractional
+unit higher. Prado View previews that stored value, rejects out-of-range/fractional
 requests and preserves untouched values exactly. Requests encoding the existing
 word produce no write. An unchanged out-of-range saved value can be retained
 while another field is edited; a new request must satisfy the editor bounds.
@@ -126,7 +126,7 @@ not mutate configuration or reset MAP values; only explicit numeric edits and
 Standard selection stage changes. A preset change still performs its existing
 coupled reset first. Selecting Standard stages100/500; selecting Custom alone
 only reveals fields. A saved100/500 pair therefore reopens as Standard. AEB's
-optional Custom list item has an application-string gate; GasScope's file-backed
+optional Custom list item has an application-string gate; Prado View's file-backed
 numeric editor does not claim a newly discovered ECU capability or command.
 Connected use requires the same audited profile and a complete matching positive
 vector120 as preset editing, and the full loader rechecks it after backup.

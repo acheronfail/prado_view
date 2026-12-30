@@ -52,7 +52,7 @@ func TestMAPPresenceMatchesNativeHandler(t *testing.T) {
 	for _, tc := range native.Cases {
 		if !ordinaryFlag1(uint64(tc.Before)) {
 			continue
-		} // Native can repair unsupported dual-bit states; GasScope cannot infer their read schema.
+		} // Native can repair unsupported dual-bit states; PradoView cannot infer their read schema.
 		before, source := mapPresenceFixture(t, tc.Before, tc.Flag2, tc.Calibration)
 		target, err := EditMAPPresence(before.Data, !tc.Absent)
 		if err != nil {

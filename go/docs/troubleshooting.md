@@ -1,4 +1,4 @@
-# GasScope troubleshooting work
+# Prado View troubleshooting work
 
 Status: active, tracked within the existing telemetry/client goal. The goal
 service permits only one unfinished goal per chat. The preceding progress is

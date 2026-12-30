@@ -115,7 +115,7 @@ occur. This holds DFM/runtime metadata and the default temperature curve fixed;
 arbitrary firmware, custom metadata or other module profiles are not established.
 `strategy_component_evidence.json` retains the profile/entry fingerprints.
 
-GasScope now admits the additional version0 complete read/backup profiles with
+Prado View now admits the additional version0 complete read/backup profiles with
 Flag1 based on9344 plus the full-group bit, Flag2 based on137 plus turbo/MJ bits,
 Flag3 zero, Flag4 zero/grouped-MJ only, and the default temperature selector.
 Invalid full-group+sequential-MJ combinations, conflicting grouped-MJ state,
@@ -131,7 +131,7 @@ existing ordinary-profile restrictions.
 
 The complete saved-file loader is deliberately distinct from selecting a strategy.
 AEB loads the supplied map rather than rerunning the selector's factory reset.
-GasScope therefore permits complete-file loading between the audited editable
+Prado View therefore permits complete-file loading between the audited editable
 profiles, with fresh source checks and the usual reviewed backup/verified restore.
 This permits restoring the original custom-map backup after a strategy change.
 Selecting Sequential again would instead create another factory-reset draft.

@@ -4,13 +4,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
 func TestChartPreferencesSurviveServerRestart(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "GasScope", "chart-preferences.json")
+	path := filepath.Join(t.TempDir(), "PradoView", "chart-preferences.json")
 	newServer := func() *http.ServeMux {
 		mux := http.NewServeMux()
 		chartPreferenceRoutes(mux, func() (string, error) { return path, nil })
@@ -51,4 +52,24 @@ func TestChartPreferencesSurviveServerRestart(t *testing.T) {
 	if got := read(newServer()); !got.Charts["gas:Petrol"] {
 		t.Fatal("invalid save replaced preferences")
 	}
+}
+
+func TestUserDataDir(t *testing.T) {
+	root := t.TempDir()
+	current, legacy := filepath.Join(root, "PradoView"), filepath.Join(root, "GasScope")
+	check := func(want string) {
+		t.Helper()
+		if got := UserDataDir(root); got != want {
+			t.Fatalf("got %s, want %s", got, want)
+		}
+	}
+	check(current)
+	if err := os.Mkdir(legacy, 0700); err != nil {
+		t.Fatal(err)
+	}
+	check(legacy)
+	if err := os.Mkdir(current, 0700); err != nil {
+		t.Fatal(err)
+	}
+	check(current)
 }

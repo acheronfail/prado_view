@@ -8,8 +8,8 @@ import sys
 import tempfile
 
 root=Path(__file__).resolve().parents[1]
-env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'gasscope-build-cache'))
-parts=['GasScope — third-party runtime notices\n']
+env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'pradoview-build-cache'))
+parts=['Prado View — third-party runtime notices\n']
 def add(name,path):
     parts.append('\n'+'='*72+'\n'+name+'\n'+'='*72+'\n'+path.read_text(encoding='utf-8')+'\n')
 for name,file in [('svelte','LICENSE.md'),('uplot','LICENSE'),('tailwindcss','LICENSE')]:

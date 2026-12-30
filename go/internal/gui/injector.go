@@ -177,15 +177,15 @@ func (c *Controller) runInjector(parent context.Context, q injectorRequest, r re
 		ctx, finish = c.configurationProgress(ctx)
 		defer finish()
 		preserve := func(before config.Readback, event telemetry.ECUAction) (string, error) {
-			prefix := "GasScope-before-changeover-"
+			prefix := "PradoView-before-changeover-"
 			if q.configuration.restore != nil {
-				prefix = "GasScope-before-restore-"
+				prefix = "PradoView-before-restore-"
 			}
 			if q.configuration.levelCapture != nil || (q.configuration.restore != nil && q.configuration.restore.LevelRange != nil) {
-				prefix = "GasScope-before-level-"
+				prefix = "PradoView-before-level-"
 			}
 			if event.Simulated {
-				prefix = "GasScope-demo-" + prefix[len("GasScope-"):]
+				prefix = "PradoView-demo-" + prefix[len("PradoView-"):]
 			}
 			path, e := c.saveConfigurationBytes(prefix+time.Now().Format("2006-01-02_15-04-05.000000000")+".ml8", before.Data)
 			if e != nil {

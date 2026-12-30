@@ -33,7 +33,7 @@ The retained sweep covers30,231 cases across all three gas curves: every integer
 −20..50°C, peak0..10,000µs and period21..25ms. Pulse conversion is identity; gas
 thresholds use the native inverse curve, float32 staging and raw ADC conversion.
 Every untouched219/231 sibling survives. The fresh refresh453382 truncates its
-engineering result before display; GasScope uses that readback display and
+engineering result before display; Prado View uses that readback display and
 previews a different stored temperature where required. Unchanged values preserve
 raw bytes rather than re-encoding them through the current display number.
 
@@ -50,7 +50,7 @@ orchestration is not claimed.
 The complete4533ee..4534d6 peak-visibility slice is checked in six role/software
 contexts: its application role and nonzero software injector type determine
 visibility. Period is declared hidden in the installed DFM. Those UI choices are
-not firmware support evidence. GasScope supplies the positive-vector-backed
+not firmware support evidence. Prado View supplies the positive-vector-backed
 legacy pulse editor in its own disclosure, with the same established native
 numeric domains; it does not reproduce AEB's access/login interface. The legacy
 threshold uses the full established−20..50°C domain. The advanced widget's later

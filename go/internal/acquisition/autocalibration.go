@@ -63,7 +63,7 @@ func (s *Session) RunBasicCalibration(ctx context.Context, expected []byte, pres
 		return
 	}
 	report("Backing up configuration", 0, nil)
-	before, e := s.InspectConfiguration(ctx, "GasScope-before-calibration.ml8")
+	before, e := s.InspectConfiguration(ctx, "PradoView-before-calibration.ml8")
 	if e != nil {
 		return result, e
 	}
@@ -86,7 +86,7 @@ func (s *Session) RunBasicCalibration(ctx context.Context, expected []byte, pres
 	if event.Backup == "" {
 		return result, fmt.Errorf("calibration backup was not saved")
 	}
-	fresh, e := s.InspectConfiguration(ctx, "GasScope-before-calibration.ml8")
+	fresh, e := s.InspectConfiguration(ctx, "PradoView-before-calibration.ml8")
 	if e != nil {
 		return result, e
 	}
@@ -293,11 +293,11 @@ func (s *Session) finishBasicCalibration(ctx context.Context, serial []byte, eve
 	}
 	event.Reconnected = true
 	report("Verifying configuration", 95, nil)
-	after, err := s.InspectConfiguration(ctx, "GasScope-calibration.ml8")
+	after, err := s.InspectConfiguration(ctx, "PradoView-calibration.ml8")
 	if err != nil {
 		return empty, err
 	}
-	verify, err := s.InspectConfiguration(ctx, "GasScope-calibration.ml8")
+	verify, err := s.InspectConfiguration(ctx, "PradoView-calibration.ml8")
 	if err != nil {
 		return empty, err
 	}

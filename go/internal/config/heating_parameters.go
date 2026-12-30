@@ -43,7 +43,7 @@ func heatingParameterOptions(out *InjectorHeating, doc Document, reads []ReadRes
 	if !out.CanEditTemperature {
 		return
 	}
-	// Both native application access-level domains are established. GasScope uses
+	// Both native application access-level domains are established. PradoView uses
 	// the full legacy domain; application roles are not ECU capability flags.
 	for t := -20; t <= 50; t++ {
 		raw, e := curve.EncodeCelsius(float64(t))

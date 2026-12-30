@@ -84,7 +84,7 @@ values. Contribution takes precedence over those limits. The initial investigati
 value assignment, stopping before string/widget operations, then the real
 integer getter, for all65536 timing words. The display rounds to0.01ms; its
 integer getter adds0.5 and truncates. Word11522 is the first value classed as30.
-GasScope uses this verified word boundary; testing engineering time against30ms
+Prado View uses this verified word boundary; testing engineering time against30ms
 would misclassify custom values near it.
 
 ## Complete-file compatibility
@@ -155,7 +155,7 @@ mask255, formula coefficients1/0/0/10,0.1s precision and20s maximum. It has no
 FileSection/FileKeyName and appears in neither serialized schema. Native507e88
 requires available194 byte19 mask64, independently of21. The retained capture
 has no445 read and its194 byte19 does not advertise this delay. Legacy
-protocol0 in GasScope does not address the extended record. Other-profile
+protocol0 in Prado View does not address the extended record. Other-profile
 firmware support and separate persistence/backup still need evidence
 before exposing its write. No file key was invented.
 

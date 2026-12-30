@@ -28,6 +28,7 @@ def resolve_identity(repo: Path, explicit: str = '', environ=None, run=subproces
     environment = os.environ if environ is None else environ
     local = read_local_env(repo / '.env')
     identity = (explicit or environment.get('APPLE_SIGN_IDENTITY')
+                or environment.get('PRADOVIEW_SIGN_IDENTITY')
                 or environment.get('GASSCOPE_SIGN_IDENTITY')
                 or local.get('APPLE_SIGN_IDENTITY'))
     if identity:

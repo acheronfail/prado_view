@@ -59,11 +59,11 @@ def main():
         <g clip-path="url(#mac-shape)">{ET.tostring(artwork, encoding='unicode')}</g>
       </g>
     </svg>'''
-    with tempfile.TemporaryDirectory(prefix='gasscope-icons-') as temporary:
+    with tempfile.TemporaryDirectory(prefix='pradoview-icons-') as temporary:
         directory = Path(temporary)
         mac_source = directory / 'mac.svg'
         mac_source.write_text(mac_svg)
-        iconset = directory / 'GasScope.iconset'
+        iconset = directory / 'PradoView.iconset'
         iconset.mkdir()
         for points in (16, 32, 128, 256, 512):
             for scale in (1, 2):

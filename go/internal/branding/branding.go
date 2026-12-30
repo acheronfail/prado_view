@@ -1,4 +1,4 @@
-// Package branding provides the shared GasScope artwork for native windows.
+// Package branding provides the shared PradoView artwork for native windows.
 package branding
 
 import _ "embed"

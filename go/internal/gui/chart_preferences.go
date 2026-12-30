@@ -20,7 +20,7 @@ func chartPreferencesPath() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(root, "GasScope", "chart-preferences.json"), nil
+	return filepath.Join(UserDataDir(root), "chart-preferences.json"), nil
 }
 
 // These preferences belong to the desktop user, independent of the ephemeral
@@ -95,4 +95,16 @@ func writeChartPreferences(path string, preferences chartPreferences) error {
 		return err
 	}
 	return os.Rename(file.Name(), path)
+}
+
+// UserDataDir keeps existing GasScope recordings and preferences together.
+func UserDataDir(root string) string {
+	current := filepath.Join(root, "PradoView")
+	legacy := filepath.Join(root, "GasScope")
+	if _, err := os.Stat(current); os.IsNotExist(err) {
+		if info, err := os.Stat(legacy); err == nil && info.IsDir() {
+			return legacy
+		}
+	}
+	return current
 }

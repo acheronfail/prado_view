@@ -1,6 +1,6 @@
 # Petrol injection filter
 
-GasScope has a staged filter editor under Configuration → Corrections. It shows
+Prado View has a staged filter editor under Configuration → Corrections. It shows
 native matrix/time/shared RPM axes, with release/time-limit values in a second
 disclosure. Select a matrix cell and enter its value in the single selected-value
 input. Time headings are editable beside the map; RPM headings remain shared with

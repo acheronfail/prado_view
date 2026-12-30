@@ -21,7 +21,7 @@ can be saved as copies. A saved host label cannot override the actual type code.
 
 Presets reset every established parameter-backed field touched by the native
 workflow, including electrical/timing values and the extra stored K row. A manual
-map-cell edit preserves that row; a native injector preset resets it. GasScope
+map-cell edit preserves that row; a native injector preset resets it. Prado View
 retains host-only vehicle identity and notes instead of copying the factory
 resource's blank/name metadata. It clears the manufacturer/official flag as AEB
 does. Unsupported ECU modules remain explicit in the comparison and are not

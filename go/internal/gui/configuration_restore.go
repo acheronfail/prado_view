@@ -76,7 +76,7 @@ func (c *Controller) restoreConfiguration(ctx context.Context, session string, e
 	if _, err := config.OpenDocument(expected); err != nil {
 		return changeoverApplied{}, err
 	}
-	result := &configurationResult{name: "GasScope-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target, LevelRange: refs, Strategy: strategy, Heating: heating}}
+	result := &configurationResult{name: "PradoView-configuration.ml8", restore: &configurationRestore{Expected: expected, Target: target, LevelRange: refs, Strategy: strategy, Heating: heating}}
 	if err := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)}); err != nil {
 		return changeoverApplied{}, err
 	}

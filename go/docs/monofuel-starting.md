@@ -1,6 +1,6 @@
 # Monofuel, priming and starting-filter investigation
 
-GasScope now implements the fourth changeover choice and all ten starting
+Prado View now implements the fourth changeover choice and all ten starting
 parameters in the existing Gas changeover editor. Named review, original backup,
 fresh comparison, acknowledgement checks and complete raw readback use the
 existing restore owner. The ordinary profile includes the audited Flag1 bit0x100.
@@ -28,7 +28,7 @@ entire main form event.
 `RadioMonofuelClick`47b4c0..47b4f3 performs **no ECU write**. Tag0 shows
 PanelMonofuel and hides PanelMonofuel2; tag1 does the opposite. Tag2 hides both.
 These are local stand-alone/filter views, not a persisted two-mode selector.
-A GasScope implementation must not invent a filter activation bit from them.
+A Prado View implementation must not invent a filter activation bit from them.
 
 The remaining panel routing is retained in `monofuel_panel_evidence.json`.
 The loader at433615..433629 resolves **_GetPersData** to slotb5d240; an earlier
@@ -42,7 +42,7 @@ execute the real application role/substring predicate with synthetic role/suffix
 combinations; role2 plus the mode flag exposes the panels in this audit.
 
 These are application product/access gates, not a recovered ECU194 capability
-bit. GasScope uses supported configuration identity/profile plus fresh matching
+bit. Prado View uses supported configuration identity/profile plus fresh matching
 flags, sensor selection, timer121=2560 and all parameter reads for entry/editing.
 It does not recreate AEB's personalization UI. Missing data is not a live default;
 stale or malformed data blocks changes. An active mode may be left when optional

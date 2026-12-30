@@ -20,7 +20,7 @@ func (c *Controller) ApplyChangeover(ctx context.Context, session string, expect
 	if err := desired.Validate(); err != nil {
 		return changeoverApplied{}, err
 	}
-	result := &configurationResult{name: "GasScope-configuration.ml8", expected: &expected, desired: &desired}
+	result := &configurationResult{name: "PradoView-configuration.ml8", expected: &expected, desired: &desired}
 	err := c.queueAction(ctx, session, injectorRequest{ctx: ctx, configuration: result, reply: make(chan error, 1)})
 	if err != nil {
 		// queueAction may return on cancellation while the owner is still finishing

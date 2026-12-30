@@ -10,11 +10,11 @@ AEB's ButtonMinusClick474400 and ButtonPlusClick474464 move the native trackbar
 by−5/+5 and call engineering setter509760/enum116. Its trackbar limits are−50/+50.
 On the ordinary legacy profile the setter truncates directly to a signed byte;
 getter507eac returns that level unchanged. The file field is `Sez0003.Prt0003`,
-scalar116. GasScope retains signed values and does not label this level as percent.
+scalar116. Prado View retains signed values and does not label this level as percent.
 
 The [AEB-authored manual, p.24](https://lpgautosupplies.co.uk/wp-content/uploads/2021/03/AEB-SOFTWARE-MANUAL.pdf)
 explains the response direction: minus filters sudden petrol-timing changes more,
-while plus follows them faster. The GasScope stepper labels those two directions
+while plus follows them faster. The Prado View stepper labels those two directions
 and uses native five-level button steps, clamped to the native range. Current
 stored values are retained until edited; no-op drafts preserve exact file bytes.
 The older manual establishes the intended meaning; the installed8.0 executable
@@ -148,7 +148,7 @@ Saved unchanged custom byte values remain exact, including percentage values abo
 
 These controls are hidden in the design-time DFM and their visibility is managed
 by runtime product configuration. That visibility does not establish firmware
-availability. GasScope uses the established ordinary0x38 profile and complete
+availability. Prado View uses the established ordinary0x38 profile and complete
 matching live record evidence; file views show stored supported-profile values.
 No support is inferred from default file entries alone.
 

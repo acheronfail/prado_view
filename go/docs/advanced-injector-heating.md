@@ -46,10 +46,10 @@ produce other limits. There is no universal5000µs bound for an editor.
 
 In the same setup, Flag1 bit0x02 selects a pressure default of2.2bar and maximum
 2.6bar. That flag lies outside the current ordinary profile, whose default/max
-remain1.0/1.6bar. This result does not admit that other profile to GasScope.
+remain1.0/1.6bar. This result does not admit that other profile to PradoView.
 The following factory reload54f524 is an intercepted boundary in this harness;
 its full state changes are not asserted here. Setup skipped by mode/guard keeps
-the prior declaration/defaults. GasScope reads positive current74 and121, checks both timing words against the
+the prior declaration/defaults. Prado View reads positive current74 and121, checks both timing words against the
 source file, requires the established2560 timebase and computes the injector
 limit directly. Its editor enforces both that limit and unsigned-word width;
 it does not depend on AEB having refreshed its host component metadata.
@@ -97,7 +97,7 @@ word. This maps to the existing legacy body13/f1/index/low/high, the same layout
 already captured for241/11. Only rows0/1/3/4/11 are admitted to the restore
 allowlist. A failed ACK leaves the component cache unchanged. An offline native
 commit returns true after updating only its local cache; that is **not** evidence
-of an ECU write. GasScope requires the serial ACK and complete raw readback.
+of an ECU write. Prado View requires the serial ACK and complete raw readback.
 
 `HeatingEdit.advanced` selects named fields; unknown fields, invalid steps,
 non-finite numbers, excessive peaks and mixed legacy/advanced pulse targets fail

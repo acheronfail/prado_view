@@ -4,7 +4,7 @@ A self-contained macOS wrapper for the official Windows AEB2001N installer. Wine
 
 ## Native Go protocol client
 
-The independent client in [`go/`](go/README.md) includes **GasScope**, a native
+The independent client in [`go/`](go/README.md) includes **Prado View**, a native
 desktop GUI with live petrol/gas injector timing charts. Its embedded Svelte UI
 uses the system webview; it runs without Wine. See the [GUI guide](go/docs/gui.md).
 

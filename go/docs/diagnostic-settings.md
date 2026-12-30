@@ -42,7 +42,7 @@ not the conditional custom-resource path.
 
 `CheckDiagnosiClick`4ab014 calls500058/enum11, setting/clearing Flag2 mask8
 (record3's second word). Enabling produces137/0x89; disabling produces129/0x81.
-GasScope now supports both states, keeping every other profile bit strict. The
+Prado View now supports both states, keeping every other profile bit strict. The
 master control is available only with fresh profile3, detection28 and all three
 five-byte response31 rows matching the complete document. A master change cannot
 load if any required detection/response evidence is unavailable, even when other
@@ -91,7 +91,7 @@ and writes a different block. It is not used by this installed ordinary build.
 The installed per-fault GUI bindings are audited below; their handlers are inert.
 Serializer fields alone do not establish an individual write workflow.
 
-## GasScope master control
+## Prado View master control
 
 Configuration → Diagnostics → Edit diagnostics exposes “ECU diagnostics” alongside
 startup checks where each is independently available. Changing the master option
@@ -128,7 +128,7 @@ complete handler body. The compact retained audit is
 These bodies contain no application reads/writes, calls or branches. Thus clicking
 or choosing these bound controls does not implement a per-fault detection/action
 write path in this build. The DFM's Checkbox/Items metadata is insufficient reason
-to invent such a path in GasScope. Individual detection/response editing remains
+to invent such a path in PradoView. Individual detection/response editing remains
 unavailable; the supported master reset, startup check, fault reads/clear and
 injector checks remain independent. Complete configuration restoration retains
 its already-established mask serialization/readback.

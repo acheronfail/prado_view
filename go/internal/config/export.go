@@ -41,7 +41,7 @@ func ReadDocument(ctx context.Context, reader *Reader, identification, name stri
 	metadata := map[string]string{
 		"Generale.Centralina":         "MODELLO_2568D",
 		"Generale.NomeConfigurazione": filepath.Base(name),
-		"Sez0000.Prt0001":             "GasScope",
+		"Sez0000.Prt0001":             "PradoView",
 		"Sez0000.Prt0002":             runtime.GOOS + " " + runtime.GOARCH,
 	}
 	if name == "" || strings.ContainsAny(name, "\r\n\x00") {

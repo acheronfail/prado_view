@@ -27,13 +27,13 @@ Enter and a non-read-only control, reads the selected index and calls504c74.
 |2.5 |51 |
 
 The setter writes188 and updates cache2444. It does not edit K cells, axes,
-149 levels, flags or manufacturer metadata. GasScope stages that same single
+149 levels, flags or manufacturer metadata. Prado View stages that same single
 saved field `Sez0005.Prt0002` and preserves every sibling/metadata value.
 The native complete-file load still supplies the established programming date.
 
 Choice getter504c30 buckets raw values using thresholds51,64 and85; arbitrary
 bytes can therefore appear as a standard selection in AEB. Exact standard bytes
-are distinguished from custom values in GasScope to avoid silently replacing
+are distinguished from custom values in Prado View to avoid silently replacing
 custom calibration. Native engineering getter507eac enum188 returns128/raw,
 with1 as the zero-byte fallback. Thus the nominal1.5 and2.5 choices have small
 native quantisation differences. These are readback semantics, not proof of the

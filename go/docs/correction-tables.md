@@ -25,9 +25,9 @@ that final operation. This differs from truncating telemetry first, particularly
 for negative temperatures and duplicate-ADC midpoint cases.
 
 Temperature coefficient setters505ed8/505f70 take displayed percent plus100 and
-clip the unsigned stored value to200. GasScope accepts whole −100..100 percent
+clip the unsigned stored value to200. Prado View accepts whole −100..100 percent
 edits. Pressure setter50622c truncates displayed percent×100; the ordinary signed
-word mode clips to±99.9 percent. GasScope validates that range before staging;
+word mode clips to±99.9 percent. Prado View validates that range before staging;
 review shows the actual stored value. Existing out-of-range/custom values are
 preserved when unselected, rather than being silently normalized.
 
@@ -125,7 +125,7 @@ unchanged unless explicitly edited in the same draft.
 Input uses0.001 bar steps. The setter converts through binary floating-point bar,
 multiplies by1000 and truncates. A stored-value preview appears when that changes
 the requested millibar. Unchanged inputs preserve the exact existing value; the
-complete stored axis must remain positive and strictly increasing. GasScope thus
+complete stored axis must remain positive and strictly increasing. Prado View thus
 also rejects zero and post-truncation collisions accepted by the native grid.
 The usual review, complete backup, ordered vector loading and full readback apply.
 
@@ -151,7 +151,7 @@ RifMot uses the selected reducer curve and Rif uses the selected gas curve.
 The native setter stages the integer temperature through float32, runs the
 selected inverse conversion and clips the ADC result to a byte. The heading getter
 then uses fractional forward conversion, adds0.5 and truncates. These steps can
-change a requested heading. GasScope supplies the selected-curve conversion table
+change a requested heading. Prado View supplies the selected-curve conversion table
 to the frontend so previews and chart drafts use the same stored temperature;
 JavaScript does not reconstruct sensor curves. Whole-degree choices span the
 selected curve's ADC endpoint temperatures. Requests that only saturate beyond

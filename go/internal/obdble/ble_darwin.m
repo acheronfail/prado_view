@@ -26,7 +26,7 @@
         condition = [NSCondition new];
         input = [NSMutableData new];
  devices = [NSMutableDictionary new];
-        queue = dispatch_queue_create("au.gasscope.obd-ble", DISPATCH_QUEUE_SERIAL);
+        queue = dispatch_queue_create("au.pradoview.obd-ble", DISPATCH_QUEUE_SERIAL);
     }
     return self;
 }

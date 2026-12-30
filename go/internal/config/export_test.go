@@ -21,7 +21,7 @@ func (w completeWire) Write(data []byte) (int, error) {
 func TestCompleteConfigurationFile(t *testing.T) {
 	_, fixture := loadNativeFixture(t)
 	reader := NewReader(&protocol.Client{Transport: completeWire{fixture}, Echo: protocol.EchoFrame}, 0)
-	doc, err := ReadDocument(context.Background(), reader, "0038340b", "GasScope test.ml8")
+	doc, err := ReadDocument(context.Background(), reader, "0038340b", "PradoView test.ml8")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -50,7 +50,7 @@ func TestCompleteConfigurationFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if parsed.Model != "MODELLO_2568D" || parsed.Description != "CONFIG TEST" || parsed.Sections["Generale"]["NomeConfigurazione"] != "GasScope test.ml8" {
+	if parsed.Model != "MODELLO_2568D" || parsed.Description != "CONFIG TEST" || parsed.Sections["Generale"]["NomeConfigurazione"] != "PradoView test.ml8" {
 		t.Fatal("metadata diverged")
 	}
 	if len(parsed.Sections["AutoCal"]) != 81 {
