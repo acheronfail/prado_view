@@ -3,6 +3,7 @@
  import {liveValue,localTime} from './diagnostic-data';
 
  let {obd}:{obd:OBDConnection}=$props();
+ let expanded=$state(true);
  const sample=$derived(obd.state.sample);
  const live=$derived(obd.available&&obd.fresh&&obd.device===obd.state.device);
  const trim=(v?:number)=>v===undefined?undefined:(v>0?'+':'')+v.toFixed(1)+'%';
@@ -28,12 +29,13 @@
 </script>
 
 <section aria-label="Live engine readings">
- <div class="topline">
-  <h2><i class:live></i>{live?'Live engine':'Engine data paused'}</h2>
+ <button class="topline" aria-expanded={expanded} aria-controls="live-metrics" onclick={()=>expanded=!expanded}>
+  <span class="heading"><i class:live></i>{live?'Live engine':'Engine data paused'}</span>
   {#if live&&obd.state.rate_hz}<span>{obd.state.rate_hz.toFixed(1)} samples/s</span>{/if}
   <span class="loops" title={'0103 · '+loops.age}>Fuel loop · B1 / B2 <b>{loops.value}</b></span>
- </div>
- <div class="metrics">
+  <span class="toggle">{expanded?'Hide':'Show'}</span>
+ </button>
+ <div class="metrics" id="live-metrics" hidden={!expanded}>
   {#each cells as cell}
    <div class="metric" title={cell.request+(cell.at?' · '+localTime(cell.at):'')}>
     <span>{cell.name}</span>
@@ -46,18 +48,21 @@
 
 <style>
  section{background:white;border-radius:12px;border:1px solid #dce3ea;overflow:hidden}
- .topline,h2{display:flex;align-items:center;gap:9px}
- .topline{padding:11px 16px;flex-wrap:wrap;border-bottom:1px solid #e8edf2;color:#627384;font-size:12px}
- .loops{margin-left:auto}
+ .topline,.heading{display:flex;align-items:center;gap:9px;white-space:nowrap}
+ .topline{padding:9px 16px;width:100%;color:#627384;font-size:12px}
+ .loops{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .toggle{font-weight:600;color:#126953;margin-left:6px}
  b{color:#34485a;font-weight:620;margin-left:6px}
- h2{font-size:14px;font-weight:660;color:#1a2b3c}
+ .heading{font-size:14px;font-weight:660;color:#1a2b3c}
  i{display:inline-block;width:8px;height:8px;background:#a0aaba;border-radius:100%}
  i.live{background:#179875;box-shadow:0 0 0 3px #e2f5ee}
- .metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-block:14px}
+ .metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-block:11px;border-top:1px solid #e8edf2}
+ .metrics[hidden]{display:none}
  .metric{padding:0 15px;border-right:1px solid #e8edf2;display:grid;gap:3px;align-content:start;min-width:0;color:#4c6072;font-size:12px}
  .metric:last-child{border:0}
  strong{font-size:20px;letter-spacing:-.5px;color:#1c3244;font-weight:665;font-variant-numeric:tabular-nums}
  small{color:#667889;font-size:11px}
  @media(max-width:1020px){.metric{padding:0 9px;font-size:11px}strong{font-size:17px}.metrics{padding-block:12px}}
- @media(max-width:760px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.metric:nth-child(4){border:0}.loops{margin:0}}
+ @media(max-height:720px){.topline{padding-block:7px}.metrics{padding-block:8px}.metric{gap:1px}}
+ @media(max-width:760px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.metric:nth-child(4){border:0}}
 </style>

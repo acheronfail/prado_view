@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"strings"
 )
 
 // P3 data lists span many Toyota variants. Only the two A/C bits have
@@ -97,7 +98,10 @@ var toyotaScalars = map[byte]scalarPID{
 
 var toyotaNames = map[byte]string{
 	0x89: "Engine run signals", 0xb2: "Accelerator and throttle", 0xb3: "Electronic throttle",
-	0xb4: "Transmission fluid", 0xb6: "Cruise control", 0xe1: "Toyota fault counts",
+	0xb4: "Transmission fluid", 0xb6: "Cruise control",
+	0xcb: "Toyota data · CB", 0xd1: "EGR type", 0xd3: "Toyota data · D3",
+	0xd8: "Toyota flags · D8", 0xda: "Variable valve timing · Bank 1", 0xdb: "Variable valve timing · Bank 2",
+	0xe1: "Toyota fault counts",
 	0xe2: "Misfire conditions", 0xe8: "Switch inputs", 0xe9: "Misfires · 1–4",
 	0xea: "Misfires · 5–6", 0xec: "Check mode and monitor tests", 0xef: "Control outputs",
 	0xf0: "Total fuel trim factors", 0xf1: "O₂ lean to rich", 0xf2: "O₂ rich to lean",
@@ -124,11 +128,11 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 	}
 	width := 1
 	switch id {
-	case 0xb2, 0xb3:
+	case 0xb2, 0xb3, 0xda, 0xdb:
 		width = 6
-	case 0xb6:
+	case 0xb6, 0xd3:
 		width = 5
-	case 0xe9, 0xea, 0xf2:
+	case 0xcb, 0xe9, 0xea, 0xf2:
 		width = 4
 	case 0x89, 0xe8, 0xef:
 		width = 3
@@ -176,6 +180,48 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 		p.scalar(2, "Throttle angle", 0.488, "°")
 		p.flags(3, "Main switch", "Secondary switch", "Main ready", "Secondary ready", "Secondary indicator", "Cruise indicator", "Cruise control")
 		p.flags(4, "Brake switch 1", "Brake switch 2", "Main brake switch 2", "Resume / accelerate", "Set / coast", "Cancel")
+	case 0xd1:
+		// Engine_P3 T10 enum 18, matched by wire value in T14 in
+		// both editions. The display order differs from the wire order.
+		p.value("EGR type", enum(d[0], map[byte]string{1: "No EGR", 2: "EGR gas", 3: "MAP", 4: "Other"}), "", "A")
+	case 0xd3:
+		for _, v := range d {
+			if v < 0x20 || v > 0x7e {
+				r.raw("Five Toyota bytes. No printable text or verified signal name")
+				return nil
+			}
+		}
+		r.Fields = append(r.Fields, DiagnosticField{Label: "Printable text", Value: string(d), Source: "A–E · ASCII"})
+		r.raw("Printable bytes only. The meaning of this text is unverified")
+	case 0xd8:
+		// T17 contains eight individual bit tests. They do not name
+		// equipment, so keep their positions visible without guessing.
+		var bits []string
+		for bit := range 8 {
+			if d[0]&(1<<bit) != 0 {
+				bits = append(bits, fmt.Sprintf("A.%d", bit))
+			}
+		}
+		value := "No bits set"
+		if len(bits) > 0 {
+			value = "Set " + strings.Join(bits, ", ")
+		}
+		r.field("Set bits", value)
+		r.raw("Toyota tests these bits individually. Their meanings are unverified")
+	case 0xda, 0xdb:
+		// JP Engine_P3 T10/T13 in both editions defines three big-endian
+		// words, with maxima 0x1800, 0x1800 and 0x4000. EU only lists
+		// individual bytes. The GRJ examples track the VVT bits in 01EF.
+		if word(d) > 0x1800 || word(d[2:]) > 0x1800 || word(d[4:]) > 0x4000 {
+			r.raw("Outside the Toyota VVT profile range. No angles or duty calculated")
+			return nil
+		}
+		p.scaled("Target angle", "AB", word(d), 125.0/128/100, 0, "°")
+		p.scaled("Change angle", "CD", word(d[2:]), 125.0/128/100, 0, "°")
+		p.scaled("Oil control valve duty", "EF", word(d[4:]), 625.0/1024/100, 0, "%")
+		r.Note = "Japanese P3 profile. Cross-check VVT control in 01EF"
+	case 0xcb:
+		r.raw("Advertised by the engine ECU. Neither P3 catalogue names this signal")
 	case 0xe1:
 		p.scalar(0, "Possible present codes", 1, "")
 		if len(d) == 2 {
@@ -202,6 +248,7 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 			p.scalar(cyl-start, fmt.Sprintf("Cylinder %d misfire counter", cyl), 1, "raw")
 		}
 	case 0xec:
+		r.Note = "Toyota test flags. Completion alone does not indicate a pass"
 		p.bit(0, 7, "Check mode", "Off", "On")
 		for i, name := range []string{"O₂ 1", "O₂ 2", "Misfire", "Secondary air", "Neutral switch", "Speed signal", "40 cycles"} {
 			p.bit(0, i, name, "Complete", "Incomplete")
@@ -225,6 +272,7 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 			p.scalar(i, sensor, 65.5, "ms")
 		}
 	case 0xf6:
+		r.Note = "Toyota air/fuel test flags. Standard oxygen test results are separate"
 		p.bit(0, 0, "Air/fuel sensor 1", "Complete", "Incomplete")
 		p.bit(0, 1, "Air/fuel sensor 2", "Complete", "Incomplete")
 	case 0xf8:

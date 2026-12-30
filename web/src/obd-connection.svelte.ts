@@ -1,14 +1,16 @@
 import type {OBDState} from './types';
 import {remember,type DiagnosticReport,type DiagnosticRead} from './diagnostic-data';
 import {api} from './api';
+import type {VehicleScan} from './vehicle-scan';
 
 export type SRSReply={detail?:DiagnosticRead;codes?:DiagnosticRead['codes'];possible_count?:number;request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]};
 export type SRSReport={label?:string;operation_id?:string;trace?:{time:string;direction:string;hex:string;text:string;error?:string}[];captured_at?:string;log_file?:string;clear_raw?:string;adapter:string;note:string;error?:string;reads:SRSReply[]|null;snapshot_id?:string;clear_attempted?:boolean;clear_reply?:SRSReply};
-export type Snapshot={kind:'read'|'clear'|'availability'|'lists';report:SRSReport;captured:string;device:string};
+export type Snapshot={kind:'read'|'clear'|'availability'|'lists'|'data';report:SRSReport;captured:string;device:string};
 type Device={id:string;name:string;rssi:number};
 
 // Keep discovery, the selected adapter and engine settings across workspaces.
 export class OBDConnection {
+ vehicleScan=$state.raw<VehicleScan>();
  captures=$state.raw<Snapshot[]>([]);
  inspections=$state.raw<DiagnosticReport[]>([]);
  watchable=$state.raw<string[]>([]);
@@ -38,6 +40,12 @@ export class OBDConnection {
  available=$state(false);
  private revision=0;
  constructor(private onState:(state:OBDState,previous:OBDState)=>void){}
+
+ recordSRS(kind:Snapshot['kind'],report:SRSReport,device=this.device){
+  const captured=report.captured_at??new Date().toISOString();
+  this.captures=[...this.captures,{kind,device,report,captured}];
+  this.clearable=kind==='read'&&device===this.device?report.snapshot_id??'':'';
+ }
 
  remember(report:DiagnosticReport){
   this.inspections=remember(this.inspections,report);

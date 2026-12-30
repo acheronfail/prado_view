@@ -44,7 +44,7 @@ func (c *Controller) startSRSLog(device string, req srsRequest) (*diagnosticLog,
 	if req.clearID != "" {
 		action = "clear"
 	}
-	return c.startDiagnosticLog(device, "srs", req.label, map[string]any{"action": action, "snapshot_id": req.clearID})
+	return c.startDiagnosticLog(device, "srs", req.label, map[string]any{"action": action, "snapshot_id": req.clearID, "scan_only": req.scanOnly})
 }
 
 func (c *Controller) startDiagnosticLog(device, kind, label string, fields map[string]any) (*diagnosticLog, error) {
@@ -105,7 +105,9 @@ func (l *diagnosticLog) sync() {
 // including the engine speed checks that precede a confirmed clear.
 type diagnosticPort struct {
 	io.ReadWriter
-	log *diagnosticLog
+	log      *diagnosticLog
+	progress func(string)
+	sampling bool
 }
 
 func (p *diagnosticPort) Write(b []byte) (int, error) {
@@ -119,6 +121,15 @@ func (p *diagnosticPort) Write(b []byte) (int, error) {
 		l.sync()
 		if l.err != nil {
 			return 0, fmt.Errorf("clear blocked by diagnostic log error: %w", l.err)
+		}
+	}
+	// Expose only the current operation on the shared connection. The
+	// interleaved engine sampler is not another requested diagnostic row.
+	if p.progress != nil {
+		if p.sampling {
+			p.progress("sampling")
+		} else {
+			p.progress(string(bytes.TrimSpace(b)))
 		}
 	}
 	n, err := p.ReadWriter.Write(b)

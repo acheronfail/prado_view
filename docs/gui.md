@@ -16,11 +16,15 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
   engine data, select a Bluetooth adapter and choose **Connect OBD**.
   You can use either connection or both. Recording starts automatically.
   **Stop recording** keeps the connections open.
+- **Read all systems** starts a [read-only vehicle scan](prado-obd.md#read-all-systems)
+  directly from Connections when OBD is live. The overview links to each capture.
 - **Diagnostics** opens the [Prado OBD reader](prado-obd.md) after **Connect OBD**
   receives engine data. Choose **Powertrain** for engine and transmission data,
   **Other ECUs** for body and chassis controllers, or **Airbag SRS** for the
-  [experimental airbag reader](prado-srs.md). Switching controllers pauses
-  engine polling briefly. LPG logging continues.
+  [experimental airbag reader](prado-srs.md). Read progress and cancellation
+  stay at the top while scrolling. The [SRS clear action](prado-srs.md#compare-readings-after-a-clear-request)
+  sits beside **Read SRS once** and requires a saved, recent snapshot.
+  Switching controllers pauses engine polling briefly. LPG logging continues.
 
 Use **← Connections** to switch tasks while keeping adapters and recordings
 active. This ends demo mode, restores owned injector overrides and cancels any

@@ -150,6 +150,9 @@ func TestOBDDiagnosticSession(t *testing.T) {
 	case <-time.After(2 * time.Second):
 		t.Fatal("module did not start")
 	}
+	if cmd := c.OBD().DiagnosticCommand; cmd != "21E2" {
+		t.Fatalf("expected pending module request, got %q", cmd)
+	}
 	state := c.OBD()
 	if state.Status != "module" || state.Inspection == nil || state.Inspection.Target != "40" || state.RateHz != 0 {
 		t.Fatal(state)

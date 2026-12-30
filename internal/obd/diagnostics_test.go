@@ -83,7 +83,7 @@ func TestEngineCapture(t *testing.T) {
 	if err != nil || n != len(elm.commands) || len(report.Reads) != n {
 		t.Fatal(err, n, elm.commands)
 	}
-	want := strings.Fields("0100 0120 0101 03 07 13 0180 01A0 01C0 01E0 0113 0103 0104 0105 0106 0107 0108 0109 010C 010D 010E 010F 0110 0111 0115 0119 011C 0124 0128 01E1 01E4 01E8 01EC 01EF 01F6 01F8 01F9 01FA 01FB 01FC 020000 020200 020500 020C00 ATI ATDP ATRV 0900 0600 0601 050001 050002 050502 050010 050020")
+	want := strings.Fields("0100 0120 0101 03 07 0180 01A0 01C0 01E0 01E1 13 0113 0103 0104 0105 0106 0107 0108 0109 010C 010D 010E 010F 0110 0111 0115 0119 011C 0124 0128 01E4 01E8 01EC 01EF 01F6 01F8 01F9 01FA 01FB 01FC 020000 020200 020500 020C00 ATI ATDP ATRV 0900 0600 0601 050001 050002 050502 050010 050020")
 	if !slices.Equal(elm.commands, want) {
 		t.Fatal("unexpected vehicle traffic", elm.commands)
 	}
@@ -341,7 +341,7 @@ func moduleFrame(addr byte, payload string) string {
 
 func moduleFixture(address byte) (*Client, *diagnosticELM) {
 	replies := map[string]string{"ATZ": "ELM327 v1.5"}
-	for _, s := range strings.Fields(fmt.Sprintf("ATE0 ATL0 ATH1 ATM0 ATIB96 ATIIA%02X ATSH81%02XF0 ATTP4 ATAL ATPC", address, address)) {
+	for _, s := range strings.Fields(fmt.Sprintf("ATE0 ATL0 ATH1 ATM0 ATIB96 ATIIA%02X ATSH81%02XF0 ATTP4 ATAL ATPC ATST50 ATAT0 ATKW0 ATKW1", address, address)) {
 		replies[s] = "OK"
 	}
 	return engineFixture(replies)
@@ -379,7 +379,7 @@ func TestBodySwitchesFailClosed(t *testing.T) {
 }
 
 func TestModuleStopsOnUnverifiedTarget(t *testing.T) {
-	for _, reply := range []string{"BUS INIT: ...ERROR", "UNABLE TO CONNECT", "BUS ERROR", moduleFrame(0x58, "6100FFFFFFFF"), "86F0406100FFFFFFFF00"} {
+	for _, reply := range []string{"UNABLE TO CONNECT", "BUS ERROR", moduleFrame(0x58, "6100FFFFFFFF"), "86F0406100FFFFFFFF00"} {
 		c, e := moduleFixture(0x40)
 		e.replies["2100"] = reply
 		r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "body"}, nil)

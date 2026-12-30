@@ -74,8 +74,8 @@ func (engine *Client) ClearPradoSRS(ctx context.Context, transport io.ReadWriter
 	return pradoSRS(ctx, transport, &before, false)
 }
 
-// ReadPradoSRSAvailability asks only for local identifier 00. Some Toyota
-// controllers return an availability mask. This is unverified on J120 SRS.
+// ReadPradoSRSAvailability asks only for local identifier 00. The GRJ
+// returned B0 FE 00 00. The optional data scan is a separate request.
 func ReadPradoSRSAvailability(ctx context.Context, transport io.ReadWriter) (SRSReport, error) {
 	return pradoSRS(ctx, transport, nil, true)
 }
@@ -156,6 +156,19 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, a
 	return report, nil
 }
 
+// Both 13 and the optional list selectors returned 53 91 53 on the
+// GRJ. That single pair agrees with lamp code 25. Other uncounted
+// pairs could be truncated counted lists and must stay unconfirmed.
+func srsCodePairs(d []byte) []byte {
+	switch {
+	case len(d) == 2 && d[0] == 0x91 && d[1] == 0x53:
+		return d
+	case len(d) >= 1 && len(d) == 1+2*int(d[0]):
+		return d[1:]
+	}
+	return nil
+}
+
 func parseSRS(request string, lines []string) (SRSRead, error) {
 	read := SRSRead{Request: request}
 	for _, line := range lines {
@@ -186,16 +199,7 @@ func parseSRS(request string, lines []string) (SRSRead, error) {
 		case request == "14" && len(data) == 1 && data[0] == 0x54:
 			// Acknowledgement only. A new snapshot is needed to check the result.
 		case request == "13" && data[0] == 0x53:
-			// The 2004 Prado returned a single uncounted pair matching
-			// independent lamp code 25. Do not guess other short layouts
-			// (a truncated counted response can also be three bytes).
-			var pairs []byte
-			switch {
-			case len(data) == 3 && data[1] == 0x91 && data[2] == 0x53:
-				pairs = data[1:]
-			case len(data) >= 2 && len(data) == 2+2*int(data[1]):
-				pairs = data[2:]
-			}
+			pairs := srsCodePairs(data[1:])
 			for len(pairs) > 0 {
 				a, b := pairs[0], pairs[1]
 				pairs = pairs[2:]

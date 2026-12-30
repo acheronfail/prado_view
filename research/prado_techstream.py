@@ -11,6 +11,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+import unicodedata
 
 # Only the controllers used for diagnostics. Occupant detection is a reference
 # for interpreting the DTC slots and is NOT on the selected vehicle profile.
@@ -118,28 +119,41 @@ def routes(master):
     systems = {(u16(r, 6), r[19]) for r in master.rows(44) if u16(r, 4) in groups}
     index = {(u16(r, 2), r[4]) for r in master.rows(57) if u16(r) in ids}
     names = {u16(r, 68): label(r[:40]) for r in master.rows(16)}
-    rates = {u16(r, 4): u32(r) for r in master.rows(15)}
+    profiles = {u16(r, 4): r for r in master.rows(15)}
     links = list(master.rows(13))
     for category, (name, address) in SYSTEMS.items():
         check(names[category] == name + ".ddb", "unexpected module name")
         check((category, 17) in systems & index, "missing GRJ module " + name)
-        found = {(u16(r, 8), rates[u16(r, 2)]) for r in links
-                 if u16(r) == category and r[{24: 22, 28: 24}[len(r)]] == 17}
+        selected = [(u16(r, 8), profiles[u16(r, 2)]) for r in links
+                    if u16(r) == category and r[{24: 22, 28: 24}[len(r)]] == 17]
+        found = {(target, u32(profile)) for target, profile in selected}
         check(found == {(address, 9600)}, "unexpected link for " + name)
+        # T15 contains two identical timing entries. The values differ
+        # between controller families even at the same line rate. No
+        # claim that either is an ELM327 ST register or an init timeout.
+        timing = 250 if category in (47, 21) else 100 if category in (1, 55) else 55
+        check(all(u16(p, 32) == u16(p, 50) == timing for _, p in selected),
+              "unexpected link timing for " + name)
 
 
 def commands(master, modern):
     # The newer catalogue identifies protocol strings starting at 10001.
     pool = master.pool()
     templates = {u16(r): r for r in master.rows(17)}
+    def part(tpl, offset):
+        index = u16(tpl, offset)
+        return pool(index - (10000 if modern else 0)) if index else b""
+
+    flags = {(part(t, 4), part(t, 6)) for t in templates.values() if part(t, 2) == b"\x01\xd8"}
+    check(flags == {(bytes([255, 255, 1 << bit]), bytes([0x41, 0xd8, 1 << bit]))
+                    for bit in range(8)}, "unexpected D8 bit tests")
     result = {k: set() for k in (*SYSTEMS, 59)}
     for r in master.rows(18):
         category, slot = u16(r), u16(r, 2)
         if category not in result or slot not in (7, 8, 10, 11, 15, 16, 21) or u16(r, 8):
             continue
         tpl = templates[u16(r, 6)]
-        parts = [pool(i - (10000 if modern else 0)).hex().upper() if i else ""
-                 for i in (u16(tpl, 2), u16(tpl, 4), u16(tpl, 6))]
+        parts = [part(tpl, offset).hex().upper() for offset in (2, 4, 6)]
         result[category].add((slot, *parts))
     for key in (15, 59):
         for slot, ident in ((7, "E1"), (8, "E2")):
@@ -160,6 +174,20 @@ def signals(db, message):
         yield (r[-5], first, last, message(u32(r)), scales.get(u16(r, 12)))
 
 
+def choices(db, message, pid, first):
+    # T10 references the enum by number. T14 stores the display order
+    # separately from the wire value. The latter moved in GTS+.
+    enums = {u16(r, 22) for row in db.rows(10) for r in [row[-36:]]
+             if not r[-2] and r[-5] == pid and u16(r, 14) == first}
+    check(len(enums) == 1 and 0 not in enums, "ambiguous value definition")
+    result = {}
+    for row in db.rows(14):
+        key, offset = {20: (4, 10), 24: (12, 4)}[len(row)]
+        if u16(row, key) in enums:
+            result[u32(row, offset)] = message(u32(row))
+    return result
+
+
 def inspect(root, modern):
     master = Database(root, "Toyota")
     routes(master)
@@ -172,10 +200,23 @@ def inspect(root, modern):
     for key, (name, address) in SYSTEMS.items():
         db = Database(root, name)
         fields[key] = set(signals(db, message))
+        if key == 1:
+            check({(1, 0, 0, "MIL Status"), (1, 1, 7, "Number of Emission DTC")} <=
+                  {f[:4] for f in fields[key]}, "unexpected first status byte")
+            check(choices(db, message, 0xd1, 0) ==
+                  {1: "NO EGR", 2: "EGR GAS", 3: "MAP", 4: "OTHERS"}, "EGR type")
+            for pid in (0xec, 0xf6):
+                check(choices(db, message, pid, 7) == {0: "COMPL", 1: "INCMPL"}, "test flags")
+        if key == 8:
+            check(choices(db, message, 0x22, 40) ==
+                  {0: "Normal", 1: "too High", 2: "too Low"}, "ABS supply")
+        if key in (8, 12, 15):
+            dtcs = {u16(r, 20): label(r[:10]) for r in db.rows(5)}
+            expected = {8: {0x5223: "C1223", 0x5241: "C1241"},
+                        12: {0x5735: "C1735"}, 15: {0x9153: "B1153"}}
+            check(expected[key].items() <= dtcs.items(), "unrecognised code in " + name)
         if key == 15:
             check(not fields[key], "unexpected SRS data list")
-            dtcs = {u16(r, 20): label(r[:10]) for r in db.rows(5)}
-            check(dtcs.get(0x9153) == "B1153", "unrecognised SRS code")
         if key == 47:
             for start, switch in ((8, "D"), (9, "P")):
                 check(any(f[:4] == (0xE2, start, start, switch+" Seat Buckle SW")
@@ -187,6 +228,28 @@ def inspect(root, modern):
     return requests, fields
 
 
+def check_vvt(root):
+    # Both EU catalogues label only individual DA/DB bytes. The Japanese
+    # files explain the same six-byte shape. This is a cross-market hint,
+    # not evidence that the JP vehicle profile applies to an Australian GRJ.
+    db = Database(root, "Engine_P3")
+    strings = Database(root, "M_Japanese").pool()
+    fields = {(pid, a, b): (name, scale) for pid, a, b, name, scale in
+              signals(db, lambda n: unicodedata.normalize("NFKC", label(strings(n))))}
+    for pid, bank in ((0xda, 1), (0xdb, 2)):
+        for start, name, multiplier in ((0, "目標変位角", (125, 128, "°")),
+                                        (16, "変位角", (125, 128, "°")),
+                                        (32, "OCV", (625, 1024, "%"))):
+            label_text, scale = fields[pid, start, start + 15]
+            num, den, unit = multiplier
+            check(name in label_text and f"バンク{bank}" in label_text and
+                  scale == (num, den, 0, 0, 2, unit), "unexpected JP VVT field")
+    for row in db.rows(10):
+        if row[-5] in (0xda, 0xdb) and not row[-2]:
+            check(u32(row, len(row)-52) == (0x4000 if row[-1] == 4 else 0x1800),
+                  "unexpected VVT raw bound")
+
+
 def extract(src, dest):
     old = dest / "old.pkg"
     with old.open("wb") as package:
@@ -194,9 +257,12 @@ def extract(src, dest):
                         "Techstream 9.10.037/Toyota Techstream V9.10.037.exe"],
                        stdout=package, check=True)
     new = src / "GTSplus-v2025.04.001/EU/Setup_DB.exe"
-    for package, group in ((old, "Techstream_DB_EU"), (new, "GTSPlus")):
+    jp_files = ["Engine_P3", "M_Japanese"]
+    for package, group, names in ((old, "Techstream_DB_EU", FILES),
+                                  (old, "Techstream_DB_JP", jp_files),
+                                  (new, "GTSPlus", FILES + ["M_Japanese"])):
         subprocess.run(["unshield", "-g", group, "-d", dest, "x", package,
-                        *(name + ".ddb" for name in FILES)], check=True,
+                        *(name + ".ddb" for name in names)], check=True,
                        stdout=subprocess.DEVNULL)
     return dest / "Techstream_DB_EU", dest / "GTSPlus/EU/DB/Gen"
 
@@ -204,13 +270,26 @@ def extract(src, dest):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--extracted", metavar=("OLD", "NEW"), type=Path, nargs=2)
+    parser.add_argument("--japanese", metavar=("OLD_JP", "NEW_JP"), type=Path, nargs=2,
+                        help="optional JP catalogues to accompany --extracted")
     parser.add_argument("--field", help="show a specific signal group, e.g. 40:21E2")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
         roots = args.extracted or extract(Path(__file__).parent / "techstream", Path(tmp))
         old, new = [inspect(root, i == 1) for i, root in enumerate(roots)]
+        jp = args.japanese
+        if not args.extracted:
+            jp = Path(tmp) / "Techstream_DB_JP", Path(tmp) / "GTSPlus/JP/DB/Gen"
+        for root in jp or ():
+            check_vvt(root)
     check(old[0] == new[0], "read service templates differ")
     print("GRJ profile 43, route 0x11, 9600 baud. Both catalogues agree.")
+    print("T15 timing fields · Body and door 250, engine 100, ABS, suspension and SRS 55.")
+    print("13 0101 byte A contains MIL and emission count. 01D1 01 means no EGR.")
+    print("13 01D8 has eight individual masks. Flag names remain unverified.")
+    if jp:
+        print("JP reference only · DA/DB banks 1/2 VVT. AB and CD × 125/12800°, EF × 625/102400%.")
+    print("29 ABS 5223 → C1223, 5241 → C1241. 38 suspension 5735 → C1735.")
     for k, (name, addr) in SYSTEMS.items():
         fields = old[1][k] & new[1][k]
         requests = sorted({t[1] for t in old[0][k]})

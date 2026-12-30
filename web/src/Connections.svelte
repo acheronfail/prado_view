@@ -7,7 +7,7 @@
  import {workspaceAccess} from './connection-status';
  let {obd,session,ports,device=$bindable(),disabled,refresh,toggleGas,inspect,diagnose,demo,openFile}:{
   obd:OBDConnection;session:State;ports:string[];device:string;disabled:boolean;
-  refresh:()=>void;toggleGas:()=>void;inspect:()=>void;diagnose:()=>void;demo:()=>void;openFile:()=>void;
+  refresh:()=>void;toggleGas:()=>void;inspect:()=>void;diagnose:(scan?:boolean)=>void;demo:()=>void;openFile:()=>void;
  }=$props();
  const gas=$derived(active(session.status));
  const access=$derived(workspaceAccess(session,obd.available?obd.state:{status:'disconnected'},true,obd.now));
@@ -42,12 +42,17 @@
   </section>
  </div>
  <p class="record-note" aria-live="polite"><Icon name="record" size={16}/>{session.recording?'Recording now. Disconnect to finish and review the recording.':'Recording starts automatically when you connect.'}</p>
- <h2 class="choose">Choose a workspace</h2>
+ <div class="choose">
+  <h2>Choose a workspace</h2>
+  <button class="button primary" disabled={disabled||!access.diagnostics||!!obd.state.inspection||obd.vehicleScan?.state==='running'}
+   title="Park with the ignition on and diagnostic jumper removed. Reads OBD systems without clearing codes."
+   onclick={()=>diagnose(true)}><Icon name="diagnostics" size={16}/>Read all systems</button>
+ </div>
  <div class="grid-pair">
   <button aria-label="LPG" class="workspace lpg" disabled={disabled||!access.lpg} aria-describedby="lpg-hint" onclick={inspect}>
    <Icon name="chart" size={26}/><span><strong>LPG</strong><small id="lpg-hint">{access.lpg?'Inspect live data and ECU settings.':'Connect the gas ECU to inspect live data.'}</small></span><Icon name="arrow"/>
   </button>
-  <button aria-label="Diagnostics" class="workspace" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={diagnose}>
+  <button aria-label="Diagnostics" class="workspace" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={()=>diagnose()}>
    <Icon name="diagnostics" size={26}/><span><strong>Diagnostics</strong><small id="diagnostics-hint">{access.diagnostics?'Read sensors, fault codes and other ECUs.':'Connect OBD to inspect the vehicle.'}</small></span><Icon name="arrow"/>
   </button>
  </div>
@@ -78,7 +83,8 @@
  select{flex:1;min-width:115px;border:1px solid #dce3ea;border-radius:7px;padding:0 28px 0 10px;height:40px;font-size:13px}
  details{margin-top:13px;font-size:13px}summary{cursor:pointer}label{gap:7px;margin-top:10px}input{accent-color:#117e66}
  .record-note{gap:7px;font-size:13px;margin:12px 0 32px}
- .choose{margin-bottom:12px}
+ .choose{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+ .choose .button{height:36px;padding:0 14px;font-size:13px}
  .workspace{gap:16px;text-align:left;color:#294157}
  .workspace span{flex:1}
  strong{display:block;font-weight:680;font-size:19px;letter-spacing:-.4px}

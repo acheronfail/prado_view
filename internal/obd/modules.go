@@ -11,7 +11,7 @@ import (
 // queries are deliberately separate from the existing clearable snapshot.
 var moduleAddresses = map[string]byte{
 	"body": 0x40, "body-switches": 0x40, "door": 0xa1,
-	"abs": 0x29, "suspension": 0x38, "srs-lists": 0x58,
+	"abs": 0x29, "suspension": 0x38, "srs-lists": 0x58, "srs-data": 0x58,
 }
 
 func (p DiagnosticPlan) IsModule() bool { return moduleAddresses[p.Scope] != 0 }
@@ -33,7 +33,11 @@ func (s *diagnosticScan) module(scope string) {
 		// No more module traffic after this. The owner re-selects the
 		// normal engine even after cancellation or a rejected setup.
 		if !errors.Is(s.err, ErrDiagnosticLink) {
-			s.err = errors.Join(s.err, s.c.adapterOK(context.WithoutCancel(s.ctx), "ATPC"))
+			cleanup := context.WithoutCancel(s.ctx)
+			if s.bodyRetry {
+				s.err = errors.Join(s.err, s.c.adapterOK(cleanup, "ATKW1"))
+			}
+			s.err = errors.Join(s.err, s.c.adapterOK(cleanup, "ATPC"))
 		}
 	}()
 	switch scope {
@@ -41,10 +45,25 @@ func (s *diagnosticScan) module(scope string) {
 		s.local("body", 0xe2)
 		return
 	case "srs-lists":
-		// The templates specify an echoed selector. We have no on-car
-		// example, so enforce that echo and keep both lists provisional.
+		// The GRJ replies omit the catalogue's selector echo. Neither
+		// a list nor a data read can authorise clearing SRS faults.
 		s.ask("codes", "SRS list · selector 0000", "130000", toyotaCodes)
 		s.ask("codes", "SRS list · selector 00FF", "1300FF", toyotaCodes)
+		return
+	case "srs-data":
+		// Optional data capture only. Re-check the first mask on this
+		// connection and intersect with the observed GRJ IDs. Do not
+		// follow continuation bits, read codes, or alter the clear path.
+		ids := s.pages("support", 0x21, 0, "", false)
+		for id, enabled := range ids {
+			if enabled && srsDataID(id) {
+				s.ask("srs", fmt.Sprintf("SRS data · %02X", id), fmt.Sprintf("21%02X", id),
+					one(func(r *DiagnosticRead, _ []byte) error {
+						r.raw("No verified SRS data-list definition. Compare the returned bytes between captures")
+						return nil
+					}))
+			}
+		}
 		return
 	}
 
@@ -54,10 +73,22 @@ func (s *diagnosticScan) module(scope string) {
 		high := s.pages("support", 0x21, 0xe0, "", false)
 		copy(ids[0xe1:], high[0xe1:])
 	}
+	var count *int
 	if scope != "body" || ids[0xe1] {
-		s.local(scope, 0xe1)
+		count = s.local(scope, 0xe1).DTCCount
 	}
-	s.ask("codes", "Toyota controller codes", "13", toyotaCodes)
+	s.ask("codes", "Toyota controller codes", "13", func(r *DiagnosticRead, frames [][]byte) error {
+		if err := toyotaCodes(r, frames); err != nil || count == nil || r.Status != "ok" {
+			return err
+		}
+		if *count != len(r.Codes) {
+			r.Status = "incomplete"
+			r.Note = fmt.Sprintf("21E1 reported %d codes, but 13 returned %d pairs. Check again", *count, len(r.Codes))
+		} else {
+			r.Note = "Count matches 21E1. Current or stored status unconfirmed"
+		}
+		return nil
+	})
 	for id, enabled := range ids {
 		if enabled && id%32 != 0 && id != 0xe1 && moduleSignals[scope][byte(id)] != "" {
 			s.local(scope, byte(id))
@@ -65,23 +96,32 @@ func (s *diagnosticScan) module(scope string) {
 	}
 }
 
-func (s *diagnosticScan) local(scope string, id byte) {
+func srsDataID(id int) bool {
+	// 61 00 B0 FE 00 00 from the 2004 Prado, MSB first.
+	return id == 1 || id == 3 || id == 4 || id >= 9 && id <= 0x0f
+}
+
+func (s *diagnosticScan) local(scope string, id byte) DiagnosticRead {
 	name := moduleSignals[scope][id]
 	group := scope
 	if id == 0xe1 {
 		group, name = "codes", "Toyota code count"
 	}
-	s.ask(group, name, fmt.Sprintf("21%02X", id), one(func(r *DiagnosticRead, d []byte) error {
+	return s.ask(group, name, fmt.Sprintf("21%02X", id), one(func(r *DiagnosticRead, d []byte) error {
 		if id == 0xe1 {
 			p3Data{r, d}.scalar(0, "Reported code count", 1, "")
+			if len(d) == 1 {
+				count := int(d[0])
+				r.DTCCount = &count
+			}
 			return nil
 		}
 		return moduleSignal(scope, id, p3Data{r, d})
 	}))
 }
 
-// Equipment differs by build. Only send identifiers with reviewed data
-// fields. The complete, unfiltered support mask stays in the report.
+// Equipment differs by build. Only send reviewed data identifiers. ABS
+// 2130 is advertised on this car but has no verified field definitions.
 var moduleSignals = map[string]map[byte]string{
 	"body": {
 		0x04: "Warning preferences", 0x05: "Interior lighting", 0x06: "Automatic lights", 0x07: "Wiper options", 0x0e: "Daytime lights",
@@ -97,7 +137,7 @@ var moduleSignals = map[string]map[byte]string{
 		0x1a: "Hydraulic booster and brake inputs", 0x1b: "Wheel and vehicle speeds", 0x1c: "Valve current",
 		0x21: "Brake and stability states", 0x22: "Wheel speeds and supply",
 		0x23: "Deceleration and vacuum", 0x24: "Master cylinder and stability", 0x28: "Hydraulic pressures",
-		0x2f: "System configuration", 0x39: "Hydraulic sensors", 0x3b: "Open circuit indicators", 0x3c: "Accelerator and torque",
+		0x2f: "System configuration", 0x30: "ABS data · 30", 0x39: "Hydraulic sensors", 0x3b: "Open circuit indicators", 0x3c: "Accelerator and torque",
 		0x41: "Brake freeze code", 0x42: "Brake freeze state", 0x43: "Brake freeze measurements",
 		0x44: "Brake freeze acceleration", 0x45: "Brake freeze accelerator", 0x55: "Brake freeze supply",
 		0x59: "Brake freeze wheel speeds", 0x5b: "Detailed brake freeze code",
@@ -143,7 +183,9 @@ func toyotaCodes(r *DiagnosticRead, frames [][]byte) error {
 		}
 	}
 	r.Codes = candidates
-	r.Note = "Candidate Toyota codes. Present or historical status unconfirmed"
+	if r.Note == "" {
+		r.Note = "Candidate Toyota codes. Present or historical status unconfirmed"
+	}
 	return nil
 }
 

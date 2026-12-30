@@ -80,6 +80,9 @@ func (c *Controller) readDiagnostics(parent context.Context, device string, plan
 func (c *Controller) setInspection(report *obd.DiagnosticReport) {
 	c.mu.Lock()
 	c.obdState.Inspection = report
+	if report == nil {
+		c.obdState.DiagnosticCommand = ""
+	}
 	c.mu.Unlock()
 }
 
@@ -112,7 +115,10 @@ func (c *Controller) loggedDiagnostics(link context.Context, name string, req di
 		// The K-line is serial. Give the normal sampler a turn between
 		// requests so combined gas and engine recordings still get fresh data.
 		if !req.plan.IsModule() && time.Since(lastPoll) >= 500*time.Millisecond {
-			if err := poll(); err != nil {
+			port.sampling = true
+			err := poll()
+			port.sampling = false
+			if err != nil {
 				return fmt.Errorf("%w: %w", obd.ErrDiagnosticLink, err)
 			}
 			lastPoll = time.Now()

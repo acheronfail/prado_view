@@ -1,0 +1,131 @@
+import {api} from './api.ts';
+import {received,type DiagnosticReport} from './diagnostic-data.ts';
+import {extraSRSReport} from './srs-data.ts';
+import type {OBDConnection,SRSReport} from './obd-connection.svelte';
+import type {OBDState} from './types';
+
+// "all" already includes the five smaller powertrain scans. The data
+// request at 58 always starts with the ID mask, so don't ask for it twice.
+const systems=[
+ {scope:'all',name:'Powertrain',target:'13'},
+ {scope:'atf-cruise',name:'ATF & cruise',target:'13'},
+ {scope:'abs',name:'ABS / VSC',target:'29'},
+ {scope:'suspension',name:'Suspension',target:'38'},
+ {scope:'body',name:'Body',target:'40'},
+ {scope:'body-switches',name:'Body switches',target:'40'},
+ {scope:'door',name:'Driver door',target:'A1'},
+ {scope:'srs',name:'Airbag codes',target:'58'},
+ {scope:'srs-lists',name:'Airbag lists',target:'58'},
+ {scope:'srs-data',name:'Airbag IDs & data',target:'58'},
+] as const;
+
+export type ScanStep=typeof systems[number]&{
+ state:'queued'|'reading'|'done'|'included'|'cancelled'|'failed';
+ report?:DiagnosticReport|SRSReport;
+ error?:string;
+};
+export type VehicleScan={
+ device:string;label:string;started:string;finished?:string;
+ state:'running'|'finished'|'cancelled'|'stopped';error?:string;
+ index:number;restoring:boolean;steps:ScanStep[];
+};
+
+export function scanStats(report?:DiagnosticReport|SRSReport){
+ const reads=report?.reads??[];
+ const codes=new Set<string>();
+ let replies=0,raw=0;
+ for(const r of reads){
+  for(const c of r.codes??[])codes.add(c.code);
+  if('status' in r){
+   if(received(r))replies++;
+   if(r.status==='raw')raw++;
+  }else if(!r.negative_response&&r.frames?.length)replies++;
+ }
+ return {requests:reads.length,replies,raw,codes:[...codes]};
+}
+
+// The ELM has just one K-line target. The owner returns a result before
+// restoring the engine profile, so a successful POST alone is insufficient.
+async function waitForEngine(device:string,signal:AbortSignal,send:typeof api){
+ const deadline=Date.now()+30000;
+ while(!signal.aborted){
+  const state:OBDState=await send('obd',undefined,signal);
+  if(state.device!==device||!['connecting','connected','srs','module'].includes(state.status)){
+   throw new Error(state.error||'The OBD adapter disconnected or changed.');
+  }
+  const age=state.sample?Date.now()-Date.parse(state.sample.time):Infinity;
+  if(state.status==='connected'&&!state.inspection&&age>=0&&age<5000)return;
+  if(Date.now()>=deadline)throw new Error('Engine polling did not resume within 30 seconds.');
+  await new Promise(resolve=>setTimeout(resolve,250));
+ }
+}
+
+function included(step:ScanStep,steps:ScanStep[]){
+ const requests=step.scope==='atf-cruise'?['01B4','01B6']:step.scope==='body-switches'?['21E2']:[];
+ return requests.length>0&&requests.every(id=>steps.some(s=>s.target===step.target&&
+  s.report?.reads?.some(r=>r.request===id)));
+}
+
+function remember(obd:OBDConnection,device:string,report:DiagnosticReport|SRSReport){
+ if(!('scope' in report)){
+  obd.recordSRS('read',report,device);
+ }else if(report.target==='58'){
+  obd.recordSRS(report.scope==='srs-data'?'data':'lists',extraSRSReport(report),device);
+ }else{
+  obd.remember(report);
+ }
+}
+
+export async function readAllSystems(obd:OBDConnection,signal:AbortSignal,description='',send=api){
+ if(obd.vehicleScan?.state==='running'||signal.aborted)return;
+ const device=obd.device;
+ const started=new Date().toISOString();
+ // Keep one searchable group in both journals, including when telemetry
+ // recording is paused. The API accepts at most 100 Unicode characters.
+ const label=Array.from(['All systems',started,description.trim()].filter(Boolean).join(' · ')).slice(0,100).join('');
+ const steps:ScanStep[]=systems.map(s=>({...s,state:'queued'}));
+ const scan:VehicleScan={device,label,started,state:'running',index:0,restoring:false,steps};
+ const publish=()=>{obd.vehicleScan={...scan,steps:[...steps]};};
+ const update=(patch:Partial<Pick<ScanStep,'state'|'report'|'error'>>)=>{
+  steps[scan.index]={...steps[scan.index],...patch};
+  publish();
+ };
+ try{
+  for(const [i,step] of steps.entries()){
+   if(signal.aborted)break;
+   scan.index=i;
+   scan.restoring=false;
+   if(included(step,steps)){update({state:'included'});continue;}
+   if(obd.device!==device)throw new Error('The selected OBD adapter changed.');
+   update({state:'reading'});
+   if(step.target==='58')obd.clearable='';
+   const report:DiagnosticReport|SRSReport=step.scope==='srs'
+    ?await send('obd/srs',{device,label,scan_only:true},signal)
+    :await send('obd/diagnostics',{device,label,scope:step.scope},signal);
+   remember(obd,device,report);
+   scan.restoring=step.target!=='13';
+   update({state:report.error?'failed':'done',report,error:report.error});
+   // Preserve a controller failure and continue only once the same
+   // adapter is back online. Never loop on a failed diagnostic request.
+   if(!signal.aborted)await waitForEngine(device,signal,send);
+  }
+ }catch(e){
+  if(!signal.aborted){
+   scan.error=(e as Error).message;
+   if(steps[scan.index].state==='reading')update({state:'failed',error:scan.error});
+  }
+ }finally{
+  const step=steps[scan.index];
+  if(signal.aborted&&step.state==='reading'){
+   const p=obd.state.inspection;
+   const report=p?.device===device&&p.label===label&&p.scope===step.scope&&p.reads.length?
+    {...p,finished:new Date().toISOString(),error:'Cancelled. Showing the last received replies.'}:undefined;
+   if(report)remember(obd,device,report);
+   update({state:'cancelled',report});
+  }
+  scan.state=signal.aborted?'cancelled':scan.error?'stopped':'finished';
+  scan.restoring=false;
+  scan.finished=new Date().toISOString();
+  publish();
+ }
+}

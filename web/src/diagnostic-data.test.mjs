@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {binary,difference,fieldValue,liveValue,remember,resultText,searchRead,selectReads} from './diagnostic-data.ts';
+import {binary,codeSummary,commandText,difference,fieldValue,liveValue,previousMatch,remember,resultText,searchRead,selectReads} from './diagnostic-data.ts';
 
 const body={request:'21E2',name:'Body switches',group:'body',status:'ok',lines:['84F04061E2008077'],data:['00 80'],
  fields:[{label:'Driver buckle switch',value:'On',candidate:true,source:'B.7'}]};
@@ -50,7 +50,44 @@ test('diff and changed view never align mismatched requests, lengths or errors a
  assert.deepEqual(selectReads(rows,'','','received',prev),[body]);
  assert.deepEqual(selectReads(rows,'','','issues',prev),[rows[1]]);
  assert.deepEqual(selectReads(rows,'buckle','body','',prev),[body]);
- assert.deepEqual(selectReads(rows,'','','',prev),[rows[1],body]);
+ assert.deepEqual(selectReads(rows,'','','',prev),rows);
+});
+
+test('a late support or code reply appends without moving earlier measurements',()=>{
+ const prior=new Map();
+ const first=[body,{...body,request:'0105',group:'sensors'}];
+ const partial=selectReads(first,'','','',prior);
+ const later=[...first,{...body,request:'01E0',group:'support'},{...missing,request:'03',group:'codes'}];
+ assert.deepEqual(selectReads(later,'','','',prior).slice(0,2),partial);
+ assert.equal(commandText('sampling'),'Sampling fuel trims');
+ assert.match(commandText('2100'),/2100/);
+ assert.ok(searchRead({...body,initial_lines:['BUS INIT: ...ERROR']},'bus init'));
+});
+
+test('new replies keep the first matching comparison and codes include freeze frame rows',()=>{
+ const freeze={request:'020200',group:'freeze',codes:[{code:'P0171'}]};
+ const sensors={operation_id:'1',scope:'sensors',reads:[body]};
+ const codes={operation_id:'2',scope:'codes',reads:[freeze]};
+ const live={operation_id:'3',scope:'all',reads:[body]};
+ const history=[codes,sensors];
+ assert.equal(previousMatch(history,live),sensors);
+ live.reads.push(freeze);
+ assert.equal(previousMatch(history,live),sensors);
+ assert.equal(previousMatch([live,...history],live),sensors);
+ assert.equal(previousMatch([live,...history],codes),undefined);
+ assert.deepEqual(selectReads(live.reads,'','faults','',new Map()),[freeze]);
+ assert.equal(previousMatch([...history,{...sensors,scope:'all'}],live).scope,'all');
+});
+
+test('separate emission counters, list replies and module codes',()=>{
+ const noList={request:'03',status:'no_data'};
+ const rows=[{request:'0101',status:'ok',dtc_count:0,mil:false},noList,{request:'07',status:'ok'}];
+ const summary=codeSummary(rows);
+ assert.equal(summary.stored,0);assert.equal(summary.pending,0);assert.equal(summary.fromCounter,true);
+ assert.equal(codeSummary([noList]).stored,undefined);
+ assert.equal(codeSummary([...rows.slice(0,1),{request:'03',status:'ok'}]).fromCounter,false);
+ const chassis=codeSummary([{request:'21E1',dtc_count:2,status:'ok'},{request:'13',codes:[{code:'C1241'},{code:'C1223'}]}]);
+ assert.equal(chassis.hasStored,false);assert.equal(chassis.count,2);assert.deepEqual(chassis.codes,['C1241','C1223']);
 });
 
 test('a long watch preserves non-watch captures and de-duplicates report IDs',()=>{

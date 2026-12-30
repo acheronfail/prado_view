@@ -40,6 +40,26 @@ func (c *Client) adapterOK(ctx context.Context, cmd string) error {
 	return nil
 }
 
+// Both P3 catalogues use the same 9600-baud physical addresses but
+// longer timing values for Body and Driver Door (250 vs 55). Only
+// retry their first standalone BUS INIT error. Keep the target, header,
+// service, and checksum validation unchanged. ELM327 ST 50 gives 320 ms
+// and KW0 permits older ISO protocol keyword variants during init.
+// ATZ in ResumePrado restores the engine's normal adapter settings.
+func (s *diagnosticScan) retryBodyInit(command string) ([]string, error) {
+	for _, cmd := range []string{"ATPC", "ATTP4", "ATST50", "ATAT0", "ATKW0"} {
+		lines, err := s.c.diagnosticCommand(s.ctx, cmd)
+		if err != nil {
+			return nil, err
+		}
+		if len(lines) != 1 || lines[0] != "OK" {
+			return lines, fmt.Errorf("%w: first handshake failed and the adapter rejected %s", errTarget, cmd)
+		}
+	}
+	s.bodyRetry = true
+	return s.c.diagnosticCommand(s.ctx, command)
+}
+
 // Decode the short, physically addressed KWP frames returned with ATH1.
 func kwpPayload(s string, source byte) ([]byte, error) {
 	frame, err := hex.DecodeString(s)

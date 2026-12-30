@@ -174,6 +174,13 @@ func (f *pidFormat) decode(r *DiagnosticRead, id byte, d []byte) error {
 		r.raw("No verified mapping for this ECU")
 		return nil
 	}
+	// This GRJ returns just byte A to 01 01. Both P3 catalogues put
+	// the MIL and emission count entirely in that byte. B–D are absent,
+	// so there is no evidence about monitor support or completion.
+	if id == 1 && r.Request == "0101" && len(d) == 1 {
+		readiness(r, d, false)
+		return nil
+	}
 	width := 1
 	switch {
 	case id == 1 || id == 0x41 || id == 0x4f || id == 0x50 || id >= 0x24 && id <= 0x2b || id >= 0x34 && id <= 0x3b:
@@ -232,6 +239,9 @@ func (f *pidFormat) decode(r *DiagnosticRead, id byte, d []byte) error {
 		}
 	case id == 0x1c:
 		r.field(r.Name, enum(a, obdStandards))
+		if a == 5 {
+			r.Note = "This ECU reports no OBD certification. It may answer only some standard requests"
+		}
 	case id == 0x1e:
 		r.field(r.Name, onOff(a&1 != 0))
 	case id >= 0x24 && id <= 0x2b || id >= 0x34 && id <= 0x3b:
@@ -348,7 +358,11 @@ func readiness(r *DiagnosticRead, d []byte, drive bool) {
 		r.MIL = &mil
 		r.DTCCount = &count
 		r.field("Check engine light", onOff(mil))
-		r.number("Reported stored codes", float64(count), "")
+		r.number("Stored emission codes", float64(count), "")
+		if len(d) == 1 {
+			r.Note = "Only the light and count byte was returned. Standard monitor readiness is unavailable"
+			return
+		}
 	}
 	names := []string{"Catalyst", "Heated catalyst", "EVAP", "Secondary air", "A/C refrigerant", "Oxygen sensor", "Oxygen heater", "EGR / VVT"}
 	if d[1]&8 != 0 {

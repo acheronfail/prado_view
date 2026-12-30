@@ -16,6 +16,7 @@ import (
 
 type OBDState struct {
 	Inspection        *obd.DiagnosticReport `json:"inspection,omitempty"`
+	DiagnosticCommand string                `json:"diagnostic_command,omitempty"`
 	CompressorEnabled bool                  `json:"compressor_enabled"`
 	Diagnostics       bool                  `json:"diagnostics"`
 	Status            string                `json:"status"`
@@ -84,6 +85,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		c.srsRequests = nil
 		c.diagnosticRequests = nil
 		c.obdState.Inspection = nil
+		c.obdState.DiagnosticCommand = ""
 		if c.cancel == nil && c.recording != nil {
 			if err := c.finishRecordingLocked(); err != nil {
 				c.state.Error = fmt.Sprintf("Save recording: %v", err)
@@ -105,7 +107,11 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 	defer port.Close()
 	stop := context.AfterFunc(ctx, func() { port.Close() })
 	defer stop()
-	traced := &diagnosticPort{ReadWriter: port}
+	traced := &diagnosticPort{ReadWriter: port, progress: func(command string) {
+		c.mu.Lock()
+		c.obdState.DiagnosticCommand = command
+		c.mu.Unlock()
+	}}
 	client, err := obd.ConnectPrado(ctx, traced)
 	if err != nil {
 		failure = err
@@ -169,6 +175,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		defer c.mu.Unlock()
 		if ctx.Err() == nil {
 			c.obdState.Status = status
+			c.obdState.DiagnosticCommand = ""
 			c.obdState.RateHz = 0
 		}
 	}
@@ -182,7 +189,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 				continue
 			}
 			restore = req.plan.IsModule()
-			if req.plan.Scope == "srs-lists" {
+			if req.plan.Target() == "58" {
 				baseline = srsBaseline{}
 			}
 			if restore {
@@ -231,6 +238,7 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 			Device       string `json:"device"`
 			Label        string `json:"label"`
 			Availability bool   `json:"availability"`
+			ScanOnly     bool   `json:"scan_only"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
 			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth adapter"))
@@ -240,7 +248,7 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 			fail(w, 400, fmt.Errorf("capture label is too long"))
 			return
 		}
-		report, err := c.runSRSSession(r.Context(), body.Device, srsRequest{label: body.Label, availability: body.Availability})
+		report, err := c.runSRSSession(r.Context(), body.Device, srsRequest{label: body.Label, availability: body.Availability, scanOnly: body.ScanOnly})
 		if err != nil && report.Error == "" {
 			fail(w, 409, err)
 			return

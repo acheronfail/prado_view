@@ -153,3 +153,29 @@ func TestSRSJournalPartialAndNegativeReplies(t *testing.T) {
 		})
 	}
 }
+
+func TestSRSVehicleScanDoesNotAuthoriseClear(t *testing.T) {
+	c := testController(t)
+	defer c.Close()
+	replies := "ELM327 v1.5\r>" + strings.Repeat("OK\r>", 9) +
+		"84F05861E1010110\r>84F05861E2010111\r>83F05853915302\r>OK\r>"
+	var tx bytes.Buffer
+	port := &diagnosticPort{ReadWriter: struct {
+		io.Reader
+		io.Writer
+	}{strings.NewReader(replies), &tx}}
+	base := srsBaseline{report: obd.SRSReport{SnapshotID: "previous"}, captured: time.Now()}
+	req := srsRequest{ctx: t.Context(), label: "All systems", scanOnly: true}
+	report, err := c.loggedSRS("OBD-AUS", &base, req, nil, port)
+	if err != nil || report.SnapshotID != "" || base.report.SnapshotID != "" || report.ClearAttempted ||
+		len(report.Reads) != 3 || !strings.HasSuffix(tx.String(), "21E1\r21E2\r13\rATPC\r") || strings.Contains(tx.String(), "\r14\r") {
+		t.Fatal(report, err, tx.String())
+	}
+	if got := report.Reads[2].Candidates; len(got) != 1 || got[0] != "B1153" {
+		t.Fatal(got)
+	}
+	raw, err := os.ReadFile(filepath.Join(c.options.DataDir, "sessions", "diagnostics", report.LogFile))
+	if err != nil || !bytes.Contains(raw, []byte(`"scan_only":true`)) || !bytes.Contains(raw, []byte(`"label":"All systems"`)) {
+		t.Fatal(err, string(raw))
+	}
+}

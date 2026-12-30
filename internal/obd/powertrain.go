@@ -1,6 +1,7 @@
 package obd
 
 import (
+	"bytes"
 	"fmt"
 	"slices"
 )
@@ -23,19 +24,31 @@ func (s *diagnosticScan) powertrain(scope string) {
 	if all || scope == "codes" {
 		s.ask("codes", "Stored emission codes", "03", decodeCodes(stored))
 		s.ask("codes", "Pending emission codes", "07", decodeCodes(nil))
-		s.ask("codes", "Toyota engine and transmission codes", "13", toyotaCodes)
 	}
-	if detailed {
-		// The Prado answers 01E0 independently of the standard chain.
-		// Ask the P3 pages once each. Never infer support from the database.
+	// The Prado answers the P3 pages independently of the standard
+	// chain. The codes and monitors views also need the E0 page.
+	if scope != "sensors" {
+		first := 0xe0
 		if all || scope == "toyota" {
-			for base := 0x80; base <= 0xe0; base += 32 {
-				if !enabled[base] {
-					page := s.pages("support", 1, byte(base), "", false)
-					copy(enabled[base+1:min(256, base+32)], page[base+1:min(256, base+32)])
-				}
+			first = 0x80
+		}
+		for base := first; base <= 0xe0; base += 32 {
+			if !enabled[base] {
+				page := s.pages("support", 1, byte(base), "", false)
+				end := min(256, base+32)
+				copy(enabled[base+1:end], page[base+1:end])
 			}
 		}
+	}
+	if all || scope == "codes" {
+		var counts DiagnosticRead
+		if enabled[0xe1] {
+			counts = s.sensor(1, 0xe1, format)
+			enabled[0xe1] = false
+		}
+		s.ask("codes", "Toyota engine and transmission codes", "13", engineCodes(counts))
+	}
+	if detailed {
 		if scope != "toyota" {
 			s.parameters(1, enabled, format)
 		}
@@ -59,8 +72,28 @@ func (s *diagnosticScan) powertrain(scope string) {
 				s.sensor(1, 0x41, format)
 			}
 			s.oxygenLayout(enabled, format)
+			for _, id := range []byte{0xec, 0xf6} {
+				if enabled[id] {
+					s.sensor(1, id, format)
+				}
+			}
 		}
 		s.monitorTests(*format)
+	}
+}
+
+func engineCodes(counts DiagnosticRead) decoder {
+	return func(r *DiagnosticRead, frames [][]byte) error {
+		// The recorded engine reply contains three zero pairs. Require
+		// the matching two zero counters from the SAME scan. A shorter
+		// list, a different ECU or a missing count remains ambiguous.
+		if counts.Status == "ok" && len(counts.Data) == 1 && counts.Data[0] == "00 00" &&
+			len(frames) == 1 && bytes.Equal(frames[0], []byte{0, 0, 0, 0, 0, 0}) {
+			r.field("Toyota code pairs", "0")
+			r.Note = "Three empty pairs match both zero counts in 01E1. Applies only to this engine reply"
+			return nil
+		}
+		return toyotaCodes(r, frames)
 	}
 }
 
@@ -133,6 +166,8 @@ func (s *diagnosticScan) sensor(service, id byte, f *pidFormat) DiagnosticRead {
 		cmd += "00"
 	case id == 1 || id == 0x41:
 		group = "readiness"
+	case id == 0xe1:
+		group = "codes"
 	case id >= 0x81:
 		group = "toyota"
 	}

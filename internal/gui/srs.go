@@ -13,6 +13,7 @@ import (
 
 type srsRequest struct {
 	availability bool
+	scanOnly     bool
 	label        string
 	clearID      string
 	ctx          context.Context
@@ -62,7 +63,7 @@ func (c *Controller) runSRSSession(parent context.Context, name string, req srsR
 			return obd.SRSReport{}, ctx.Err()
 		}
 	}
-	if req.availability || req.clearID != "" || c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
+	if req.availability || req.scanOnly || req.clearID != "" || c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
 		c.mu.Unlock()
 		return obd.SRSReport{}, fmt.Errorf("OBD adapter unavailable for SRS")
 	}
@@ -123,6 +124,11 @@ func (c *Controller) loggedSRS(name string, b *srsBaseline, req srsRequest, engi
 func (b *srsBaseline) run(req srsRequest, engine *obd.Client, port *diagnosticPort, dir string) (obd.SRSReport, error) {
 	previous := *b
 	*b = srsBaseline{}
+	// A vehicle scan records the ordinary three queries in the journal.
+	// It can neither use a previous clear ID nor mint a fresh one.
+	if req.scanOnly {
+		return obd.ReadPradoSRS(req.ctx, port)
+	}
 	if req.availability {
 		return obd.ReadPradoSRSAvailability(req.ctx, port)
 	}

@@ -1,8 +1,8 @@
 export type DiagnosticField = {label:string;value:string;unit?:string;source?:string;candidate?:boolean};
 export type DiagnosticRead = {
  request:string;name:string;group:string;time:string;duration_ms:number;
- status:'ok'|'raw'|'negative'|'pending'|'no_data'|'invalid'|'adapter_error'|'incomplete'|'interrupted';
- note?:string;lines:string[]|null;data?:string[];page?:boolean;supported?:string[];
+ status:'ok'|'raw'|'negative'|'pending'|'no_data'|'invalid'|'adapter_error'|'incomplete'|'interrupted'|'init_failed';
+ note?:string;lines:string[]|null;initial_lines?:string[];selector_omitted?:boolean;data?:string[];page?:boolean;supported?:string[];
  fields?:DiagnosticField[];codes?:{code:string;meaning?:string;flash?:number;candidate?:boolean}[];
  dtc_count?:number;mil?:boolean;watchable?:boolean;
 };
@@ -17,8 +17,9 @@ export const powertrain = [
  {scope:'codes',name:'Codes & freeze frame',info:'Read the engine light, stored and pending codes, Toyota codes, and the fault snapshot if available.'},
  {scope:'sensors',name:'Sensors & readiness',info:'Read the sensors and readiness monitors the engine ECU advertises.'},
  {scope:'toyota',name:'Toyota data',info:'Check Toyota-specific data, including transmission, cruise, switches and A/C controls.'},
- {scope:'monitors',name:'Monitor tests',info:'Read oxygen sensor and other component test results where supported.'},
+ {scope:'monitors',name:'Monitor tests',info:'Read the Toyota test flags and any standard oxygen and component test results.'},
  {scope:'vehicle',name:'Vehicle & adapter',info:'Request the VIN, ECU identification and calibration where supported. Includes adapter voltage.'},
+ {scope:'atf-cruise',name:'ATF & cruise',info:'Try transmission fluid temperature and cruise data directly if the 01A0 support map is missing or short.'},
 ];
 export const modules = [
  {scope:'body',target:'40',name:'Body',info:'Belt buckle inputs, brake light, doors, lighting, mirrors and wipers. Read switches directly with 21E2.'},
@@ -27,7 +28,7 @@ export const modules = [
  {scope:'door',target:'A1',name:'Driver door',info:'Window controls, anti-pinch inputs, mirror sensors and door switches.'},
 ];
 const other=[
- {scope:'watch',name:'Watch'}, {scope:'body-switches',name:'Body switches'}, {scope:'srs-lists',name:'SRS lists'},
+ {scope:'watch',name:'Watch'}, {scope:'body-switches',name:'Body switches'}, {scope:'srs-lists',name:'SRS lists'}, {scope:'srs-data',name:'SRS data'},
 ];
 export function scopeName(scope:string){
  return [...powertrain,...modules,...other].find(s=>s.scope===scope)?.name??scope;
@@ -39,7 +40,7 @@ export const groupNames:Record<string,string>={
 };
 export const statusNames:Record<DiagnosticRead['status'],string>={
  ok:'Received',raw:'Raw only',negative:'ECU declined',pending:'Response pending',no_data:'No reply',
- invalid:'Invalid reply',adapter_error:'Adapter error',incomplete:'Incomplete',interrupted:'Interrupted',
+ invalid:'Invalid reply',adapter_error:'Adapter error',incomplete:'Incomplete',interrupted:'Interrupted',init_failed:'No connection',
 };
 
 export function localTime(iso:string){
@@ -66,7 +67,10 @@ export const received=(r:DiagnosticRead)=>r.status==='ok'||r.status==='raw';
 
 export function resultText(r:DiagnosticRead){
  if(r.codes?.length)return r.codes.map(c=>c.code).join(', ');
- if(r.status==='raw')return r.data?.join(' / ')||statusNames.raw;
+ if(r.status==='raw'){
+  const hex=r.data?.join(' / ')||statusNames.raw;
+  return r.fields?.length===1?fieldValue(r.fields[0])+' · '+hex:hex;
+ }
  if(r.status!=='ok')return statusNames[r.status];
  if(r.page)return r.supported?.join(' · ')||'No bits set';
  if(r.request==='03'||r.request==='07')return 'No codes returned';
@@ -78,7 +82,7 @@ export function searchRead(r:DiagnosticRead,query:string){
  const words=query.trim().toLowerCase().split(/\s+/);
  if(!words[0])return true;
  const text=[
-  r.request,r.name,r.note,groupNames[r.group],statusNames[r.status],...(r.lines??[]),...(r.data??[]),
+  r.request,r.name,r.note,groupNames[r.group],statusNames[r.status],...(r.initial_lines??[]),...(r.lines??[]),...(r.data??[]),
   ...(r.supported??[]),...(r.fields??[]).flatMap(f=>[f.label,f.value,f.source,f.unit,f.candidate?'candidate':'']),
   ...(r.codes??[]).flatMap(c=>[c.code,c.meaning]),
  ].join(' ').toLowerCase();
@@ -108,10 +112,24 @@ export function remember(rows:DiagnosticReport[],report:DiagnosticReport){
  );
 }
 
+export function previousMatch(history:DiagnosticReport[],report:DiagnosticReport){
+ const older=history.slice(history.findIndex(r=>r.operation_id===report.operation_id)+1);
+ const same=older.find(r=>r.scope===report.scope&&r.reads.length&&
+  (r.scope!=='watch'||r.pids?.join()===report.pids?.join()));
+ if(same)return same;
+ // Anchor to the first overlapping request. Later replies must not
+ // switch the baseline under an already expanded row.
+ for(const row of report.reads){
+  const match=older.find(r=>r.reads.some(prev=>prev.request===row.request));
+  if(match)return match;
+ }
+}
+
 export function selectReads(rows:DiagnosticRead[],query:string,group:string,filter:string,previous:Map<string,DiagnosticRead>){
- const order=Object.keys(groupNames);
+ // Reads append as the adapter answers. Never move an existing row
+ // when a later response belongs to an earlier group.
  return rows.filter(r=>{
-  if(group&&r.group!==group)return false;
+  if(group==='faults'?!r.codes?.length:group&&r.group!==group)return false;
   if(filter==='received'&&!received(r))return false;
   if(filter==='issues'&&received(r))return false;
   if(filter==='raw'&&r.status!=='raw')return false;
@@ -120,5 +138,28 @@ export function selectReads(rows:DiagnosticRead[],query:string,group:string,filt
    if(!diff||diff==='Unchanged')return false;
   }
   return searchRead(r,query);
- }).sort((a,b)=>order.indexOf(a.group)-order.indexOf(b.group));
+ });
+}
+
+export function commandText(command?:string){
+ if(!command)return 'Waiting for adapter…';
+ if(command==='restoring')return 'Restoring engine polling';
+ if(command==='sampling')return 'Sampling fuel trims';
+ if(command==='ATPC')return 'Closing K-line session';
+ if(command==='ATKW0'||command==='ATAT0'||command==='ATST50')return 'Retrying connection';
+ if(command.startsWith('AT')&&!['ATI','ATDP','ATRV'].includes(command))return 'Setting up adapter';
+ return 'Request '+command;
+}
+
+export function codeSummary(rows:DiagnosticRead[]){
+ const status=rows.find(r=>r.request==='0101'&&r.status==='ok');
+ const stored=rows.find(r=>r.request==='03');
+ const pending=rows.find(r=>r.request==='07');
+ const count=rows.find(r=>r.request==='21E1'&&r.status==='ok')?.dtc_count;
+ const codes=Array.from(new Set(rows.flatMap(r=>r.codes?.map(c=>c.code)??[])));
+ const fromCounter=stored?.status!=='ok'&&status?.dtc_count!==undefined;
+ const emission=stored?.status==='ok'?stored.codes?.length??0:status?.dtc_count;
+ return {mil:status?.mil,stored:emission,fromCounter,count,codes,
+  pending:pending?.status==='ok'?pending.codes?.length??0:undefined,
+  hasStored:!!stored||status?.dtc_count!==undefined,hasPending:!!pending};
 }

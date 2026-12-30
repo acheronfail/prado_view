@@ -21,7 +21,7 @@
     {#if read.status==='raw'}<small class="hint">Raw only</small>{/if}
     {#if changed}<small class="change">Changed</small>{/if}
    </span>
-   <span class="value" class:muted={multi} class:mask={read.page}>
+   <span class="value" class:muted={multi} class:mask={read.page||read.status==='raw'}>
     {resultText(read)}
     {#if read.status==='incomplete'&&read.codes?.length} · Incomplete{/if}
    </span>
@@ -48,6 +48,9 @@
   <p class="code"><strong>{c.code}</strong> {c.meaning||'No description in the Prado reference'}</p>
  {/each}
  {#if read.note}<p class="note">{read.note}</p>{/if}
+ {#if read.initial_lines?.length}
+  <p class="retry">The first handshake failed. The retry uses the same address with a longer timeout and legacy protocol settings.</p>
+ {/if}
  {#if open}
   <div class="detail">
    <div class="line">
@@ -56,6 +59,9 @@
    </div>
    <dl>
     <dt>Request</dt><dd>{read.request}</dd>
+    {#if read.initial_lines?.length}
+     <dt>First try</dt><dd>{read.initial_lines.join('\n')}</dd>
+    {/if}
     <dt>Reply</dt><dd>{read.lines?.join('\n')||'—'}</dd>
     {#each read.data??[] as line}
      <dt>Data</dt><dd>{line||'—'}</dd>
@@ -87,7 +93,9 @@
 </article>
 
 <style>
- article{border-top:1px solid #e9eef2;--inset:88px;color:#314456;min-width:0}
+ article{border-top:1px solid #e9eef2;--inset:88px;color:#314456;min-width:0;scroll-margin-top:calc(var(--results-top) + 58px)}
+ article:hover{background:#fcfdfd}
+ .issue{background:#fffdf9}
  .changed{box-shadow:inset 3px 0 #d5a047}
  .row,.disclose,label,.field{display:flex;align-items:center;gap:10px}
  .row{padding:0 15px;min-height:42px}
@@ -95,7 +103,7 @@
  .disclose:hover .name,.open .name{color:#087059}
  .disclose:hover .toggle{color:#096b55}
  .disclose:focus-visible{outline-offset:0}
- .name{font-weight:550;color:#26394c}
+ .name{font-weight:550;color:#26394c;overflow-wrap:anywhere}
  .value, .field strong{font-weight:640;color:#1b3145;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
  .mask,.muted,.time{font-weight:450;color:#617285;font-size:12px}
  .mask{font-family:ui-monospace,monospace}

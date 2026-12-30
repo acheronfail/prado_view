@@ -43,6 +43,13 @@ Enter an optional label before each read. Select a timestamp to inspect that
 capture and choose any read as the baseline. The table groups captures by
 adapter for the life of the app. **Copy captures** copies the current
 adapter's history as JSON, including the individual transfers.
+**View replies** jumps directly to the selected capture’s raw response table.
+
+[Read all systems](prado-obd.md#read-all-systems) also adds the three-query
+snapshot, list comparison and ID/data capture here. Its SRS journal start
+event has `scan_only: true`. The scan invalidates any previous clear
+authorisation when it reads SRS. It does not create a clearable snapshot.
+Use **Read SRS once** separately after repair if clearing is needed.
 
 Each row shows the service data and possible codes. The detail table shows
 the complete frame, data bytes, binary values and an XOR mask against the
@@ -60,14 +67,20 @@ then resumes engine polling. It never requests additional IDs automatically.
 The check replaces any outstanding clear authorisation. Ordinary snapshots
 and clear pre-checks still use the original three reads.
 
-A [Toyota Corolla E11 / Prius P1 protocol example](https://de.scribd.com/document/1058706421/Toyota-Corolla-E11-Diagnose-Uber-OBD)
-shows `21 00` as an availability query. The example does not establish
-that the J120 airbag controller supports it. Only a single validated
+The Grande returned `86 F0 58 61 00 B0 FE 00 00 DD`. Only a single validated
 `61 00` reply with four data bytes is displayed as a possible mask,
 most significant bit first (01 to 20 hex). The last bit may indicate
 another page. Keep the raw frame. A negative response, NO DATA or a
 different layout is inconclusive. None of these outcomes identifies
 the buckle or rail sensor without further evidence.
+
+**Read SRS data** is a separate read-only capture. It checks `2100` again
+and requests the intersection of that response with the ten IDs observed
+on this vehicle, `01 03 04 09 0A 0B 0C 0D 0E 0F`. The two SRS catalogues
+have no verified data-list labels for them. Compare the raw frames and
+bits between two data captures. No additional IDs were read in the
+original availability check. This operation uses the general diagnostic
+journal and requires a new ordinary snapshot before clearing.
 
 ## Buckle and seat position
 
@@ -84,10 +97,13 @@ been established.
 ## Additional lists
 
 **Read SRS lists** asks the airbag ECU for `13 00 00` and `13 00 FF`.
-Both P3 databases include these read templates. The app checks for the
-matching `53 00 00` and `53 00 FF` prefixes and preserves the original
-replies. Neither selector has been verified on this vehicle. An empty
-list or an unfamiliar response leaves fault status unknown.
+Both P3 databases include these templates, with `53 00 00` and `53 00 FF`
+prefixes. This Prado returned `83 F0 58 53 91 53 02` to both, exactly the
+same frame as an ordinary `13`. The ECU omitted the selector. A checked
+counted response or the observed `53 91 53` can still show candidate codes.
+The UI retains each frame and explicitly marks the missing echo. These
+replies cannot distinguish a current fault from a stored one. An empty
+list or unfamiliar response also leaves fault status unknown.
 
 The operation uses the [general diagnostic journal](prado-obd.md#recording)
 and appears in the SRS history. It invalidates the previous clear
@@ -97,6 +113,7 @@ authorisation. Only a new ordinary three-request snapshot can enable clearing.
 
 Look in `sessions/diagnostics/` under the [app data directory](gui.md).
 For `session-XYZ.jsonl`, keep `diagnostics/session-XYZ.srs.jsonl` alongside it.
+Keep `diagnostics/session-XYZ.obd.jsonl` for the additional list and data reads.
 A diagnostic operation started while telemetry recording is off gets a
 separate `unrecorded-*.srs.jsonl` file. Exporting a telemetry file alone
 does not include the diagnostic journal. Logs include local adapter IDs,
@@ -124,14 +141,20 @@ transfers. Acknowledgement only confirms a reply from the controller.
 ## Compare readings after a clear request
 
 Clearing may erase **all SRS fault history** and cannot repair a fault.
-Keep any evidence needed for diagnosis before clearing. This request has
-only been tested with simulated replies. The Prado may reject it.
+Keep the evidence needed for diagnosis before clearing. On a previous
+attempt the lamp went out briefly and came back on. A lamp change alone
+cannot distinguish a cleared and returning code from a persistent fault.
+The 30 December captures did not include a clear request.
 
 1. Park with the ignition on, engine off and diagnostic jumper removed.
    Keep the vehicle stationary throughout. Choose **Read SRS once**.
-2. With a complete, unambiguous read containing a candidate code, the GUI
+2. **Clear SRS codes…** is beside **Read SRS once** at the top of
+   **Diagnostics → Airbag SRS**. The reset message explains any missing
+   prerequisite. With a complete, unambiguous read containing a candidate code, the GUI
    saves the original report as `sessions/srs-*.json` in its data directory.
-   Choose **Clear SRS codes…** only if you intend to erase the history.
+   Select the latest snapshot. Additional SRS reads or a reconnect require
+   a fresh snapshot. Choose **Clear SRS codes…** only after the repair and
+   only if you intend to erase the history.
 3. Type `CLEAR SRS` and choose **Clear all SRS codes**. The confirmation
    applies once to the latest snapshot on this connection for five minutes.
    Prado View checks speed and RPM directly, then repeats the SRS reads.

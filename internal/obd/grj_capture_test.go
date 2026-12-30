@@ -1,0 +1,284 @@
+package obd
+
+import (
+	"context"
+	"errors"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// Individual responses from the GRJ120 drive, without journal metadata.
+// The ELM uses headers off for the engine and full KWP frames elsewhere.
+func TestGRJPowertrainCapture(t *testing.T) {
+	replies := map[string]string{
+		"0100": "4100BF9FA891", "0120": "412011000000", "0101": "410100",
+		"07": "47000000000000", "13": "53000000000000", "0113": "411333",
+		"01A0": "41A0E0C1", "01C0": "41C00020A161", "01E0": "41E0911205F0",
+		"01CB": "41CB00000000", "01D1": "41D101", "01D3": "41D33641333230",
+		"01D8": "41D811", "01DA": "41DA00000000147E", "01DB": "41DB0000001E147E",
+		"01E1": "41E10000", "01EC": "41EC00", "01F6": "41F600",
+		"020000": "4200007F9A0001", "022000": "42200000000000", "020200": "4202000000",
+	}
+	for _, scope := range []string{"all", "codes", "monitors", "sensors", "toyota"} {
+		t.Run(scope, func(t *testing.T) {
+			c, elm := engineFixture(replies)
+			report, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: scope}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			seen := map[string]bool{}
+			for _, q := range elm.commands {
+				if seen[q] || q == "01B4" || q == "01B6" || q == "020500" || q == "020C00" {
+					t.Fatal("unexpected request", q, elm.commands)
+				}
+				seen[q] = true
+			}
+			read := func(q string) DiagnosticRead { return lookupRead(t, report, q) }
+			if scope != "toyota" {
+				status := read("0101")
+				if status.Status != "ok" || status.MIL == nil || *status.MIL || *status.DTCCount != 0 || len(status.Fields) != 2 || !strings.Contains(status.Note, "readiness") {
+					t.Fatal(status)
+				}
+			}
+			if scope == "all" || scope == "codes" {
+				if r := read("03"); r.Status != "no_data" || !strings.Contains(r.Note, "0101 reported 0") {
+					t.Fatal(r)
+				}
+				if r := read("07"); r.Status != "ok" || len(r.Codes) != 0 {
+					t.Fatal(r)
+				}
+				if r := read("13"); r.Status != "ok" || len(r.Codes) != 0 || !strings.Contains(r.Note, "01E1") {
+					t.Fatal(r)
+				}
+				if r := read("020200"); r.Fields[0].Value != "No frame stored" {
+					t.Fatal(r)
+				}
+			}
+			if scope == "all" || scope == "toyota" {
+				if r := read("01A0"); r.Status != "raw" || !r.Page || r.Watchable || len(r.Supported) > 0 || r.Data[0] != "E0 C1" {
+					t.Fatal(r)
+				}
+				if r := read("01D1"); r.Fields[0].Value != "No EGR" || !r.Fields[0].Candidate {
+					t.Fatal(r)
+				}
+				if r := read("01D3"); r.Status != "raw" || r.Fields[0].Value != "6A320" {
+					t.Fatal(r)
+				}
+				if r := read("01D8"); r.Status != "raw" || r.Fields[0].Value != "Set A.0, A.4" || !r.Watchable {
+					t.Fatal(r)
+				}
+				for _, q := range []string{"01DA", "01DB"} {
+					r := read(q)
+					if r.Status != "ok" || len(r.Fields) != 3 || !r.Fields[2].Candidate ||
+						r.Fields[2].Value != "32.01904297" || r.Fields[2].Unit != "%" {
+						t.Fatal(r)
+					}
+				}
+				if r := read("01DB"); r.Fields[1].Value != "0.29296875" || !r.Watchable {
+					t.Fatal(r)
+				}
+				if r := read("01CB"); r.Status != "raw" || !r.Watchable || len(r.Fields) != 0 {
+					t.Fatal(r)
+				}
+			}
+			if scope == "all" || scope == "monitors" {
+				if r := read("050020"); r.Status != "no_data" || !strings.Contains(r.Name, "B2S2") {
+					t.Fatal(r)
+				}
+				for _, q := range []string{"01EC", "01F6"} {
+					if r := read(q); r.Status != "ok" || !r.Fields[0].Candidate || r.Fields[1].Value != "Complete" {
+						t.Fatal(r)
+					}
+				}
+			}
+		})
+	}
+}
+
+func TestGRJLimitShortAndEmptyDecodes(t *testing.T) {
+	for _, tc := range []struct{ q, reply, status string }{
+		{"0101", "410181", "ok"}, {"0101", "41010000", "invalid"}, {"0101", "4101000000", "invalid"},
+		{"0141", "414100", "invalid"}, {"01A0", "41A0E0", "invalid"}, {"01A0", "41A0000000", "invalid"},
+		{"01C0", "41C0E0C1", "invalid"}, {"01D3", "41D30141424344", "raw"}, {"01D1", "41D10001", "invalid"},
+	} {
+		c, _ := engineFixture(map[string]string{"0100": "410080000001", "0120": "412000000001", "0140": "414080000000", "01C0": "41C00020A161", tc.q: tc.reply})
+		report, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "all"}, nil)
+		r := lookupRead(t, report, tc.q)
+		if err != nil || r.Status != tc.status || (r.Status != "ok" && (len(r.Fields) != 0 || r.MIL != nil || r.DTCCount != nil)) {
+			t.Fatal(tc, r, err)
+		}
+		if r.Status == "ok" && (!*r.MIL || *r.DTCCount != 1) {
+			t.Fatal(r)
+		}
+	}
+	for _, counts := range []string{"NO DATA", "41E100", "41E10100", "41E10001", "41E1000000"} {
+		c, _ := engineFixture(map[string]string{"01E0": "41E080000000", "01E1": counts, "13": "53000000000000"})
+		r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "codes"}, nil)
+		if row := lookupRead(t, r, "13"); err != nil || row.Status != "raw" || len(row.Codes) > 0 {
+			t.Fatal(counts, row, err)
+		}
+	}
+	c, elm := engineFixture(map[string]string{"01B4": "41B47530", "01B6": "41B65046400110"})
+	r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "atf-cruise"}, nil)
+	if err != nil || strings.Join(elm.commands, " ") != "01B4 01B6" || !r.Reads[0].Watchable || !r.Reads[1].Watchable {
+		t.Fatal(r, err)
+	}
+}
+
+func TestGRJBodyInitRetry(t *testing.T) {
+	for _, tc := range []struct {
+		scope, q, payload string
+		addr              byte
+	}{
+		{"body", "2100", "610000000000", 0x40}, {"body-switches", "21E2", "61E20080", 0x40}, {"door", "2100", "610000000000", 0xa1},
+	} {
+		for _, retry := range []string{"BUS INIT: ...ERROR", "NO DATA", "?", moduleFrame(0x58, tc.payload), "BUS INIT: ...OK\r" + moduleFrame(tc.addr, tc.payload)} {
+			c, e := moduleFixture(tc.addr)
+			e.replies[tc.q] = "BUS INIT: ...ERROR"
+			e.hook = func() {
+				if e.commands[len(e.commands)-1] == "ATKW0" {
+					e.replies[tc.q] = retry
+				}
+			}
+			r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: tc.scope}, nil)
+			got := lookupRead(t, r, tc.q)
+			wire := strings.Join(e.commands[10:], " ")
+			if !strings.HasPrefix(wire, tc.q+" ATPC ATTP4 ATST50 ATAT0 ATKW0 "+tc.q+" ") ||
+				!strings.HasSuffix(wire, "ATKW1 ATPC") || len(got.InitialLines) != 1 || got.InitialLines[0] != "BUS INIT: ...ERROR" {
+				t.Fatal(tc, r, wire)
+			}
+			if strings.Contains(retry, "OK") {
+				if err != nil || got.Status != "ok" {
+					t.Fatal(got, err)
+				}
+			} else if !errors.Is(err, errTarget) || len(r.Reads) != 1 || (got.Status == "init_failed") != (retry == "BUS INIT: ...ERROR") {
+				t.Fatal(err, got)
+			}
+		}
+	}
+	c, e := moduleFixture(0x40)
+	e.replies["2100"] = "BUS INIT: ...ERROR"
+	e.replies["ATKW0"] = "?"
+	r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "body"}, nil)
+	if !errors.Is(err, errTarget) || len(r.Reads) != 1 || !strings.Contains(r.Error, "ATKW0") || strings.Count(strings.Join(e.commands, " "), "2100") != 1 {
+		t.Fatal(r, e.commands)
+	}
+	for _, addr := range []byte{0x29, 0x38, 0x58} {
+		c, e = moduleFixture(addr)
+		e.replies["2100"] = "BUS INIT: ...ERROR"
+		r, err = c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: map[byte]string{0x29: "abs", 0x38: "suspension", 0x58: "srs-data"}[addr]}, nil)
+		if !errors.Is(err, errTarget) || len(r.Reads) != 1 || strings.Join(e.commands[10:], " ") != "2100 ATPC" {
+			t.Fatal(r, e.commands)
+		}
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	c, e = moduleFixture(0x40)
+	e.replies["2100"] = "BUS INIT: ...ERROR"
+	e.hook = func() {
+		if e.commands[len(e.commands)-1] == "ATST50" {
+			cancel()
+		}
+	}
+	if _, err = c.ReadDiagnostics(ctx, DiagnosticPlan{Scope: "body"}, nil); !errors.Is(err, context.Canceled) || slices.Contains(e.commands, "ATKW0") {
+		t.Fatal(err, e.commands)
+	}
+}
+
+func TestGRJChassisCodes(t *testing.T) {
+	c, e := moduleFixture(0x29)
+	for cmd, line := range map[string]string{
+		"2100": "BUS INIT: ...OK\r86F029610000AC0001AD", "2120": "86F0296120F001000011",
+		"21E1": "83F02961E102E0", "13": "85F0295352235241F9", "210E": "84F029610E83FF8E",
+		"2130": moduleFrame(0x29, "6130ABCD"),
+	} {
+		e.replies[cmd] = line
+	}
+	r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "abs"}, nil)
+	code := lookupRead(t, r, "13")
+	if err != nil || len(code.Codes) != 2 || code.Codes[0].Code != "C1223" || code.Codes[1].Code != "C1241" ||
+		!strings.Contains(code.Note, "matches") || !strings.Contains(lookupRead(t, r, "210E").Note, "limit") || lookupRead(t, r, "2130").Status != "raw" {
+		t.Fatal(r, err)
+	}
+	e.replies["21E1"] = moduleFrame(0x29, "61E101")
+	r, err = c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "abs"}, nil)
+	if err != nil || lookupRead(t, r, "13").Status != "incomplete" {
+		t.Fatal(r, err)
+	}
+	c, e = moduleFixture(0x38)
+	e.replies["2100"] = "86F03861003E85500022"
+	e.replies["21E1"] = "83F03861E101EE"
+	e.replies["13"] = "83F0385357358A"
+	r, err = c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "suspension"}, nil)
+	code = lookupRead(t, r, "13")
+	if err != nil || code.Status != "ok" || len(code.Codes) != 1 || code.Codes[0].Code != "C1735" || !strings.Contains(code.Codes[0].Meaning, "circuit") {
+		t.Fatal(code, err)
+	}
+}
+
+func TestGRJSRSUnqualifiedLists(t *testing.T) {
+	for _, pair := range []string{"539153", "53019153"} {
+		c, e := moduleFixture(0x58)
+		e.replies["130000"] = "BUS INIT: ...OK\r" + moduleFrame(0x58, pair)
+		e.replies["1300FF"] = moduleFrame(0x58, pair)
+		r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "srs-lists"}, nil)
+		if err != nil || len(r.Reads) != 2 || strings.Join(e.commands[10:], " ") != "130000 1300FF ATPC" {
+			t.Fatal(r, err)
+		}
+		for _, read := range r.Reads {
+			if read.Status != "ok" || len(read.Codes) != 1 || read.Codes[0].Code != "B1153" || !read.Codes[0].Candidate || !read.SelectorOmitted || !strings.Contains(read.Note, "not echoed") || read.Watchable {
+				t.Fatal(read)
+			}
+		}
+	}
+	for _, bad := range []string{"83F05853915303", "539153", moduleFrame(0x40, "539153"), moduleFrame(0x58, "5300FF9153"),
+		moduleFrame(0x58, "539154"), moduleFrame(0x58, "530191"), moduleFrame(0x58, "539153") + "\r" + moduleFrame(0x58, "5300009153"),
+		moduleFrame(0x58, "5300009153") + "\r" + moduleFrame(0x58, "539153"), moduleFrame(0x58, "539153") + "\rNO DATA"} {
+		c, e := moduleFixture(0x58)
+		e.replies["130000"] = bad
+		r, _ := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "srs-lists"}, nil)
+		if row := lookupRead(t, r, "130000"); row.Status != "invalid" || row.SelectorOmitted || len(row.Codes) > 0 {
+			t.Fatal(bad, row)
+		}
+	}
+}
+
+func TestGRJSRSDataBoundedByMaskAndProfile(t *testing.T) {
+	for _, tc := range []struct{ mask, requests string }{
+		{"86F0586100B0FE0000DD", "2100 2101 2103 2104 2109 210A 210B 210C 210D 210E 210F"},
+		{moduleFrame(0x58, "6100C0000001"), "2100 2101"},
+		{moduleFrame(0x58, "6100B0FE"), "2100"},
+		{"NO DATA", "2100"},
+	} {
+		c, e := moduleFixture(0x58)
+		e.replies["2100"] = tc.mask
+		e.replies["2101"] = moduleFrame(0x58, "610100FF")
+		r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "srs-data"}, nil)
+		if err != nil || strings.Join(e.commands[10:], " ") != tc.requests+" ATPC" {
+			t.Fatal(r, err, e.commands)
+		}
+		if len(r.Reads) > 1 {
+			if x := r.Reads[1]; x.Status != "raw" || x.Data[0] != "00 FF" || x.Watchable {
+				t.Fatal(x)
+			}
+		}
+	}
+}
+
+func TestP3VVTBounds(t *testing.T) {
+	for _, id := range []byte{0xda, 0xdb} {
+		r := DiagnosticRead{Status: "ok"}
+		if err := decodeToyota(&r, id, []byte{0x18, 0, 0x18, 0, 0x40, 0}); err != nil || r.Status != "ok" || r.Fields[0].Value != "60" || r.Fields[1].Value != "60" || r.Fields[2].Value != "100" {
+			t.Fatal(r, err)
+		}
+		for _, pos := range []int{1, 3, 5} {
+			r = DiagnosticRead{Status: "ok"}
+			d := []byte{0x18, 0, 0x18, 0, 0x40, 0}
+			d[pos]++
+			if err := decodeToyota(&r, id, d); err != nil || r.Status != "raw" || len(r.Fields) != 0 {
+				t.Fatal(r, err)
+			}
+		}
+	}
+}

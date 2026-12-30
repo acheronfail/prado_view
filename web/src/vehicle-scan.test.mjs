@@ -1,0 +1,128 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readAllSystems,scanStats} from './vehicle-scan.ts';
+
+const connected=()=>({status:'connected',device:'test',sample:{time:new Date().toISOString()}});
+const fixture=()=>({
+ device:'test',state:connected(),inspections:[],captures:[],clearable:'manual',
+ remember(report){this.inspections.push(report);},
+ recordSRS(kind,report){this.captures.push({kind,report});},
+});
+const result=(body,reads=[],target='13')=>({...body,reads,target,operation_id:body.scope??'srs'});
+const reply=(request,status='ok')=>({request,status,lines:[],codes:[]});
+
+test('one sequential scan covers all six controllers, waits for restoration and cannot clear',async()=>{
+ const obd=fixture(),seen=[],labels=new Set(),ctx=new AbortController();
+ let waiting=false,restores=0;
+ await readAllSystems(obd,ctx.signal,'First pass',async(path,body,signal)=>{
+  assert.equal(signal,ctx.signal);
+  if(path==='obd'){
+   assert.equal(waiting,true);
+   if(seen.at(-1)==='abs'&&restores++===0)return {...connected(),status:'connecting'};
+   waiting=false;
+   return connected();
+  }
+  assert.equal(waiting,false);
+  assert.equal(body.device,obd.device);
+  assert.equal('confirmation' in body,false);
+  waiting=true;
+  labels.add(body.label);
+  seen.push(body.scope??'srs');
+  if(path==='obd/srs'){
+   assert.equal(body.scan_only,true);
+   return {reads:[{request:'13',frames:['83F05853915302'],codes:[{code:'B1153'}]}]};
+  }
+  assert.equal(path,'obd/diagnostics');
+  if(body.scope==='body')return {...result(body,[reply('2100','init_failed')],'40'),error:'No connection'};
+  if(body.scope==='srs-lists')return result(body,[{...reply('130000'),selector_omitted:true,codes:[{code:'B1153'}]}],'58');
+  if(body.scope==='srs-data')return result(body,[reply('2100'),reply('2103','raw')],'58');
+  return result(body);
+ });
+ assert.deepEqual(seen,['all','atf-cruise','abs','suspension','body','body-switches','door','srs','srs-lists','srs-data']);
+ assert.equal(labels.size,1);
+ assert.match([...labels][0],/^All systems .*First pass$/);
+ assert.equal(restores,2);
+ assert.equal(obd.clearable,'');
+ assert.equal(obd.vehicleScan.state,'finished');
+ assert.equal(obd.vehicleScan.steps[4].state,'failed');
+ assert.equal(obd.inspections.length,7);
+ assert.deepEqual(obd.captures.map(r=>r.kind),['read','lists','data']);
+ assert.match(obd.captures[1].report.note,/omitted/);
+ assert.equal(obd.captures[2].report.reads[1].request,'2103');
+});
+
+test('already covered groups are skipped, including direct body data',async()=>{
+ const obd=fixture(),seen=[];
+ await readAllSystems(obd,new AbortController().signal,'',async(path,body)=>{
+  if(path==='obd')return connected();
+  seen.push(body.scope);
+  if(body.scope==='all')return result(body,[reply('01B4'),reply('01B6')]);
+  if(body.scope==='body')return result(body,[reply('21E2')],'40');
+  return result(body);
+ });
+ assert.equal(seen.length,8);
+ assert(!seen.includes('atf-cruise')&&!seen.includes('body-switches'));
+ assert.deepEqual(obd.vehicleScan.steps.filter(s=>s.state==='included').map(s=>s.scope),['atf-cruise','body-switches']);
+});
+
+test('cancellation retains finished operations and only the current scan’s partial replies',async()=>{
+ for(const time of ['before','partial','stale','restore']){
+  const obd=fixture(),ctx=new AbortController(),sent=[];
+  await readAllSystems(obd,ctx.signal,'',async(path,body)=>{
+   if(path==='obd'){
+    if(time==='restore')ctx.abort();
+    return connected();
+   }
+   sent.push(body.scope);
+   if(body.scope==='all')return result(body,[reply('0101')]);
+   if(time!=='before'){
+    obd.state.inspection=result(body,[reply('01B4')]);
+    if(time==='stale')obd.state.inspection.label='A different scan';
+   }
+   ctx.abort();
+   throw new Error('cancelled');
+  });
+  assert.equal(obd.vehicleScan.state,'cancelled');
+  assert.equal(obd.vehicleScan.steps[0].state,'done');
+  assert.equal(obd.vehicleScan.steps[1].state,time==='restore'?'queued':'cancelled');
+  assert.equal(sent.length,time==='restore'?1:2);
+  assert.equal(obd.inspections.length,time==='partial'?2:1);
+ }
+});
+
+test('a lost or changed adapter stops the remaining queue with earlier reports intact',async()=>{
+ for(const state of [null,{...connected(),status:'disconnected'},{...connected(),device:'other'}]){
+  const obd=fixture();
+  await readAllSystems(obd,new AbortController().signal,'',async(path,body)=>{
+   if(path!=='obd')return result(body,[reply('0101')]);
+   if(!state)throw new Error('Disconnected');
+   return state;
+  });
+  assert.equal(obd.vehicleScan.state,'stopped');
+  assert.ok(obd.vehicleScan.error);
+  assert.equal(obd.inspections.length,1);
+  assert.equal(obd.vehicleScan.steps[1].state,'queued');
+ }
+});
+
+test('a double click does not start a second queue',async()=>{
+ const obd=fixture(),ctx=new AbortController();
+ let calls=0;
+ const send=async()=>{
+  calls++;
+  await Promise.resolve();
+  ctx.abort();
+  throw new Error('interrupted');
+ };
+ await Promise.all([readAllSystems(obd,ctx.signal,'',send),readAllSystems(obd,new AbortController().signal,'',send)]);
+ assert.equal(calls,1);
+});
+
+test('raw data is received, negatives and missing data are unavailable, repeated codes count once',()=>{
+ const code={code:'B1153'};
+ assert.deepEqual(scanStats({reads:[reply('01CB','raw'),reply('01A0','no_data'),reply('0101')]}),
+   {requests:3,replies:2,raw:1,codes:[]});
+ assert.deepEqual(scanStats({reads:[{frames:['a'],codes:[code]},{frames:['a'],codes:[code]},{negative_response:'11',frames:['b']}]}),
+   {requests:3,replies:2,raw:0,codes:['B1153']});
+ assert.equal(scanStats({reads:null}).requests,0);
+});

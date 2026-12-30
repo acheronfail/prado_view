@@ -28,7 +28,7 @@ func (p DiagnosticPlan) Validate() error {
 		return errors.New("choose PIDs only for a watch")
 	}
 	switch p.Scope {
-	case "all", "codes", "sensors", "toyota", "monitors", "vehicle":
+	case "all", "codes", "sensors", "toyota", "monitors", "vehicle", "atf-cruise":
 	case "watch":
 		if len(p.PIDs) < 1 || len(p.PIDs) > 8 {
 			return errors.New("watch one to eight returned PIDs")
@@ -61,22 +61,24 @@ type DiagnosticReport struct {
 }
 
 type DiagnosticRead struct {
-	Request    string            `json:"request"`
-	Name       string            `json:"name"`
-	Group      string            `json:"group"`
-	Time       time.Time         `json:"time"`
-	DurationMS int64             `json:"duration_ms"`
-	Status     string            `json:"status"`
-	Note       string            `json:"note,omitempty"`
-	Lines      []string          `json:"lines"`
-	Data       []string          `json:"data,omitempty"`
-	Page       bool              `json:"page,omitempty"`
-	Supported  []string          `json:"supported,omitempty"`
-	Fields     []DiagnosticField `json:"fields,omitempty"`
-	Codes      []DiagnosticCode  `json:"codes,omitempty"`
-	DTCCount   *int              `json:"dtc_count,omitempty"`
-	MIL        *bool             `json:"mil,omitempty"`
-	Watchable  bool              `json:"watchable,omitempty"`
+	Request         string            `json:"request"`
+	Name            string            `json:"name"`
+	Group           string            `json:"group"`
+	Time            time.Time         `json:"time"`
+	DurationMS      int64             `json:"duration_ms"`
+	Status          string            `json:"status"`
+	Note            string            `json:"note,omitempty"`
+	Lines           []string          `json:"lines"`
+	InitialLines    []string          `json:"initial_lines,omitempty"`
+	SelectorOmitted bool              `json:"selector_omitted,omitempty"`
+	Data            []string          `json:"data,omitempty"`
+	Page            bool              `json:"page,omitempty"`
+	Supported       []string          `json:"supported,omitempty"`
+	Fields          []DiagnosticField `json:"fields,omitempty"`
+	Codes           []DiagnosticCode  `json:"codes,omitempty"`
+	DTCCount        *int              `json:"dtc_count,omitempty"`
+	MIL             *bool             `json:"mil,omitempty"`
+	Watchable       bool              `json:"watchable,omitempty"`
 }
 
 type DiagnosticField struct {
@@ -98,12 +100,13 @@ func (r *DiagnosticRead) number(label string, value float64, unit string) {
 func (r *DiagnosticRead) raw(note string) { r.Status = "raw"; r.Note = note }
 
 type diagnosticScan struct {
-	ctx      context.Context
-	c        *Client
-	report   *DiagnosticReport
-	progress func(DiagnosticRead) error
-	err      error
-	source   byte // zero for the normal engine profile, which has headers off
+	ctx       context.Context
+	c         *Client
+	report    *DiagnosticReport
+	progress  func(DiagnosticRead) error
+	err       error
+	source    byte // zero for the normal engine profile, which has headers off
+	bodyRetry bool
 }
 
 // ReadDiagnostics runs on the port owner. The callback can interleave ordinary
@@ -127,6 +130,12 @@ func (c *Client) ReadDiagnostics(ctx context.Context, plan DiagnosticPlan, progr
 		}
 	case "vehicle":
 		s.vehicle()
+	case "atf-cruise":
+		// The recorded A0 page is too short to advertise B4 or B6.
+		// A separate, explicit read of just the two P3 data-list entries
+		// keeps automatic captures strictly mask-driven.
+		s.sensor(1, 0xb4, &c.format)
+		s.sensor(1, 0xb6, &c.format)
 	default:
 		if plan.IsModule() {
 			s.module(plan.Scope)
@@ -168,19 +177,29 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 	}
 	r := DiagnosticRead{Request: command, Name: name, Group: group, Time: time.Now().UTC(), Status: "ok"}
 	lines, err := s.c.diagnosticCommand(s.ctx, command)
+	if err == nil && len(s.report.Reads) == 0 && (s.source == 0x40 || s.source == 0xa1) &&
+		len(lines) == 1 && strings.Join(strings.Fields(lines[0]), "") == "BUSINIT:...ERROR" && s.ctx.Err() == nil {
+		r.InitialLines = lines
+		lines, err = s.retryBodyInit(command)
+	}
 	r.Lines = lines
 	r.DurationMS = time.Since(r.Time).Milliseconds()
 	if err != nil {
 		r.Status = "interrupted"
 		r.Note = err.Error()
 		s.err = err
-		if !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+		if errors.Is(err, errTarget) {
+			r.Status = "init_failed"
+		} else if !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
 			s.err = fmt.Errorf("%w: %w", ErrDiagnosticLink, err)
 		}
 	} else if strings.HasPrefix(command, "AT") {
 		decodeAdapter(&r)
 	} else {
 		payloads, parseErr := diagnosticPayloads(&r, s.source)
+		if parseErr == nil && r.Status == "no_data" {
+			s.explainSilence(&r)
+		}
 		if parseErr == nil && r.Status == "ok" {
 			for _, data := range payloads {
 				r.Data = append(r.Data, fmt.Sprintf("% X", data))
@@ -193,11 +212,19 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 			r.Supported = nil
 			r.DTCCount = nil
 			r.MIL = nil
-			r.Status = "invalid"
+			r.SelectorOmitted = false
+			if r.Status != "init_failed" {
+				r.Status = "invalid"
+			}
 			r.Note = parseErr.Error()
 			if s.source != 0 && errors.Is(parseErr, errTarget) {
 				s.err = parseErr
 			}
+		}
+		// A legacy handshake on its own isn't proof of a connection.
+		// Only continue with other body requests after a valid KWP frame.
+		if len(r.InitialLines) != 0 && s.err == nil && (r.Status == "no_data" || r.Status == "adapter_error" || r.Status == "invalid") {
+			s.err = fmt.Errorf("%w: no verified reply from 0x%02X after the second handshake", errTarget, s.source)
 		}
 		if len(command) == 4 && command[:2] == "01" && !r.Page && (r.Status == "ok" || r.Status == "raw") {
 			id, _ := strconv.ParseUint(command[2:], 16, 8)
@@ -212,9 +239,33 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 	return r
 }
 
+// NO DATA is silence, even if a separate counter reports zero. Keep that
+// distinction visible in the journal, filters and the code summary.
+func (s *diagnosticScan) explainSilence(r *DiagnosticRead) {
+	switch r.Request {
+	case "03":
+		for _, prev := range s.report.Reads {
+			if prev.Request == "0101" && prev.MIL != nil && prev.DTCCount != nil {
+				r.Note = fmt.Sprintf("0101 reported %d stored emission codes. No separate list was received", *prev.DTCCount)
+				return
+			}
+		}
+	case "0180":
+		r.Note = "No availability page for 81–9F. Later Toyota pages are checked separately"
+	case "0600":
+		r.Note = "No standard component test list returned. Test outcomes are unknown"
+	case "01B4", "01B6":
+		r.Note = "No response to this Toyota data-list request. Support on this vehicle is unknown"
+	default:
+		if r.Group == "oxygen" {
+			r.Note = "No oxygen test list returned for this position. Live sensor readings use a separate service"
+		}
+	}
+}
+
 // Check KWP envelopes when enabled, the positive service, every
-// echoed identifier and (for Mode 02/05) the frame or sensor number. Never
-// strip an unrecognised byte to make an unexpected reply fit.
+// echoed identifier and (for Mode 02/05) the frame or sensor number.
+// One documented exception is the Prado's untagged SRS list response.
 func diagnosticPayloads(r *DiagnosticRead, source byte) ([][]byte, error) {
 	req, err := hex.DecodeString(r.Request)
 	if err != nil || len(req) == 0 {
@@ -229,6 +280,10 @@ func diagnosticPayloads(r *DiagnosticRead, source byte) ([][]byte, error) {
 		if init, ok := strings.CutPrefix(line, "BUSINIT:"); ok {
 			line, ok = strings.CutPrefix(strings.TrimLeft(init, "."), "OK")
 			if !ok {
+				if source != 0 {
+					r.Status = "init_failed"
+					return nil, fmt.Errorf("%w: K-line handshake with 0x%02X failed before data transfer", errTarget, source)
+				}
 				return nil, fmt.Errorf("%w: K-line initialisation failed", errTarget)
 			}
 		}
@@ -290,8 +345,23 @@ func diagnosticPayloads(r *DiagnosticRead, source byte) ([][]byte, error) {
 			}
 			continue
 		}
+		if source == 0x58 && (r.Request == "130000" || r.Request == "1300FF") &&
+			data[0] == 0x53 && !bytes.HasPrefix(data, positive) && srsCodePairs(data[1:]) != nil {
+			// Validate the same strict layout as the unqualified SRS
+			// read. A mismatched echo (00 FF vs 00 00) never qualifies.
+			if len(payloads) > 0 {
+				return nil, errors.New("ambiguous SRS list replies")
+			}
+			r.Note = "Selector not echoed. This reply cannot distinguish current from stored faults"
+			r.SelectorOmitted = true
+			payloads = append(payloads, data[1:])
+			continue
+		}
 		if !bytes.HasPrefix(data, positive) || len(data) == len(positive) && req[0] != 0x13 {
 			return nil, fmt.Errorf("expected % X and data", positive)
+		}
+		if r.SelectorOmitted {
+			return nil, errors.New("mixed SRS list formats")
 		}
 		payloads = append(payloads, data[len(positive):])
 	}
@@ -323,6 +393,14 @@ func (s *diagnosticScan) pages(group string, service, start byte, suffix string,
 	var ids support
 	for base := int(start); base <= 0xe0; base += 32 {
 		name := fmt.Sprintf("Supported IDs · %02X–%02X", base+1, min(base+32, 255))
+		if service == 5 {
+			for pos := range byte(8) {
+				if suffix == fmt.Sprintf("%02X", 1<<pos) {
+					name = "O₂ tests · " + s.c.format.location(pos) + " · " + name
+					break
+				}
+			}
+		}
 		cmd := fmt.Sprintf("%02X%02X%s", service, base, suffix)
 		r := s.ask(group, name, cmd, one(func(r *DiagnosticRead, data []byte) error {
 			// K-line Mode 06 puts FF ahead of the mask and Mode 09 puts
@@ -337,6 +415,13 @@ func (s *diagnosticScan) pages(group string, service, start byte, suffix string,
 				}
 				data = data[1:]
 			}
+			if cmd == "01A0" && len(data) == 2 {
+				// Never zero-pad or shift the two observed bytes into a
+				// made-up support mask. In particular don't enable a watch.
+				r.Page = true
+				r.raw("Only two of four mask bytes returned. A1–BF support unknown. Try ATF & cruise separately")
+				return nil
+			}
 			if len(data) != 4 {
 				return errors.New("expected four mask bytes")
 			}
@@ -349,7 +434,8 @@ func (s *diagnosticScan) pages(group string, service, start byte, suffix string,
 					r.Supported = append(r.Supported, fmt.Sprintf("%02X", id))
 					// Keep every reported bit visible, including equipment
 					// which has no reviewed read in this controller profile.
-					if service == 0x21 && id%32 != 0 && id != 0xe1 && moduleSignals[s.report.Scope][byte(id)] == "" {
+					if service == 0x21 && id%32 != 0 && id != 0xe1 && moduleSignals[s.report.Scope][byte(id)] == "" &&
+						!(s.report.Scope == "srs-data" && srsDataID(id)) {
 						unmapped = append(unmapped, fmt.Sprintf("21%02X", id))
 					}
 				}

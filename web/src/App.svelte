@@ -22,6 +22,7 @@
  const obd=new OBDConnection(receiveOBD);
  const obdState=$derived(obd.state);
  let screen=$state<'connections'|'lpg'|'diagnostics'>('connections');
+ let startScan=$state(false);
  let installing=$state(false),switching=$state(false),readingDiagnostics=$state(false);
  let obdHistory=$state.raw<EngineSample[]>([]);
  function receiveOBD(value:OBDState,previous:OBDState){
@@ -142,7 +143,7 @@
   screen='lpg';
   window.scrollTo(0,0);
  }
- async function switchScreen(target:'connections'|'diagnostics'){
+ async function switchScreen(target:'connections'|'diagnostics',scan=false){
   if(locked)return;
   switching=true;
   error='';
@@ -155,6 +156,7 @@
      await api('injector',{session:session.session,operation:'restore'});
     }
    }
+   startScan=target==='diagnostics'&&scan;
    screen=target;
    page='live';
    checksOpen=false;
@@ -481,9 +483,9 @@
   {#if screen==='connections'}
    <Connections {obd} {session} {ports} bind:device disabled={!connected||locked} {refresh}
     toggleGas={()=>isActive?stop():start('serial')} inspect={showLPG}
-    diagnose={()=>switchScreen('diagnostics')} demo={()=>start('demo')} openFile={()=>fileInput.click()}/>
+    diagnose={scan=>switchScreen('diagnostics',scan)} demo={()=>start('demo')} openFile={()=>fileInput.click()}/>
   {:else if screen==='diagnostics'}
-   <Diagnostics {obd} disabled={switching||!connected||installing} bind:reading={readingDiagnostics}/>
+   <Diagnostics {obd} {startScan} disabled={switching||!connected||installing} bind:reading={readingDiagnostics}/>
   {:else}
   <section class="connection-bar" aria-label="Connection and recording controls">
    <div class="source-controls">
