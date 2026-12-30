@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -325,6 +326,69 @@ func TestAllPIDsAndLengths(t *testing.T) {
 	}
 }
 
+func moduleFrame(addr byte, payload string) string {
+	d, err := hex.DecodeString(payload)
+	if err != nil {
+		panic(err)
+	}
+	wire := append([]byte{0x80 + byte(len(d)), 0xf0, addr}, d...)
+	var sum byte
+	for _, b := range wire {
+		sum += b
+	}
+	return fmt.Sprintf("%X", append(wire, sum))
+}
+
+func moduleFixture(address byte) (*Client, *diagnosticELM) {
+	replies := map[string]string{"ATZ": "ELM327 v1.5"}
+	for _, s := range strings.Fields(fmt.Sprintf("ATE0 ATL0 ATH1 ATM0 ATIB96 ATIIA%02X ATSH81%02XF0 ATTP4 ATAL ATPC", address, address)) {
+		replies[s] = "OK"
+	}
+	return engineFixture(replies)
+}
+
+func TestBodySwitches(t *testing.T) {
+	for _, test := range []struct{ payload, driver, passenger string }{
+		{"61E200800000", "On", "Off"}, {"61E2FF400000", "Off", "On"}, {"61E20000", "Off", "Off"},
+	} {
+		c, e := moduleFixture(0x40)
+		e.replies["21E2"] = "BUS INIT: ...OK\r" + moduleFrame(0x40, test.payload)
+		report, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "body-switches"}, nil)
+		want := "ATZ ATE0 ATL0 ATH1 ATM0 ATIB96 ATIIA40 ATSH8140F0 ATTP4 ATAL 21E2 ATPC"
+		if err != nil || len(report.Reads) != 1 || report.Target != "40" || strings.Join(e.commands, " ") != want {
+			t.Fatal(err, e.commands)
+		}
+		r := report.Reads[0]
+		if r.Status != "ok" || len(r.Fields) < 2 || r.Fields[0].Value != test.driver || r.Fields[1].Value != test.passenger ||
+			r.Fields[0].Source != "B.7" || r.Fields[1].Source != "B.6" || !r.Fields[0].Candidate || r.Watchable {
+			t.Fatal(r)
+		}
+	}
+}
+
+func TestBodySwitchesFailClosed(t *testing.T) {
+	for _, bad := range []string{moduleFrame(0x58, "61E20101"), "61E20080", moduleFrame(0x40, "61E10080"), moduleFrame(0x40, "61E2FF"), moduleFrame(0x40, "61E20080") + "00", moduleFrame(0x40, "61E20080") + "\rNO DATA", "84F04061E20080AA", moduleFrame(0x40, "7F2112"), "NO DATA"} {
+		c, e := moduleFixture(0x40)
+		e.replies["21E2"] = bad
+		report, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "body-switches"}, nil)
+		r := report.Reads[0]
+		if err != nil && !errors.Is(err, errTarget) || r.Status == "ok" || len(r.Fields) > 0 || e.commands[len(e.commands)-1] != "ATPC" {
+			t.Fatal(err, r)
+		}
+	}
+}
+
+func TestModuleStopsOnUnverifiedTarget(t *testing.T) {
+	for _, reply := range []string{"BUS INIT: ...ERROR", "UNABLE TO CONNECT", "BUS ERROR", moduleFrame(0x58, "6100FFFFFFFF"), "86F0406100FFFFFFFF00"} {
+		c, e := moduleFixture(0x40)
+		e.replies["2100"] = reply
+		r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "body"}, nil)
+		if !errors.Is(err, errTarget) || len(r.Reads) != 1 || r.Reads[0].Status != "invalid" || strings.Join(e.commands[10:], " ") != "2100 ATPC" {
+			t.Fatal(reply, err, r, e.commands)
+		}
+	}
+}
+
 func TestP3TransmissionRange(t *testing.T) {
 	for _, raw := range []int{0, 1, 63750, 63751, 65535} {
 		r := DiagnosticRead{Status: "ok"}
@@ -334,6 +398,140 @@ func TestP3TransmissionRange(t *testing.T) {
 		if (r.Status == "raw") != (raw > 63750) || (len(r.Fields) == 1) != (raw <= 63750) || (r.Note != "") != (raw == 0 || raw >= 63750) {
 			t.Fatal(raw, r)
 		}
+	}
+}
+
+func TestP3FieldSources(t *testing.T) {
+	for _, tc := range []struct {
+		scope                string
+		id                   byte
+		data                 string
+		label, value, source string
+	}{
+		{"engine", 0x85, "70", "Air/fuel learning", "-12.5", "A × 0.78125 -100"},
+		{"engine", 0xd5, "8000", "Vapour pressure", "-1", "AB × 9.5367431640625e-05 -4.125"},
+		{"engine", 0xf2, "01020304", "B2S1", "196.5", "C × 65.5"},
+		{"body", 0x06, "305C", "Display off sensitivity", "7", "B.4–2"},
+		{"body", 0xe8, "345618", "Shoulder belt position 3", "24", "C"},
+		{"door", 0x03, "B0", "Anti-pinch", "3", "A.5–4"},
+		{"abs", 0x1a, "0081A00000", "Deceleration switch", "5", "C.7–5"},
+		{"abs", 0x3c, "2040F400", "Output torque", "-96", "signed C × 8"},
+		{"abs", 0x55, "A0A1000A", "Elapsed time", "15.36", "CD × 1.536"},
+		{"suspension", 0x1f, "FFFE", "Drive torque", "-2", "signed AB"},
+	} {
+		d, err := hex.DecodeString(tc.data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r := DiagnosticRead{}
+		if tc.scope == "engine" {
+			err = decodeToyota(&r, tc.id, d)
+		} else {
+			err = moduleSignal(tc.scope, tc.id, p3Data{&r, d})
+		}
+		if err != nil || !slices.ContainsFunc(r.Fields, func(f DiagnosticField) bool {
+			return f.Candidate && f.Label == tc.label && f.Value == tc.value && f.Source == tc.source
+		}) {
+			t.Error(tc, r.Fields, err)
+		}
+	}
+}
+
+func TestModuleRequestsAndFields(t *testing.T) {
+	for _, tc := range []struct {
+		scope                 string
+		addr                  byte
+		exchanges             map[string]string
+		wanted, signal, first string
+	}{
+		{"abs", 0x29, map[string]string{
+			"2100": "610020000001", "2120": "612040000000", "2103": "610301020304", "2122": "61220A0B0C0D0E00", "21E1": "61E101", "13": "534200",
+		}, "2100 2120 21E1 13 2103 2122", "2122", "12.8"},
+		{"suspension", 0x38, map[string]string{
+			"2100": "610000010000", "2110": "6110FFEF0013", "13": "53015713",
+		}, "2100 21E1 13 2110", "2110", "-1.7"},
+		{"body", 0x40, map[string]string{
+			"2100": "6100C0000000", "21E0": "61E048000000", "21E2": "61E210800000",
+		}, "2100 21E0 13 21E2", "21E2", "On"},
+		{"door", 0xa1, map[string]string{
+			"2100": "610080000000", "2101": "610101007F",
+		}, "2100 21E1 13 2101", "2101", "On"},
+		{"srs-lists", 0x58, map[string]string{
+			"130000": "5300009153", "1300FF": "5300FF00",
+		}, "130000 1300FF", "130000", "B1153"},
+	} {
+		t.Run(tc.scope, func(t *testing.T) {
+			c, e := moduleFixture(tc.addr)
+			for cmd, reply := range tc.exchanges {
+				e.replies[cmd] = moduleFrame(tc.addr, reply)
+			}
+			r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: tc.scope}, nil)
+			if err != nil || strings.Join(e.commands[10:], " ") != tc.wanted+" ATPC" {
+				t.Fatal(err, e.commands)
+			}
+			if tc.scope == "body" && !strings.Contains(lookupRead(t, r, "2100").Note, "Skipped 2101, 2102") {
+				t.Fatal("unmapped but advertised body IDs were hidden")
+			}
+			x := lookupRead(t, r, tc.signal)
+			if x.Status != "ok" || x.Watchable {
+				t.Fatal(x)
+			}
+			if len(x.Codes) > 0 {
+				if x.Codes[0].Code != tc.first || !x.Codes[0].Candidate || x.Codes[0].Meaning == "" {
+					t.Fatal(x)
+				}
+			} else if len(x.Fields) == 0 || x.Fields[0].Value != tc.first || !x.Fields[0].Candidate {
+				t.Fatal(x)
+			}
+		})
+	}
+}
+
+func TestModuleWidthsAndBoundaries(t *testing.T) {
+	for scope, signals := range moduleSignals {
+		for id := range signals {
+			for n := 1; n <= 8; n++ {
+				p := p3Data{&DiagnosticRead{Status: "ok"}, bytes.Repeat([]byte{0xff}, n)}
+				err := moduleSignal(scope, id, p)
+				if err != nil && n >= 6 {
+					t.Fatalf("%s %x / %d %v", scope, id, n, err)
+				}
+				if err == nil && p.r.Status == "ok" && len(p.r.Fields)+len(p.r.Codes) == 0 {
+					t.Fatalf("empty %s %x / %d", scope, id, n)
+				}
+				for _, v := range p.r.Fields {
+					if !v.Candidate || v.Source == "" {
+						t.Fatal(scope, id, v)
+					}
+				}
+			}
+		}
+	}
+	for _, reply := range []string{"53", "5300", "530000", "53027100", "5301710171"} {
+		c, _ := engineFixture(map[string]string{"13": reply})
+		r, _ := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "codes"}, nil)
+		if result := lookupRead(t, r, "13"); result.Status != "raw" || len(result.Codes) > 0 {
+			t.Fatal(result)
+		}
+	}
+}
+
+func TestModuleCancellationAndAdapterRefusal(t *testing.T) {
+	c, e := moduleFixture(0x40)
+	e.replies["ATIIA40"] = "?"
+	if _, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "body"}, nil); err == nil || e.commands[len(e.commands)-1] != "ATIIA40" {
+		t.Fatal(err, e.commands)
+	}
+	c, e = moduleFixture(0x29)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	e.hook = func() {
+		if len(e.commands) == 11 {
+			cancel()
+		}
+	}
+	if _, err := c.ReadDiagnostics(ctx, DiagnosticPlan{Scope: "abs"}, nil); !errors.Is(err, context.Canceled) || strings.Join(e.commands[10:], " ") != "2100 ATPC" {
+		t.Fatal(err, e.commands)
 	}
 }
 

@@ -75,6 +75,20 @@ func ConnectPrado(ctx context.Context, transport io.ReadWriter) (*Client, error)
 	return client, nil
 }
 
+// ResumePrado restores the normal profile on the same open adapter after a
+// temporary change of target. Keep validated PID choices, not cached readings.
+func (c *Client) ResumePrado(ctx context.Context, transport io.ReadWriter) error {
+	next, err := ConnectPrado(ctx, transport)
+	if err != nil {
+		return err
+	}
+	next.SetCompressor(c.compressorEnabled)
+	next.SetDiagnostics(c.diagnostics)
+	next.watchable, next.format = c.watchable, c.format
+	*c = *next
+	return nil
+}
+
 // SetDiagnostics enables slower LTFT, coolant and vehicle speed reads. Configure before polling.
 func (c *Client) SetDiagnostics(enabled bool) { c.diagnostics = enabled }
 

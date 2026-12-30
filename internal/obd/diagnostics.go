@@ -39,7 +39,9 @@ func (p DiagnosticPlan) Validate() error {
 			}
 		}
 	default:
-		return errors.New("unknown diagnostics selection")
+		if !p.IsModule() {
+			return errors.New("unknown diagnostics selection")
+		}
 	}
 	return nil
 }
@@ -101,12 +103,14 @@ type diagnosticScan struct {
 	report   *DiagnosticReport
 	progress func(DiagnosticRead) error
 	err      error
+	source   byte // zero for the normal engine profile, which has headers off
 }
 
 // ReadDiagnostics runs on the port owner. The callback can interleave ordinary
-// trim sampling between complete engine responses. A failed transport must not be reused.
+// trim sampling between complete engine responses. A module plan always needs
+// engine reinitialisation. A failed transport must not be reused.
 func (c *Client) ReadDiagnostics(ctx context.Context, plan DiagnosticPlan, progress func(DiagnosticRead) error) (DiagnosticReport, error) {
-	r := DiagnosticReport{DiagnosticPlan: plan, Target: "13", Started: time.Now().UTC(), Reads: []DiagnosticRead{}}
+	r := DiagnosticReport{DiagnosticPlan: plan, Target: plan.Target(), Started: time.Now().UTC(), Reads: []DiagnosticRead{}}
 	if err := plan.Validate(); err != nil {
 		return r, err
 	}
@@ -124,7 +128,11 @@ func (c *Client) ReadDiagnostics(ctx context.Context, plan DiagnosticPlan, progr
 	case "vehicle":
 		s.vehicle()
 	default:
-		s.powertrain(plan.Scope)
+		if plan.IsModule() {
+			s.module(plan.Scope)
+		} else {
+			s.powertrain(plan.Scope)
+		}
 	}
 	r.Finished = time.Now().UTC()
 	if s.err == nil {
@@ -139,6 +147,10 @@ func (c *Client) ReadDiagnostics(ctx context.Context, plan DiagnosticPlan, progr
 // A transport failure can leave the ELM between prompts. Protocol errors that
 // ended at a prompt are kept as individual results, so other groups can run.
 var ErrDiagnosticLink = errors.New("diagnostic link interrupted")
+
+// A failed K-line initialisation or untrusted envelope makes the rest of
+// this target's results unreliable. The ELM prompt itself is still usable.
+var errTarget = errors.New("cannot verify controller")
 
 type decoder func(*DiagnosticRead, [][]byte) error
 
@@ -168,7 +180,7 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 	} else if strings.HasPrefix(command, "AT") {
 		decodeAdapter(&r)
 	} else {
-		payloads, parseErr := diagnosticPayloads(&r)
+		payloads, parseErr := diagnosticPayloads(&r, s.source)
 		if parseErr == nil && r.Status == "ok" {
 			for _, data := range payloads {
 				r.Data = append(r.Data, fmt.Sprintf("% X", data))
@@ -183,6 +195,9 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 			r.MIL = nil
 			r.Status = "invalid"
 			r.Note = parseErr.Error()
+			if s.source != 0 && errors.Is(parseErr, errTarget) {
+				s.err = parseErr
+			}
 		}
 		if len(command) == 4 && command[:2] == "01" && !r.Page && (r.Status == "ok" || r.Status == "raw") {
 			id, _ := strconv.ParseUint(command[2:], 16, 8)
@@ -197,10 +212,10 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 	return r
 }
 
-// Check the positive service, every
+// Check KWP envelopes when enabled, the positive service, every
 // echoed identifier and (for Mode 02/05) the frame or sensor number. Never
 // strip an unrecognised byte to make an unexpected reply fit.
-func diagnosticPayloads(r *DiagnosticRead) ([][]byte, error) {
+func diagnosticPayloads(r *DiagnosticRead, source byte) ([][]byte, error) {
 	req, err := hex.DecodeString(r.Request)
 	if err != nil || len(req) == 0 {
 		return nil, errors.New("invalid request")
@@ -214,7 +229,7 @@ func diagnosticPayloads(r *DiagnosticRead) ([][]byte, error) {
 		if init, ok := strings.CutPrefix(line, "BUSINIT:"); ok {
 			line, ok = strings.CutPrefix(strings.TrimLeft(init, "."), "OK")
 			if !ok {
-				return nil, errors.New("K-line initialisation failed")
+				return nil, fmt.Errorf("%w: K-line initialisation failed", errTarget)
 			}
 		}
 		if line == "" {
@@ -222,6 +237,9 @@ func diagnosticPayloads(r *DiagnosticRead) ([][]byte, error) {
 		}
 		if r.Status != "ok" {
 			return nil, errors.New("mixed or repeated adapter responses")
+		}
+		if source != 0 && (line == "UNABLETOCONNECT" || line == "BUSERROR" || line == "FBERROR") {
+			return nil, fmt.Errorf("%w: K-line connection failed", errTarget)
 		}
 		if line == "NODATA" || line == "?" || line == "STOPPED" || line == "UNABLETOCONNECT" || strings.Contains(line, "ERROR") || line == "BUFFERFULL" {
 			if len(payloads) > 0 {
@@ -235,7 +253,15 @@ func diagnosticPayloads(r *DiagnosticRead) ([][]byte, error) {
 			}
 			continue
 		}
-		data, err := hex.DecodeString(line)
+		var data []byte
+		if source != 0 {
+			data, err = kwpPayload(line, source)
+			if err != nil {
+				return nil, fmt.Errorf("%w: %w", errTarget, err)
+			}
+		} else {
+			data, err = hex.DecodeString(line)
+		}
 		if err != nil {
 			return nil, errors.New("unexpected adapter text")
 		}
@@ -315,12 +341,21 @@ func (s *diagnosticScan) pages(group string, service, start byte, suffix string,
 				return errors.New("expected four mask bytes")
 			}
 			r.Page = true
+			var unmapped []string
 			for bit := 0; bit < 32 && base+bit+1 <= 255; bit++ {
 				if data[bit/8]&(0x80>>(bit%8)) != 0 {
 					id := base + bit + 1
 					ids[id] = true
 					r.Supported = append(r.Supported, fmt.Sprintf("%02X", id))
+					// Keep every reported bit visible, including equipment
+					// which has no reviewed read in this controller profile.
+					if service == 0x21 && id%32 != 0 && id != 0xe1 && moduleSignals[s.report.Scope][byte(id)] == "" {
+						unmapped = append(unmapped, fmt.Sprintf("21%02X", id))
+					}
 				}
+			}
+			if len(unmapped) > 0 {
+				r.Note = "Advertised without a reviewed mapping. Skipped " + strings.Join(unmapped, ", ")
 			}
 			return nil
 		}))
