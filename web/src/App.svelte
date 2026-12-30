@@ -115,6 +115,8 @@
  const seekSpan=$derived(requestedWindow||zoom?timelineBounds[1]-timelineBounds[0]:windowSeconds);
  const reviewing=$derived(requestedWindow!==null);
  const viewPaused=$derived(paused||reviewing);
+ let timelineOpen=$state(false);
+ const showTimeline=$derived(timelineOpen||viewPaused||!isActive);
  const clamp=(value:number,min:number,max:number)=>Math.max(min,Math.min(max,value));
  const timelinePercent=(time:number)=>timelineDuration>0?100*clamp((time-timelineStart)/timelineDuration,0,1):0;
  const timelineLabel=(time:number)=>elapsedLabel(clamp(time,timelineStart,timelineEnd)-recordingOrigin);
@@ -206,6 +208,7 @@
   // File launches and native Open Document events bypass the landing screen.
   if(s.status==='replay'&&s.session!==lastSession)showTelemetry('playback');
   if(s.timeline?.id!==session.timeline?.id){
+   timelineOpen=false;
    placingMarker=false;
    if(reviewing||archivedWindow)resetView();
   }
@@ -309,7 +312,7 @@
   requestedWindow=null;archivedWindow=null;seekPosition=null;seeking=false;seekError='';
  }
  function resetView(){
-  clearSeek();painted=samples;paused=false;zoom=null;
+  clearSeek();painted=samples;paused=false;zoom=null;timelineOpen=false;
  }
  function pause(){
   if(viewPaused)resetView();
@@ -451,11 +454,15 @@
  .record-status b{min-width:42px}
  @media(max-width:800px){.header-actions .record-status span{display:none}.app-header:has(.demo-badge) .brand span{display:none}}
  @media(max-width:530px){.header-actions{flex-wrap:wrap;justify-content:flex-end;flex:1}.header-actions .demo-badge{display:none}.record-status b{display:none}}
- .chart-controls{margin-left:auto}
- .section-heading .fuel-state-legend{margin:0 0 0 8px}
- @media(max-width:980px){
-  .section-heading{flex-wrap:wrap}
-  .section-heading .fuel-state-legend{order:3;width:100%;margin:0}
+ .section-heading{flex-wrap:wrap;margin-bottom:8px}
+ .chart-controls{margin-left:auto;flex-wrap:wrap}
+ .marker-placement[aria-pressed=true]{color:var(--accent);background:var(--accent-bg)}
+ .section-heading .fuel-state-legend{margin:0;gap:9px}
+ @media(max-width:1000px){
+  .chart-controls .window-control{padding:0}
+  .chart-controls select{min-width:100px;width:108px}
+  .chart-controls .button{padding-inline:9px}
+  .chart-controls .playback{min-width:114px}
  }
  .brand{white-space:nowrap;font-size:18px}
  .app-header{justify-content:flex-start}
@@ -577,6 +584,9 @@
    {#if screen==='playback'}
     <button class="button secondary" onclick={()=>fileInput.click()} disabled={locked||isActive||obdActive}><Icon name="folder" size={17}/>Open recording</button>
    {/if}
+   {#if page==='live'&&latest&&!standaloneOBD}
+    <button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">LPG checks</button>
+   {/if}
    {#if !standaloneOBD}
     <button class="button secondary" disabled={!!backup} onclick={()=>{page=page==='live'?'configuration':'live';window.scrollTo(0,0);}}>
      {page==='live'?'Configuration':screen==='playback'?'Playback':'Live data'}
@@ -601,15 +611,23 @@
     <div class="stat fuel-stat"><span>Fuel</span><div class="fuel-value"><i class:gas={latest?.mode==='gas'}></i>{modeName(latest?.mode)}</div>{#if latest}<FuelSwitch sample={latest} sessionState={session}/>{/if}</div>
     <div class="stat"><span>Channel spread <small>{latest?.mode==='gas'?'gas':'petrol'}</small></span><div>{spread===null?'—':spread.toFixed(2)}<small>ms</small></div></div>
    </div>
-    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1>
+    <div class="section-heading" bind:this={chartToolbar}><h1 class="sr-only">Telemetry</h1>
    <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
-    <strong>Fuel state</strong>
     {#each Object.entries(fuelStates) as [mode,state] (mode)}
      <span><span class="fuel-state-swatch" class:waiting={mode==='waiting'} style:background-color={$signalColor(state.fill)} aria-hidden="true"></span>{state.label}</span>
     {/each}
    </div>
-   <div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label><button class:paused={viewPaused} class="button secondary view-button playback" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">LPG checks</button></div></div>
-   {#if timelineID&&timelineDuration>0}
+   <div class="chart-controls">
+    <label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label>
+    <button class:paused={viewPaused} class="button secondary view-button playback" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button>
+    {#if timelineID}
+     <button class="button secondary view-button marker-placement" aria-pressed={placingMarker} onclick={()=>placingMarker=!placingMarker} disabled={busy}>{placingMarker?'Cancel placement':'Add marker'}</button>
+     {#if isActive&&!viewPaused}
+      <button class="button secondary view-button" aria-expanded={timelineOpen} onclick={()=>timelineOpen=!timelineOpen}>Timeline<Icon name="chevron" size={14}/></button>
+     {/if}
+    {/if}
+   </div></div>
+   {#if showTimeline&&timelineID&&timelineDuration>0}
     <div class="recording-timeline">
      <div class="timeline-heading">
       <label for="recording-position">Recording timeline</label>
@@ -628,10 +646,11 @@
     </div>
    {/if}
    {#if timelineID}
+    {#if placingMarker}<p class="marker-bar" role="status">Tap a chart at the time you want to mark.</p>{/if}
+    {#if showTimeline}
     <div class="marker-bar" aria-label="Recording markers">
      <strong>Markers</strong>
-     <button type="button" class="button secondary marker-placement" onclick={()=>placingMarker=!placingMarker} disabled={busy}>{placingMarker?'Cancel placement':'Add marker'}</button>
-     <span class="marker-hint" role="status">{placingMarker?'Tap a chart at the time you want to mark.':'Mouse click to add a marker · Mouse drag to zoom'}</span>
+     <span class="marker-hint">Mouse click to add a marker · Mouse drag to zoom</span>
      {#each userMarkers as marker (marker.id)}
       <span class="marker-item" class:outside={!visibleMarkers.includes(marker)}>
        <button title={new Date(marker.time).toLocaleString()} onclick={()=>viewMarker(marker)}>{elapsedLabel(Date.parse(marker.time)/1000-recordingOrigin,1)}{#if marker.description} · {marker.description}{/if}</button>
@@ -640,6 +659,7 @@
       </span>
      {/each}
     </div>
+    {/if}
     {#if markerEditor}
      <form class="marker-note-editor" onsubmit={saveMarkerNote}>
       <label for="marker-note">Marker note</label>
