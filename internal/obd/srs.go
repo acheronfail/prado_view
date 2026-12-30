@@ -20,14 +20,28 @@ type SRSRead struct {
 	Candidates []string `json:"candidate_dtcs,omitempty"`
 }
 
+type SRSExchange struct {
+	Time      string `json:"time"`
+	Direction string `json:"direction"`
+	Hex       string `json:"hex"`
+	Text      string `json:"text"`
+	Error     string `json:"error,omitempty"`
+}
+
 type SRSReport struct {
-	SnapshotID     string    `json:"snapshot_id,omitempty"`
-	ClearAttempted bool      `json:"clear_attempted,omitempty"`
-	ClearReply     *SRSRead  `json:"clear_reply,omitempty"`
-	Error          string    `json:"error,omitempty"`
-	Adapter        string    `json:"adapter"`
-	Reads          []SRSRead `json:"reads"`
-	Note           string    `json:"note"`
+	Label          string        `json:"label,omitempty"`
+	Trace          []SRSExchange `json:"trace,omitempty"`
+	OperationID    string        `json:"operation_id,omitempty"`
+	LogFile        string        `json:"log_file,omitempty"`
+	CapturedAt     string        `json:"captured_at,omitempty"`
+	ClearRaw       string        `json:"clear_raw,omitempty"`
+	SnapshotID     string        `json:"snapshot_id,omitempty"`
+	ClearAttempted bool          `json:"clear_attempted,omitempty"`
+	ClearReply     *SRSRead      `json:"clear_reply,omitempty"`
+	Error          string        `json:"error,omitempty"`
+	Adapter        string        `json:"adapter"`
+	Reads          []SRSRead     `json:"reads"`
+	Note           string        `json:"note"`
 }
 
 // ReadPradoSRS is a single experimental session. Never return an engine

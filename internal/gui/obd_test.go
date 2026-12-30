@@ -62,6 +62,9 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 					reply = "84F05861E200000F\r>"
 				case "13":
 					reply = "84F0585301915304\r>"
+					if reads >= 6 {
+						reply = "82F05853001D\r>"
+					}
 				case "0100":
 					reply = "BUS INIT: ...OK\r4100BF9FA891\r>"
 				case "0103":
@@ -230,6 +233,12 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	if _, err = c.srsSession(t.Context(), "OBD-AUS", snapshot.SnapshotID); err == nil {
 		t.Fatal("reused confirmation")
 	}
+	waitFor(t, resumed)
+	after, err := c.runSRSSession(t.Context(), "OBD-AUS", "", "Trial B")
+	if err != nil || after.SnapshotID != "" || after.LogFile == "" || after.LogFile != clear.LogFile || clear.ClearRaw != "81F058541D\r>" {
+		t.Fatal(after, clear, err)
+	}
+	verifySRSJournal(t, c.options.DataDir, timeline, snapshot, clear, after)
 	waitFor(t, resumed)
 	c.Stop()
 	waitFor(t, func() bool {

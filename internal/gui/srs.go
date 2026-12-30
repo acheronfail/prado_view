@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
 	"time"
@@ -13,6 +12,7 @@ import (
 )
 
 type srsRequest struct {
+	label   string
 	clearID string
 	ctx     context.Context
 	result  chan srsResult
@@ -29,6 +29,10 @@ func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport
 }
 
 func (c *Controller) srsSession(parent context.Context, name, clearID string) (obd.SRSReport, error) {
+	return c.runSRSSession(parent, name, clearID, "")
+}
+
+func (c *Controller) runSRSSession(parent context.Context, name, clearID, label string) (obd.SRSReport, error) {
 	if !c.obdScan.TryLock() {
 		return obd.SRSReport{}, fmt.Errorf("OBD adapter busy")
 	}
@@ -39,7 +43,7 @@ func (c *Controller) srsSession(parent context.Context, name, clearID string) (o
 		c.mu.Unlock()
 		ctx, cancel := context.WithTimeout(parent, 45*time.Second)
 		defer cancel()
-		req := srsRequest{clearID, ctx, make(chan srsResult, 1)}
+		req := srsRequest{label: label, clearID: clearID, ctx: ctx, result: make(chan srsResult, 1)}
 		select {
 		case requests <- req:
 		case <-ctx.Done():
@@ -73,14 +77,21 @@ func (c *Controller) srsSession(parent context.Context, name, clearID string) (o
 		c.obdState = OBDState{Status: "disconnected"}
 		close(c.obdDone)
 	}()
-	port, err := c.openOBD(ctx, name)
+	req := srsRequest{ctx: ctx, label: label}
+	log, err := c.startSRSLog(name, req)
 	if err != nil {
-		return obd.SRSReport{}, err
+		return obd.SRSReport{}, fmt.Errorf("start SRS log: %w", err)
 	}
-	defer port.Close()
-	stop := context.AfterFunc(ctx, func() { port.Close() })
-	defer stop()
-	return obd.ReadPradoSRS(ctx, port)
+	var report obd.SRSReport
+	port, err := c.openOBD(ctx, name)
+	if err == nil {
+		defer port.Close()
+		stop := context.AfterFunc(ctx, func() { port.Close() })
+		defer stop()
+		report, err = obd.ReadPradoSRS(ctx, &diagnosticPort{ReadWriter: port, log: log})
+	}
+	err = c.finishSRSLog(log, req, obd.SRSReport{}, &report, err)
+	return report, err
 }
 
 // Owned by one runOBD goroutine. A reconnect, new read or clear attempt
@@ -90,7 +101,24 @@ type srsBaseline struct {
 	captured time.Time
 }
 
-func (b *srsBaseline) run(req srsRequest, engine *obd.Client, port io.ReadWriter, dir string) (obd.SRSReport, error) {
+func (c *Controller) loggedSRS(name string, b *srsBaseline, req srsRequest, engine *obd.Client, port *diagnosticPort) (obd.SRSReport, error) {
+	log, err := c.startSRSLog(name, req)
+	if err != nil {
+		*b = srsBaseline{}
+		return obd.SRSReport{}, fmt.Errorf("start SRS log: %w", err)
+	}
+	before := b.report
+	port.log = log
+	report, err := b.run(req, engine, port, c.options.DataDir)
+	port.log = nil
+	err = c.finishSRSLog(log, req, before, &report, err)
+	if err != nil {
+		*b = srsBaseline{}
+	}
+	return report, err
+}
+
+func (b *srsBaseline) run(req srsRequest, engine *obd.Client, port *diagnosticPort, dir string) (obd.SRSReport, error) {
 	previous := *b
 	*b = srsBaseline{}
 	if req.clearID != "" {
@@ -100,6 +128,7 @@ func (b *srsBaseline) run(req srsRequest, engine *obd.Client, port io.ReadWriter
 		return engine.ClearPradoSRS(req.ctx, port, previous.report)
 	}
 	report, err := obd.ReadPradoSRS(req.ctx, port)
+	port.log.stamp(&report)
 	if err != nil || len(report.Reads) != 3 || len(report.Reads[2].Candidates) == 0 {
 		return report, err
 	}

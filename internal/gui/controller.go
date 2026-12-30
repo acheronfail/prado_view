@@ -169,6 +169,7 @@ type Controller struct {
 	obdCancel      context.CancelFunc
 	obdDone        chan struct{}
 	srsRequests    chan srsRequest
+	srsComparisons map[string]*srsComparison
 	calibrationJob *calibrationJob
 	mu             sync.Mutex
 	state          State

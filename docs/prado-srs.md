@@ -37,32 +37,47 @@ bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
   --trace "$HOME/Desktop/prado-srs-$(date +%Y%m%d-%H%M%S).jsonl"
 ```
 
-## Compare seat positions or seatbelt states with OBD-AUS
+## Capture history
 
-[Toyota NCF233E, BE-74](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/ncf/ncf233e/m_be_0071.pdf#page=4)
-describes a two-state seat rail sensor. We have no verified live seat data
-identifier for this ECU. This experiment compares the same three diagnostic
-requests already used by the snapshot reader.
+Enter an optional label before each read. Select a timestamp to inspect that
+capture and choose any read as the baseline. The table groups captures by
+adapter for the life of the app. **Copy captures** copies the current
+adapter's history as JSON, including the individual transfers.
 
-1. With the car parked, ignition on, engine off and jumper removed, open
-   **Diagnostics → Compare seat positions**. Keep the buckle state unchanged.
-2. Move the driver's seat fully forward, let it stop and capture. Repeat
-   fully rearward, then fully forward again. Keep clear of the seat rails.
-3. Expand **Raw frames** and use **Copy frames** before leaving the screen.
-   The comparison itself stays in memory. There is no need to clear codes
-   or disconnect anything.
+Each row shows the service data and possible codes. The detail table shows
+the complete frame, data bytes, binary values and an XOR mask against the
+baseline. A set bit in the mask indicates a difference. Comparisons exclude
+headers, positive response service, echoed local identifiers and checksums.
+Negative, multiple and mismatched replies remain separate. The raw traffic
+section shows each transfer with its local time, direction, text and hex.
 
-For an independent comparison, choose **Diagnostics → Compare seatbelt states**.
-Stay parked with the driver’s seat fixed. Capture the driver’s belt unbuckled,
-then buckled, then unbuckled again. Copy the frames before exiting. This uses
-the same read-only requests and does not require clearing any codes.
+## Diagnostic journal
 
-For 21E1 and 21E2, a mask marks bits that flipped on the second reading
-and returned on the third reading. Bytes are numbered from one
-after the identifier. Framing and checksums are excluded. Service 13 is
-compared separately as fault information. Repeat any apparent pattern to
-check reproducibility. A change could reflect an intermittent fault.
-Identical data cannot establish whether the sensor is working.
+Look in `sessions/diagnostics/` under the [app data directory](gui.md).
+For `session-XYZ.jsonl`, keep `diagnostics/session-XYZ.srs.jsonl` alongside it.
+A diagnostic operation started while telemetry recording is off gets a
+separate `unrecorded-*.srs.jsonl` file. Exporting a telemetry file alone
+does not include the diagnostic journal. Logs include local adapter IDs,
+capture labels and raw traffic. Review them before sharing.
+
+Each line is a JSON object with a UTC timestamp and operation ID.
+
+- `start` includes the action, label, app version, recording, adapter and
+  engine state when the operation began.
+- `tx` and `rx` retain individual adapter transfers as text and exact hex,
+  including preflight checks, setup commands and partial responses.
+- `clear_intent` is synced before the clear command. A missing result leaves
+  the outcome uncertain.
+- `result` includes a searchable summary, decoded report, errors and raw clear reply when
+  available. For subsequent reads on that adapter, `comparison` includes
+  the prior baseline and clear result with their timestamps. `frame_changes`
+  lists which responses changed, matched or were missing. This association
+  lasts until the next transmitted clear or app exit. The adapter ID alone
+  cannot identify a vehicle.
+
+For a quick review, open the journal in a text editor and search for
+`"event":"result"`. Follow its operation ID to inspect the individual
+transfers. Acknowledgement only confirms a reply from the controller.
 
 ## Compare readings after a clear request
 
@@ -80,8 +95,7 @@ only been tested with simulated replies. The Prado may reject it.
    Prado View checks speed and RPM directly, then repeats the SRS reads.
    Missing data, movement, a running engine or changed replies block the request.
 4. After polling resumes, choose **Read SRS once** to compare the raw replies.
-   The comparison stays in the app for that adapter until dismissed, replaced
-   or the app closes. An acknowledgement does not establish that a code was
+   The baseline switches to the pre-clear capture. An acknowledgement does not establish that a code was
    erased. An unchanged code could have persisted or returned immediately.
    After an uncertain outcome, read again before considering further action.
 

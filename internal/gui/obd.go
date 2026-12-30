@@ -100,8 +100,9 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 	defer port.Close()
 	stop := context.AfterFunc(ctx, func() { port.Close() })
 	defer stop()
+	traced := &diagnosticPort{ReadWriter: port}
 	engine := func() (*obd.Client, error) {
-		client, err := obd.ConnectPrado(ctx, port)
+		client, err := obd.ConnectPrado(ctx, traced)
 		if err == nil {
 			client.SetDiagnostics(diagnostics)
 			client.SetCompressor(compressor)
@@ -134,7 +135,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 			c.obdState.Status = "srs"
 			c.obdState.RateHz = 0
 			c.mu.Unlock()
-			report, readErr := baseline.run(req, client, port, c.options.DataDir)
+			report, readErr := c.loggedSRS(name, &baseline, req, client, traced)
 			req.result <- srsResult{report, readErr}
 			c.mu.Lock()
 			if ctx.Err() == nil {
@@ -201,12 +202,17 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 	mux.HandleFunc("POST /api/obd/srs", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Device string `json:"device"`
+			Label  string `json:"label"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
 			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth adapter"))
 			return
 		}
-		report, err := c.ReadSRS(r.Context(), body.Device)
+		if len([]rune(body.Label)) > 100 {
+			fail(w, 400, fmt.Errorf("capture label is too long"))
+			return
+		}
+		report, err := c.runSRSSession(r.Context(), body.Device, "", body.Label)
 		if err != nil && report.Error == "" {
 			fail(w, 409, err)
 			return
