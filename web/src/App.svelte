@@ -403,23 +403,26 @@
 <style>
  .back{margin-right:auto}
  .app-header .brand{white-space:nowrap}
- @media(max-width:1160px){
+ @media(max-width:1260px){
   .app-header{gap:10px;padding-inline:18px}
   .app-header .workspace-tabs{margin-left:0}
   .header-actions .quiet span{display:none}
  }
- @media(max-width:1000px){
+ @media(max-width:1090px){
   .app-header{flex-wrap:wrap;height:auto;min-height:64px;padding-block:10px}
   .app-header .workspace-tabs{order:3;flex-basis:100%}
  }
- @media(min-width:730px) and (max-width:1000px){
+ @media(min-width:730px) and (max-width:1090px){
   .app-header:has(.workspace-tabs){display:grid;grid-template-columns:auto 1fr auto}
   .app-header .workspace-tabs{grid-row:2;grid-column:1/3}
   .app-header .header-actions{grid-row:2;grid-column:3;justify-self:end}
   .app-header :global(.connection-indicators){justify-self:end}
  }
- .update-check{font:inherit;letter-spacing:inherit;color:inherit;white-space:nowrap;cursor:pointer}
- .update-check:hover{text-decoration:underline}
+ .brand-info{display:grid;justify-items:start}
+ .version{vertical-align:middle;font-size:11px;letter-spacing:0;font-weight:600;color:#526478;background:#eef2f6;border-radius:5px;padding:2px 6px}
+ .update-check{display:flex;align-items:center;gap:5px;min-height:22px;font-size:12px;font-weight:550;letter-spacing:0;color:#137e65}
+ .update-check:enabled:hover{text-decoration:underline}
+ .update-check:disabled{opacity:1;color:#7b8792}
  .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:#647281;font-size:11px}
  .pressure-limit i{width:15px;border-top:2px dotted #748291}
  @media(any-pointer:coarse){.marker-placement{min-height:44px}}
@@ -438,7 +441,15 @@
 <svelte:head><title>Prado View · {screen==='lpg'?'LPG':screen==='diagnostics'?'Diagnostics':'Connections'}</title></svelte:head>
 <div class="app-shell" style:--header-height={`${headerHeight}px`}>
  <header class="app-header" bind:this={appHeader}>
-  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">{#if current}<button class="update-check" title={`Prado View ${current} · Check for updates`} disabled={checking||installing} onclick={()=>checkUpdate(true)}>Prado View</button>{:else}<span>Prado View</span>{/if}</div>
+  <div class="brand">
+   <img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">
+   <div class="brand-info">
+    <span>Prado View <span class="version">{current?'v'+current:'dev'}</span></span>
+    <button class="update-check" disabled={!current||checking||installing} onclick={()=>checkUpdate(true)}>
+     <Icon name="refresh" size={14}/>{checking?'Checking…':'Check for updates'}
+    </button>
+   </div>
+  </div>
   {#if screen!=='connections'}
    <button class="button quiet back" disabled={locked} onclick={()=>switchScreen('connections')} title="Return to Connections"><Icon name="back" size={16}/>{switching?'Closing…':'Connections'}</button>
   {/if}

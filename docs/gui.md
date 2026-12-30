@@ -386,14 +386,16 @@ the ZIP to a writable folder and keep the original names. On macOS move
 keep `PradoView-NOTICES.txt` next to the executable. Existing GasScope users
 continue to use their old data folder if no PradoView folder exists.
 
-Release builds check GitHub on startup. Click the Prado View name in the
-header to check again or hover to see the installed version. Save your work,
+Release builds check GitHub on startup. The installed version appears beside
+Prado View in the header. Click **Check for updates** to check again.
+Save your work,
 disconnect the LPG and OBD adapters and choose **Install and restart**.
 The app verifies the Ed25519 signature and the archive size and SHA-256
 before extracting it. It checks both connections again before shutdown.
 The helper restores the old files if the replacement UI fails to start.
 If an interrupted install leaves a `.pradoview-update/old` folder, preserve
-it for recovery. Local development builds and browser mode skip updates.
+it for recovery. Local development builds and browser mode show `dev` and disable
+**Check for updates**.
 
 ### Publishing
 
