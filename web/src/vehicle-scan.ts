@@ -1,5 +1,5 @@
 import {api} from './api.ts';
-import {modules,received,type DiagnosticReport} from './diagnostic-data.ts';
+import {modules,received,localTime,type DiagnosticReport} from './diagnostic-data.ts';
 import {extraSRSReport} from './srs-data.ts';
 import type {OBDConnection,SRSReport} from './obd-connection.svelte';
 import type {OBDState} from './types';
@@ -54,6 +54,19 @@ export function scanStats(report?:DiagnosticReport|SRSReport){
   }else if(!r.negative_response&&r.frames?.length)replies++;
  }
  return {requests:reads.length,replies,raw,silent,unsupported,codes:[...codes]};
+}
+
+// Use only this scan's live RPM requests. Freeze data and transmission
+// speeds can carry the same unit but do not measure the same thing.
+export function rpmComparison(steps:ScanStep[]){
+ const channels=[['all','010C','Engine'],['abs','210B','ABS'],['suspension','2107','TEMS']];
+ return channels.flatMap(([scope,id,name])=>{
+  const report=steps.find(s=>s.scope===scope)?.report;
+  if(!report||!('scope' in report))return [];
+  const read=report.reads.find(r=>r.request===id&&r.status==='ok');
+  const field=read?.fields?.find(f=>f.unit==='rpm');
+  return read&&field?[name+' '+field.value+' rpm at '+localTime(read.time)]:[];
+ });
 }
 
 // Display order is shared with the sidebar and independent of the wire order.

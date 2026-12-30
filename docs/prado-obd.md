@@ -87,7 +87,10 @@ sources of information.
   reference sessions. The latter requires the same `0100` mask (`BF 9F A8 91`)
   and NO DATA on `0180`, `0600`, `050001`, `050002`, `050010` or `050020`.
   For `03` it also requires a zero emissions count in this scan's `0101`.
-  The app sends these requests on each scan. Silence never establishes
+  The 31 December scan added six silent reads, `01B1`, `01B7`, `01B8`,
+  `01BC`, `01BD` and `01BE`. For these, both the same `0100` mask and
+  the short `01A0` reply `E0 C1` must match the recording.
+  The app sends these requests on each matching scan. Silence never establishes
   lack of support. The journal keeps the original status and adds an
   `availability` field. Initialisation failures remain separate.
 - **Supported IDs** shows the returned availability bytes. A controller
@@ -130,6 +133,20 @@ off and checks service, identifiers, lengths and message order.
   (`01B2`, `01B3`), lean sensors (`01B7`, `01B8`), shaft speeds (`01BC`,
   `01BD`) and oil pressure (`01BE`). These are experimental on this car.
   The support map stays unchanged. A full map still controls its own reads.
+- The morning scan received `01A9`, `01B2` and `01B3`. Both P3 catalogues
+  scale `01A9` as AB ÷ 32,000 mL. The recorded `13 77` gives 0.15571875 mL.
+  The injection interval is unknown, so this cannot give fuel consumption.
+  `01E4` reports a separate duration in milliseconds.
+- Only when `0100` matches, `0180` returns NO DATA and `01A0` returns
+  `E0 C1`, the app also tries `0181`–`0189`, `0194`, `0195` and `019B`.
+  These cover voltage, injector pulse, fuel corrections, knock feedback,
+  requested power, run flags, pedal, throttle and ambient temperature.
+  A full bitmap or a negative response to `0180` disables this fallback.
+- The overview compares engine `010C`, ABS `210B` and suspension `2107`
+  with separate request times. Both catalogues give 100 rpm per count
+  for suspension, consistent with the 25,500 rpm upper limit in RM1017E
+  05-258 onwards. The morning samples of 1431.25, 1434 and 2100 rpm
+  differ. Keep the TEMS value provisional until checked at stable speed.
 - `01D1` has a matching EGR enumeration in both catalogues. `01DA` and
   `01DB` use Japanese VVT definitions as candidates. The European files
   only label the individual bytes. Printable `01D3` bytes and set `01D8`

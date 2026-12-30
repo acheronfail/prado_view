@@ -241,17 +241,23 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 	return r
 }
 
+// Look up evidence from this operation only. An absent read has no status.
+func (s *diagnosticScan) previousRead(request string) DiagnosticRead {
+	for _, r := range s.report.Reads {
+		if r.Request == request {
+			return r
+		}
+	}
+	return DiagnosticRead{}
+}
+
 // NO DATA is silence, even if a separate counter reports zero. Keep that
 // distinction visible in the journal, filters and the code summary.
 func (s *diagnosticScan) explainSilence(r *DiagnosticRead) {
-	// Both Dec 30 logs have these exact NO DATA results on this profile.
+	// Use only the recorded NO DATA results for the matching profile.
 	// Never suppress the request or infer unsupported from silence. For
 	// service 03 require an independently observed zero count as well.
-	known := false
-	if s.source == 0 && len(s.report.Reads) > 0 {
-		page := s.report.Reads[0]
-		known = page.Request == "0100" && page.Status == "ok" && len(page.Data) == 1 && page.Data[0] == "BF 9F A8 91"
-	}
+	known := s.grjEngine()
 	if known {
 		switch r.Request {
 		case "0180", "0600", "050001", "050002", "050010", "050020":
@@ -273,6 +279,11 @@ func (s *diagnosticScan) explainSilence(r *DiagnosticRead) {
 		r.Note = "No availability page for 81–9F. Later Toyota pages are checked separately"
 	case "0600":
 		r.Note = "No standard component test list returned. Test outcomes are unknown"
+	case "01B1", "01B7", "01B8", "01BC", "01BD", "01BE":
+		if known && s.shortA0() {
+			r.Availability = "profile_silence"
+			r.Note = "Also silent in the 31 Dec capture with the same short 01A0 page. Support remains unknown"
+		}
 	case "01B4", "01B6":
 		r.Note = "No response to this Toyota data-list request. Support on this vehicle is unknown"
 	default:

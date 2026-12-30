@@ -2,7 +2,7 @@
  import Icon from './Icon.svelte';
  import ReadProgress from './ReadProgress.svelte';
  import {localTime,type DiagnosticReport} from './diagnostic-data';
- import {groupControllers,scanStats,type ScanStep,type VehicleScan} from './vehicle-scan';
+ import {groupControllers,scanStats,rpmComparison,type ScanStep,type VehicleScan} from './vehicle-scan';
 
  let {scan,active,review,now,command,stop}:{
   scan:VehicleScan;active?:DiagnosticReport;review:(step:ScanStep)=>void;
@@ -33,6 +33,7 @@
  const silent=$derived(rows.reduce((n,r)=>n+r.silent,0));
  const unsupported=$derived(rows.reduce((n,r)=>n+r.unsupported,0));
  const other=$derived(requests-replies-silent-unsupported);
+ const speeds=$derived(rpmComparison(scan.steps));
  const groups=$derived(groupControllers(rows));
  const codeCount=$derived(groups.reduce((n,g)=>n+g.codes.length,0));
  let filterScan=$state('');
@@ -118,10 +119,13 @@
    <p>Stay parked with the ignition on. Scanning won’t clear codes.</p>
   {:else}
    <p>{unsupported} unsupported · {silent} silent in prior scans · {other} otherwise unavailable</p>
-   {#if silent}<p>Silent requests also returned NO DATA in both reference scans. Support is unknown. Open Powertrain → Support gaps to review.</p>{/if}
+   {#if silent}<p>Silent requests also returned NO DATA in a previous matching scan. Support is unknown. Open Powertrain → Support gaps to review.</p>{/if}
    <p>Choose a row to inspect its replies. Codes may be current or stored. Repeated codes count once per controller. An unavailable result leaves the system’s status unknown.</p>
   {/if}
   {#if finished}
+   {#if speeds.length>1}
+    <p><strong>Engine speed</strong> · {speeds.join(' · ')}. Read at different times. Module scales are provisional.</p>
+   {/if}
    <details><summary>All {scan.steps.length} scan steps</summary>{@render steps()}</details>
   {/if}
   <p class="journal">Journal label · <code>{scan.label}</code> · sessions/diagnostics/</p>

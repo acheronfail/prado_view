@@ -220,6 +220,7 @@ func (p p3Data) suspension(id byte) error {
 		p.signed(0, "Steering angle", 1.5, "°")
 	case 7:
 		p.scalar(0, "Engine speed", 100, "rpm")
+		p.r.Note = "TEMS uses 100 rpm per count. Earlier readings differed from engine 010C taken at other times. Vehicle scale unverified"
 	case 9:
 		p.flags(0, "Height down", "Height up", "Height hold", "Brake light", "Door", "Regulator", "Low range", "Differential lock")
 		if len(p.d) > 1 {

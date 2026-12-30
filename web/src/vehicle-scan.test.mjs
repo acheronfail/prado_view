@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {groupControllers,defaultCapture,readAllSystems,scanStats} from './vehicle-scan.ts';
+import {groupControllers,rpmComparison,defaultCapture,readAllSystems,scanStats} from './vehicle-scan.ts';
 
 const connected=()=>({status:'connected',device:'test',sample:{time:new Date().toISOString()}});
 const fixture=()=>({
@@ -162,4 +162,13 @@ test('group by controller without counting included reads or duplicate codes twi
  assert.equal(groups[1].requests,1);
  assert.equal(groups[3].replies,3);
  assert.ok(groups[3].failed);
+});
+
+test('engine speed comparison uses live readings with their own times',()=>{
+ const step=(scope,request,value,status='ok')=>({scope,report:{scope,reads:[
+  {request,status,time:'2026-12-31T00:00:00Z',fields:[{unit:'rpm',value}]},
+ ]}});
+ const result=rpmComparison([step('all','010C','1431'),step('abs','210B','1434'),step('suspension','2107','2100')]);
+ assert.deepEqual(result.map(s=>s.split(' at ')[0]),['Engine 1431 rpm','ABS 1434 rpm','TEMS 2100 rpm']);
+ assert.deepEqual(rpmComparison([step('abs','2143','123'),step('all','010C','0','invalid'),{scope:'suspension'}]),[]);
 });

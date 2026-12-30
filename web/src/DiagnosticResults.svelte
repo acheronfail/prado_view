@@ -106,7 +106,7 @@
   {#if previous}<span class="compared">vs <b>{localTime(previous.started)}</b></span>{/if}
   {#if !pending&&Number.isFinite(seconds)&&seconds>=0}<span class="duration">{seconds.toFixed(1)} s</span>{/if}
  </div>
- {#if support}<p class="support">Support gaps include services the ECU reports as unsupported and requests also silent in both reference scans. Silence alone leaves support unknown.</p>{/if}
+ {#if support}<p class="support">Support gaps include services the ECU reports as unsupported and requests also silent in a previous matching scan. Silence alone leaves support unknown.</p>{/if}
  {#if distinctError}<p class="problem" role="alert">{report.error}</p>{/if}
  {#if copyState==='failed'}<p class="problem" role="alert">Clipboard unavailable. Use the saved diagnostic journal below.</p>{/if}
  {#if rows.length||pending}

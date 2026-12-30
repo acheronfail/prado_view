@@ -401,3 +401,50 @@ func TestGRJTextAndLimits(t *testing.T) {
 		}
 	}
 }
+
+func TestGRJSilent80(t *testing.T) {
+	for _, tc := range []struct {
+		mask, high, short string
+		direct            bool
+	}{
+		{"BF9FA891", "NO DATA", "E0C1", true},
+		{"BF9FA891", "418000000000", "E0C1", false},
+		{"BF9FA891", "418080000000", "E0C1", false},
+		{"BF9FA891", "7F0112", "E0C1", false},
+		{"BF9FA890", "NO DATA", "E0C1", false},
+		{"BF9FA891", "NO DATA", "E0C0", false},
+	} {
+		c, e := engineFixture(map[string]string{"0100": "4100" + tc.mask, "0180": tc.high, "01A0": "41A0" + tc.short, "0181": "4181A0", "0189": "4189010000", "019B": "419B32", "01A9": "41A91377", "01BE": "7F0112"})
+		r, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: "toyota"}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, q := range strings.Fields("0181 0182 0183 0184 0185 0186 0187 0188 0189 0194 0195 019B") {
+			want := tc.direct || q == "0181" && tc.high == "418080000000"
+			if slices.Contains(e.commands, q) != want || strings.Count(strings.Join(e.commands, " "), q) > 1 {
+				t.Fatal(tc, q, e.commands)
+			}
+		}
+		if tc.short == "E0C1" {
+			for _, q := range strings.Fields("01B1 01B7 01B8 01BC 01BD") {
+				if row := lookupRead(t, r, q); row.Status != "no_data" || (row.Availability == "profile_silence") != (tc.mask == "BF9FA891") {
+					t.Fatal(row)
+				}
+			}
+			if row := lookupRead(t, r, "01BE"); row.Availability != "unsupported" {
+				t.Fatal(row)
+			}
+		}
+		if tc.direct {
+			for q, val := range map[string]string{"0181": "12.5", "0189": "On", "019B": "10", "01A9": "0.15571875"} {
+				row := lookupRead(t, r, q)
+				if !row.Watchable || row.Fields[0].Value != val || !row.Fields[0].Candidate {
+					t.Fatal(row)
+				}
+			}
+			if lookupRead(t, r, "0182").Watchable || len(lookupRead(t, r, "0180").Supported) > 0 {
+				t.Fatal("invented support")
+			}
+		}
+	}
+}

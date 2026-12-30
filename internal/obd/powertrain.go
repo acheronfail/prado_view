@@ -6,6 +6,16 @@ import (
 	"slices"
 )
 
+func (s *diagnosticScan) shortA0() bool {
+	page := s.previousRead("01A0")
+	return page.Status == "raw" && len(page.Data) == 1 && page.Data[0] == "E0 C1"
+}
+
+func (s *diagnosticScan) grjEngine() bool {
+	page := s.previousRead("0100")
+	return s.source == 0 && page.Status == "ok" && len(page.Data) == 1 && page.Data[0] == "BF 9F A8 91"
+}
+
 func (s *diagnosticScan) powertrain(scope string) {
 	all := scope == "all"
 	detailed := all || scope == "sensors" || scope == "toyota"
@@ -56,12 +66,16 @@ func (s *diagnosticScan) powertrain(scope string) {
 			// The recorded short page cannot address the whole range.
 			// Directly check reviewed P3 signals without adding
 			// synthetic supported bits to the ECU report.
-			for _, page := range s.report.Reads {
-				if page.Request == "01A0" && page.Status == "raw" && len(page.Data) == 1 && page.Data[0] == "E0 C1" {
-					for _, id := range []byte{0xa9, 0xb1, 0xb2, 0xb3, 0xb7, 0xb8, 0xbc, 0xbd, 0xbe} {
+			if s.shortA0() {
+				// Respect a complete 0180 bitmap (even all zeroes) or an
+				// explicit negative response. Probe only after recorded silence.
+				if s.grjEngine() && s.previousRead("0180").Status == "no_data" {
+					for _, id := range []byte{0x81, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x94, 0x95, 0x9b} {
 						s.sensor(1, id, format)
 					}
-					break
+				}
+				for _, id := range []byte{0xa9, 0xb1, 0xb2, 0xb3, 0xb7, 0xb8, 0xbc, 0xbd, 0xbe} {
+					s.sensor(1, id, format)
 				}
 			}
 			for id := 0x81; id <= 0xff; id++ {

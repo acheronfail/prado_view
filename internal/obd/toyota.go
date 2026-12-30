@@ -120,6 +120,9 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 			source, raw = "AB", word(d)
 		}
 		p.scaled(def.name, source, raw, def.factor, def.offset, def.unit)
+		if id == 0xa9 {
+			r.Note = "P3 volume scale AB ÷ 32,000 mL. The interval and number of injections are unknown. Use 01E4 for duration"
+		}
 		return nil
 	}
 	if toyotaNames[id] == "" {
@@ -148,7 +151,7 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 	}
 	switch id {
 	case 0x89:
-		p.flags(0, "", "Warming up", "Accelerator racing signal", "Engine running", "RAM monitor")
+		p.flags(0, "Engine run permitted", "Warming up", "Accelerator racing signal", "Engine running", "RAM monitor")
 		p.value("Fuel cut status", strconv.Itoa(int(d[1]&15)), "raw", "B.3–0")
 		p.value("Engine stop limit", strconv.Itoa(int(d[2]&15)), "raw", "C.3–0")
 	case 0xb1:
