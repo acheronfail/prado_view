@@ -16,9 +16,10 @@
 </div>
 
 <style>
- [role=group]{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--track)}
- button{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
+ [role=group]{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;padding:3px;border:1px solid var(--line);border-radius:10px;background:var(--track)}
+ button{display:flex;justify-content:center;align-items:center;gap:6px;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--muted)}
  button:hover{color:var(--ink)}
  button[aria-pressed=true]{background:var(--surface);color:var(--accent);box-shadow:0 1px 4px #0002}
+ @media(max-width:930px){button{padding-inline:6px}}
  small{color:var(--danger)}
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
  let {name,size=20}: {name:string;size?:number}=$props();
  const paths:Record<string,string>={
+ forward:'m9 5 7 7-7 7',scan:'M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4m1-4h5l2-4 3 8 2-4h4',
  system:'M3 4h18v13H3zM8 21h8m-4-4v4',
  dark:'M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z',
  light:'M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',

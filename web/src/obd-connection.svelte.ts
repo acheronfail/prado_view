@@ -73,7 +73,7 @@ export class OBDConnection {
   }
   this.device=state.device;
   if(!this.devices.some(d=>d.id===state.device)){
-   this.devices.push({id:state.device,name:'Connected OBD adapter',rssi:0});
+   this.devices.push({id:state.device,name:'OBD adapter · '+state.device.slice(0,8),rssi:0});
   }
  }
 

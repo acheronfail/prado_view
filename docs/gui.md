@@ -13,7 +13,7 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
 
 - **LPG** opens the live charts, LPG checks and configuration once the gas ECU is connected.
   Close the official AEB app before connecting the gas ECU over USB. For
-  engine data, select a Bluetooth adapter and choose **Connect OBD**.
+  engine data, choose logging options and select **Connect OBD** on Connections.
   You can use either connection or both. Recording starts automatically.
   **Stop recording** keeps the connections open.
 - **Read all systems** starts a [read-only vehicle scan](prado-obd.md#read-all-systems)
@@ -28,9 +28,10 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
 
 Use **← Connections** to switch tasks while keeping adapters and recordings
 active. This ends demo mode, restores owned injector overrides and cancels any
-pending diagnostic read or watch. Disconnect both adapters to finish recording. Choose **Review last recording** to review or export your data
-before starting a new session. **Disconnect** inside LPG releases only the
-gas adapter and restores owned injector overrides.
+pending diagnostic read or watch. Manage adapters and logging options on
+**Connections**. Disconnect both adapters there to finish recording, then
+choose **Review last recording** to review or export your data before
+starting a new session.
 
 To open a recording directly from the repository root on macOS, run
 `open -a "$PWD/bin/PradoView.app" "path/to/recording.jsonl"`. To pass a
@@ -43,7 +44,7 @@ closing the window, allowing the acquisition owner to finish its cleanup.
 
 - During a supported live connection, **Save → ECU configuration** saves a fresh
   complete AEB-compatible `.ml8` backup to the export folder. Charts pause briefly
-  during the read; **Disconnect** cancels it. Finish injector/bank overrides
+  during the read. **Cancel backup** stops the request without disconnecting. Finish injector/bank overrides
   first. Demo and replay cannot produce ECU backups. Current support is
   MODELLO_2568D/11.52 with legacy protocol0, timing scale2560 and the verified
   capability/temperature profile. Other profiles report an error rather than

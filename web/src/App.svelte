@@ -1,6 +1,7 @@
 <script lang="ts">
  import {signalColor} from './appearance';
  import {onMount,tick} from 'svelte';
+ import Appearance from './Appearance.svelte';
  import Connections from './Connections.svelte';
  import Diagnostics from './Diagnostics.svelte';
  import {OBDConnection} from './obd-connection.svelte';
@@ -35,7 +36,7 @@
  import {metricGroups,metricValue,metricRange,chartEvents,elapsedLabel,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
  import {colors,channelName,modeName,active,type State,type Sample,type Channel,type Marker} from './types';
  let session=$state.raw<State>({status:'ready',source:'',count:0,started:'',session:''});
- let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state(''),source=$state('serial');
+ let samples=$state.raw<Sample[]>([]),painted=$state.raw<Sample[]>([]),definitions=$state.raw<Channel[]>([]),ports=$state<string[]>([]),device=$state('');
  let visible=$state(new Set<string>()),paused=$state(false),frozen=$state.raw<Sample[]>([]),zoom=$state<[number,number]|null>(null);
  type ChartBounds=[number,number];
  type RecordingWindow={samples:Sample[];actions:ChartAction[]};
@@ -47,7 +48,8 @@
  let windowTimer:ReturnType<typeof setTimeout>|undefined;
  let windowRequest:{id:string;abort:AbortController}|undefined;
  let nextWindowRead=0;
- let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false),savingConfiguration=$state(false);
+ let windowSeconds=$state(60),error=$state(''),toast=$state(''),busy=$state(false),connected=$state(false),saveMenu=$state(false);
+ let backup=$state<AbortController>();
  let saveButton=$state<HTMLButtonElement>();
  let saveRecordingDialog:HTMLDialogElement;
  let recordingLabel=$state('');
@@ -67,6 +69,12 @@
   for(let i=samples.length-1;i>=0;i--)if(!samples[i].engine_only)return samples[i];
  });
  const standaloneOBD=$derived(!isActive&&((session.status!=='replay'&&obdActive)||(!latest&&(samples.length>0||(session.status!=='replay'&&obdHistory.length>0)))));
+ const recordingTitle=$derived.by(()=>{
+  if(session.status==='replay')return session.title||'Opened recording';
+  if(!canRecord)return 'Recorded session';
+  if(session.simulated)return 'Demonstration';
+  return standaloneOBD?'Engine OBD':'Prado LPG ECU';
+ });
  const standaloneHistory=$derived.by(()=>{
   if(!standaloneOBD)return [];
   if(session.status!=='replay'&&obdHistory.length)return obdHistory;
@@ -196,8 +204,6 @@
   if(page==='live'&&outcome){if(outcome.error)error=outcome.message;else notify(outcome.message);}
   if(history){samples=history;registerChannels(history);painted=samples;}
   if(!active(s.status))painted=samples;
-  if(s.source)source=s.source;
-  else if(source==='replay')source='serial';
  }
  let current=$state(''),updateVersion=$state(''),checking=$state(false);
  async function checkUpdate(manual=false){
@@ -240,8 +246,8 @@
   });
   return()=>{stopPolling();headerObserver.disconnect();stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
  });
- async function start(kind=source){
-  if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});source=kind;if(kind==='demo')showLPG();}catch(e){error=(e as Error).message;}finally{busy=false;}
+ async function start(kind:'serial'|'demo'){
+  if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});if(kind==='demo')showLPG();}catch(e){error=(e as Error).message;}finally{busy=false;}
  }
  async function stop(){busy=true;error='';try{await api('stop',{});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
@@ -390,20 +396,28 @@
  }
  async function save(format:'jsonl'|'csv'|'ml8',label?:string){
   saveMenu=false;
-  savingConfiguration=format==='ml8';
+  const controller=format==='ml8'?new AbortController():undefined;
+  backup=controller;
   busy=true;
   error='';
   try{
-   const r=await api(format==='ml8'?'configuration':'export',format==='ml8'?{session:session.session}:{format,label});
+   const r=await api(format==='ml8'?'configuration':'export',format==='ml8'?{session:session.session}:{format,label},controller?.signal);
    const folder=r.folder.split(/[\\/]/).filter(Boolean).pop();
    const name=format==='ml8'?'ECU configuration':format==='csv'?'CSV':r.name;
    notify(`${name} saved to ${folder}.`);
-  }catch(e){error=(e as Error).message;}finally{busy=false;savingConfiguration=false;}
+  }catch(e){
+   if(controller?.signal.aborted)notify('ECU backup cancellation requested.');
+   else error=(e as Error).message;
+  }finally{busy=false;backup=undefined;}
  }
- const portLabel=(p:string)=>p.replace('/dev/cu.','').replace('/dev/','');
 </script>
 
 <style>
+ .recording-bar{display:flex;align-items:center;gap:14px;min-height:40px;margin-bottom:10px}
+ .recording-bar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+ .recording-bar .button{height:36px;min-width:110px}
+ @media(max-width:940px){.recording-bar .button{padding-inline:9px}}
+ .demo-badge{white-space:nowrap}
  .back{margin-right:auto}
  .app-header .brand{white-space:nowrap}
  @media(max-width:1260px){
@@ -411,17 +425,29 @@
   .app-header .workspace-tabs{margin-left:0}
   .header-actions .quiet span{display:none}
  }
- @media(max-width:1090px){
+ @media(max-width:1130px){
+  .app-header:has(.workspace-tabs) .brand-info{display:none}
+  .header-actions .button{padding:0 9px}
+  .app-header:has(.workspace-tabs) :global(.connection-indicator svg){display:none}
+ }
+ @media(max-width:930px){
+  .app-header:has(.workspace-tabs){gap:7px;padding-inline:12px}
+  .app-header:has(.workspace-tabs) .back,.workspace-tabs button{padding-inline:7px}
+  .header-actions{gap:6px}
+ }
+ @media(max-width:800px){
   .app-header{flex-wrap:wrap;height:auto;min-height:64px;padding-block:10px}
   .app-header .workspace-tabs{order:3;flex-basis:100%}
  }
- @media(min-width:730px) and (max-width:1090px){
-  .app-header:has(.workspace-tabs){display:grid;grid-template-columns:auto 1fr auto}
-  .app-header .workspace-tabs{grid-row:2;grid-column:1/3}
-  .app-header .header-actions{grid-row:2;grid-column:3;justify-self:end}
-  .app-header :global(.connection-indicators){justify-self:end}
- }
- .brand-info{display:grid;justify-items:start}
+ .brand-info{display:flex;align-items:center;gap:14px}
+ .app-header.home .brand{margin-right:auto}
+ .app-header.home :global(.appearance){border-left:1px solid var(--line);padding-left:18px}
+ .app-header .brand{font-size:19px;letter-spacing:-.55px}
+ .app-header .brand-mark{height:34px;width:34px}
+ .app-header:not(.home) .update-check{display:none}
+ @media(max-width:930px){.app-header.home .brand-info{display:block}.app-header.home :global(.appearance){padding-left:10px}}
+ @media(max-width:769px){.app-header.home :global(.connection-indicators){display:none}}
+
  .version{vertical-align:middle;font-size:11px;letter-spacing:0;font-weight:600;color:var(--muted);background:var(--inset);border-radius:5px;padding:2px 6px}
  .update-check{display:flex;align-items:center;gap:5px;min-height:22px;font-size:12px;font-weight:550;letter-spacing:0;color:var(--accent)}
  .update-check:enabled:hover{text-decoration:underline}
@@ -443,28 +469,29 @@
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape'){saveMenu=false;placingMarker=false;}}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
 <svelte:head><title>Prado View · {screen==='lpg'?'LPG':screen==='diagnostics'?'Diagnostics':'Connections'}</title></svelte:head>
 <div class="app-shell" style:--header-height={`${headerHeight}px`}>
- <header class="app-header" bind:this={appHeader}>
+ <header class="app-header" class:home={screen==='connections'} bind:this={appHeader}>
   <div class="brand">
    <img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">
    <div class="brand-info">
     <span>Prado View <span class="version">{current?'v'+current:'dev'}</span></span>
-    <button class="update-check" disabled={!current||checking||installing} onclick={()=>checkUpdate(true)}>
+    {#if current}<button class="update-check" disabled={!current||checking||installing} onclick={()=>checkUpdate(true)}>
      <Icon name="refresh" size={14}/>{checking?'Checking…':'Check for updates'}
-    </button>
+    </button>{/if}
    </div>
   </div>
   {#if screen!=='connections'}
    <button class="button quiet back" disabled={locked} onclick={()=>switchScreen('connections')} title="Return to Connections"><Icon name="back" size={16}/>{switching?'Closing…':'Connections'}</button>
   {/if}
   {#if screen==='lpg'}
-  <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>LPG</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
+  <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>{page='live';window.scrollTo(0,0);}}>LPG</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>{page='configuration';window.scrollTo(0,0);}}>Configuration</button></nav>
   {/if}
   <ConnectionIndicators {session} obd={obdState} {connected}/>
+  {#if screen==='connections'}<Appearance/>{/if}
   {#if screen==='lpg'}
   <div class="header-actions" inert={switching}>
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
-   <button class="button quiet" aria-label="Open recording" onclick={()=>fileInput.click()} disabled={isActive||obdActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
-   <div class="save-wrap"><button class="button secondary" bind:this={saveButton} onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{savingConfiguration?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
+   <button class="button quiet" aria-label="Open recording" title="Open recording" onclick={()=>fileInput.click()} disabled={isActive||obdActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
+   <div class="save-wrap"><button class="button secondary" bind:this={saveButton} onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{backup?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
     {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={promptForRecordingLabel}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
   </div>
@@ -488,28 +515,31 @@
   {:else if screen==='diagnostics'}
    <Diagnostics {obd} {startScan} disabled={switching||!connected||installing} bind:reading={readingDiagnostics}/>
   {:else}
-  <section class="connection-bar" aria-label="Connection and recording controls">
-   <div class="source-controls">
-    <div class="source-symbol"><Icon name={source==='demo'?'chart':'plug'} size={21}/></div>
-    <label class="control-field source-field"><span>Source</span><select aria-label="Data source" bind:value={source} disabled={isActive||busy}><option value="serial">Prado LPG ECU</option><option value="demo">Demonstration</option>{#if source==='replay'}<option value="replay" disabled>Recording file</option>{/if}</select></label>
-    {#if source==='serial'}<span class="toolbar-divider"></span><label class="control-field port-field"><span>USB adapter</span><select aria-label="USB adapter" bind:value={device} disabled={isActive||busy||ports.length===0}>{#if !ports.length}<option value="">No adapter connected</option>{/if}{#each ports as p}<option value={p}>{portLabel(p)}</option>{/each}</select></label><button class="icon-button" aria-label="Refresh adapters" title="Refresh adapters" onclick={refresh} disabled={isActive||busy}><Icon name="refresh" size={17}/></button>{/if}
-   </div>
-   <div class="record-controls">
-    {#if session.recording}<span class="record-status"><i></i>Recording <b>{elapsedLabel(recordingElapsed)}</b></span>{:else if canRecord}<span class="record-status connected-status"><i></i>Connected</span>{:else if session.status==='connecting'}<span class="record-status muted">Connecting…</span>{:else if session.status==='stopping'}<span class="record-status muted">Disconnecting…</span>{:else if samples.length}<span class="record-status muted" class:file-title={session.status==='replay'} title={session.title}>{session.status==='replay'?session.title||'Opened recording':'Disconnected'}</span>{/if}
-    {#if canRecord}<button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy||session.calibration?.active}><Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}</button>{/if}
-    <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
-   </div>
+  <section class="recording-bar" aria-label="Recording controls">
+   <strong title={recordingTitle}>{recordingTitle}</strong>
+   {#if session.recording}
+    <span class="record-status"><i></i>Recording <b>{elapsedLabel(recordingElapsed)}</b></span>
+   {:else if canRecord}
+    <span class="record-status muted">Not recording</span>
+   {/if}
+   {#if backup}
+    <button class="button secondary" onclick={()=>backup?.abort()}>Cancel backup</button>
+   {:else if canRecord}
+    <button class="button secondary" class:stop={session.recording} onclick={record} disabled={busy||session.calibration?.active}>
+     <Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}
+    </button>
+   {/if}
   </section>
   <div hidden={page!=='live'}>
-  <EngineOBD {obd} disabled={switching||!connected}/>
+  {#if obdActive}<EngineOBD {obd}/>{/if}
+  {#if obdState.error}<p class="message error" role="alert">{obdState.error}</p>{/if}
   <CalibrationLive {session}/>
   {#if standaloneOBD}
    <OBDCharts history={standaloneHistory} live={session.status!=='replay'&&obdState.status==='connected'}/>
   {:else if !samples.length&&!isActive}
    <section class="empty-screen">
     <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="var(--line)"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="var(--accent)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="var(--info)" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-    <h1>See what your injectors are doing.</h1><p>Connect your USB adapter to view live data.</p>
-    <button class="button secondary" onclick={()=>start('demo')} disabled={busy||!connected}><Icon name="play" size={16}/>Try the demo</button>
+    <h1>No LPG readings</h1><p>Return to Connections to connect the gas ECU or open a recording.</p>
    </section>
   {:else}
    <div class="stats-grid">

@@ -1,5 +1,7 @@
 <script lang="ts">
- import Appearance from './Appearance.svelte';
+ import PradoProfile from './PradoProfile.svelte';
+ import AdapterField from './AdapterField.svelte';
+ import LoggingOptions from './LoggingOptions.svelte';
  import Icon from './Icon.svelte';
  import OBDPicker from './OBDPicker.svelte';
  import type {OBDConnection} from './obd-connection.svelte';
@@ -16,88 +18,112 @@
  const gasStatus=$derived(session.status==='connecting'?'Connecting…':session.status==='stopping'?'Disconnecting…':gas?(session.simulated?'Demo':'Connected'):'Disconnected');
 </script>
 <section class="connections" aria-labelledby="connections-title">
- <div class="title-row"><h1 id="connections-title">Connections</h1><Appearance/></div>
- <p class="intro">Connect the gas ECU for LPG, the OBD adapter for Diagnostics, or both for combined logging.</p>
- <div class="grid-pair">
+ <div class="intro">
+  <div>
+   <div class="model">Land Cruiser Prado <span>120 Series</span></div>
+   <h1 id="connections-title">Connections</h1>
+   <p>Connect either adapter or both for combined logging.</p>
+  </div>
+  <div class="art"><PradoProfile/></div>
+ </div>
+ <div class="adapters">
   <section class="adapter">
-   <div class="heading"><span class="symbol"><Icon name="plug"/></span><h2>Gas ECU</h2><span class:online={access.lpg} class="status">{gasStatus}</span></div>
-   <p>AEB2001N · USB</p>
+   <div class="heading">
+    <div class="symbol"><Icon name="plug" size={23}/></div>
+    <div><h2>Gas ECU</h2><p>AEB2001N · USB</p></div>
+    <span class:online={access.lpg} class="status">{gasStatus}</span>
+   </div>
    <div class="picker">
-    <select aria-label="USB adapter" bind:value={device} disabled={disabled||gas||!ports.length}>
-     {#if !ports.length}<option value="">No USB adapter found</option>{/if}
-     {#each ports as port}<option value={port}>{port.replace(/^\/dev\/(cu\.)?/,'')}</option>{/each}
-    </select>
-    <button class="icon-button" aria-label="Refresh USB adapters" onclick={refresh} disabled={disabled||gas}><Icon name="refresh" size={17}/></button>
-    <button class="button secondary" onclick={toggleGas} disabled={disabled||session.status==='stopping'||(!gas&&!device)}>{gas?'Disconnect':'Connect'}</button>
+    <AdapterField label="USB adapter" items={ports.map(id=>({id,name:id.replace(/^\/dev\/(cu\.)?/,'')}))}
+     bind:value={device} active={gas} activeLabel={session.device?.replace(/^\/dev\/(cu\.)?/,'')} empty="No USB adapter found"
+     {refresh} refreshLabel="Refresh USB adapters" {disabled}/>
+    <button class="button" class:primary={!gas} class:secondary={gas} onclick={toggleGas}
+     disabled={disabled||session.status==='stopping'||(!gas&&!device)}>{gas?'Disconnect':'Connect'}</button>
+   </div>
+   <div class="actions">
+    <button aria-label="LPG" disabled={disabled||!access.lpg} aria-describedby="lpg-hint" onclick={inspect}>
+     <Icon name="chart" size={18}/>LPG <Icon name="forward" size={15}/>
+    </button>
+    <span id="lpg-hint">{access.lpg?'Live data and configuration':'Requires gas ECU'}</span>
    </div>
   </section>
   <section class="adapter">
-   <div class="heading"><span class="symbol"><Icon name="bluetooth"/></span><h2>OBD adapter</h2><span class:online={access.diagnostics} class="status">{obd.status}</span></div>
-   <p>OBD-AUS · Bluetooth</p>
+   <div class="heading">
+    <div class="symbol"><Icon name="bluetooth" size={23}/></div>
+    <div><h2>OBD adapter</h2><p>Bluetooth</p></div>
+    <span class:online={access.diagnostics} class="status">{obd.status}</span>
+   </div>
    <OBDPicker {obd} {disabled}/>
-   <details>
-    <summary>Engine logging options</summary>
-    <label><input type="checkbox" bind:checked={obd.diagnostics} disabled={disabled||obd.active}/>Long-term trims, coolant and vehicle speed</label>
-    <label><input type="checkbox" bind:checked={obd.compressor} disabled={disabled||obd.active}/>A/C compressor status</label>
-   </details>
+   <div class="actions">
+    <button aria-label="Diagnostics" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={()=>diagnose()}>
+     <Icon name="diagnostics" size={18}/>Diagnostics <Icon name="forward" size={15}/>
+    </button>
+    <span id="diagnostics-hint" class="sr-only">{access.diagnostics?'Read sensors and codes':'Connect the OBD adapter first'}</span>
+    <button class="scan" disabled={disabled||!access.diagnostics||!!obd.state.inspection||obd.vehicleScan?.state==='running'}
+     title={access.diagnostics?'Park with ignition on and diagnostic jumper removed. This scan only reads data.':'Connect the OBD adapter first'}
+     onclick={()=>diagnose(true)}><Icon name="scan" size={16}/>Read all systems</button>
+   </div>
   </section>
  </div>
- <p class="record-note" aria-live="polite"><Icon name="record" size={16}/>{session.recording?'Recording now. Disconnect to finish and review the recording.':'Recording starts automatically when you connect.'}</p>
- <div class="choose">
-  <h2>Choose a workspace</h2>
-  <button class="button primary" disabled={disabled||!access.diagnostics||!!obd.state.inspection||obd.vehicleScan?.state==='running'}
-   title="Park with the ignition on and diagnostic jumper removed. Reads OBD systems without clearing codes."
-   onclick={()=>diagnose(true)}><Icon name="diagnostics" size={16}/>Read all systems</button>
- </div>
- <div class="grid-pair">
-  <button aria-label="LPG" class="workspace lpg" disabled={disabled||!access.lpg} aria-describedby="lpg-hint" onclick={inspect}>
-   <Icon name="chart" size={26}/><span><strong>LPG</strong><small id="lpg-hint">{access.lpg?'Inspect live data and ECU settings.':'Connect the gas ECU to inspect live data.'}</small></span><Icon name="arrow"/>
-  </button>
-  <button aria-label="Diagnostics" class="workspace" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={()=>diagnose()}>
-   <Icon name="diagnostics" size={26}/><span><strong>Diagnostics</strong><small id="diagnostics-hint">{access.diagnostics?'Read sensors, fault codes and other ECUs.':'Connect OBD to inspect the vehicle.'}</small></span><Icon name="arrow"/>
-  </button>
- </div>
+ <section class="options">
+  <div><h2>OBD logging</h2><p>{obd.active?'Disconnect OBD to edit':'Choose before connecting'}</p></div>
+  <LoggingOptions {obd} {disabled}/>
+ </section>
+ <p class="record-note" aria-live="polite"><Icon name="record" size={15}/>{session.recording?'Recording now. Disconnect to finish and review.':logging?'Recording is off.':'Recording starts automatically when you connect.'}</p>
  <div class="offline">
   {#if session.has_recording&&!logging}
-   <button class="button quiet" disabled={disabled} onclick={inspect}><Icon name="chart" size={17}/>Review last recording</button>
+   <button class="button secondary" disabled={disabled} onclick={inspect}><Icon name="clock" size={16}/>Review last recording</button>
   {/if}
+  <button class="button quiet" disabled={disabled||logging} onclick={openFile}><Icon name="folder" size={17}/>Open recording</button>
   <button class="button quiet" disabled={disabled||logging} onclick={demo}><Icon name="play" size={17}/>Try the demo</button>
-  <button class="button quiet" disabled={disabled||logging} onclick={openFile}><Icon name="folder" size={18}/>Open recording</button>
+  {#if logging}<small>Disconnect to use offline tools.</small>{/if}
  </div>
 </section>
 <style>
- .title-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
- .connections{max-width:940px;margin:clamp(12px,6vh,70px) auto 24px}
- h1{font-size:30px;letter-spacing:-1px;font-weight:720;line-height:1.2}
- .intro,.adapter p,.record-note,details{color:var(--muted);font-size:14px}
- .intro{margin:8px 0 24px}
- .grid-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
- .adapter,.workspace{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:0 2px 5px #18243104;min-width:0}
- .heading,.picker,.record-note,.offline,label,.workspace,.symbol{display:flex;align-items:center}
- .heading{gap:10px;flex-wrap:wrap}
- .symbol{border-radius:9px;width:34px;height:34px;justify-content:center;background:var(--inset);color:var(--text)}
- h2{font-size:17px;font-weight:660;letter-spacing:-.35px}
- .status{margin-left:auto;color:var(--muted);font-size:12px;display:flex;align-items:center;gap:6px}
- .status::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--inactive)}
- .online{color:var(--accent)}.online::before{background:currentColor}
- .adapter p{font-size:13px;margin:12px 0 8px}
- .picker{gap:7px;flex-wrap:wrap}
- select{flex:1;min-width:115px;border:1px solid var(--line);border-radius:7px;padding:0 28px 0 10px;height:40px;font-size:13px}
- details{margin-top:13px;font-size:13px}summary{cursor:pointer}label{gap:7px;margin-top:10px}input{accent-color:var(--accent)}
- .record-note{gap:7px;font-size:13px;margin:12px 0 32px}
- .choose{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
- .choose .button{height:36px;padding:0 14px;font-size:13px}
- .workspace{gap:16px;text-align:left;color:var(--text)}
- .workspace span{flex:1}
- strong{display:block;font-weight:680;font-size:19px;letter-spacing:-.4px}
- small{display:block;margin-top:4px;color:var(--muted);font-size:13px;line-height:1.45}
- .workspace:hover:enabled{border-color:var(--primary);background:var(--accent-bg)}
- .workspace:disabled{opacity:1;background:var(--inset);color:var(--muted);border-color:var(--line);box-shadow:none}
- .workspace:disabled small{color:var(--muted)}
- .workspace:disabled :global(svg:last-child){opacity:.45}
- .lpg{background:var(--primary);color:#fff;border-color:var(--primary)}
- .lpg small{color:#ebfffa}.lpg:hover:enabled{background:var(--primary-hover)}
- .offline{justify-content:center;margin-top:18px;flex-wrap:wrap}
- @media(max-width:900px),(max-height:710px){.connections{margin-top:6px}.adapter,.workspace{padding:15px}.intro{margin-bottom:16px}.record-note{margin-bottom:20px}.offline{margin-top:10px}}
- @media(max-width:775px){.grid-pair{grid-template-columns:1fr}.status{font-size:11px}}
+ .connections{max-width:988px;margin:clamp(0px,calc((100vh - 680px)*.28),92px) auto 16px;font-size:14px}
+ .intro,.heading,.actions,.options,.record-note,.picker,.status,.offline,.actions button{display:flex;align-items:center}
+ .intro{position:relative;margin:0 0 20px;min-height:145px}
+ .art{position:absolute;right:-1%;width:48%;pointer-events:none}
+ .model{text-transform:uppercase;font-weight:700;font-size:11px;letter-spacing:1.45px;color:var(--accent)}
+ .model span{margin-left:9px;border-left:1px solid var(--control-line);padding-left:12px;color:var(--muted)}
+ h1{font-size:36px;letter-spacing:-1.2px;font-weight:710;line-height:1.15;margin:8px 0}
+ p,small{color:var(--muted)}
+ .adapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ .adapter,.options{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #14283f04;min-width:0}
+ .adapter{--pad:22px;display:flex;flex-direction:column;padding:var(--pad) var(--pad) 0;gap:21px}
+ .heading{gap:12px}
+ .symbol{display:grid;place-items:center;width:42px;height:42px;flex:none;color:var(--accent);background:var(--accent-bg);border-radius:11px}
+ h2{font-size:18px;font-weight:670;letter-spacing:-.4px;line-height:1.4}
+ .heading p{font-size:13px}
+ .status{margin-left:auto;color:var(--muted);font-size:12px;gap:7px;line-height:1.25;max-width:42%}
+ .status::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--inactive);flex:none}
+ .online{color:var(--accent);font-weight:600}.online::before{background:currentColor}
+ .picker{gap:7px}
+ .picker .button{height:38px;min-width:110px;padding:0 10px}
+ .actions{margin:auto calc(0px - var(--pad)) 0;padding:10px var(--pad);border-top:1px solid var(--divider);justify-content:space-between;background:var(--soft);border-radius:0 0 14px 14px;gap:6px}
+ .actions span{font-size:12px;color:var(--muted)}
+ .actions button{gap:8px;min-height:36px;color:var(--accent);font-weight:640;border-radius:7px}
+ .actions button:disabled{color:var(--subtle);opacity:1;font-weight:540}
+ .actions button:enabled:hover{text-decoration:underline;text-underline-offset:4px}
+ .actions .scan{padding:0 12px;background:var(--primary);color:white;font-size:13px}
+ .actions .scan:enabled:hover{background:var(--primary-hover);text-decoration:none}
+ .actions .scan:disabled{background:var(--track)}
+ .options{margin-top:16px;gap:16px 28px;padding:16px 22px;justify-content:space-between}
+ .options h2{font-size:14px;letter-spacing:0}
+ .options p,.record-note,small{font-size:12px}
+ .record-note{gap:7px;margin:14px 2px 0}
+ .offline{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;gap:6px;flex-wrap:wrap}
+ .offline .quiet:first-child{margin-left:-12px}
+ .offline small{margin-left:auto}
+ @media(max-width:910px),(max-height:700px){
+  .intro{min-height:114px;margin-bottom:14px}.art{width:45%}
+  h1{font-size:30px}.intro p{font-size:13px}
+  .adapter{--pad:16px;gap:15px}.adapters{gap:12px}
+  .options{margin-top:12px;padding:12px 16px;gap:10px}
+  .actions{padding-block:8px}.actions .scan{padding:0 9px;font-size:12px}
+  .offline{margin-top:14px;padding-top:9px}
+ }
+ @media(max-height:700px){.art{max-width:350px}}
+ @media(max-width:754px){.adapters{grid-template-columns:1fr}.intro p{max-width:52vw}.options{flex-wrap:wrap}.status{max-width:38%}}
+ @media(max-width:500px){.art{display:none}.intro p{max-width:none}.actions{flex-wrap:wrap}}
 </style>
