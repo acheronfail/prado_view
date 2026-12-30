@@ -17,8 +17,6 @@ import (
 type OBDState struct {
 	Inspection        *obd.DiagnosticReport `json:"inspection,omitempty"`
 	DiagnosticCommand string                `json:"diagnostic_command,omitempty"`
-	CompressorEnabled bool                  `json:"compressor_enabled"`
-	Diagnostics       bool                  `json:"diagnostics"`
 	Status            string                `json:"status"`
 	Device            string                `json:"device,omitempty"`
 	Error             string                `json:"error,omitempty"`
@@ -36,7 +34,7 @@ func (c *Controller) OBD() OBDState {
 	return state
 }
 
-func (c *Controller) ConnectOBD(name string, diagnostics bool, compressor bool) error {
+func (c *Controller) ConnectOBD(name string) error {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.closed {
@@ -48,10 +46,10 @@ func (c *Controller) ConnectOBD(name string, diagnostics bool, compressor bool) 
 	ctx, cancel := context.WithCancel(context.Background())
 	c.obdCancel = cancel
 	c.obdDone = make(chan struct{})
-	c.obdState = OBDState{Status: "connecting", Device: name, Diagnostics: diagnostics, CompressorEnabled: compressor}
+	c.obdState = OBDState{Status: "connecting", Device: name}
 	c.srsRequests = make(chan srsRequest)
 	c.diagnosticRequests = make(chan diagnosticRequest)
-	go c.runOBD(ctx, name, diagnostics, compressor, c.obdDone, c.srsRequests, c.diagnosticRequests)
+	go c.runOBD(ctx, name, c.obdDone, c.srsRequests, c.diagnosticRequests)
 	return nil
 }
 
@@ -76,7 +74,7 @@ func (c *Controller) openOBD(ctx context.Context, name string) (io.ReadWriteClos
 	return obdble.Open(ctx, name, 25*time.Second)
 }
 
-func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, compressor bool, done chan struct{}, requests <-chan srsRequest, inspections <-chan diagnosticRequest) {
+func (c *Controller) runOBD(ctx context.Context, name string, done chan struct{}, requests <-chan srsRequest, inspections <-chan diagnosticRequest) {
 	var failure error
 	defer func() {
 		c.mu.Lock()
@@ -117,8 +115,9 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		failure = err
 		return
 	}
-	client.SetDiagnostics(diagnostics)
-	client.SetCompressor(compressor)
+	// The live engine panel, LPG charts and OBD-only recordings share this feed.
+	client.SetDiagnostics(true)
+	client.SetCompressor(true)
 	var baseline srsBaseline
 	firstSample := true
 	var previous time.Time
@@ -299,17 +298,13 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 	mux.HandleFunc("GET /api/obd", func(w http.ResponseWriter, r *http.Request) { jsonOut(w, c.OBD()) })
 	mux.HandleFunc("POST /api/obd/connect", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Device      string `json:"device"`
-			Diagnostics *bool  `json:"diagnostics"`
-			Compressor  *bool  `json:"compressor"`
+			Device string `json:"device"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
 			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth adapter"))
 			return
 		}
-		diagnostics := body.Diagnostics == nil || *body.Diagnostics
-		compressor := body.Compressor == nil || *body.Compressor
-		if err := c.ConnectOBD(body.Device, diagnostics, compressor); err != nil {
+		if err := c.ConnectOBD(body.Device); err != nil {
 			fail(w, 409, err)
 			return
 		}

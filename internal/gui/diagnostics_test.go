@@ -81,6 +81,14 @@ func TestOBDDiagnosticSession(t *testing.T) {
 					reply = "41030202"
 				case "0105":
 					reply = "41057D"
+				case "0107", "0109":
+					reply = "41" + cmd[2:] + "80"
+				case "010D":
+					reply = "410D00"
+				case "01E0":
+					reply = "41E0911205F0"
+				case "01EF":
+					reply = "41EF204202"
 				case "0106":
 					reply = "410672"
 				case "0108":
@@ -115,7 +123,7 @@ func TestOBDDiagnosticSession(t *testing.T) {
 		return client, nil
 	}
 	const device = "OBD-AUS"
-	if err := c.ConnectOBD(device, false, false); err != nil {
+	if err := c.ConnectOBD(device); err != nil {
 		t.Fatal(err)
 	}
 	connected := func() bool { return c.OBD().Status == "connected" && c.OBD().Inspection == nil }

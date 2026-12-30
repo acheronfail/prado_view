@@ -157,7 +157,7 @@
     {:else if reading}Finish this read before clearing.
     {:else if reason}{reason}
     {:else if !ready}Waiting for engine polling to resume.
-    {:else}Latest snapshot saved. Clear only after repair, while parked with ignition on, engine off and jumper removed.{/if}
+    {:else}Snapshot saved. Clear codes only after repair.{/if}
    </p>
    {#if !confirming}
     <button class="button secondary failure" aria-describedby="reset-reason" title={reason||'Review the airbag reset confirmation'}
@@ -165,7 +165,7 @@
    {/if}
    </div>
    {#if confirming}
-    <p class="failure">This request may erase all stored SRS codes and diagnostic history. Clearing cannot repair a fault. Confirm the vehicle is parked, ignition on, engine off and jumper removed.</p>
+    <p class="failure">This may erase all stored SRS codes and diagnostic history. Confirm you’re parked with the ignition on and engine off.</p>
     <div class="line">
      <label>Type CLEAR SRS to confirm <input autocomplete="off" spellcheck="false" bind:this={confirmInput} bind:value={confirmation} onkeydown={e=>{if(e.key==='Escape')cancelClear();}}/></label>
      <button class="button secondary" onclick={cancelClear}>Cancel</button>
@@ -173,7 +173,7 @@
     </div>
    {/if}
   </div>
-  <p class="guidance">Park with ignition on, engine off and jumper removed. Additional reads require a new snapshot before clearing. Engine polling pauses during SRS reads. LPG logging continues.</p>
+  <p class="guidance">Stay parked with the ignition on and engine off. SRS reads pause engine polling. LPG logging continues.</p>
   {#if error||obd.state.error}<p role="alert" class="failure">{error||obd.state.error}</p>{/if}
  </div>
 

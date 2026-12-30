@@ -18,4 +18,4 @@ export const channelName=(c:Pick<Channel,'group'|'name'>)=>`${c.name}${c.group==
 export const modeName=(m?:string)=>({gas:'On gas',petrol:'On petrol',waiting:'Switching to gas',inactive:'ECU inactive'}[m??'']??'—');
 export const active=(s:string)=>['connecting','live','recording','stopping'].includes(s);
 
-export type OBDState={inspection?:DiagnosticReport;diagnostic_command?:string;compressor_enabled?:boolean;diagnostics?:boolean;status:string;device?:string;error?:string;rate_hz?:number;sample?:EngineSample};
+export type OBDState={inspection?:DiagnosticReport;diagnostic_command?:string;status:string;device?:string;error?:string;rate_hz?:number;sample?:EngineSample};

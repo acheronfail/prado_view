@@ -8,7 +8,7 @@ export type SRSReport={label?:string;operation_id?:string;trace?:{time:string;di
 export type Snapshot={kind:'read'|'clear'|'availability'|'lists'|'data';report:SRSReport;captured:string;device:string};
 type Device={id:string;name:string;rssi:number};
 
-// Keep discovery, the selected adapter and engine settings across workspaces.
+// Keep discovery and the selected adapter across workspaces.
 export class OBDConnection {
  vehicleScan=$state.raw<VehicleScan>();
  captures=$state.raw<Snapshot[]>([]);
@@ -18,8 +18,6 @@ export class OBDConnection {
  state=$state.raw<OBDState>({status:'disconnected'});
  device=$state('');
  devices=$state<Device[]>([]);
- diagnostics=$state(true);
- compressor=$state(true);
  scanning=$state(false);
  busy=$state(false);
  error=$state('');
@@ -67,10 +65,6 @@ export class OBDConnection {
   this.state=state;
   this.now=Date.now();
   if(!this.active||!state.device)return;
-  if(state.status==='connecting'||state.status==='connected'){
-   this.diagnostics=state.diagnostics??true;
-   this.compressor=state.compressor_enabled??true;
-  }
   this.device=state.device;
   if(!this.devices.some(d=>d.id===state.device)){
    this.devices.push({id:state.device,name:'OBD adapter · '+state.device.slice(0,8),rssi:0});
@@ -94,7 +88,7 @@ export class OBDConnection {
   this.busy=true;
   this.error='';
   try{
-   await api(this.active?'obd/disconnect':'obd/connect',{device:this.device,diagnostics:this.diagnostics,compressor:this.compressor});
+   await api(this.active?'obd/disconnect':'obd/connect',{device:this.device});
    await this.refresh();
   }catch(e){this.error=(e as Error).message;}
   finally{this.busy=false;}

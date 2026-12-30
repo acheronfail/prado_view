@@ -148,7 +148,7 @@
   <div class="link" title={device+' · '+obd.status}><Icon name="bluetooth" size={15}/><strong>{device}</strong>
    <span>{obd.available?obd.status:'Unavailable'}</span>
   </div>
-  <button class="button primary scan" title="Read all OBD systems while parked with ignition on and diagnostic jumper removed. No codes will be cleared."
+  <button class="button primary scan" title="Stay parked with the ignition on. Scanning won’t clear codes."
    disabled={!ready||busy} onclick={scanVehicle}><Icon name="scan" size={16}/>Read all systems</button>
   <nav aria-label="Diagnostic systems">
    {#each tabs as item (item.name)}

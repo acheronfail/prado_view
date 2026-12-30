@@ -115,7 +115,7 @@
  {/if}
  <div class="notes">
   {#if running}
-   <p>Keep the vehicle parked with ignition on and the diagnostic jumper removed. This scan only reads data.</p>
+   <p>Stay parked with the ignition on. Scanning won’t clear codes.</p>
   {:else}
    <p>{unsupported} unsupported · {silent} silent in prior scans · {other} otherwise unavailable</p>
    {#if silent}<p>Silent requests also returned NO DATA in both reference scans. Support is unknown. Open Powertrain → Support gaps to review.</p>{/if}

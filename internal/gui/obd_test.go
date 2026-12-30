@@ -100,10 +100,10 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		}()
 		return client, nil
 	}
-	if err := c.ConnectOBD("OBD-AUS", true, true); err != nil {
+	if err := c.ConnectOBD("OBD-AUS"); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.ConnectOBD("OBD-AUS", true, true); err == nil {
+	if err := c.ConnectOBD("OBD-AUS"); err == nil {
 		t.Fatal("duplicate connection accepted")
 	}
 	deadline := time.After(2 * time.Second)
@@ -121,7 +121,8 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	}
 	waitFor(t, func() bool {
 		sample := c.OBD().Sample
-		return sample != nil && sample.VehicleSpeed != nil && sample.VehicleSpeed.Value == 0
+		return sample != nil && sample.VehicleSpeed != nil && sample.VehicleSpeed.Value == 0 &&
+			sample.LTFT1 != nil && sample.LTFT2 != nil && sample.Coolant != nil && sample.ACCompressor != nil
 	})
 	recording := c.State()
 	if !recording.Recording || recording.RecordingCount == 0 || recording.Timeline == nil || !recording.History[0].EngineOnly {
@@ -292,7 +293,7 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		t.Fatal(err)
 	}
 	gas := stopInitialRecording(t, c)
-	if err := c.ConnectOBD("OBD-AUS", true, true); err != nil {
+	if err := c.ConnectOBD("OBD-AUS"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, func() bool {
@@ -308,7 +309,7 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 		t.Fatal("disconnecting OBD stopped the gas ECU capture")
 	}
 	c.close(true)
-	if err := c.ConnectOBD("OBD-AUS", true, true); err == nil {
+	if err := c.ConnectOBD("OBD-AUS"); err == nil {
 		t.Fatal("connected after shutdown")
 	}
 }

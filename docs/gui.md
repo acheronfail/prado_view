@@ -13,7 +13,9 @@ on **Connections**. Choose **Open recording** to review a JSONL file offline.
 
 - **LPG** opens the live charts, LPG checks and configuration once the gas ECU is connected.
   Close the official AEB app before connecting the gas ECU over USB. For
-  engine data, choose logging options and select **Connect OBD** on Connections.
+  engine data, select **Connect OBD** on Connections. The adapter automatically
+  polls fuel trims, coolant temperature, speed and A/C compressor state where
+  supported. The same readings feed Diagnostics and OBD-only recordings.
   You can use either connection or both. Recording starts automatically.
   **Stop recording** keeps the connections open.
 - **Read all systems** starts a [read-only vehicle scan](prado-obd.md#read-all-systems)
@@ -30,7 +32,7 @@ on **Connections**. Choose **Open recording** to review a JSONL file offline.
 Switch directly between **LPG** and **Diagnostics** in the header. Leaving a
 workspace restores owned injector overrides or cancels an active diagnostic
 read or watch. Adapters stay connected and telemetry recording continues.
-Manage adapters and logging options on **Connections**.
+Manage adapters on **Connections**.
 
 Use **Stop recording** in the header to finish and **Export recording** to
 save JSONL or CSV from any workspace. Diagnostic journals are separate.
@@ -366,6 +368,10 @@ as JSONL or CSV.
 selection and injector overrides running. Use **Record** to start a new file or
 **Export recording** to export the completed recording. Calibration travels with each
 gas ECU snapshot, so recordings begun mid-connection remain replayable.
+
+The header timer shows elapsed recording time. While the OBD adapter reads
+another controller, engine polling can pause. Charts and exports keep the
+original measurement times, including gaps between samples.
 
 With recording off, telemetry stays in bounded chart history. Maintenance
 actions retain separate JSONL audit files under the data directory's `actions/`,

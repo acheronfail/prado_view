@@ -6,6 +6,7 @@
  import Diagnostics from './Diagnostics.svelte';
  import {OBDConnection} from './obd-connection.svelte';
  import {api} from './api';
+ import {startRecordingClock} from './recording-clock';
  import Chart from './Chart.svelte';
  import ChartPanel from './ChartPanel.svelte';
  import ChartValues from './ChartValues.svelte';
@@ -93,15 +94,22 @@
  });
  const display=$derived(archivedWindow?.samples??(recentPlayback?sessionSamples:paused?frozen:painted));
  const started=$derived(session.started&&!session.started.startsWith('0001')?Date.parse(session.started)/1000:Date.now()/1000);
- const recordingStarted=$derived(session.recording_started&&!session.recording_started.startsWith('0001')?Date.parse(session.recording_started)/1000:undefined);
- const recordingElapsed=$derived(session.timeline&&recordingStarted!==undefined?Date.parse(session.timeline.end)/1000-recordingStarted:0);
+ const recordingStartMs=$derived(session.recording_started&&!session.recording_started.startsWith('0001')?Date.parse(session.recording_started):NaN);
+ const clockStart=$derived(session.recording?recordingStartMs:undefined);
+ let recordingElapsed=$state(0);
+ $effect(()=>{
+  if(clockStart!==undefined&&Number.isFinite(clockStart)){
+   return startRecordingClock(clockStart,seconds=>recordingElapsed=seconds);
+  }
+  recordingElapsed=0;
+ });
  const end=$derived(display.length?Date.parse(display[display.length-1].time)/1000:started+windowSeconds);
  const bounds=$derived<ChartBounds>(archivedWindow?.bounds??zoom??[Math.max(started,end-windowSeconds),Math.max(started+5,end)]);
  const timelineID=$derived(session.timeline?.id);
  const userMarkers=$derived([...(session.markers??[])].sort((a,b)=>Date.parse(a.time)-Date.parse(b.time)));
  const visibleMarkers=$derived(userMarkers.filter(m=>{const t=Date.parse(m.time)/1000;return t>=bounds[0]&&t<=bounds[1];}));
 
- const recordingOrigin=$derived(recordingStarted??timelineStart);
+ const recordingOrigin=$derived(Number.isFinite(recordingStartMs)?recordingStartMs/1000:timelineStart);
  const chartStarted=$derived(archivedWindow?recordingOrigin:started);
  const timelineDuration=$derived(timelineEnd-timelineStart);
  const latestReplayWindow=$derived.by<ChartBounds|null>(()=>{

@@ -75,13 +75,12 @@ Windows discovery/connection needs a hardware smoke test on a Windows PC.
 Use `--count 0` to log until Ctrl-C. By default both trims are read each cycle,
 loop status roughly every two seconds, and RPM is left to the gas ECU.
 Long-term trims and vehicle speed (km/h) are polled about every five seconds.
-Engine coolant is polled about every ten seconds. These readings are enabled
-by default. Uncheck **Long-term trims, coolant and vehicle speed** before
-connecting or pass `--diagnostics=false` to disable them. Each reading retains
-its own measurement timestamp.
-Only one extra request is sent per trim cycle. **A/C compressor status** is a
-separate optional checkbox (CLI: `--compressor=false` disables it). Its
-ECU-reported clutch state has a timestamped on/off chart, appears in JSONL and
+Engine coolant is polled about every ten seconds. The desktop app polls these
+readings and **A/C compressor status** automatically. The CLI defaults to the
+same behaviour. Pass `--diagnostics=false` to skip long-term trims, coolant
+and speed or `--compressor=false` to skip compressor polling. Each reading
+retains its measurement timestamp. Only one extra request is sent per trim cycle.
+The ECU-reported clutch state has a timestamped on/off chart, appears in JSONL and
 CSV, and is left unknown when unsupported or stale. Polling targets one second
 but shares the query budget with other fields, so observed updates can be
 slower. See the [Prado off/on/off validation](../research/obd-ac-20261116/README.md). Use
@@ -96,10 +95,8 @@ In the desktop app, the OBD selector scans nearby compatible BLE adapters on
 startup. Use its refresh button to scan again, select OBD-AUS, then choose
 **Connect OBD** with the ignition on. The selector uses a peripheral UUID on
 macOS and a Bluetooth address on Windows to distinguish adapters with the
-same name. The sticky header shows separate USB,
-OBD and recording indicators; hover for their status. The OBD panel shows the
-measured sample rate.
-The panel and fuel-trim chart work independently of the AEB USB connection.
+same name. Connections shows each adapter’s status. The header shows the
+recording timer. Diagnostics displays live engine data without a gas ECU.
 Prado View starts recording when either adapter connects. OBD-only charts have
 bank toggles, time windows, pause/zoom and retained readings after disconnect.
 When a real AEB connection is live, recent OBD samples join the short-term trim

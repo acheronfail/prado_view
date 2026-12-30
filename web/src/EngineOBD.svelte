@@ -18,9 +18,7 @@
     {@const age=now-Date.parse(obdState.sample.vehicle_speed.time)}
     <span>Vehicle speed <b>{fresh&&age>=0&&age<=15000?obdState.sample.vehicle_speed.value:'—'}</b><small>km/h</small></span>
    {/if}
-   {#if obd.compressor}
-    <span>A/C compressor <b>{fresh&&obdState.sample.ac_compressor&&now-Date.parse(obdState.sample.ac_compressor.time)<=5000?(obdState.sample.ac_compressor.on?'On':'Off'):'Unknown'}</b></span>
-   {/if}
+   <span>A/C compressor <b>{fresh&&obdState.sample.ac_compressor&&now-Date.parse(obdState.sample.ac_compressor.time)<=5000?(obdState.sample.ac_compressor.on?'On':'Off'):'Unknown'}</b></span>
   </div>
  {/if}
 </section>
