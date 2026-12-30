@@ -26,6 +26,9 @@ type Client struct {
 	diagnosticReadings     [4]*Reading
 	diagnosticAttempt      [4]time.Time
 	diagnosticUnavailable  [4]bool
+	// Only validated Mode 01 replies on this link may be watched.
+	watchable [256]bool
+	format    pidFormat
 }
 
 type Reading struct {
