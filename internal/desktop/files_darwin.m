@@ -39,23 +39,27 @@ static WKWebView *findWebView(NSView *view) {
     }
     return nil;
 }
-void pradoview_install_file_dialogs(void *handle) {
+void *pradoview_install_file_dialogs(void *handle) {
     @autoreleasepool {
         WKWebView *view = findWebView([(NSWindow *)handle contentView]);
-        if (!view) return;
+        if (!view) return NULL;
         objc_setAssociatedObject(view, &previousDelegateKey, [view UIDelegate], OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         PradoViewFileUIDelegate *delegate = [[[PradoViewFileUIDelegate alloc] init] autorelease];
         objc_setAssociatedObject(view, &fileDelegateKey, delegate, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         [view setUIDelegate:delegate];
+        // Quit can release the window before Go runs deferred cleanup.
+        return [view retain];
     }
 }
 void pradoview_remove_file_dialogs(void *handle) {
     @autoreleasepool {
-        WKWebView *view = findWebView([(NSWindow *)handle contentView]);
+        WKWebView *view = (WKWebView *)handle;
+        if (!view) return;
         PradoViewFileUIDelegate *delegate = objc_getAssociatedObject(view, &fileDelegateKey);
         [delegate cancel];
         if ([view UIDelegate] == delegate) [view setUIDelegate:objc_getAssociatedObject(view, &previousDelegateKey)];
         objc_setAssociatedObject(view, &fileDelegateKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         objc_setAssociatedObject(view, &previousDelegateKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        [view release];
     }
 }
