@@ -1,8 +1,8 @@
 # Preserve upstream patch context lines, including their leading space.
-support/wine/rosetta-workaround.patch -whitespace
+aeb/support/wine/rosetta-workaround.patch -whitespace
 
 # Generated Svelte bundles contain intentional whitespace inside JS literals.
-go/internal/gui/assets/assets/*.js -whitespace
+internal/gui/assets/assets/*.js -whitespace
 
 # Evidence hashes and embedded models must have identical bytes on every OS.
-go/**/*.json text eol=lf
+**/*.json text eol=lf

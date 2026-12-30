@@ -12,3 +12,10 @@ __pycache__/
 /.env
 /.env.*
 !/.env.example
+
+# Prado View
+/captures/
+/pradoview
+/bin/
+/.build/
+/web/node_modules/
