@@ -24,9 +24,11 @@
   <rect width="128" height="128" rx="29" fill="url(#silver)"/>
   <rect width="128" height="128" rx="29" fill="url(#grain)"/>
   <rect width="128" height="128" rx="29" fill="url(#light)"/>
-  <g transform="translate(110.035 28.7) scale(-.135 .135)" fill="#343940" fill-rule="evenodd">
+  <g transform="translate(111.8 28.7) scale(-.135 .135)" fill="#343940" fill-rule="evenodd">
     <!-- Factory roof rail with two openings and a central foot. -->
     <path d="M306 145Q319 125 341 122Q452 114 559 123Q578 125 594 145H552L545 132Q505 129 464 129L462 141H445L443 129Q401 129 353 132L344 145Z"/>
+    <!-- Rear door spare, seen edge-on behind the tail light. -->
+    <path d="M655 193L672 191Q684 190 686 203L697 269Q699 282 687 284L676 285L670 266Q673 230 655 193Z"/>
     <!-- Five-door Prado 120 with a front bar and raised suspension. -->
     <path d="M17 281Q17 275 21 273L25 246Q27 234 36 233L62 231
       Q78 225 113 221L198 210Q209 209 221 200
