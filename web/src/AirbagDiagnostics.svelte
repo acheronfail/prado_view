@@ -2,7 +2,7 @@
  import {onDestroy,onMount,tick} from 'svelte';
  import {api} from './api';
  import type {OBDConnection,SRSReport,Snapshot} from './obd-connection.svelte';
- import {captureLabel,previousSRS,changedBytes,clearReason,distinctCodes,extraSRSReport,possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
+ import {captureLabel,previousSRS,changedBytes,referenceBits,clearReason,distinctCodes,extraSRSReport,possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
  import {localTime as time,liveValue,type DiagnosticReport} from './diagnostic-data';
  import ReadProgress from './ReadProgress.svelte';
  let {obd,disabled,initial='',reading=$bindable()}:{obd:OBDConnection;disabled:boolean;initial?:string;reading:boolean}=$props();
@@ -233,13 +233,15 @@
      {#if reference===current}<p>No separate comparison selected. Capture SRS data again to compare.</p>{/if}
      {#each groups as group}
       {@const changes=changedBytes(reply(reference.report,group.request),group)}
+      {@const bitsFromReference=referenceBits(group)}
       {#if group.detail?.fields?.length}
        <p class:changed={!!changes}><strong>{group.request}</strong> · {group.detail.fields.map(f=>f.label+' '+f.value).join(' · ')}
         {#if changes} · <strong>{changes}</strong>{/if}
+        {#if bitsFromReference}<br/><span>Compared with 30–31 Dec 2026 · {bitsFromReference}</span>{/if}
        </p>
       {/if}
      {/each}
-     <p>Letters mark byte positions. The later five-byte seat and buckle layout does not match the recorded four-byte 2104 reply. Text values have no confirmed meaning.</p>
+     <p>Letters mark bytes. Bit 0 is the least significant bit. The later five-byte seat and buckle layout does not match the recorded four-byte 2104 reply. Text values have no confirmed meaning.</p>
     </div>
    {/if}
    <div class="scroll">

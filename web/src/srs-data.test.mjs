@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {captureLabel,changedBytes,previousSRS,summary,bits,clearReason,delta,distinctCodes,possibleIdentifiers} from './srs-data.ts';
+import {captureLabel,changedBytes,referenceBits,previousSRS,summary,bits,clearReason,delta,distinctCodes,possibleIdentifiers} from './srs-data.ts';
 
 const a={request:'21E1',frames:['84F05861E1010110']};
 test('byte views strip framing and preserve service 13 data',()=>{
@@ -88,4 +88,14 @@ test('SRS capture labels hide only the automatic scan timestamp',()=>{
  assert.equal(captureLabel(scan+' · Warm','SRS lists'),'SRS lists · Warm');
  assert.equal(captureLabel('All systems · Driver','Read'),'All systems · Driver');
  assert.equal(captureLabel(undefined,'Read'),'Read');
+});
+
+test('recorded P3 bits only compare validated equal-width replies',()=>{
+ const group=(data,status='raw',request='2104')=>({request,detail:{status,data:[data]}});
+ assert.equal(referenceBits(group('FF 00 01 00')),'Same bits');
+ assert.equal(referenceBits(group('7F 00 00 02')),'A.7 1 → 0 · C.0 1 → 0 · D.1 0 → 1');
+ assert.equal(referenceBits(group('80','raw','2103')),'A.7 0 → 1');
+ for(const bad of [group('FF 00 01 00 01'),group('FF 00 01 00','invalid'),group('FF 00 01 GG'),group('00','raw','2109')]){
+  assert.equal(referenceBits(bad),'');
+ }
 });

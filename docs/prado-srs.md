@@ -87,8 +87,15 @@ The 22:43 scan received all ten groups. The data view labels individual
 bytes for `2101` (`00 00 00 00`), `2103` (`00`) and `2104` (`FF 00 01 00`).
 A change such as `C 01 → 02` means the third data byte changed.
 Both editions have a separate five-byte seat and buckle group in
-`A_B_P4`. The P3 vehicle returned only four bytes and has no matching
-signal list. No seat state can be inferred from that comparison.
+`A_B_P4`. Its front buckle order is left then right. The separate
+`A_B_CAN_P4` profile reverses those positions. The P3 vehicle returned
+only four bytes and has no matching signal list. No seat state can be
+inferred from that comparison.
+
+The 31 December scan repeated all three short payloads above. The data
+view compares each valid reply of the same length against this reference
+even after restarting Prado View. For example, `C.0 1 → 0` means bit 0
+of the third byte cleared. The selected capture comparison stays separate.
 Groups `2109` through `210F` returned five printable bytes each. The
 reader shows them as text, preserves leading zeros and keeps their raw
 status. None of these groups can authorise a clear.
