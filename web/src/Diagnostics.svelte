@@ -4,7 +4,9 @@
  import type {OBDConnection,SRSReport,Snapshot} from './obd-connection.svelte';
  import Icon from './Icon.svelte';
  import SeatComparison from './SeatComparison.svelte';
- let seatMode=$state(false);
+ import {comparisons,type ComparisonMode} from './seat-comparison';
+ const modes:ComparisonMode[]=['seat','belt'];
+ let mode=$state<ComparisonMode|null>(null);
  let {obd,disabled,cancel,reading=$bindable()}:{obd:OBDConnection;disabled:boolean;cancel:()=>void;reading:boolean}=$props();
  let result=$state<Snapshot|null>(null);
  let confirming=$state(false),confirmation=$state(''),clearing=$state(false);
@@ -50,7 +52,7 @@
   try{
    const report:SRSReport=await api('obd/srs',{device},controller.signal);
    const snapshot={report,device,captured:new Date().toLocaleTimeString()};
-   if(!seatMode)result=snapshot;
+   if(!mode)result=snapshot;
    return snapshot;
   }catch(e){if(!controller.signal.aborted)error=(e as Error).message;}
   finally{reading=false;}
@@ -77,20 +79,22 @@
     <button class="button secondary stop" disabled={disabled} onclick={cancel}>Cancel read</button>
     <span role="status">Reading SRS…</span>
    {:else}
-    {#if !seatMode}
+    {#if !mode}
      <button class="button primary" onclick={read} disabled={disabled||!ready}>Read SRS once</button>
-     <button class="button secondary" disabled={disabled||!ready} onclick={()=>{seatMode=true;result=null;confirming=false;confirmation='';error='';}}>Compare seat positions</button>
+     {#each modes as option}
+      <button class="button secondary" disabled={disabled||!ready} onclick={()=>{mode=option;result=null;confirming=false;confirmation='';error='';}}>{comparisons[option].title}</button>
+     {/each}
     {/if}
     {#if !ready}<span role="status">{obd.state.error||obd.status}</span>{/if}
    {/if}
   </div>
-  {#if seatMode}
-   <SeatComparison {read} disabled={disabled||!ready||reading} busy={reading} close={()=>{seatMode=false;error='';}}/>
+  {#if mode}
+   <SeatComparison {mode} {read} disabled={disabled||!ready||reading} busy={reading} close={()=>{mode=null;error='';}}/>
   {/if}
   {#if error}<p class="failure" role="alert">{error}</p>{/if}
   <p class="warning">Treat codes as unconfirmed and have an active SRS warning checked by a qualified technician.</p>
  </div>
- {#if comparison&&!seatMode}
+ {#if comparison&&!mode}
   <div class="panel" aria-live="polite">
    <h2>Before and after</h2>
    <p>{comparison.outcome}</p>
@@ -107,7 +111,7 @@
    <button class="button secondary" disabled={reading||clearing} onclick={()=>obd.comparison=null}>Dismiss comparison</button>
   </div>
  {/if}
- {#if !seatMode&&result&&result.device===obd.device}
+ {#if !mode&&result&&result.device===obd.device}
   {@const report=result.report}
   {@const codes=report.reads?.flatMap(reply=>reply.candidate_dtcs??[])??[]}
   <div class="panel" aria-live="polite">

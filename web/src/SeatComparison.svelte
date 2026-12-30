@@ -1,12 +1,13 @@
 <script lang="ts">
  import type {Snapshot} from './obd-connection.svelte';
- import {positions,requests,captureProblem,comparePosition,captureText} from './seat-comparison';
- let {read,disabled,busy,close}:{read:()=>Promise<Snapshot|undefined>;disabled:boolean;busy:boolean;close:()=>void}=$props();
+ import {type ComparisonMode,comparisons,requests,captureProblem,comparePayloads,captureText} from './seat-comparison';
+ let {mode,read,disabled,busy,close}:{mode:ComparisonMode;read:()=>Promise<Snapshot|undefined>;disabled:boolean;busy:boolean;close:()=>void}=$props();
+ const guide=$derived(comparisons[mode]);
  let samples=$state<Snapshot[]>([]);
  let problem=$state('');
  let copied=$state(false);
  let raw=$state<HTMLTextAreaElement>();
- const complete=$derived(samples.length===positions.length);
+ const complete=$derived(samples.length===guide.steps.length);
  async function capture(){
   if(disabled||complete)return;
   problem='';
@@ -17,27 +18,27 @@
   if(!problem)samples.push(sample);
  }
  async function copy(){
-  try{await navigator.clipboard.writeText(captureText(samples));copied=true;}
+  try{await navigator.clipboard.writeText(captureText(samples,mode));copied=true;}
   catch{raw?.focus();raw?.select();}
  }
 </script>
 <section aria-labelledby="seat-title">
- <h3 id="seat-title">Compare seat positions</h3>
- <p>Keep the car parked and the buckle state unchanged. Move only the driver’s seat, then wait for it to stop before each read.</p>
+ <h3 id="seat-title">{guide.title}</h3>
+ <p>{guide.instructions}</p>
  <div class="steps">
-  {#each positions as position,i}
+  {#each guide.steps as step,i}
    <div class:current={i===samples.length} class:done={i<samples.length}>
-    <strong>{i+1} · {position}</strong>
+    <strong>{i+1} · {step}</strong>
     <small>{samples[i]?.captured??(i===samples.length?'Next reading':'Waiting')}</small>
    </div>
   {/each}
  </div>
  {#if !complete}
-  <p>Move the seat fully {samples.length===1?'backwards':'forwards'} within its normal travel.</p>
+  <p>{guide.prompt(samples.length)}</p>
  {/if}
  <div class="actions">
   {#if !complete}
-   <button class="button primary" disabled={disabled} onclick={capture}>Capture {positions[samples.length].toLowerCase()}</button>
+   <button class="button primary" disabled={disabled} onclick={capture}>Capture {guide.steps[samples.length].toLowerCase()}</button>
   {/if}
   {#if samples.length}
    <button class="button secondary" disabled={disabled} onclick={()=>{samples=[];problem='';copied=false;}}>Start over</button>
@@ -47,7 +48,7 @@
  {#if problem}<p role="alert">{problem}</p>{/if}
  {#if samples.length}
   <div class="results" aria-live="polite">
-   <div class="row"><small>Read</small>{#each positions as position}<small>{position}</small>{/each}</div>
+   <div class="row"><small>Read</small>{#each guide.steps as step}<small>{step}</small>{/each}</div>
    {#each requests as id}
     <div class="row">
      <strong>{id}</strong>
@@ -60,14 +61,14 @@
      {#if id==='13'}
       {@const frames=samples.map(s=>s.report.reads?.[2].frames.join())}
       <small>Fault response · {new Set(frames).size===1?'Unchanged':'Changed'}</small>
-     {:else}<small>{comparePosition(samples,id)}</small>{/if}
+     {:else}<small>{comparePayloads(samples,id)}</small>{/if}
     {/if}
    {/each}
   </div>
-  <p>These diagnostic replies may only describe faults. A matching pattern cannot confirm a seat signal, and unchanged data cannot diagnose a failed sensor.</p>
+  <p>These diagnostic replies may only describe faults. A matching pattern cannot confirm a live sensor signal, and unchanged data cannot diagnose a failed sensor.</p>
   <details>
    <summary>Raw frames</summary>
-   <textarea aria-label="Seat comparison frames" bind:this={raw} readonly value={captureText(samples)} rows={samples.length*5}></textarea>
+   <textarea aria-label={guide.frames} bind:this={raw} readonly value={captureText(samples,mode)} rows={samples.length*5}></textarea>
    <button class="button secondary" onclick={copy}>{copied?'Copied':'Copy frames'}</button>
   </details>
  {/if}
