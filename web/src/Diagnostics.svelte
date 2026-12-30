@@ -5,7 +5,7 @@
  import {modules,powertrain,scopeName,type DiagnosticReport} from './diagnostic-data';
  import ReadProgress from './ReadProgress.svelte';
  import ScanOverview from './ScanOverview.svelte';
- import {defaultCapture,readAllSystems,type ScanStep} from './vehicle-scan';
+ import {controllers,defaultCapture,readAllSystems,type ScanStep} from './vehicle-scan';
  import AirbagDiagnostics from './AirbagDiagnostics.svelte';
  import DiagnosticResults from './DiagnosticResults.svelte';
  import LiveEngine from './LiveEngine.svelte';
@@ -13,12 +13,7 @@
 
  let {obd,disabled,startScan=false,reading=$bindable()}:{obd:OBDConnection;disabled:boolean;startScan?:boolean;reading:boolean}=$props();
  const scan=$derived(obd.vehicleScan?.device===obd.device?obd.vehicleScan:undefined);
- const systems=[
-  {name:'Powertrain',target:'13',icon:'engine'},
-  ...modules.map(m=>({...m,icon:m.scope})),
-  {name:'Airbag SRS',target:'58',icon:'airbag'},
- ];
- const tabs=$derived(scan?[{name:'Overview',target:'',icon:'overview'},...systems]:systems);
+ const tabs=$derived(scan?[{name:'Overview',target:'',icon:'overview'},...controllers]:controllers);
  let tab=$state('Powertrain'),scope=$state('all');
  let label=$state(''),error=$state(''),selected=$state(''),watching=$state(false);
  let watched=$state.raw<string[]>([]);

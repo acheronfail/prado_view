@@ -1,5 +1,5 @@
 import {api} from './api.ts';
-import {received,type DiagnosticReport} from './diagnostic-data.ts';
+import {modules,received,type DiagnosticReport} from './diagnostic-data.ts';
 import {extraSRSReport} from './srs-data.ts';
 import type {OBDConnection,SRSReport} from './obd-connection.svelte';
 import type {OBDState} from './types';
@@ -54,6 +54,30 @@ export function scanStats(report?:DiagnosticReport|SRSReport){
   }else if(!r.negative_response&&r.frames?.length)replies++;
  }
  return {requests:reads.length,replies,raw,silent,unsupported,codes:[...codes]};
+}
+
+// Display order is shared with the sidebar and independent of the wire order.
+export const controllers=[
+ {name:'Powertrain',target:'13',icon:'engine'},
+ ...modules.map(m=>({...m,icon:m.scope})),
+ {name:'Airbag SRS',target:'58',icon:'airbag'},
+];
+
+type ScanRow=ReturnType<typeof scanStats>&{step:ScanStep};
+export function groupControllers(rows:ScanRow[]){
+ return controllers.flatMap(({name,target})=>{
+  const matches=rows.filter(r=>r.step.target===target);
+  if(!matches.length)return [];
+  const available=matches.filter(r=>r.step.report?.operation_id);
+  const capture=available.find(r=>r.codes.length)??available[0];
+  return [{
+   name,target,step:capture?.step,failed:matches.some(r=>r.step.state==='failed'),
+   codes:[...new Set(matches.flatMap(r=>r.codes))],
+   requests:matches.reduce((n,r)=>n+r.requests,0),
+   replies:matches.reduce((n,r)=>n+r.replies,0),
+   raw:matches.reduce((n,r)=>n+r.raw,0),
+  }];
+ });
 }
 
 // The ELM has just one K-line target. The owner returns a result before

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {defaultCapture,readAllSystems,scanStats} from './vehicle-scan.ts';
+import {groupControllers,defaultCapture,readAllSystems,scanStats} from './vehicle-scan.ts';
 
 const connected=()=>({status:'connected',device:'test',sample:{time:new Date().toISOString()}});
 const fixture=()=>({
@@ -144,4 +144,22 @@ test('controller navigation prefers the main scan but preserves newer manual rea
   assert.equal(defaultCapture([supplement,main]),supplement);
   assert.equal(defaultCapture([],scan),undefined);
  }
+});
+
+test('group by controller without counting included reads or duplicate codes twice',()=>{
+ const row=(target,id,codes=[],state='done')=>{
+  const report=id?{operation_id:id,reads:[{...reply('13'),codes:codes.map(code=>({code}))}]}:undefined;
+  return {step:{target,state,report},...scanStats(report)};
+ };
+ const groups=groupControllers([
+  row('58','read',['B1153']),row('58','lists',['B1153']),row('58','data',[],'failed'),
+  row('29','abs',['B1153']),row('40','body'),row('40',null,[],'included'),
+  row('13','main'),row('13','supplement',['P0171'])
+ ]);
+ assert.deepEqual(groups.map(g=>g.name),['Powertrain','Body','ABS / VSC','Airbag SRS']);
+ assert.deepEqual(groups.map(g=>g.codes),[['P0171'],[],['B1153'],['B1153']]);
+ assert.deepEqual(groups.map(g=>g.step.report.operation_id),['supplement','body','abs','read']);
+ assert.equal(groups[1].requests,1);
+ assert.equal(groups[3].replies,3);
+ assert.ok(groups[3].failed);
 });
