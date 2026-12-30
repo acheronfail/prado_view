@@ -367,3 +367,36 @@ one-press switches because they act immediately. Map/curve editors use the same
 compact Edit control; disclosure editors put it at the top of their open content.
 Cancel precedes Review changes, with actions aligned right. Explicit map/reset,
 level-capture and calibration actions retain their distinct labels.
+
+## Desktop updates
+
+Install the first Prado View release manually from GitHub Releases. Extract
+the ZIP to a writable folder and keep the original names. On macOS move
+`PradoView.app` out of Downloads before launching. On Windows and Linux
+keep `PradoView-NOTICES.txt` next to the executable. Existing GasScope users
+continue to use their old data folder if no PradoView folder exists.
+
+Release builds check GitHub on startup. Click the Prado View name in the
+header to check again or hover to see the installed version. Save your work,
+disconnect the LPG and OBD adapters and choose **Install and restart**.
+The app verifies the Ed25519 signature and the archive size and SHA-256
+before extracting it. It checks both connections again before shutdown.
+The helper restores the old files if the replacement UI fails to start.
+If an interrupted install leaves a `.pradoview-update/old` folder, preserve
+it for recovery. Local development builds and browser mode skip updates.
+
+### Publishing
+
+The Prado View workflow tests pushes to master and pull requests. A stable
+`vMAJOR.MINOR.PATCH` tag builds macOS arm64 and amd64, Windows amd64 and
+Linux amd64 ZIPs and publishes them with `update.json` and `update.json.sig`.
+The macOS bundles are ad-hoc signed and unnotarized. The update signature
+is independent of Apple signing.
+
+The workflow embeds the repository name and the Actions variable
+`PRADOVIEW_UPDATE_PUBLIC_KEY`. Only the release signing step reads the
+Actions secret `PRADOVIEW_UPDATE_SEED`. Both are base64-encoded 32-byte
+values from one Ed25519 key pair. Keep the same key pair across releases.
+The updater uses anonymous HTTPS, so make the repository public before
+distributing the first release. Publish after renaming so the embedded
+URL uses the intended repository name.
