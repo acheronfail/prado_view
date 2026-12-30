@@ -3,7 +3,6 @@ package obd
 import (
 	"bufio"
 	"context"
-	"encoding/hex"
 	"fmt"
 	"io"
 	"reflect"
@@ -20,7 +19,7 @@ type SRSRead struct {
 	Candidates []string `json:"candidate_dtcs,omitempty"`
 }
 
-type SRSExchange struct {
+type DiagnosticExchange struct {
 	Time      string `json:"time"`
 	Direction string `json:"direction"`
 	Hex       string `json:"hex"`
@@ -29,19 +28,19 @@ type SRSExchange struct {
 }
 
 type SRSReport struct {
-	Label          string        `json:"label,omitempty"`
-	Trace          []SRSExchange `json:"trace,omitempty"`
-	OperationID    string        `json:"operation_id,omitempty"`
-	LogFile        string        `json:"log_file,omitempty"`
-	CapturedAt     string        `json:"captured_at,omitempty"`
-	ClearRaw       string        `json:"clear_raw,omitempty"`
-	SnapshotID     string        `json:"snapshot_id,omitempty"`
-	ClearAttempted bool          `json:"clear_attempted,omitempty"`
-	ClearReply     *SRSRead      `json:"clear_reply,omitempty"`
-	Error          string        `json:"error,omitempty"`
-	Adapter        string        `json:"adapter"`
-	Reads          []SRSRead     `json:"reads"`
-	Note           string        `json:"note"`
+	Label          string               `json:"label,omitempty"`
+	Trace          []DiagnosticExchange `json:"trace,omitempty"`
+	OperationID    string               `json:"operation_id,omitempty"`
+	LogFile        string               `json:"log_file,omitempty"`
+	CapturedAt     string               `json:"captured_at,omitempty"`
+	ClearRaw       string               `json:"clear_raw,omitempty"`
+	SnapshotID     string               `json:"snapshot_id,omitempty"`
+	ClearAttempted bool                 `json:"clear_attempted,omitempty"`
+	ClearReply     *SRSRead             `json:"clear_reply,omitempty"`
+	Error          string               `json:"error,omitempty"`
+	Adapter        string               `json:"adapter"`
+	Reads          []SRSRead            `json:"reads"`
+	Note           string               `json:"note"`
 }
 
 // ReadPradoSRS is a single experimental session. Never return an engine
@@ -92,25 +91,13 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, a
 		report.Note = "Experimental identifier availability request. A response does not establish live sensor support."
 	}
 	c := &Client{input: bufio.NewReader(transport), output: transport}
-	banner, err := c.srsCommand(ctx, "ATZ")
+	report.Adapter, err = c.initModule(ctx, 0x58)
 	if err != nil {
 		return report, err
 	}
-	report.Adapter = strings.Join(banner, " ")
-	if !strings.Contains(report.Adapter, "ELM327") {
-		return report, fmt.Errorf("expected ELM327 banner, got %q", banner)
-	}
-	// Use the existing adapter's 9600 baud slow init, with a different
-	// physical target. TP4 has no automatic protocol search. H1 keeps
-	// addresses and checksums. ATAL allows longer diagnostic replies.
-	for _, cmd := range []string{"ATE0", "ATL0", "ATH1", "ATM0", "ATIB96", "ATIIA58", "ATSH8158F0", "ATTP4", "ATAL"} {
-		if err := c.srsOK(ctx, cmd); err != nil {
-			return report, err
-		}
-	}
 	// End the adapter's periodic K-line traffic even on a malformed reply.
 	defer func() {
-		if closeErr := c.srsOK(ctx, "ATPC"); err == nil {
+		if closeErr := c.adapterOK(context.WithoutCancel(ctx), "ATPC"); err == nil {
 			err = closeErr
 		}
 	}()
@@ -118,7 +105,7 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, a
 	// Each is requested once. No retries or fallback to other controllers.
 	positive := false
 	for _, request := range requests {
-		lines, e := c.srsCommand(ctx, request)
+		lines, e := c.diagnosticCommand(ctx, request)
 		if e != nil {
 			return report, e
 		}
@@ -151,7 +138,7 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, a
 		// ISO 14230-3 §8.5. One physically addressed request without a
 		// manufacturer-specific group. Never retry, even on a lost reply.
 		report.ClearAttempted = true
-		lines, e := c.srsCommand(ctx, "14")
+		lines, e := c.diagnosticCommand(ctx, "14")
 		if e != nil {
 			return report, fmt.Errorf("clear outcome unknown: %w", e)
 		}
@@ -165,27 +152,6 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, a
 		}
 	}
 	return report, nil
-}
-
-// A shared adapter must be at a prompt before engine polling can resume.
-// Honor cancellation between commands, draining the bounded transport reply
-// for a command already in flight.
-func (c *Client) srsCommand(ctx context.Context, cmd string) ([]string, error) {
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	return c.command(context.WithoutCancel(ctx), cmd)
-}
-
-func (c *Client) srsOK(ctx context.Context, cmd string) error {
-	lines, err := c.srsCommand(ctx, cmd)
-	if err != nil {
-		return err
-	}
-	if len(lines) != 1 || lines[0] != "OK" {
-		return fmt.Errorf("adapter rejected %s: %q", cmd, lines)
-	}
-	return nil
 }
 
 func parseSRS(request string, lines []string) (SRSRead, error) {
@@ -205,21 +171,10 @@ func parseSRS(request string, lines []string) (SRSRead, error) {
 		if s == "" {
 			continue
 		}
-		frame, err := hex.DecodeString(s)
-		if err != nil || len(frame) < 5 || frame[0]&0xc0 != 0x80 || int(frame[0]&0x3f) != len(frame)-4 {
-			return read, fmt.Errorf("missing or malformed KWP frame %q", line)
+		data, err := kwpPayload(s, 0x58)
+		if err != nil {
+			return read, err
 		}
-		if frame[1] != 0xf0 || frame[2] != 0x58 {
-			return read, fmt.Errorf("unexpected KWP destination/source %02X/%02X", frame[1], frame[2])
-		}
-		var sum byte
-		for _, b := range frame[:len(frame)-1] {
-			sum += b
-		}
-		if sum != frame[len(frame)-1] {
-			return read, fmt.Errorf("invalid KWP checksum in %q", line)
-		}
-		data := frame[3 : len(frame)-1]
 		if read.Negative != "" || (data[0] == 0x7f && len(read.Frames) > 0) {
 			return read, fmt.Errorf("ambiguous KWP responses %q", lines)
 		}

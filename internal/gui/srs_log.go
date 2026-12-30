@@ -19,7 +19,7 @@ import (
 
 // A separate JSONL journal keeps diagnostic traffic out of the telemetry
 // decoder. Each line can be read even if a later operation was interrupted.
-type srsLog struct {
+type diagnosticLog struct {
 	file             *os.File
 	name, id, device string
 	err              error
@@ -27,7 +27,7 @@ type srsLog struct {
 	receiving        bool
 	raw              strings.Builder
 	label            string
-	trace            []obd.SRSExchange
+	trace            []obd.DiagnosticExchange
 }
 
 type srsComparison struct {
@@ -36,7 +36,18 @@ type srsComparison struct {
 	Outcome string        `json:"outcome"`
 }
 
-func (c *Controller) startSRSLog(device string, req srsRequest) (*srsLog, error) {
+func (c *Controller) startSRSLog(device string, req srsRequest) (*diagnosticLog, error) {
+	action := "read"
+	if req.availability {
+		action = "availability"
+	}
+	if req.clearID != "" {
+		action = "clear"
+	}
+	return c.startDiagnosticLog(device, "srs", req.label, map[string]any{"action": action, "snapshot_id": req.clearID})
+}
+
+func (c *Controller) startDiagnosticLog(device, kind, label string, fields map[string]any) (*diagnosticLog, error) {
 	c.mu.Lock()
 	session := c.state.Session
 	recording := ""
@@ -53,26 +64,18 @@ func (c *Controller) startSRSLog(device string, req srsRequest) (*srsLog, error)
 	var err error
 	id := time.Now().UTC().Format("20060102T150405.000000000Z")
 	if recording != "" {
-		file, err = os.OpenFile(filepath.Join(dir, strings.TrimSuffix(recording, ".jsonl")+".srs.jsonl"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
+		file, err = os.OpenFile(filepath.Join(dir, strings.TrimSuffix(recording, ".jsonl")+"."+kind+".jsonl"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)
 	} else {
-		file, err = os.CreateTemp(dir, "unrecorded-"+id+"-*.srs.jsonl")
+		file, err = os.CreateTemp(dir, "unrecorded-"+id+"-*."+kind+".jsonl")
 	}
 	if err != nil {
 		return nil, err
 	}
-	log := &srsLog{file: file, name: filepath.Base(file.Name()), id: id, device: device, label: req.label}
-	action := "read"
-	if req.availability {
-		action = "availability"
-	}
-	if req.clearID != "" {
-		action = "clear"
-	}
-	log.event("start", map[string]any{
-		"schema": 1, "action": action, "version": updater.Version,
-		"session": session, "recording": recording, "device": device, "obd": state,
-		"snapshot_id": req.clearID, "label": req.label,
-	})
+	log := &diagnosticLog{file: file, name: filepath.Base(file.Name()), id: id, device: device, label: label}
+	fields["schema"], fields["version"] = 1, updater.Version
+	fields["session"], fields["recording"], fields["device"], fields["obd"] = session, recording, device, state
+	fields["label"] = label
+	log.event("start", fields)
 	log.sync()
 	if log.err != nil {
 		file.Close()
@@ -81,7 +84,7 @@ func (c *Controller) startSRSLog(device string, req srsRequest) (*srsLog, error)
 	return log, nil
 }
 
-func (l *srsLog) event(kind string, fields map[string]any) {
+func (l *diagnosticLog) event(kind string, fields map[string]any) {
 	if l.err != nil {
 		return
 	}
@@ -92,17 +95,17 @@ func (l *srsLog) event(kind string, fields map[string]any) {
 	fields["operation_id"] = l.id
 	l.err = json.NewEncoder(l.file).Encode(fields)
 }
-func (l *srsLog) sync() {
+func (l *diagnosticLog) sync() {
 	if l.err == nil {
 		l.err = l.file.Sync()
 	}
 }
 
-// The OBD worker is the sole reader/writer. Attach only for SRS work,
+// The OBD worker is the sole reader/writer. Attach only for diagnostic work,
 // including the engine speed checks that precede a confirmed clear.
 type diagnosticPort struct {
 	io.ReadWriter
-	log *srsLog
+	log *diagnosticLog
 }
 
 func (p *diagnosticPort) Write(b []byte) (int, error) {
@@ -145,8 +148,8 @@ func (p *diagnosticPort) Read(b []byte) (int, error) {
 	return n, err
 }
 
-func (l *srsLog) wire(kind string, b []byte, err error) {
-	chunk := obd.SRSExchange{Time: time.Now().UTC().Format(time.RFC3339Nano), Direction: kind, Hex: hex.EncodeToString(b), Text: string(b)}
+func (l *diagnosticLog) wire(kind string, b []byte, err error) {
+	chunk := obd.DiagnosticExchange{Time: time.Now().UTC().Format(time.RFC3339Nano), Direction: kind, Hex: hex.EncodeToString(b), Text: string(b)}
 	fields := map[string]any{"hex": chunk.Hex, "text": chunk.Text, "time": chunk.Time}
 	if err != nil {
 		chunk.Error = err.Error()
@@ -157,14 +160,14 @@ func (l *srsLog) wire(kind string, b []byte, err error) {
 	l.event(kind, fields)
 }
 
-func (l *srsLog) stamp(r *obd.SRSReport) {
+func (l *diagnosticLog) stamp(r *obd.SRSReport) {
 	r.Label = l.label
 	r.OperationID = l.id
 	r.LogFile = l.name
 	r.CapturedAt = time.Now().UTC().Format(time.RFC3339Nano)
 }
 
-func (c *Controller) finishSRSLog(l *srsLog, req srsRequest, before obd.SRSReport, r *obd.SRSReport, opErr error) error {
+func (c *Controller) finishSRSLog(l *diagnosticLog, req srsRequest, before obd.SRSReport, r *obd.SRSReport, opErr error) error {
 	if r.OperationID == "" {
 		l.stamp(r)
 	}

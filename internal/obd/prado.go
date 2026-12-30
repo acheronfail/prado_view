@@ -222,6 +222,16 @@ func (c *Client) command(ctx context.Context, command string) ([]string, error) 
 	return nil, fmt.Errorf("adapter reply to %s exceeded 4096 bytes", command)
 }
 
+// Keep the shared reader at an ELM prompt even if a diagnostic HTTP request
+// is cancelled. The adapter has a finite read timeout and disconnecting
+// closes the port. Cancellation is honoured before the next command.
+func (c *Client) diagnosticCommand(ctx context.Context, command string) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return c.command(context.WithoutCancel(ctx), command)
+}
+
 func (c *Client) readPID(ctx context.Context, pid byte, size int) ([]byte, error) {
 	command := fmt.Sprintf("01%02X", pid)
 	// Only shorten the adapter's final wait after an unrestricted query has

@@ -89,7 +89,7 @@ func verifySRSJournal(t *testing.T, dir, recording string, before, clear, after 
 
 func TestSRSJournalWriteFailureBlocksClear(t *testing.T) {
 	var port bytes.Buffer
-	p := diagnosticPort{ReadWriter: &port, log: &srsLog{err: errors.New("disk full")}}
+	p := diagnosticPort{ReadWriter: &port, log: &diagnosticLog{err: errors.New("disk full")}}
 	if _, err := p.Write([]byte("14\r")); err == nil || port.Len() != 0 {
 		t.Fatal("sent unlogged clear")
 	}
