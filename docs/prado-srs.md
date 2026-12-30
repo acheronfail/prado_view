@@ -40,7 +40,8 @@ bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
 ## Capture history
 
 Enter an optional label before each read. Select a timestamp to inspect that
-capture and choose any read as the baseline. The table groups captures by
+capture. The default baseline is the previous capture of the same kind.
+Choose another baseline to compare with a specific read. The table groups captures by
 adapter for the life of the app. **Copy captures** copies the current
 adapter's history as JSON, including the individual transfers.
 **View replies** jumps directly to the selected capture’s raw response table.
@@ -81,6 +82,16 @@ have no verified data-list labels for them. Compare the raw frames and
 bits between two data captures. No additional IDs were read in the
 original availability check. This operation uses the general diagnostic
 journal and requires a new ordinary snapshot before clearing.
+
+The 22:43 scan received all ten groups. The data view labels individual
+bytes for `2101` (`00 00 00 00`), `2103` (`00`) and `2104` (`FF 00 01 00`).
+A change such as `C 01 → 02` means the third data byte changed.
+Both editions have a separate five-byte seat and buckle group in
+`A_B_P4`. The P3 vehicle returned only four bytes and has no matching
+signal list. No seat state can be inferred from that comparison.
+Groups `2109` through `210F` returned five printable bytes each. The
+reader shows them as text, preserves leading zeros and keeps their raw
+status. None of these groups can authorise a clear.
 
 ## Buckle and seat position
 

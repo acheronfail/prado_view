@@ -81,3 +81,18 @@ export function clearReason(current:Snapshot|undefined,latest:Snapshot|undefined
  if(!Number.isFinite(age)||age<0||age>=300000)return 'Snapshot expired. Use Read SRS once, then clear within five minutes.';
  return '';
 }
+
+// Use the last comparable capture by default. A Read all run also
+// records a code snapshot and two lists before the data groups.
+export function previousSRS(rows:Snapshot[],current:Snapshot){
+ const index=rows.indexOf(current);
+ const kind=current.kind==='clear'?'read':current.kind;
+ return rows.slice(0,index).reverse().find(row=>row.kind===kind)??current;
+}
+
+export function changedBytes(a?:SRSReply,b?:SRSReply){
+ if(!a||!b||a.request!==b.request||!/^210[134]$/.test(a.request))return '';
+ const x=payload(a),y=payload(b);
+ if(x.length!==y.length||x.length>4)return '';
+ return x.flatMap((v,i)=>v===y[i]?[]:[String.fromCharCode(65+i)+' '+v+' → '+y[i]]).join(' · ');
+}

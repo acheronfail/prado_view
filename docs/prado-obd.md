@@ -79,6 +79,14 @@ sources of information.
 - **Unavailable** includes missing, rejected, malformed and incomplete
   responses. Check the individual reply for the reason. A silent controller
   does not establish that there are no faults.
+- **Support gaps** groups explicit unsupported replies (negative response
+  codes `11` and `12`) and silence also observed in both 30 December
+  reference sessions. The latter requires the same `0100` mask (`BF 9F A8 91`)
+  and NO DATA on `0180`, `0600`, `050001`, `050002`, `050010` or `050020`.
+  For `03` it also requires a zero emissions count in this scan's `0101`.
+  The app sends these requests on each scan. Silence never establishes
+  lack of support. The journal keeps the original status and adds an
+  `availability` field. Initialisation failures remain separate.
 - **Supported IDs** shows the returned availability bytes. A controller
   can advertise identifiers without a reviewed Prado mapping. The app
   lists any skipped `21` requests next to the mask.
@@ -94,8 +102,8 @@ installed equipment. Addresses and commands below are hexadecimal.
 | --- | --- | --- |
 | `13` | Engine, transmission and cruise | [Engine polling](../research/obd-aus-20261116/README.md), support masks and [A/C signals](../research/obd-ac-20261116/README.md) captured. Other Toyota fields are provisional. |
 | `58` | Airbag | [Validated snapshot](prado-srs.md#2004-prado-grande-capture), four-byte ID mask and two replies that omit the requested list selector. |
-| `40` | Body | Two initialisation failures. Buckle, brake, door, lighting, mirror and wiper inputs remain unverified. |
-| `29` | ABS / VSC | Two support pages, code count, code list and eight data groups received. ID `30` was advertised and will be requested as raw data on a new read. |
+| `40` | Body | Both the normal and direct switch reads failed to initialise. Buckle, brake, door, lighting, mirror and wiper inputs remain unverified. |
+| `29` | ABS / VSC | Two support pages, code count, code list and eight data groups received. An additional ID `30` returned the text `60230`. Its meaning is unknown. |
 | `38` | TEMS / rear air suspension | One support page, code count, code list and ten data groups including height, damper, voltage and switch readings received. |
 | `A1` | Driver door | Initialisation failed. Window, mirror and switch data remain unverified. |
 
@@ -112,17 +120,22 @@ off and checks service, identifiers, lengths and message order.
   `13` reply with three empty pairs is interpreted only when the same scan
   also received both zero counts in `01E1`.
 - The ECU answered `01C0` and `01E0` even though `0180` was silent and
-  `01A0` supplied only `E0 C1`. A missing part of a support map cannot rule
-  out ATF or cruise data. Use the separate **ATF & cruise** scan to check.
-  The automatic scan never fills the missing bytes with zeros.
+  `01A0` supplied only `E0 C1`. The direct ATF and cruise reads both worked.
+  For this exact short response, **Read powertrain** and **Toyota data**
+  also check nine more entries found in both P3 catalogues. They cover
+  injection volume (`01A9`), judder (`01B1`), accelerator and throttle
+  (`01B2`, `01B3`), lean sensors (`01B7`, `01B8`), shaft speeds (`01BC`,
+  `01BD`) and oil pressure (`01BE`). These are experimental on this car.
+  The support map stays unchanged. A full map still controls its own reads.
 - `01D1` has a matching EGR enumeration in both catalogues. `01DA` and
   `01DB` use Japanese VVT definitions as candidates. The European files
   only label the individual bytes. Printable `01D3` bytes and set `01D8`
   bits have no verified vehicle-specific meaning. `01CB` remains raw.
 - The ABS and suspension readers compare `21E1` with the number of `13`
   code pairs. Agreement cannot establish when a code was set. The ABS
-  steering angle can return the limit of its display range. Treat that
-  value as unconfirmed. See Toyota RM990E
+  steering response `83 FF` gives 1150.875° using the scale in both
+  catalogues. The reader shows both display endpoints as raw limits.
+  Neither endpoint proves the wheel position or a sensor fault. See Toyota RM990E
   [steering angle checks](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_0784.pdf).
 
 ### Body switches
@@ -142,7 +155,14 @@ Only that standalone initialisation error on the first body or door request
 triggers one retry. Both catalogues have longer timing values for these
 controllers. The retry uses `ATST50` and `ATAT0` for a fixed 320 ms response
 timeout and `ATKW0` for legacy keywords. These ELM settings are experimental.
-The database values do not specify the exact cause or an ELM command.
+The 22:43 scan still failed with those settings. The updated retry
+reapplies the physical target, leaves 5.1 seconds of quiet time and uses
+[`AT SI`](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf)
+to perform the five-baud initialisation separately. An OK permits the
+original request after 250 ms. A lone `?` falls back to implicit init.
+An explicit failure ends the attempt before sending the request again.
+These intervals need a live test. The database timing fields do not
+specify an ELM command or establish the cause of the previous failures.
 The journal includes both attempts. Each frame must still pass all address,
 service and checksum checks. Normal engine setup resets the adapter.
 
@@ -200,7 +220,9 @@ Alternatively, pass `--extracted OLD_EU_DIR NEW_EU_GEN_DIR`. Each directory
 must contain the selected `.ddb` files. Add `--japanese OLD_JP_DIR NEW_JP_DIR`
 for the VVT cross-check. The normal archive check includes both regions.
 The script checks the GRJ profile, routes, timing fields, read templates,
-code mappings, status enumerations and body switch offsets.
+code mappings, direct engine read layouts, steering scale, status enumerations
+and body switch offsets. Include `A_B_P4.ddb` in both extracted directories
+for the additional SRS layout check.
 It compares the two data lists by label, identifier, bit
 range, scale and unit. The matching field count includes variants and
 options beyond this vehicle. A numeric scale lists numerator, denominator,

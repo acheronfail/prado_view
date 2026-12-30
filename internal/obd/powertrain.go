@@ -53,6 +53,17 @@ func (s *diagnosticScan) powertrain(scope string) {
 			s.parameters(1, enabled, format)
 		}
 		if scope != "sensors" {
+			// The recorded short page cannot address the whole range.
+			// Directly check reviewed P3 signals without adding
+			// synthetic supported bits to the ECU report.
+			for _, page := range s.report.Reads {
+				if page.Request == "01A0" && page.Status == "raw" && len(page.Data) == 1 && page.Data[0] == "E0 C1" {
+					for _, id := range []byte{0xa9, 0xb1, 0xb2, 0xb3, 0xb7, 0xb8, 0xbc, 0xbd, 0xbe} {
+						s.sensor(1, id, format)
+					}
+					break
+				}
+			}
 			for id := 0x81; id <= 0xff; id++ {
 				if enabled[id] && id%32 != 0 {
 					s.sensor(1, byte(id), format)

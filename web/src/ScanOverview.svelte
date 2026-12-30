@@ -18,18 +18,21 @@
  const rows=$derived(scan.steps.map(step=>{
   const report=step.report??(step===current?progress:undefined);
   const stats=scanStats(report);
-  const missing=stats.requests-stats.replies;
+  const missing=stats.requests-stats.replies-stats.silent-stats.unsupported;
   const noConnection=report&&'scope' in report&&report.reads.some(r=>r.status==='init_failed');
   const status=step.state==='queued'?(running?'Queued':'Not run'):
    step.state==='included'?(step.target==='13'?'In powertrain':'In body'):
    step.state==='reading'?'Reading…':step.state==='cancelled'?'Cancelled':
    noConnection?'No connection':step.error?'Partial read':missing?missing+' unavailable':
-   stats.requests?'Received':'No replies';
+   stats.silent||stats.unsupported?(stats.silent+stats.unsupported)+' support gaps':stats.requests?'Received':'No replies';
   return {step,...stats,status,warning:step.state==='failed'||step.state==='done'&&missing>0};
  }));
  const replies=$derived(rows.reduce((n,r)=>n+r.replies,0));
  const requests=$derived(rows.reduce((n,r)=>n+r.requests,0));
  const raw=$derived(rows.reduce((n,r)=>n+r.raw,0));
+ const silent=$derived(rows.reduce((n,r)=>n+r.silent,0));
+ const unsupported=$derived(rows.reduce((n,r)=>n+r.unsupported,0));
+ const other=$derived(requests-replies-silent-unsupported);
  const codes=$derived(Array.from(new Set(rows.flatMap(r=>r.codes))));
  const seconds=$derived(scan.finished?Math.round((Date.parse(scan.finished)-Date.parse(scan.started))/1000):0);
  const heading=$derived(({running:'Reading all systems',cancelled:'Scan cancelled',stopped:'Scan stopped',finished:'Scan complete'})[scan.state]);
@@ -57,7 +60,9 @@
  <div class="totals">
   <span><b>{replies} / {requests}</b> replies</span>
   <span><b>{raw}</b> raw only</span>
-  <span class:warn={requests>replies}><b>{requests-replies}</b> unavailable</span>
+  {#if silent}<span><b>{silent}</b> silent as before</span>{/if}
+  {#if unsupported}<span><b>{unsupported}</b> unsupported</span>{/if}
+  <span class:warn={other>0}><b>{other}</b> other unavailable</span>
   <span class:warn={!!codes.length}><b>{codes.length}</b> distinct {codes.length===1?'code':'codes'}</span>
  </div>
  {#if scan.error}<p role="alert" class="error">{scan.error}</p>{/if}
@@ -82,6 +87,7 @@
   {#if running}
    <p>Keep the vehicle parked with ignition on and the diagnostic jumper removed. This scan only reads data.</p>
   {:else}
+   {#if silent}<p>Silent requests also returned NO DATA in both reference scans. Support is unknown. Open Powertrain → Support gaps to review.</p>{/if}
    <p>Choose a row to inspect its replies. Codes may be current or stored. An unavailable result leaves the system’s status unknown.</p>
   {/if}
   <p class="journal">Journal label · <code>{scan.label}</code> · sessions/diagnostics/</p>

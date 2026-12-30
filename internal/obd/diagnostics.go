@@ -67,6 +67,7 @@ type DiagnosticRead struct {
 	Time            time.Time         `json:"time"`
 	DurationMS      int64             `json:"duration_ms"`
 	Status          string            `json:"status"`
+	Availability    string            `json:"availability,omitempty"`
 	Note            string            `json:"note,omitempty"`
 	Lines           []string          `json:"lines"`
 	InitialLines    []string          `json:"initial_lines,omitempty"`
@@ -213,6 +214,7 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 			r.DTCCount = nil
 			r.MIL = nil
 			r.SelectorOmitted = false
+			r.Availability = ""
 			if r.Status != "init_failed" {
 				r.Status = "invalid"
 			}
@@ -242,10 +244,27 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 // NO DATA is silence, even if a separate counter reports zero. Keep that
 // distinction visible in the journal, filters and the code summary.
 func (s *diagnosticScan) explainSilence(r *DiagnosticRead) {
+	// Both Dec 30 logs have these exact NO DATA results on this profile.
+	// Never suppress the request or infer unsupported from silence. For
+	// service 03 require an independently observed zero count as well.
+	known := false
+	if s.source == 0 && len(s.report.Reads) > 0 {
+		page := s.report.Reads[0]
+		known = page.Request == "0100" && page.Status == "ok" && len(page.Data) == 1 && page.Data[0] == "BF 9F A8 91"
+	}
+	if known {
+		switch r.Request {
+		case "0180", "0600", "050001", "050002", "050010", "050020":
+			r.Availability = "profile_silence"
+		}
+	}
 	switch r.Request {
 	case "03":
 		for _, prev := range s.report.Reads {
 			if prev.Request == "0101" && prev.MIL != nil && prev.DTCCount != nil {
+				if known && *prev.DTCCount == 0 {
+					r.Availability = "profile_silence"
+				}
 				r.Note = fmt.Sprintf("0101 reported %d stored emission codes. No separate list was received", *prev.DTCCount)
 				return
 			}
@@ -334,6 +353,7 @@ func diagnosticPayloads(r *DiagnosticRead, source byte) ([][]byte, error) {
 			r.Note = fmt.Sprintf("ECU declined · NRC %02X", data[2])
 			switch data[2] {
 			case 0x11, 0x12:
+				r.Availability = "unsupported"
 				r.Note = fmt.Sprintf("Service or parameter unsupported · NRC %02X", data[2])
 			case 0x22:
 				r.Note = "Conditions not met · NRC 22"
@@ -419,7 +439,7 @@ func (s *diagnosticScan) pages(group string, service, start byte, suffix string,
 				// Never zero-pad or shift the two observed bytes into a
 				// made-up support mask. In particular don't enable a watch.
 				r.Page = true
-				r.raw("Only two of four mask bytes returned. A1–BF support unknown. Try ATF & cruise separately")
+				r.raw("Only two of four mask bytes returned. A1–BF support unknown. Direct reads are independent of this mask")
 				return nil
 			}
 			if len(data) != 4 {

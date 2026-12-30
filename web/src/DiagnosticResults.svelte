@@ -23,11 +23,13 @@
  const fields=$derived(rows.reduce((n,r)=>n+(r.fields?.length??0),0));
  const raw=$derived(rows.filter(r=>r.status==='raw').length);
  const issues=$derived(rows.filter(r=>!received(r)).length);
+ const support=$derived(rows.filter(r=>r.availability).length);
  const filters=$derived([
   {value:'',name:'All',count:rows.length},
   {value:'received',name:'Received',count:rows.length-issues},
   {value:'raw',name:'Raw only',count:raw},
   {value:'issues',name:'Unavailable',count:issues},
+  ...(support||filter==='support'?[{value:'support',name:'Support gaps',count:support}]:[]),
   {value:'changed',name:'Changed',count:changed},
  ]);
  const currentFilter=$derived(!pending&&filter==='changed'&&!previous?'':filter);
@@ -102,6 +104,7 @@
   {#if previous}<span class="compared">vs <b>{localTime(previous.started)}</b></span>{/if}
   {#if !pending&&Number.isFinite(seconds)&&seconds>=0}<span class="duration">{seconds.toFixed(1)} s</span>{/if}
  </div>
+ {#if support}<p class="support">Support gaps include services the ECU reports as unsupported and requests also silent in both reference scans. Silence alone leaves support unknown.</p>{/if}
  {#if distinctError}<p class="problem" role="alert">{report.error}</p>{/if}
  {#if copyState==='failed'}<p class="problem" role="alert">Clipboard unavailable. Use the saved diagnostic journal below.</p>{/if}
  {#if rows.length||pending}
@@ -184,6 +187,7 @@
  .faults{border-radius:5px;padding:2px 7px;background:#fff1dc;font-weight:650}
  .duration{margin-left:auto;font-variant-numeric:tabular-nums}
  .toolbar{position:sticky;top:var(--results-top);z-index:8;background:#fff;padding:9px 15px;gap:8px;border-top:1px solid #e6ecf1;box-shadow:0 2px 4px #1534540a}
+ .support{font-size:12px;padding:4px 16px 10px;color:#52677b}
  .filters{gap:3px;flex:none;margin-right:auto}
  .filters button{color:#4e6375;border-radius:6px;padding:6px 9px;font-size:12px;font-weight:570;white-space:nowrap}
  .filters button span{font-variant-numeric:tabular-nums;opacity:.8;margin-left:2px}
@@ -210,7 +214,7 @@
  th{background:#f6f8fa;position:sticky;top:0;font-weight:610}
  td{color:#283d52;font-family:ui-monospace,monospace}
  @media(max-width:1110px){.title>select{max-width:255px}.title label select{max-width:154px}.filters button{padding:6px}.toolbar{gap:6px}.toolbar input{width:180px}.groups{width:128px}}
- @media(max-width:1000px){.filters{display:none}.compact{display:block}.toolbar input{flex:1;max-width:none}.toolbar select{width:157px}}
+ @media(max-width:1190px){.filters{display:none}.compact{display:block}.toolbar input{flex:1;max-width:none}.toolbar select{width:157px}}
  @media(max-height:720px){.title{padding:8px 12px 4px;min-height:46px}.summary{padding:0 12px 6px;height:28px}.results{margin-top:10px}.toolbar{padding:7px 12px}.group{padding:5px 12px}}
  @media(max-width:740px){.title{gap:6px}.title label{font-size:0;gap:0}.summary{gap:10px}.toolbar{padding:7px 9px}.toolbar select{width:125px}.counts,.compared,.duration{display:none}}
 </style>

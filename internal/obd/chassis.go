@@ -66,14 +66,15 @@ func (p p3Data) brakes(id byte) error {
 		// The J120 manual gives -1152 to +1150.875 degrees. Outside
 		// that range this may be another P3 steering encoding.
 		angle := word(d)*1.125 - 36864
-		if angle < -1152 || angle > 1150.875 {
+		if len(d) != 2 || angle < -1152 || angle > 1150.875 {
 			p.r.raw("Outside the Prado steering range")
 			return nil
 		}
-		p.scaled("Steering angle", "AB", word(d), 1.125, -36864, "°")
 		if angle == -1152 || angle == 1150.875 {
-			p.r.Note = "At the limit of the Toyota display range. Verify the steering zero point before relying on this angle"
+			p.r.raw(fmt.Sprintf("Display limit (%g°). The actual steering angle is unknown", angle))
+			return nil
 		}
+		p.scaled("Steering angle", "AB", word(d), 1.125, -36864, "°")
 	case 0x0f:
 		p.scalar(0, "Master cylinder pressure", 0.098, "MPa")
 	case 0x10:
@@ -138,7 +139,7 @@ func (p p3Data) brakes(id byte) error {
 			p.value("Stability mode", []string{"Normal", "TRC off", "Unknown", "VSC off"}[d[2]>>1&3], "", "C.2–1")
 		}
 	case 0x30:
-		p.r.raw("Advertised by this ABS controller. No verified signal definitions in either Prado catalogue")
+		printableGroup(p.r, d)
 	case 0x28:
 		for i, name := range []string{"Master cylinder", "Regulator", "Front right cylinder", "Rear right cylinder"} {
 			p.scalar(i, name, 0.098, "MPa")

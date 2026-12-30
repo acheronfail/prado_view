@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"strings"
+	"time"
 )
 
 // initModule is used only with the fixed, physical P3 targets. After the
@@ -47,7 +48,10 @@ func (c *Client) adapterOK(ctx context.Context, cmd string) error {
 // and KW0 permits older ISO protocol keyword variants during init.
 // ATZ in ResumePrado restores the engine's normal adapter settings.
 func (s *diagnosticScan) retryBodyInit(command string) ([]string, error) {
-	for _, cmd := range []string{"ATPC", "ATTP4", "ATST50", "ATAT0", "ATKW0"} {
+	// Close the adapter protocol and let the previous session expire on
+	// the wire. Both P3 T15 records have 5000 at offset 36. The quiet
+	// interval and post-init delay are experiments, not ELM register values.
+	for _, cmd := range []string{"ATPC", "ATTP4", "ATIB96", fmt.Sprintf("ATIIA%02X", s.source), fmt.Sprintf("ATSH81%02XF0", s.source), "ATST50", "ATAT0", "ATKW0"} {
 		lines, err := s.c.diagnosticCommand(s.ctx, cmd)
 		if err != nil {
 			return nil, err
@@ -57,6 +61,32 @@ func (s *diagnosticScan) retryBodyInit(command string) ([]string, error) {
 		}
 	}
 	s.bodyRetry = true
+	select {
+	case <-s.ctx.Done():
+		return nil, s.ctx.Err()
+	case <-time.After(5100 * time.Millisecond):
+	}
+	// Separate initialization from the read so the journal distinguishes
+	// a failed handshake from a silent first request. Older adapters may
+	// reject SI itself. Only '?' permits falling back to implicit slow init.
+	lines, err := s.c.diagnosticCommand(s.ctx, "ATSI")
+	if err != nil {
+		return nil, err
+	}
+	if len(lines) != 1 {
+		return lines, fmt.Errorf("%w: unexpected slow-init response from adapter", errTarget)
+	}
+	switch strings.Join(strings.Fields(lines[0]), "") {
+	case "OK", "BUSINIT:...OK":
+		select {
+		case <-s.ctx.Done():
+			return nil, s.ctx.Err()
+		case <-time.After(250 * time.Millisecond):
+		}
+	case "?":
+	default:
+		return lines, fmt.Errorf("%w: separate slow initialization failed for 0x%02X before %s", errTarget, s.source, command)
+	}
 	return s.c.diagnosticCommand(s.ctx, command)
 }
 

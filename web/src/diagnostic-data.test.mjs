@@ -100,3 +100,15 @@ test('a long watch preserves non-watch captures and de-duplicates report IDs',()
  assert.equal(history.length,61);
  assert.equal(history[0].operation_id,'original');
 });
+
+test('reference silence and explicit ECU rejections are distinct from connection failures',()=>{
+ const silent={...missing,availability:'profile_silence'};
+ const rejected={...missing,status:'negative',availability:'unsupported'};
+ const failed={...missing,status:'init_failed'};
+ const rows=[silent,rejected,failed,missing,body];
+ assert.deepEqual(selectReads(rows,'','','support',new Map()),[silent,rejected]);
+ assert.equal(resultText(silent),'No reply · seen before');
+ assert.equal(resultText(rejected),'Unsupported by ECU');
+ assert.equal(resultText(failed),'No connection');
+ assert.equal(resultText(missing),'No reply');
+});

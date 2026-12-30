@@ -58,10 +58,7 @@ func (s *diagnosticScan) module(scope string) {
 		for id, enabled := range ids {
 			if enabled && srsDataID(id) {
 				s.ask("srs", fmt.Sprintf("SRS data · %02X", id), fmt.Sprintf("21%02X", id),
-					one(func(r *DiagnosticRead, _ []byte) error {
-						r.raw("No verified SRS data-list definition. Compare the returned bytes between captures")
-						return nil
-					}))
+					one(srsGroup))
 			}
 		}
 		return
@@ -94,6 +91,26 @@ func (s *diagnosticScan) module(scope string) {
 			s.local(scope, byte(id))
 		}
 	}
+}
+
+// A_B_P3 has no signal list in either edition. A_B_P4 uses five
+// bytes for 2104, incompatible with the four-byte GRJ reply.
+func srsGroup(r *DiagnosticRead, d []byte) error {
+	switch r.Request {
+	case "2101", "2103", "2104":
+		r.raw("Unmapped SRS bytes. Compare changes across captures")
+		if r.Request == "2104" {
+			r.Note = "The later five-byte seat and buckle layout is unverified on this P3 controller"
+		}
+		if len(d) <= 4 {
+			for i, v := range d {
+				r.field(fmt.Sprintf("Byte %c", 'A'+i), fmt.Sprintf("%02X", v))
+			}
+		}
+	default:
+		printableGroup(r, d)
+	}
+	return nil
 }
 
 func srsDataID(id int) bool {

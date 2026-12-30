@@ -33,15 +33,17 @@ export type VehicleScan={
 export function scanStats(report?:DiagnosticReport|SRSReport){
  const reads=report?.reads??[];
  const codes=new Set<string>();
- let replies=0,raw=0;
+ let replies=0,raw=0,silent=0,unsupported=0;
  for(const r of reads){
   for(const c of r.codes??[])codes.add(c.code);
   if('status' in r){
    if(received(r))replies++;
    if(r.status==='raw')raw++;
+   if(r.availability==='profile_silence')silent++;
+   if(r.availability==='unsupported')unsupported++;
   }else if(!r.negative_response&&r.frames?.length)replies++;
  }
- return {requests:reads.length,replies,raw,codes:[...codes]};
+ return {requests:reads.length,replies,raw,silent,unsupported,codes:[...codes]};
 }
 
 // The ELM has just one K-line target. The owner returns a result before

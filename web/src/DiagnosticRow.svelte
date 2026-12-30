@@ -49,7 +49,7 @@
  {/each}
  {#if read.note}<p class="note">{read.note}</p>{/if}
  {#if read.initial_lines?.length}
-  <p class="retry">The first handshake failed. The retry uses the same address with a longer timeout and legacy protocol settings.</p>
+  <p class="retry">The first handshake failed. The retry waits for an idle line and tries separate slow initialization at the same address. See adapter traffic for each step.</p>
  {/if}
  {#if open}
   <div class="detail">

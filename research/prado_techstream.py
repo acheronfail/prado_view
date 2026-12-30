@@ -25,7 +25,7 @@ SYSTEMS = {
     21: ("D_Door_P3", 0xA1),
 }
 REFERENCE = "OCC_DETECT_P3"
-FILES = ["Toyota", "M_English", REFERENCE] + [k for k, addr in SYSTEMS.values()]
+FILES = ["Toyota", "M_English", "A_B_P4", REFERENCE] + [k for k, addr in SYSTEMS.values()]
 
 
 def check(valid, message):
@@ -132,7 +132,7 @@ def routes(master):
         # between controller families even at the same line rate. No
         # claim that either is an ELM327 ST register or an init timeout.
         timing = 250 if category in (47, 21) else 100 if category in (1, 55) else 55
-        check(all(u16(p, 32) == u16(p, 50) == timing for _, p in selected),
+        check(all(u16(p, 32) == u16(p, 50) == timing and u16(p, 36) == 5000 for _, p in selected),
               "unexpected link timing for " + name)
 
 
@@ -205,9 +205,23 @@ def inspect(root, modern):
                   {f[:4] for f in fields[key]}, "unexpected first status byte")
             check(choices(db, message, 0xd1, 0) ==
                   {1: "NO EGR", 2: "EGR GAS", 3: "MAP", 4: "OTHERS"}, "EGR type")
+            check(choices(db, message, 0xb1, 0) == {0: "OK", 1: "NG"}, "judder")
+            # Reviewed direct reads for this vehicle's short A0 response.
+            shape = {(pid, a, b): scale for pid, a, b, _, scale in fields[key]}
+            for pid, size in ((0xa9, 2), (0xb1, 1), (0xb2, 6), (0xb3, 6),
+                              (0xb7, 3), (0xb8, 3), (0xbc, 1), (0xbd, 1), (0xbe, 1)):
+                check(max(b for q, a, b in shape if q == pid) == size * 8 - 1,
+                      f"unexpected width for {pid:02X}")
+            for pid in (0xb7, 0xb8):
+                check(shape[pid, 0, 7] == (5, 1, 0, 0, 3, "V") and
+                      shape[pid, 8, 15] == (781, 1000, -100, 0, 0, "%") and
+                      shape[pid, 17, 23] == (14, 1, 0, 0, 2, "mA"), "lean sensor")
             for pid in (0xec, 0xf6):
                 check(choices(db, message, pid, 7) == {0: "COMPL", 1: "INCMPL"}, "test flags")
         if key == 8:
+            check((14, 0, 15, "Steering Angle Sensor", (9, 8, -36864, 0, 0, "deg"))
+                  in fields[key], "steering scale")
+            check(not any(f[0] == 0x30 for f in fields[key]), "new ABS text mapping")
             check(choices(db, message, 0x22, 40) ==
                   {0: "Normal", 1: "too High", 2: "too Low"}, "ABS supply")
         if key in (8, 12, 15):
@@ -221,6 +235,15 @@ def inspect(root, modern):
             for start, switch in ((8, "D"), (9, "P")):
                 check(any(f[:4] == (0xE2, start, start, switch+" Seat Buckle SW")
                           for f in fields[key]), "body switch layout")
+    # P4 is a different protocol profile. A matching local ID alone
+    # does not justify decoding four P3 bytes using this five-byte layout.
+    p4 = root / "A_B_P4.ddb"
+    if p4.exists():
+        seats = {(a, b): name for pid, a, b, name, _ in signals(Database(root, "A_B_P4"), message)
+                 if pid == 4}
+        check(seats == {(0, 7): "Driver Seat Position", (8, 15): "Passenger Classification",
+                        (16, 23): "Passenger Detection", (24, 31): "Left side Buckle SW",
+                        (32, 39): "Right side Buckle SW"}, "P4 seat data layout")
     reference = set(signals(Database(root, REFERENCE), message))
     for pid, period in ((0xE1, "Present"), (0xE2, "Past")):
         check(any(f[:4] == (pid, 0, 7, "Number of "+period+" DTC") for f in reference),
@@ -277,6 +300,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         roots = args.extracted or extract(Path(__file__).parent / "techstream", Path(tmp))
         old, new = [inspect(root, i == 1) for i, root in enumerate(roots)]
+        have_p4 = all((root / "A_B_P4.ddb").exists() for root in roots)
         jp = args.japanese
         if not args.extracted:
             jp = Path(tmp) / "Techstream_DB_JP", Path(tmp) / "GTSPlus/JP/DB/Gen"
@@ -285,6 +309,9 @@ def main():
     check(old[0] == new[0], "read service templates differ")
     print("GRJ profile 43, route 0x11, 9600 baud. Both catalogues agree.")
     print("T15 timing fields · Body and door 250, engine 100, ABS, suspension and SRS 55.")
+    if have_p4:
+        print("58 P3 has no signal list. P4 seat group 04 spans five bytes, GRJ returned four.")
+    print("13 short A0 check · A9 B1 B2 B3 B7 B8 BC BD BE layouts verified.")
     print("13 0101 byte A contains MIL and emission count. 01D1 01 means no EGR.")
     print("13 01D8 has eight individual masks. Flag names remain unverified.")
     if jp:

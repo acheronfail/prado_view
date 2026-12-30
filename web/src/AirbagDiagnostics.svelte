@@ -2,12 +2,12 @@
  import {onDestroy,onMount} from 'svelte';
  import {api} from './api';
  import type {OBDConnection,SRSReport,Snapshot} from './obd-connection.svelte';
- import {clearReason,distinctCodes,extraSRSReport,possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
+ import {previousSRS,changedBytes,clearReason,distinctCodes,extraSRSReport,possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
  import {localTime as time,liveValue,type DiagnosticReport} from './diagnostic-data';
  import ReadProgress from './ReadProgress.svelte';
  let {obd,disabled,initial='',reading=$bindable()}:{obd:OBDConnection;disabled:boolean;initial?:string;reading:boolean}=$props();
  let label=$state(''),error=$state(''),confirmation=$state(''),confirming=$state(false),clearing=$state(false);
- let selected=$state(-1),baseline=$state(0),copied=$state(false);
+ let selected=$state(-1),baseline=$state(-1),copied=$state(false);
  let started=$state(0),activity=$state('');
  let responses=$state<HTMLElement>(),railHeight=$state(58);
  let controller:AbortController|undefined;
@@ -17,7 +17,7 @@
  const columns=$derived([...requests,...(rows.some(row=>row.kind==='availability'||row.kind==='data')?['2100']:[]),...(rows.some(row=>row.kind==='lists')?listIDs:[])]);
  const latest=$derived(rows[rows.length-1]);
  const current=$derived(rows[selected]??latest);
- const reference=$derived(rows[baseline]??rows[0]);
+ const reference=$derived(rows[baseline]??(current?previousSRS(rows,current):undefined));
  const faultCodes=$derived(current?distinctCodes(current.report):[]);
  const unavailable=$derived(current?.report.reads?.filter(r=>r.detail?.status==='no_data').length??0);
  const mask=$derived(current?reply(current.report,'2100'):undefined);
@@ -164,8 +164,9 @@
    {#if rows.length}
     <button class="button secondary" onclick={copy}>{copied?'Copied':'Copy captures'}</button>
     <label>Baseline <select bind:value={baseline}>
+     <option value={-1}>Previous matching capture</option>
      {#each rows as row,i}
-      {#if row.kind!=='clear'}<option value={i}>#{i+1} · {time(row.captured)} {row.report.label??''}</option>{/if}
+      {#if row.kind!=='clear'}<option value={i}>#{i+1} · {time(row.captured)} · {hints[row.kind]} {row.report.label??''}</option>{/if}
      {/each}
     </select></label>
    {/if}
@@ -181,7 +182,7 @@
        <td>{report.label||hints[row.kind]}{#if report.error} <span class="failure">Error</span>{/if}</td>
        {#each columns as id}
         {@const r=reply(report,id)}
-        {@const diff=delta(reply(reference.report,id),r)}
+        {@const diff=delta(reply(reference?.report,id),r)}
         <td class="mono" class:changed={diff!=='—'&&diff!=='Unchanged'}>{summary(r)}</td>
        {/each}
        <td>{codes(report)||'—'}</td>
@@ -206,13 +207,28 @@
     {#if report.clear_raw}<p>Raw clear response · <code>{JSON.stringify(report.clear_raw)}</code></p>{/if}
    {/if}
    {#if report.error}<p class="failure" role="alert">{report.error}</p>{/if}
+   {#if current.kind==='data'}
+    <div class="findings">
+     <strong>SRS data · 0x58</strong>
+     {#if reference===current}<p>No separate comparison selected. Capture SRS data again to compare.</p>{/if}
+     {#each groups as group}
+      {@const changes=changedBytes(reply(reference.report,group.request),group)}
+      {#if group.detail?.fields?.length}
+       <p class:changed={!!changes}><strong>{group.request}</strong> · {group.detail.fields.map(f=>f.label+' '+f.value).join(' · ')}
+        {#if changes} · <strong>{changes}</strong>{/if}
+       </p>
+      {/if}
+     {/each}
+     <p>Letters mark byte positions. The later five-byte seat and buckle layout does not match the recorded four-byte 2104 reply. Text values have no confirmed meaning.</p>
+    </div>
+   {/if}
    <div class="scroll">
     <table class="frames">
      <thead><tr><th>Request</th><th>Adapter reply</th><th>Data</th><th>Bits</th><th>vs #{rows.indexOf(reference)+1}</th></tr></thead>
      <tbody>
       {#each current.kind==='data'?(report.reads??[]).map(r=>r.request):current.kind==='availability'?['2100']:current.kind==='lists'?listIDs:current.kind==='clear'?[...requests,'14']:requests as id}
        {@const r=reply(report,id)}
-       <tr class="mono"><td>{id}</td><td>{r?.frames.join('\n')||'—'}</td><td>{r?.detail?.status==='no_data'?'—':summary(r)}</td><td>{bits(r)||'—'}</td><td>{delta(reply(reference.report,id),r)}</td></tr>
+       <tr class="mono"><td>{id}</td><td>{r?.frames.join('\n')||'—'}</td><td>{r?.detail?.status==='no_data'?'—':summary(r)}</td><td>{bits(r)||'—'}</td><td>{delta(reply(reference?.report,id),r)}</td></tr>
       {/each}
      </tbody>
     </table>
@@ -291,7 +307,7 @@
  td button:hover{text-decoration:underline}
  th{background:#f6f8fa;font-size:12px;font-weight:600;position:sticky;top:0}
  tr.active{background:#e6f6ef;box-shadow:inset 3px 0 #138567}
- td.changed{background:#fff4da;color:#734905;font-weight:650}
+ .findings p.changed,td.changed{background:#fff4da;color:#734905;font-weight:650}
  .empty{padding:25px;text-align:center;color:#607388}
  .mono,code{font:12px/1.5 ui-monospace,monospace;user-select:text}
  details{border-top:1px solid #e4eaf0}

@@ -341,7 +341,7 @@ func moduleFrame(addr byte, payload string) string {
 
 func moduleFixture(address byte) (*Client, *diagnosticELM) {
 	replies := map[string]string{"ATZ": "ELM327 v1.5"}
-	for _, s := range strings.Fields(fmt.Sprintf("ATE0 ATL0 ATH1 ATM0 ATIB96 ATIIA%02X ATSH81%02XF0 ATTP4 ATAL ATPC ATST50 ATAT0 ATKW0 ATKW1", address, address)) {
+	for _, s := range strings.Fields(fmt.Sprintf("ATE0 ATL0 ATH1 ATM0 ATIB96 ATIIA%02X ATSH81%02XF0 ATTP4 ATAL ATPC ATST50 ATAT0 ATKW0 ATKW1 ATSI", address, address)) {
 		replies[s] = "OK"
 	}
 	return engineFixture(replies)

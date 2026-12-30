@@ -121,8 +121,14 @@ test('a double click does not start a second queue',async()=>{
 test('raw data is received, negatives and missing data are unavailable, repeated codes count once',()=>{
  const code={code:'B1153'};
  assert.deepEqual(scanStats({reads:[reply('01CB','raw'),reply('01A0','no_data'),reply('0101')]}),
-   {requests:3,replies:2,raw:1,codes:[]});
+   {requests:3,replies:2,silent:0,unsupported:0,raw:1,codes:[]});
  assert.deepEqual(scanStats({reads:[{frames:['a'],codes:[code]},{frames:['a'],codes:[code]},{negative_response:'11',frames:['b']}]}),
-   {requests:3,replies:2,raw:0,codes:['B1153']});
+   {requests:3,replies:2,silent:0,unsupported:0,raw:0,codes:['B1153']});
  assert.equal(scanStats({reads:null}).requests,0);
+});
+
+test('support gaps are counted separately and never add to the received total',()=>{
+ const rows=[{...reply('03','no_data'),availability:'profile_silence'},
+  {...reply('0600','negative'),availability:'unsupported'},reply('2100','init_failed')];
+ assert.deepEqual(scanStats({reads:rows}),{requests:3,replies:0,raw:0,silent:1,unsupported:1,codes:[]});
 });

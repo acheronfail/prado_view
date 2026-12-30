@@ -2,7 +2,7 @@ export type DiagnosticField = {label:string;value:string;unit?:string;source?:st
 export type DiagnosticRead = {
  request:string;name:string;group:string;time:string;duration_ms:number;
  status:'ok'|'raw'|'negative'|'pending'|'no_data'|'invalid'|'adapter_error'|'incomplete'|'interrupted'|'init_failed';
- note?:string;lines:string[]|null;initial_lines?:string[];selector_omitted?:boolean;data?:string[];page?:boolean;supported?:string[];
+ availability?:'profile_silence'|'unsupported';note?:string;lines:string[]|null;initial_lines?:string[];selector_omitted?:boolean;data?:string[];page?:boolean;supported?:string[];
  fields?:DiagnosticField[];codes?:{code:string;meaning?:string;flash?:number;candidate?:boolean}[];
  dtc_count?:number;mil?:boolean;watchable?:boolean;
 };
@@ -66,6 +66,8 @@ export function fieldValue(f:DiagnosticField){
 export const received=(r:DiagnosticRead)=>r.status==='ok'||r.status==='raw';
 
 export function resultText(r:DiagnosticRead){
+ if(r.availability==='profile_silence')return 'No reply · seen before';
+ if(r.availability==='unsupported')return 'Unsupported by ECU';
  if(r.codes?.length)return r.codes.map(c=>c.code).join(', ');
  if(r.status==='raw'){
   const hex=r.data?.join(' / ')||statusNames.raw;
@@ -82,7 +84,7 @@ export function searchRead(r:DiagnosticRead,query:string){
  const words=query.trim().toLowerCase().split(/\s+/);
  if(!words[0])return true;
  const text=[
-  r.request,r.name,r.note,groupNames[r.group],statusNames[r.status],...(r.initial_lines??[]),...(r.lines??[]),...(r.data??[]),
+  r.request,r.name,r.note,resultText(r),groupNames[r.group],statusNames[r.status],...(r.initial_lines??[]),...(r.lines??[]),...(r.data??[]),
   ...(r.supported??[]),...(r.fields??[]).flatMap(f=>[f.label,f.value,f.source,f.unit,f.candidate?'candidate':'']),
   ...(r.codes??[]).flatMap(c=>[c.code,c.meaning]),
  ].join(' ').toLowerCase();
@@ -132,6 +134,7 @@ export function selectReads(rows:DiagnosticRead[],query:string,group:string,filt
   if(group==='faults'?!r.codes?.length:group&&r.group!==group)return false;
   if(filter==='received'&&!received(r))return false;
   if(filter==='issues'&&received(r))return false;
+  if(filter==='support'&&!r.availability)return false;
   if(filter==='raw'&&r.status!=='raw')return false;
   if(filter==='changed'){
    const diff=difference(previous.get(r.request),r);
@@ -145,8 +148,10 @@ export function commandText(command?:string){
  if(!command)return 'Waiting for adapter…';
  if(command==='restoring')return 'Restoring engine polling';
  if(command==='sampling')return 'Sampling fuel trims';
+ if(command==='ATSI')return 'Checking slow initialization';
+ if(command==='ATKW0')return 'Waiting for idle K-line';
  if(command==='ATPC')return 'Closing K-line session';
- if(command==='ATKW0'||command==='ATAT0'||command==='ATST50')return 'Retrying connection';
+ if(command==='ATAT0'||command==='ATST50')return 'Retrying connection';
  if(command.startsWith('AT')&&!['ATI','ATDP','ATRV'].includes(command))return 'Setting up adapter';
  return 'Request '+command;
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {summary,bits,clearReason,delta,distinctCodes,possibleIdentifiers} from './srs-data.ts';
+import {changedBytes,previousSRS,summary,bits,clearReason,delta,distinctCodes,possibleIdentifiers} from './srs-data.ts';
 
 const a={request:'21E1',frames:['84F05861E1010110']};
 test('byte views strip framing and preserve service 13 data',()=>{
@@ -67,4 +67,17 @@ test('only the saved latest regular snapshot is eligible within five minutes',()
   const bad={...row,report};
   assert.ok(clearReason(bad,bad,'a',now));
  }
+});
+
+test('SRS group changes use the last matching capture and name only changed byte offsets',()=>{
+ const first={kind:'data'},second={kind:'data'};
+ const rows=[first,{kind:'read'},{kind:'lists'},second];
+ assert.equal(previousSRS(rows,second),first);
+ assert.equal(previousSRS(rows,first),first);
+ const group=data=>({request:'2104',detail:{status:'raw',data:[data]}});
+ const a=group('FF 00 01 00'),b=group('FF 00 02 01');
+ assert.equal(changedBytes(a,b),'C 01 → 02 · D 00 → 01');
+ assert.equal(changedBytes(a,a),'');
+ assert.equal(changedBytes(a,group('FF 00 01')),'');
+ assert.equal(changedBytes(a,{...b,request:'2101'}),'');
 });

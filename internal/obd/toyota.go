@@ -97,8 +97,8 @@ var toyotaScalars = map[byte]scalarPID{
 }
 
 var toyotaNames = map[byte]string{
-	0x89: "Engine run signals", 0xb2: "Accelerator and throttle", 0xb3: "Electronic throttle",
-	0xb4: "Transmission fluid", 0xb6: "Cruise control",
+	0x89: "Engine run signals", 0xb1: "Judder", 0xb2: "Accelerator and throttle", 0xb3: "Electronic throttle",
+	0xb4: "Transmission fluid", 0xb6: "Cruise control", 0xb7: "Lean sensor · B1S1", 0xb8: "Lean sensor · B1S2",
 	0xcb: "Toyota data · CB", 0xd1: "EGR type", 0xd3: "Toyota data · D3",
 	0xd8: "Toyota flags · D8", 0xda: "Variable valve timing · Bank 1", 0xdb: "Variable valve timing · Bank 2",
 	0xe1: "Toyota fault counts",
@@ -134,7 +134,7 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 		width = 5
 	case 0xcb, 0xe9, 0xea, 0xf2:
 		width = 4
-	case 0x89, 0xe8, 0xef:
+	case 0x89, 0xb7, 0xb8, 0xe8, 0xef:
 		width = 3
 	case 0xb4, 0xe2, 0xf0, 0xf1:
 		width = 2
@@ -151,6 +151,17 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 		p.flags(0, "", "Warming up", "Accelerator racing signal", "Engine running", "RAM monitor")
 		p.value("Fuel cut status", strconv.Itoa(int(d[1]&15)), "raw", "B.3–0")
 		p.value("Engine stop limit", strconv.Itoa(int(d[2]&15)), "raw", "C.3–0")
+	case 0xb1:
+		if d[0] > 1 {
+			r.raw("Outside the P3 judder enumeration")
+			return nil
+		}
+		p.value("Judder", []string{"OK", "NG"}[d[0]], "", "A")
+	case 0xb7, 0xb8:
+		p.scalar(0, "Lean sensor", 0.005, "V")
+		p.scaled("Fuel trim", "B", float64(d[1]), 0.781, -100, "%")
+		p.scaled("Current magnitude", "C.6–0", float64(d[2]&127), 0.14, 0, "mA")
+		r.Note = "P3 lean sensor profile. Current polarity is unverified"
 	case 0xb2:
 		for i, name := range []string{"Accelerator 1", "Accelerator 2", "Throttle 2", "Requested throttle"} {
 			p.scalar(i, name, 0.02, "V")
@@ -185,14 +196,7 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 		// both editions. The display order differs from the wire order.
 		p.value("EGR type", enum(d[0], map[byte]string{1: "No EGR", 2: "EGR gas", 3: "MAP", 4: "Other"}), "", "A")
 	case 0xd3:
-		for _, v := range d {
-			if v < 0x20 || v > 0x7e {
-				r.raw("Five Toyota bytes. No printable text or verified signal name")
-				return nil
-			}
-		}
-		r.Fields = append(r.Fields, DiagnosticField{Label: "Printable text", Value: string(d), Source: "A–E · ASCII"})
-		r.raw("Printable bytes only. The meaning of this text is unverified")
+		printableGroup(r, d)
 	case 0xd8:
 		// T17 contains eight individual bit tests. They do not name
 		// equipment, so keep their positions visible without guessing.
@@ -222,6 +226,9 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 		r.Note = "Japanese P3 profile. Cross-check VVT control in 01EF"
 	case 0xcb:
 		r.raw("Advertised by the engine ECU. Neither P3 catalogue names this signal")
+		if binary.BigEndian.Uint32(d) == 0 {
+			r.Note = "All 32 bits are zero. The meaning of this group is unknown"
+		}
 	case 0xe1:
 		p.scalar(0, "Possible present codes", 1, "")
 		if len(d) == 2 {
@@ -292,4 +299,20 @@ func decodeToyota(r *DiagnosticRead, id byte, d []byte) error {
 		p.flags(0, "SLN", "SLU", "SLT", "SLD", "SLC", "SLS", "DSU")
 	}
 	return nil
+}
+
+// Text is a representation of the payload, not evidence of a part
+// number, firmware version or a measurement.
+func printableGroup(r *DiagnosticRead, d []byte) {
+	r.raw("Unknown data format. Expected five printable bytes")
+	if len(d) != 5 {
+		return
+	}
+	for _, v := range d {
+		if v < 0x20 || v > 0x7e {
+			return
+		}
+	}
+	r.Fields = append(r.Fields, DiagnosticField{Label: "Printable text", Value: string(d), Source: "A–E · ASCII"})
+	r.raw("Printable bytes only. The meaning of this text is unverified")
 }
