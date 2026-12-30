@@ -11,5 +11,5 @@
  {#if error}<div class="message error" role="alert">{error}</div>{/if}
 {/if}
 <style>
- .calibration-live{display:flex;align-items:center;gap:18px;padding:10px 14px;margin-bottom:16px;border:1px solid #d9e7e1;border-radius:8px;background:#f4faf7;color:#334553;font-size:13px}.title{color:#687d74}strong{font-weight:500}.percent{margin-left:auto;color:#287b65;font-variant-numeric:tabular-nums}.calibration-live .button{padding:7px 12px;font-size:12px}@media(max-width:650px){.calibration-live{flex-wrap:wrap;gap:10px}.title{display:none}.percent{margin-left:auto}}
+ .calibration-live{display:flex;align-items:center;gap:18px;padding:10px 14px;margin-bottom:16px;border:1px solid var(--accent-line);border-radius:8px;background:var(--accent-bg);color:var(--text);font-size:13px}.title{color:var(--muted)}strong{font-weight:500}.percent{margin-left:auto;color:var(--accent);font-variant-numeric:tabular-nums}.calibration-live .button{padding:7px 12px;font-size:12px}@media(max-width:650px){.calibration-live{flex-wrap:wrap;gap:10px}.title{display:none}.percent{margin-left:auto}}
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {signalColor} from './appearance';
  import Chart from './Chart.svelte';
  import ChartPanel from './ChartPanel.svelte';
  import ChartValues from './ChartValues.svelte';
@@ -39,7 +40,7 @@
  <ChartPanel title={plot.title} source="obd">
  {#snippet summary()}<ChartValues sample={display[display.length-1]} {visible} metrics={plot.series} unit={plot.unit}/>{/snippet}
  {#snippet heading()}
-  <div class="channel-toggles">{#each plot.series as metric}<button class="channel-toggle signal-toggle" class:off={!visible.has(metric.key)} aria-label={`OBD signal ${metric.label}`} aria-pressed={visible.has(metric.key)} onclick={()=>toggle(metric.key)}><i style:background={metric.color}></i>{metric.label}{#if visible.has(metric.key)}<Icon name="check" size={12}/>{/if}</button>{/each}</div><span class="unit">{plot.unit}</span>
+  <div class="channel-toggles">{#each plot.series as metric}<button class="channel-toggle signal-toggle" class:off={!visible.has(metric.key)} aria-label={`OBD signal ${metric.label}`} aria-pressed={visible.has(metric.key)} onclick={()=>toggle(metric.key)}><i style:background={$signalColor(metric.color)}></i>{metric.label}{#if visible.has(metric.key)}<Icon name="check" size={12}/>{/if}</button>{/each}</div><span class="unit">{plot.unit}</span>
  {/snippet}
  <Chart metrics={plot.series} ids={plot.ids} {visible} samples={display} unit={plot.unit} label={`OBD ${plot.title.toLowerCase()} over time, ${plot.unit}`} fuelPeriods={[]} showFuelState={false} {started} {bounds} yRange={plot.yRange} onZoom={inspect} onPan={pan}/>
  {#if !history.length}<div class="chart-empty">Waiting for OBD readings</div>{:else if !plot.ids.some(id=>visible.has(id))}<div class="chart-empty">Select a signal to plot</div>{:else if !display.length}<div class="chart-empty">No readings in this period</div>{/if}
@@ -47,4 +48,4 @@
  {/each}
  <p class="obd-chart-caption">{!history.length?'Waiting for OBD readings':paused?'View paused':live?'Live OBD readings':'Retained OBD readings'} · {history.length.toLocaleString()} samples</p>
 </section>
-<style>.obd-chart-caption{font-size:11px;color:#72808d;margin:8px 0 18px}</style>
+<style>.obd-chart-caption{font-size:11px;color:var(--subtle);margin:8px 0 18px}</style>

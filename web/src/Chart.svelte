@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {dark,signalColor} from './appearance';
  import {onMount} from 'svelte';
  import {chartSeries,elapsedLabel,metricSeries,metricValue,metricTimestamp,fuelStates,fuelModeAtTime,isFuelMode,type Metric,type ChartEvent,type FuelMode,type FuelSegment,type PressureLimitSegment} from './chartData';
  import {tooltipPosition} from './tooltip';
@@ -49,7 +50,7 @@
   const ctx=u.ctx,box=u.bbox,ratio=uPlot.pxRatio;
   const top=box.top-21*ratio,height=16*ratio;
   ctx.save();
-  ctx.fillStyle='#f2f4f6';
+  ctx.fillStyle=$dark?'#25313c':'#f2f4f6';
   ctx.fillRect(box.left,top,box.width,height);
   ctx.font=`700 ${10*ratio}px system-ui`;
   ctx.textBaseline='middle';
@@ -60,14 +61,14 @@
    const right=Math.round(u.valToPos(period.to,'x',true));
    const width=right-left;
    if(width<=0)continue;
-   ctx.fillStyle=state.fill;
+   ctx.fillStyle=$signalColor(state.fill);
    ctx.fillRect(left,top,width,height);
    if(period.mode==='waiting'){
     ctx.save();
     ctx.beginPath();
     ctx.rect(left,top,width,height);
     ctx.clip();
-    ctx.strokeStyle='#8a4b0650';
+    ctx.strokeStyle=$signalColor('#8a4b06')+'50';
     ctx.lineWidth=ratio;
     ctx.beginPath();
     for(let x=left-height;x<right;x+=5*ratio){
@@ -78,7 +79,7 @@
     ctx.restore();
    }
    if(ctx.measureText(state.label).width+12*ratio<width){
-    ctx.fillStyle=state.ink;
+    ctx.fillStyle=$signalColor(state.ink);
     ctx.fillText(state.label,(left+right)/2,top+height/2);
    }
   }
@@ -90,14 +91,14 @@
   ctx.font=`${10*ratio}px system-ui`;ctx.textBaseline='top';ctx.textAlign='left';let right=-Infinity;
   for(const e of markers){
    const x=Math.round(u.valToPos(e.time,'x',true));if(!Number.isFinite(x))continue;
-   ctx.strokeStyle=e.fuelMode?fuelStates[e.fuelMode].ink+'88':'#a8b3bd';
+   ctx.strokeStyle=e.fuelMode?$signalColor(fuelStates[e.fuelMode].ink)+'88':'#a8b3bd';
    ctx.lineWidth=ratio;ctx.setLineDash([3*ratio,4*ratio]);ctx.beginPath();ctx.moveTo(x,box.top);ctx.lineTo(x,box.top+box.height);ctx.stroke();
    if(e.fuelMode)continue;
    const width=ctx.measureText(e.label).width+8*ratio,left=Math.min(x+4*ratio,box.left+box.width-width);
    if(left<right+12*ratio)continue;
-   ctx.setLineDash([]);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(left-2*ratio,box.top,width,13*ratio);ctx.fillStyle='#526271';ctx.fillText(e.label,left+2*ratio,box.top+ratio);right=left+width;
+   ctx.setLineDash([]);ctx.fillStyle=$dark?'#19212aed':'rgba(255,255,255,.92)';ctx.fillRect(left-2*ratio,box.top,width,13*ratio);ctx.fillStyle=$dark?'#c4d1dd':'#526271';ctx.fillText(e.label,left+2*ratio,box.top+ratio);right=left+width;
   }
-  ctx.setLineDash([]);ctx.strokeStyle='#c05a33';ctx.lineWidth=2*ratio;
+  ctx.setLineDash([]);ctx.strokeStyle=$dark?'#ffab74':'#c05a33';ctx.lineWidth=2*ratio;
   const noteEnds=[-Infinity,-Infinity,-Infinity];
   for(const marker of savedMarkers){
    const time=Date.parse(marker.time)/1000;
@@ -116,8 +117,8 @@
     if(lane<0)continue;
     noteEnds[lane]=left+width;
     const top=box.top+(16+lane*17)*ratio;
-    ctx.fillStyle='rgba(255,246,241,.96)';ctx.fillRect(left,top,width,15*ratio);
-    ctx.fillStyle='#934628';ctx.fillText(text,left+4*ratio,top+2*ratio);
+    ctx.fillStyle=$dark?'#49311df5':'rgba(255,246,241,.96)';ctx.fillRect(left,top,width,15*ratio);
+    ctx.fillStyle=$dark?'#ffc37f':'#934628';ctx.fillText(text,left+4*ratio,top+2*ratio);
    }
   }
   ctx.restore();
@@ -127,7 +128,7 @@
   const {ctx,bbox:box}=u,ratio=uPlot.pxRatio;
   ctx.save();
   ctx.beginPath();ctx.rect(box.left,box.top,box.width,box.height);ctx.clip();
-  ctx.strokeStyle='#748291';ctx.lineWidth=ratio;
+  ctx.strokeStyle=$dark?'#b6c6d7':'#748291';ctx.lineWidth=ratio;
   ctx.lineCap='round';ctx.setLineDash([ratio,4*ratio]);
   ctx.beginPath();
   for(const {bar,from,to} of limits){
@@ -247,13 +248,13 @@
   savedMarkers=userMarkers;
   periods=fuelPeriods;
   limits=pressureLimits;
-  const order=metrics?metrics.map(m=>m.key+m.color).join(','):ids.join(',');
+  const order=($dark?'dark:':'light:')+(metrics?metrics.map(m=>m.key+m.color).join(','):ids.join(','));
   if(!graph||order!==signature){
    graph?.destroy();signature=order;
    graph=new uPlot({width:Math.max(200,host.clientWidth),height,padding:[27,20,0,0],legend:{show:false},
     scales:{x:{time:false,auto:false},y:{auto:false}},
-    axes:[{stroke:'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,space:82,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?3:bounds[1]-bounds[0]<10?1:0))},{stroke:'#6f7b88',grid:{stroke:'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>unit==='on/off'?(v===0?'Off':v===1?'On':''):v.toFixed(integerUnits?0:1))}],
-    series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:metrics?.[i]?.color??colors[id]??'#667788',width:1.8,paths:unit==='on/off'?uPlot.paths.stepped!({align:1}):undefined,spanGaps:false,points:{show:false}}))],
+    axes:[{stroke:$dark?'#aebfce':'#6f7b88',grid:{show:false},ticks:{show:false},gap:10,size:28,space:82,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>elapsedLabel(v-started,bounds[1]-bounds[0]<2?3:bounds[1]-bounds[0]<10?1:0))},{stroke:$dark?'#aebfce':'#6f7b88',grid:{stroke:$dark?'#31404e':'#edf0f3',width:1},ticks:{show:false},gap:10,size:44,font:'11px system-ui',values:(_u,vals)=>vals.map(v=>unit==='on/off'?(v===0?'Off':v===1?'On':''):v.toFixed(integerUnits?0:1))}],
+    series:[{},...ids.map((id,i)=>({label:metrics?.[i]?.label??id,stroke:$signalColor(metrics?.[i]?.color??colors[id]??'#667788'),width:1.8,paths:unit==='on/off'?uPlot.paths.stepped!({align:1}):undefined,spanGaps:false,points:{show:false}}))],
     cursor:{
      y:false,
      sync:{key:'telemetry',scales:['x',null],filters:{pub:type=>type==='mousemove'}},
@@ -295,7 +296,7 @@
      <span class="chart-tooltip-time">{timeLabel}</span>
     {/key}
     {#if showFuelState}<span class="chart-tooltip-fuel">
-     <span class="fuel-state-swatch" class:waiting={hover.mode==='waiting'} style:background-color={state?.fill} aria-hidden="true"></span>
+     <span class="fuel-state-swatch" class:waiting={hover.mode==='waiting'} style:background-color={state?$signalColor(state.fill):undefined} aria-hidden="true"></span>
      {state?.label??(hover.mode==='inactive'?'ECU inactive':'Fuel state unavailable')}
     </span>{/if}
    </strong>
@@ -305,12 +306,12 @@
    {#if metrics?.some(m=>m.key==='stft_bank1_pct'||m.key==='stft_bank2_pct')&&hovered.engine}
     <p class="chart-tooltip-date">OBD cycle started {dateTimeFormat.format(new Date(hovered.engine.time))}. Banks polled sequentially.</p>
    {/if}
-   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={m.color}></i>{m.label}</span><b>{unit==='on/off'?(metricValue(hovered,m.key)===null?'—':metricValue(hovered,m.key)===1?'On':'Off'):metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit==='on/off'?'':unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c','ac_compressor','vehicle_speed_kmh'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
+   {#if metrics}{#each metrics.filter(m=>visible.has(m.key)) as m}{@const measured=metricTimestamp(hovered,m.key)}<div><span><i style:background={$signalColor(m.color)}></i>{m.label}</span><b>{unit==='on/off'?(metricValue(hovered,m.key)===null?'—':metricValue(hovered,m.key)===1?'On':'Off'):metricValue(hovered,m.key)?.toFixed(integerUnits?0:2)??'—'}<small> {unit==='on/off'?'':unit}</small></b></div>{#if measured&&['ltft_bank1_pct','ltft_bank2_pct','coolant_c','ac_compressor','vehicle_speed_kmh'].includes(m.key)}<small class="chart-tooltip-date">Sampled {new Date(measured).toLocaleTimeString()}</small>{/if}{/each}
     {@const limit=pressureLimits.find(({from,to})=>from<=hoveredTime&&hoveredTime<to)}
     {#if limit}<div><span>Low gas pressure</span><b>{limit.bar.toFixed(3)}<small> bar</small></b></div>{/if}
    {:else}{#each ids.filter(id=>visible.has(id)) as id}
     {@const c=hovered.channels.find(c=>c.id===id)}
-    {@const color=colors[id]??'#667788'}
+    {@const color=$signalColor(colors[id]??'#667788')}
     <div class="injector-timing-row">
      <span><i style:background={color}></i>{c?`Bank ${c.group} • ${channelName(c)}`:id}</span>
      <span class="injector-timing-leader" style:color={color} aria-hidden="true"></span>

@@ -64,7 +64,7 @@ func chartPreferenceRoutes(mux *http.ServeMux, path func() (string, error)) {
 		defer mu.Unlock()
 		file, err := path()
 		if err == nil {
-			err = writeChartPreferences(file, preferences)
+			err = writePreferences(file, preferences)
 		}
 		if err != nil {
 			fail(w, 500, err)
@@ -74,7 +74,7 @@ func chartPreferenceRoutes(mux *http.ServeMux, path func() (string, error)) {
 	})
 }
 
-func writeChartPreferences(path string, preferences chartPreferences) error {
+func writePreferences(path string, preferences any) error {
 	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
 		return err
 	}
@@ -82,7 +82,7 @@ func writeChartPreferences(path string, preferences chartPreferences) error {
 	if err != nil {
 		return err
 	}
-	file, err := os.CreateTemp(filepath.Dir(path), ".chart-preferences-*")
+	file, err := os.CreateTemp(filepath.Dir(path), ".preferences-*")
 	if err != nil {
 		return err
 	}

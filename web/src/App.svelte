@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {signalColor} from './appearance';
  import {onMount,tick} from 'svelte';
  import Connections from './Connections.svelte';
  import Diagnostics from './Diagnostics.svelte';
@@ -421,20 +422,20 @@
   .app-header :global(.connection-indicators){justify-self:end}
  }
  .brand-info{display:grid;justify-items:start}
- .version{vertical-align:middle;font-size:11px;letter-spacing:0;font-weight:600;color:#526478;background:#eef2f6;border-radius:5px;padding:2px 6px}
- .update-check{display:flex;align-items:center;gap:5px;min-height:22px;font-size:12px;font-weight:550;letter-spacing:0;color:#137e65}
+ .version{vertical-align:middle;font-size:11px;letter-spacing:0;font-weight:600;color:var(--muted);background:var(--inset);border-radius:5px;padding:2px 6px}
+ .update-check{display:flex;align-items:center;gap:5px;min-height:22px;font-size:12px;font-weight:550;letter-spacing:0;color:var(--accent)}
  .update-check:enabled:hover{text-decoration:underline}
- .update-check:disabled{opacity:1;color:#7b8792}
- .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:#647281;font-size:11px}
- .pressure-limit i{width:15px;border-top:2px dotted #748291}
+ .update-check:disabled{opacity:1;color:var(--subtle)}
+ .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
+ .pressure-limit i{width:15px;border-top:2px dotted var(--subtle)}
  @media(any-pointer:coarse){.marker-placement{min-height:44px}}
- .save-recording-dialog{width:min(420px,calc(100% - 32px));padding:24px;border:1px solid #dce2e8;border-radius:10px;color:inherit;background:#fff;box-shadow:0 12px 36px #14263826}
- .save-recording-dialog::backdrop{background:#18243166}
+ .save-recording-dialog{width:min(420px,calc(100% - 32px));padding:24px;border:1px solid var(--line);border-radius:10px;color:inherit;background:var(--surface);box-shadow:0 12px 36px #14263826}
+ .save-recording-dialog::backdrop{background:var(--backdrop)}
  .save-recording-dialog h2{margin:0 0 16px;font-size:18px}
  .save-recording-dialog label{display:block;margin-bottom:6px;font-weight:600}
- .save-recording-dialog input{width:100%;padding:9px 10px;border:1px solid #cdd8de;border-radius:6px;color:inherit}
- .save-recording-dialog input:focus-visible{outline:2px solid #287b65;outline-offset:2px}
- .save-recording-dialog p{margin:8px 0 20px;color:#626f7d;font-size:13px}
+ .save-recording-dialog input{width:100%;padding:9px 10px;border:1px solid var(--control-line);border-radius:6px;color:inherit}
+ .save-recording-dialog input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ .save-recording-dialog p{margin:8px 0 20px;color:var(--muted);font-size:13px}
  .save-recording-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px}
  .save-recording-actions .primary{min-width:0;height:40px}
 </style>
@@ -506,7 +507,7 @@
    <OBDCharts history={standaloneHistory} live={session.status!=='replay'&&obdState.status==='connected'}/>
   {:else if !samples.length&&!isActive}
    <section class="empty-screen">
-    <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="#e4e9ee"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="#12856b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="#3976d2" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="empty-illustration"><svg viewBox="0 0 260 130" fill="none" aria-hidden="true"><path d="M14 32h232M14 65h232M14 98h232" stroke="var(--line)"/><path d="M20 82h26l12-29 16 39 17-59 18 52 15-25 17 8 16-36 17 57 15-34 17 18h33" stroke="var(--accent)" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 91h27l12-22 16 32 17-48 18 44 15-21 17 6 16-31 17 48 15-29 17 15h32" stroke="var(--info)" stroke-width="2.2" opacity=".55" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <h1>See what your injectors are doing.</h1><p>Connect your USB adapter to view live data.</p>
     <button class="button secondary" onclick={()=>start('demo')} disabled={busy||!connected}><Icon name="play" size={16}/>Try the demo</button>
    </section>
@@ -561,13 +562,13 @@
    <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
     <strong>Fuel state</strong>
     {#each Object.entries(fuelStates) as [mode,state] (mode)}
-     <span><span class="fuel-state-swatch" class:waiting={mode==='waiting'} style:background-color={state.fill} aria-hidden="true"></span>{state.label}</span>
+     <span><span class="fuel-state-swatch" class:waiting={mode==='waiting'} style:background-color={$signalColor(state.fill)} aria-hidden="true"></span>{state.label}</span>
     {/each}
    </div>
    <div class="analysis-workspace" class:diagnostics-open={checksOpen&&!!latest}>
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="LPG checks">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">
-    <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={colors[c.id]}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{elapsedLabel(elapsed)} recorded{/if}</span></div>
+    <div class="channel-bar"><span>ECU channels</span><div class="channel-toggles">{#each [1,2] as bank}{#if available.some(c=>c.group===bank)}<div class="bank-channels"><span class="bank-label">Bank {bank}</span>{#each available.filter(c=>c.group===bank) as c}<button class:off={!visible.has(c.id)} class="channel-toggle" aria-pressed={visible.has(c.id)} aria-label={`Channel ${channelName(c)}`} onclick={()=>toggle(c.id)}><i style:background={$signalColor(colors[c.id])}></i>{channelName(c)}{#if visible.has(c.id)}<Icon name="check" size={12}/>{/if}</button>{/each}</div>{/if}{/each}</div><span class="view-state">{#if reviewing}<i class="paused-dot"></i>Reviewing recording{:else if paused}<i class="paused-dot"></i>View paused{:else if isActive}<i class="live-dot"></i>Live{:else}{elapsedLabel(elapsed)} recorded{/if}</span></div>
     <ChartPanel title="Petrol" source="gas">{#snippet summary()}<ChartValues sample={displayWindow[displayWindow.length-1]} {visible} fuel="petrol"/>{/snippet}{#snippet heading()}<span class="unit">Injection time · ms</span>{/snippet}<Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} onTouchMarker={placingMarker?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="petrol" started={chartStarted} {bounds} yRange={yRanges.petrol} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !displayWindow.length}<div class="chart-empty">No readings in this period</div>{/if}</ChartPanel>
     <ChartPanel title="Gas" source="gas">{#snippet summary()}<ChartValues sample={displayWindow[displayWindow.length-1]} {visible} fuel="gas"/>{/snippet}{#snippet heading()}{#if chartMode}<span class="gas-status" class:on={chartMode==='gas'}>{chartMode==='gas'?'Gas on':chartMode==='waiting'?'Waiting for gas':'Gas off'}</span>{/if}<span class="unit">Injection time · ms</span>{/snippet}<Chart compact={checksOpen} {events} userMarkers={visibleMarkers} onMarker={timelineID?addMarker:undefined} onTouchMarker={placingMarker?addMarker:undefined} {fuelPeriods} samples={displayWindow} {ids} {visible} fuel="gas" started={chartStarted} {bounds} yRange={yRanges.gas} onZoom={inspect} onPan={panChart}/>{#if !selected}<div class="chart-empty">Select a channel to plot</div>{:else if !gasVisible}<div class="chart-empty">{!displayWindow.length?'No readings in this period':chartMode==='gas'?'Waiting for injector data':'Gas injection is off'}</div>{/if}</ChartPanel>
     {#each metricPlots as plot (plot.title)}
@@ -577,7 +578,7 @@
        {#if plot.series.length>1}
         <div class="channel-toggles">
          {#each plot.series as m (m.key)}
-          <button class:off={!metricVisible.has(m.key)} class="channel-toggle signal-toggle" aria-pressed={metricVisible.has(m.key)} aria-label={`Signal ${m.label}`} onclick={()=>toggleMetric(m.key)}><i style:background={m.color}></i>{m.label}{#if metricVisible.has(m.key)}<Icon name="check" size={12}/>{/if}</button>
+          <button class:off={!metricVisible.has(m.key)} class="channel-toggle signal-toggle" aria-pressed={metricVisible.has(m.key)} aria-label={`Signal ${m.label}`} onclick={()=>toggleMetric(m.key)}><i style:background={$signalColor(m.color)}></i>{m.label}{#if metricVisible.has(m.key)}<Icon name="check" size={12}/>{/if}</button>
          {/each}
         </div>
        {/if}

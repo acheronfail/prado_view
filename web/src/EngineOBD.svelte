@@ -29,6 +29,6 @@
  {#if active}<p>Both trims each cycle · loop status roughly every 2 seconds · RPM from the gas ECU{#if obd.diagnostics} · LTFT and vehicle speed about every 5 seconds, coolant every 10 seconds{/if}</p>{/if}
 </section>
 <style>
- .diagnostic-option{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:#617082}.diagnostic-option input{accent-color:#137e65}
- .obd-panel{border:1px solid #dce3ea;border-radius:12px;background:white;padding:14px 18px;margin:16px 0}.obd-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.obd-controls>span{font-size:13px;color:#617082}.obd-panel p{font-size:13px;color:#617082;margin:10px 0 0}.obd-readings{display:flex;gap:32px;flex-wrap:wrap;margin-top:12px}.obd-readings>span{font-size:13px;color:#617082}.obd-readings b{font-size:18px;color:#243343;margin-left:10px}.obd-readings small{margin-left:8px}
+ .diagnostic-option{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:var(--muted)}.diagnostic-option input{accent-color:var(--accent)}
+ .obd-panel{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 18px;margin:16px 0}.obd-controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.obd-controls>span{font-size:13px;color:var(--muted)}.obd-panel p{font-size:13px;color:var(--muted);margin:10px 0 0}.obd-readings{display:flex;gap:32px;flex-wrap:wrap;margin-top:12px}.obd-readings>span{font-size:13px;color:var(--muted)}.obd-readings b{font-size:18px;color:var(--ink);margin-left:10px}.obd-readings small{margin-left:8px}
 </style>

@@ -16,6 +16,6 @@
 {#if obd.error||obd.state.error}<p class="adapter-error" role="alert">{obd.error||obd.state.error}</p>{/if}
 <style>
  .picker{display:flex;gap:7px;align-items:center;min-width:0;flex-wrap:wrap}
- select{flex:1;min-width:115px;max-width:100%;border:1px solid #dce3ea;border-radius:7px;padding:0 28px 0 10px;height:40px;font-size:13px}
- .adapter-error{font-size:13px;color:#a12b32;margin-top:10px}
+ select{flex:1;min-width:115px;max-width:100%;border:1px solid var(--line);border-radius:7px;padding:0 28px 0 10px;height:40px;font-size:13px}
+ .adapter-error{font-size:13px;color:var(--danger);margin-top:10px}
 </style>

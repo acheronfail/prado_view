@@ -27,7 +27,7 @@
 </div>
 <style>
  .chart-disclosure{display:flex;align-items:center;gap:6px;padding:3px 0;border:0;background:transparent;color:inherit;font:inherit;text-align:left}
- .chart-chevron{display:flex;color:#7b8895}
+ .chart-chevron{display:flex;color:var(--subtle)}
  .chart-chevron.closed{transform:rotate(-90deg)}
  .chart-panel.collapsed{padding-bottom:13px}
  .collapsed .chart-heading{flex-wrap:nowrap;margin-bottom:0}

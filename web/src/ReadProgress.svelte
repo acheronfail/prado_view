@@ -32,14 +32,14 @@
 
 <style>
  .progress,.status,.details{display:flex;align-items:center;gap:10px;min-width:0}
- .progress{flex:1;min-height:36px;color:#146d58;font-size:13px;font-variant-numeric:tabular-nums}
+ .progress{flex:1;min-height:36px;color:var(--accent);font-size:13px;font-variant-numeric:tabular-nums}
  .status{gap:7px}
- .details{flex:1;color:#405c69;font-size:12px}
+ .details{flex:1;color:var(--muted);font-size:12px}
  strong,.stage{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  .details>span:first-child,.time{white-space:nowrap}
  .time{font-weight:550;min-width:3ch}
- .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#148263;box-shadow:0 0 0 4px #d8f1e8}
- .stage{min-width:0;color:#286955;margin-left:auto;font-weight:550}
+ .dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-line)}
+ .stage{min-width:0;color:var(--accent);margin-left:auto;font-weight:550}
  .button.stop{height:36px;padding-inline:13px}
  @media(max-width:950px){.received{display:none}}
  @media(max-width:760px){

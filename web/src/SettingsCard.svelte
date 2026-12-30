@@ -18,5 +18,5 @@
  {#if active}<footer><button class="button secondary" onclick={cancel} {disabled}>Cancel</button><button class="button primary" onclick={review} disabled={disabled||!changed||!valid}>Review changes</button></footer>{/if}
 </section>
 <style>
- .settings-card{background:white;border:1px solid #e0e6eb;border-radius:9px;padding:26px;min-width:0}header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px;margin-bottom:14px}h2{font-size:15px;font-weight:650;margin:0}fieldset{margin:0;padding:0;border:0;min-width:0}footer{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.button{height:34px;font-size:12px;padding:0 12px}button:disabled{opacity:.5;cursor:default}@media(max-width:900px){.settings-card{padding:16px}}
+ .settings-card{background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:26px;min-width:0}header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px;margin-bottom:14px}h2{font-size:15px;font-weight:650;margin:0}fieldset{margin:0;padding:0;border:0;min-width:0}footer{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.button{height:34px;font-size:12px;padding:0 12px}button:disabled{opacity:.5;cursor:default}@media(max-width:900px){.settings-card{padding:16px}}
 </style>

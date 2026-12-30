@@ -23,5 +23,5 @@
 {/if}
 {#if error}<p role="alert" class="warning">{error}</p>{/if}
 <style>
- button{font:inherit;font-size:12px;cursor:pointer}.clear{margin-top:12px;border:1px solid #dce2e8;border-radius:6px;background:white;color:#43515f;padding:8px 12px}.clear:disabled{opacity:.45;cursor:default}.history{border:0;background:transparent;color:#526271;padding:0;margin-top:10px;text-decoration:underline;text-underline-offset:3px}p,li{font-size:12px;color:#72808d;margin:10px 0 0}.warning{color:#9c4141}ul{list-style:none;padding:0;margin:6px 0}li{padding:6px 0;border-bottom:1px solid #edf0f3}
+ button{font:inherit;font-size:12px;cursor:pointer}.clear{margin-top:12px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);padding:8px 12px}.clear:disabled{opacity:.45;cursor:default}.history{border:0;background:transparent;color:var(--muted);padding:0;margin-top:10px;text-decoration:underline;text-underline-offset:3px}p,li{font-size:12px;color:var(--subtle);margin:10px 0 0}.warning{color:var(--danger)}ul{list-style:none;padding:0;margin:6px 0}li{padding:6px 0;border-bottom:1px solid var(--divider)}
 </style>

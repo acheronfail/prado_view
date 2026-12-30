@@ -1,0 +1,84 @@
+/* Opaque surfaces keep pinned headers legible above scrolling data. */
+:root {
+  color-scheme: light;
+  --canvas: #f5f7f9;
+  --surface: #fff;
+  --soft: #fafbfd;
+  --inset: #f3f6f9;
+  --track: #e9eef2;
+  --overlay: #ffffffed;
+  --backdrop: #18243166;
+  --ink: #19293a;
+  --text: #35495a;
+  --muted: #55697a;
+  --subtle: #627382;
+  --divider: #e9eef2;
+  --line: #dce3e9;
+  --control-line: #c3cfd8;
+  --inactive: #a5b1bd;
+  --primary: #117e66;
+  --primary-hover: #09634f;
+  --accent: #107059;
+  --accent-bg: #e9f6f0;
+  --accent-line: #afd8c9;
+  --warning: #894910;
+  --warning-bg: #fff3dc;
+  --warning-selected: #ffe1a4;
+  --warning-line: #eace9a;
+  --stripe: #8a4b0640;
+  --danger: #a5393e;
+  --danger-bg: #fff1ef;
+  --danger-line: #e9baba;
+  --info: #315f92;
+  --info-bg: #e8f2fc;
+  --info-line: #c2d6ed;
+}
+
+/* The sheet can load before Svelte mounts. Match the initial window
+   background while the system preference listener starts. */
+@media (prefers-color-scheme: dark) {
+  :root[data-appearance="system"]:not([data-theme]) {
+    color-scheme: dark;
+    --canvas: #10151b;
+  }
+}
+
+:root[data-appearance="dark"]:not([data-theme]),
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #10151b;
+  --surface: #19212a;
+  --soft: #1d2630;
+  --inset: #222e39;
+  --track: #2a3744;
+  --overlay: #19212af2;
+  --backdrop: #03080cb3;
+  --ink: #edf4fa;
+  --text: #d4e0ea;
+  --muted: #b4c3d1;
+  --subtle: #9dafbf;
+  --divider: #2c3946;
+  --line: #354453;
+  --control-line: #506577;
+  --inactive: #586a7b;
+  --primary: #117d65;
+  --primary-hover: #0d715b;
+  --accent: #72dfbc;
+  --accent-bg: #163b35;
+  --accent-line: #2e6557;
+  --warning: #ffc37f;
+  --warning-bg: #3e3020;
+  --warning-selected: #61441e;
+  --warning-line: #795631;
+  --stripe: #ffd18a55;
+  --danger: #ff999b;
+  --danger-bg: #44262d;
+  --danger-line: #7b404c;
+  --info: #99caff;
+  --info-bg: #1d3651;
+  --info-line: #35587c;
+}
+
+option { background: var(--surface); color: var(--ink) }
+:root[data-theme="dark"] .uplot .u-select { background: #75dfbc30 }
+:root[data-theme="dark"] .uplot .u-cursor-x { border-color: var(--muted) }
