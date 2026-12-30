@@ -154,6 +154,7 @@ type reader interface {
 	Close() error
 }
 type Options struct {
+	Updates     *DesktopUpdates
 	ScanOBD     func(context.Context, time.Duration) ([]obdble.Device, error)
 	OpenOBD     func(context.Context, string) (io.ReadWriteCloser, error)
 	DemoHistory time.Duration

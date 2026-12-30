@@ -62,6 +62,17 @@ subprocess.run([npm,'test'],cwd=root/'web',check=True)
 subprocess.run([npm,'run','build'],cwd=root/'web',check=True)
 output=root/'bin';output.mkdir(exist_ok=True)
 flags='-s -w'
+version=env.get('PRADOVIEW_VERSION','')
+if version:
+ import base64, re
+ if not re.fullmatch(r'(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2}',version) or version=='0.0.0':
+  raise SystemExit('Invalid release version')
+ key=env['PRADOVIEW_UPDATE_PUBLIC_KEY']
+ repo=env['GITHUB_REPOSITORY']
+ if len(base64.b64decode(key,validate=True))!=32 or not re.fullmatch(r'[\w.-]+/[\w.-]+',repo):
+  raise SystemExit('Invalid update key or repository')
+ for name,value in dict(Version=version,PublicKey=key,Releases='https://github.com/'+repo+'/releases').items():
+  flags+=' -X aeb.local/client/internal/updater.'+name+'='+value
 if target=='darwin':
  deployment=env.setdefault('MACOSX_DEPLOYMENT_TARGET','13.3')
  for flag in ['CGO_CFLAGS','CGO_CXXFLAGS','CGO_LDFLAGS']:
@@ -70,7 +81,7 @@ if target=='darwin':
  binary.parent.mkdir(parents=True,exist_ok=True)
  (contents/'Resources').mkdir(exist_ok=True)
  shutil.copyfile(root/'internal/branding/icon.icns',contents/'Resources/PradoView.icns')
- (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='fail.acheron.pradoview',CFBundleName='Prado View',CFBundleDisplayName='Prado View',CFBundleExecutable='PradoView',CFBundleIconFile='PradoView.icns',CFBundlePackageType='APPL',CFBundleShortVersionString='0.1.0',CFBundleVersion='1',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='Prado View uses Bluetooth to read engine data and airbag diagnostic codes from your OBD adapter.',LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
+ (contents/'Info.plist').write_bytes(plistlib.dumps(dict(CFBundleIdentifier='fail.acheron.pradoview',CFBundleName='Prado View',CFBundleDisplayName='Prado View',CFBundleExecutable='PradoView',CFBundleIconFile='PradoView.icns',CFBundlePackageType='APPL',CFBundleShortVersionString=version or '0.1.0',CFBundleVersion=version or '1',NSHighResolutionCapable=True,NSBluetoothAlwaysUsageDescription='Prado View uses Bluetooth to read engine data and airbag diagnostic codes from your OBD adapter.',LSMinimumSystemVersion=deployment,NSAppTransportSecurity=dict(NSAllowsLocalNetworking=True))))
 else:
  binary=output/('PradoView.exe' if target=='windows' else 'pradoview')
  if target=='windows':flags+=' -H windowsgui -extldflags=-Wl,--subsystem,windows'
@@ -111,7 +122,7 @@ if target=='darwin':
   if registration.returncode:
    print('Built app; Finder icon refresh unavailable in this environment. Reopen the build folder in Finder to refresh it.',file=sys.stderr)
 else:
- shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',output/'THIRD_PARTY_NOTICES.txt')
+ shutil.copyfile(root/'THIRD_PARTY_NOTICES.txt',output/'PradoView-NOTICES.txt')
  if target=='linux':
   shutil.copyfile(root/'web/public/icon.svg',output/'pradoview.svg')
   # Desktop-entry escaping is separate from shell quoting; Exec also expands %.

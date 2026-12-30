@@ -52,7 +52,7 @@
  let lastPaint=0;let lastSession='';let knownIds=new Set<string>();let toastTimer:ReturnType<typeof setTimeout>;
  const isActive=$derived(active(session.status));
  const isLive=$derived(session.status==='live'||session.status==='recording');
- const obdActive=$derived(['connecting','connected','stopping'].includes(obdState.status));
+ const obdActive=$derived(['connecting','connected','stopping','srs'].includes(obdState.status));
  const canRecord=$derived(isLive||(!isActive&&obdState.status==='connected'));
 
  const latest=$derived.by(()=>{
@@ -161,7 +161,28 @@
   if(s.source)source=s.source;
   else if(source==='replay')source='serial';
  }
+ let current=$state(''),updateVersion=$state(''),checking=$state(false),installing=$state(false);
+ async function checkUpdate(manual=false){
+  if(checking||installing)return;
+  checking=true;
+  try{
+   updateVersion=(await api('updates/check',{})).version;
+   if(manual&&!updateVersion)notify(`Prado View ${current} is up to date.`);
+  }catch(e){if(manual)error=(e as Error).message;}
+  finally{checking=false;}
+ }
+ async function installUpdate(){
+  installing=true;
+  try{await api('updates/install/'+updateVersion,{});}
+  catch(e){error=(e as Error).message;installing=false;}
+ }
  onMount(()=>{
+  void api('updates').then(info=>{
+   if(!info.current)return;
+   current=info.current;
+   if(info.failed)error='The update failed to start. Your previous version was restored.';
+   else void checkUpdate();
+  }).catch(()=>{});
   void chartCollapse.load();
   const headerObserver=new ResizeObserver(([entry])=>{headerHeight=entry.target.getBoundingClientRect().height;});
   headerObserver.observe(appHeader);
@@ -344,6 +365,8 @@
 </script>
 
 <style>
+ .update-check{font:inherit;letter-spacing:inherit;color:inherit;white-space:nowrap;cursor:pointer}
+ .update-check:hover{text-decoration:underline}
  .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:#647281;font-size:11px}
  .pressure-limit i{width:15px;border-top:2px dotted #748291}
  @media(any-pointer:coarse){.marker-placement{min-height:44px}}
@@ -362,7 +385,7 @@
 <svelte:head><title>Prado View · Live data</title></svelte:head>
 <div class="app-shell" style:--header-height={`${headerHeight}px`}>
  <header class="app-header" bind:this={appHeader}>
-  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>Prado View</span></div>
+  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">{#if current}<button class="update-check" title={`Prado View ${current} · Check for updates`} disabled={checking||installing} onclick={()=>checkUpdate(true)}>Prado View</button>{:else}<span>Prado View</span>{/if}</div>
   <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>Live</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>
   <ConnectionIndicators {session} obd={obdState} {connected}/>
   <div class="header-actions">
@@ -386,6 +409,13 @@
     <button class:stop={isActive} class="button primary" onclick={()=>isActive?stop():start()} disabled={(busy&&!savingConfiguration)||!connected||session.status==='stopping'||(!isActive&&((source==='serial'&&!device)||source==='replay'))}><Icon name={isActive?'plug':'play'} size={17}/>{session.status==='stopping'?'Disconnecting…':isActive?'Disconnect':'Connect'}</button>
    </div>
   </section>
+  {#if updateVersion}
+   <div class="message success" role="status">
+    <span>Prado View {updateVersion} is available. {isActive||obdActive?'Disconnect both adapters to update.':'Save any work before restarting.'}</span>
+    <button class="button secondary" disabled={!connected||busy||isActive||obdActive||installing} onclick={installUpdate}>{installing?'Updating…':'Install and restart'}</button>
+    <button class="icon-button" aria-label="Dismiss update" disabled={installing} onclick={()=>updateVersion=''}><Icon name="close" size={17}/></button>
+   </div>
+  {/if}
   {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}
   {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
   {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}

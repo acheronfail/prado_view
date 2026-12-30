@@ -101,6 +101,7 @@ func fail(w http.ResponseWriter, status int, err error) {
 func (s *Server) handler(prefix, host string) http.Handler {
 	mux := http.NewServeMux()
 	c := s.controller
+	updateRoutes(mux, c)
 	calibrationRoutes(mux, c)
 	obdRoutes(mux, c)
 	chartPreferenceRoutes(mux, chartPreferencesPath)

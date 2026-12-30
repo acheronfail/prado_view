@@ -12,6 +12,7 @@ import (
 	"aeb.local/client/internal/desktop"
 	"aeb.local/client/internal/gui"
 	"aeb.local/client/internal/serial"
+	"aeb.local/client/internal/updater"
 )
 
 func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
@@ -59,6 +60,25 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 			}
 			return append(ports, *device), err
 		}
+	}
+	if desktop.Available && !*browser && !*noOpen && updater.Stable(updater.Version) && updater.PublicKey != "" && updater.Releases != "" {
+		var stop context.CancelFunc
+		ctx, stop = context.WithCancel(ctx)
+		defer stop()
+		restart := make(chan func(bool), 1)
+		// Server.Close runs first, including the controller and recording shutdown.
+		defer func() {
+			select {
+			case apply := <-restart:
+				apply(true)
+			default:
+			}
+		}()
+		updates := &gui.DesktopUpdates{Restart: func(finish func(bool)) { restart <- finish; stop() }}
+		if len(os.Args) == 2 && (os.Args[1] == updater.RestartFlag || os.Args[1] == updater.FailedFlag) {
+			updates.Startup = os.Args[1]
+		}
+		options.Updates = updates
 	}
 	server, err := gui.Listen(options)
 	if err != nil {

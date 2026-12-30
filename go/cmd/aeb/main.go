@@ -17,6 +17,7 @@ import (
 	"aeb.local/client/internal/protocol"
 	"aeb.local/client/internal/serial"
 	"aeb.local/client/internal/telemetry"
+	"aeb.local/client/internal/updater"
 )
 
 const usage = `aeb — experimental AEB2001N protocol research client
@@ -69,6 +70,23 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer cancel()
 	args := os.Args[1:]
+	if len(args) == 1 && desktop.Available {
+		switch args[0] {
+		case updater.ApplyFlag:
+			if err := updater.Apply(); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		case updater.RestartFlag, updater.FailedFlag:
+			// stdout is reserved for the helper's single-byte acknowledgement.
+			if err := runGUI(ctx, nil, io.Discard, os.Stderr); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		}
+	}
 	if len(args) == 0 && desktop.Available {
 		args = []string{"gui"}
 	}
