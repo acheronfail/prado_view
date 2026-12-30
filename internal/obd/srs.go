@@ -35,7 +35,7 @@ func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (report SRSRepor
 	}()
 	report.Note = "Experimental Toyota K-line profile. Compare with the SRS lamp. This snapshot cannot confirm the system is fault-free."
 	c := &Client{input: bufio.NewReader(transport), output: transport}
-	banner, err := c.command(ctx, "ATZ")
+	banner, err := c.srsCommand(ctx, "ATZ")
 	if err != nil {
 		return report, err
 	}
@@ -61,7 +61,7 @@ func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (report SRSRepor
 	// Each is requested once. No retries or fallback to other controllers.
 	positive := false
 	for _, request := range []string{"21E1", "21E2", "13"} {
-		lines, e := c.command(ctx, request)
+		lines, e := c.srsCommand(ctx, request)
 		if e != nil {
 			return report, e
 		}
@@ -82,8 +82,18 @@ func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (report SRSRepor
 	return report, nil
 }
 
+// A shared adapter must be at a prompt before engine polling can resume.
+// Honor cancellation between commands, draining the bounded transport reply
+// for a command already in flight.
+func (c *Client) srsCommand(ctx context.Context, cmd string) ([]string, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	return c.command(context.WithoutCancel(ctx), cmd)
+}
+
 func (c *Client) srsOK(ctx context.Context, cmd string) error {
-	lines, err := c.command(ctx, cmd)
+	lines, err := c.srsCommand(ctx, cmd)
 	if err != nil {
 		return err
 	}

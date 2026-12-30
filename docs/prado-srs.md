@@ -21,9 +21,9 @@ open bin/PradoView.app
    OBD-AUS. Close other OBD apps. Turn the ignition on with the engine off.
 2. In **Connections**, select OBD-AUS under **OBD adapter**. Allow
    Bluetooth access if prompted. Choose **Connect OBD** and wait for live data.
-   Choose **Diagnostics** to stop logging and release the adapters.
-3. Choose **Read SRS once**. The reader connects independently and disconnects
-   when finished. **Cancel read** or **← Connections** cancels a pending read
+   Choose **Diagnostics**. Both adapters stay connected.
+3. Choose **Read SRS once**. Engine polling pauses for the snapshot and resumes
+   automatically. LPG logging continues. **Cancel read** or **← Connections** cancels a pending read
    and returns to adapter selection.
 4. Keep the full result, including raw frames or the exact error. Compare
    any candidate codes with the SRS lamp. Do not use this tool to certify

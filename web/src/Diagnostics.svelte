@@ -8,8 +8,9 @@
  let result=$state<{report:SRSReport;captured:string;device:string}|null>(null);
  let error=$state('');
  let controller:AbortController|undefined;
+ const ready=$derived(obd.available&&obd.fresh&&obd.state.device===obd.device&&!!obd.device);
  async function read(){
-  if(disabled||obd.active||obd.scanning||reading||!obd.device)return;
+  if(disabled||reading||!ready)return;
   const device=obd.device;
   reading=true;
   result=null;
@@ -30,7 +31,7 @@
  <h1 id="diagnostics-title">Diagnostics</h1>
  <div class="panel">
   <div class="heading"><Icon name="diagnostics" size={23}/><h2>Airbag SRS</h2><span>Experimental</span></div>
-  <p>Logging has stopped. The reader reconnects to the same OBD adapter for one read-only snapshot. It does not clear codes.</p>
+  <p>Engine polling pauses for one read-only snapshot and resumes automatically. LPG logging continues. This does not clear codes.</p>
   <ol>
    <li>Check that the Prado is parked and the diagnostic jumper is removed.</li>
    <li>Leave the adapter plugged in with the ignition on and the engine off.</li>
@@ -41,7 +42,8 @@
     <button class="button secondary stop" disabled={disabled} onclick={cancel}>Cancel read</button>
     <span role="status">Reading SRS…</span>
    {:else}
-    <button class="button primary" onclick={read} disabled={disabled||obd.scanning||obd.active||!obd.device}>Read SRS once</button>
+    <button class="button primary" onclick={read} disabled={disabled||!ready}>Read SRS once</button>
+    {#if !ready}<span role="status">{obd.state.error||obd.status}</span>{/if}
    {/if}
   </div>
   {#if error}<p class="failure" role="alert">{error}</p>{/if}

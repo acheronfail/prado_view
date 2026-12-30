@@ -1,12 +1,12 @@
 package gui
 
 import (
-	"github.com/acheronfail/prado_view/internal/obdble"
 	"bufio"
 	"bytes"
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"github.com/acheronfail/prado_view/internal/obdble"
 	"io"
 	"net"
 	"net/http"
@@ -22,6 +22,9 @@ import (
 
 func TestOBDConnectionAndCancellation(t *testing.T) {
 	c := testController(t)
+	srsStarted := make(chan struct{})
+	release := make(chan struct{})
+	reads := 0
 	c.options.OpenOBD = func(ctx context.Context, name string) (io.ReadWriteCloser, error) {
 		client, peer := net.Pipe()
 		go func() {
@@ -40,6 +43,24 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 				switch command {
 				case "ATZ":
 					reply = "ELM327 v1.5\r>"
+				case "21E1":
+					reads++
+					if reads == 2 {
+						close(srsStarted)
+						select {
+						case <-release:
+						case <-ctx.Done():
+							return
+						}
+					}
+					reply = "84F05861E100000E\r>"
+					if reads == 3 {
+						reply = "NO DATA\r>"
+					}
+				case "21E2":
+					reply = "84F05861E200000F\r>"
+				case "13":
+					reply = "84F0585301915304\r>"
 				case "0100":
 					reply = "BUS INIT: ...OK\r4100BF9FA891\r>"
 				case "0103":
@@ -144,6 +165,47 @@ func TestOBDConnectionAndCancellation(t *testing.T) {
 	})
 	if state := c.State(); state.Timeline.ID != timeline {
 		t.Fatal("connecting the gas ECU replaced the ongoing recording")
+	}
+	// The original port must handle the SRS exchange and resume engine
+	// polling without replacing the combined recording.
+	before := c.OBD().Sample.Time
+	report, err := c.ReadSRS(t.Context(), "OBD-AUS")
+	if err != nil || len(report.Reads) != 3 {
+		t.Fatalf("SRS: %+v, %v", report, err)
+	}
+	resumed := func() bool {
+		state := c.OBD()
+		return state.Status == "connected" && state.Sample.Time.After(before)
+	}
+	waitFor(t, resumed)
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	result := make(chan error, 1)
+	go func() { _, err := c.ReadSRS(ctx, "OBD-AUS"); result <- err }()
+	select {
+	case <-srsStarted:
+	case <-time.After(2 * time.Second):
+		t.Fatal("no SRS request")
+	}
+	before = c.OBD().Sample.Time
+	if c.OBD().Status != "srs" {
+		t.Fatal("engine polling did not pause")
+	}
+	count := c.State().Count
+	waitFor(t, func() bool { return c.State().Count > count })
+	cancel()
+	if err := <-result; err != context.Canceled {
+		t.Fatalf("cancel: %v", err)
+	}
+	close(release)
+	waitFor(t, resumed)
+	before = c.OBD().Sample.Time
+	if _, err := c.ReadSRS(t.Context(), "OBD-AUS"); err == nil {
+		t.Fatal("missing SRS error")
+	}
+	waitFor(t, resumed)
+	if state := c.State(); state.Status != "recording" || state.Timeline.ID != timeline {
+		t.Fatal("SRS interrupted LPG recording")
 	}
 	c.Stop()
 	waitFor(t, func() bool {

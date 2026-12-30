@@ -25,7 +25,7 @@
  let installing=$state(false),switching=$state(false),readingSRS=$state(false);
  let obdHistory=$state.raw<EngineSample[]>([]);
  function receiveOBD(value:OBDState,previous:OBDState){
-  if((value.status==='connecting'||value.status==='connected')&&previous.status!=='connecting'&&previous.status!=='connected')obdHistory=[];
+  if((value.status==='connecting'||value.status==='connected')&&previous.status!=='connecting'&&previous.status!=='connected'&&previous.status!=='srs')obdHistory=[];
   obdHistory=appendOBDHistory(obdHistory,value);
  }
  let appHeader:HTMLElement;
@@ -147,9 +147,14 @@
   switching=true;
   error='';
   try{
-   // End both acquisition owners before handing the adapter to another task.
-   await api('disconnect',{});
-   await obd.refresh();
+   if(screen==='lpg'&&isActive){
+    if(session.source==='demo')await api('stop',{});
+    else if(isLive&&session.injector?.supported){
+     // End supervised overrides before hiding their controls. This is a
+     // no-op on the ECU when the session owns no overrides.
+     await api('injector',{session:session.session,operation:'restore'});
+    }
+   }
    screen=target;
    page='live';
    checksOpen=false;
@@ -158,7 +163,7 @@
    saveMenu=false;
    toast='';
    resetView();
-   if(target==='connections')void refresh();
+   if(target==='connections'&&!isActive)void refresh();
    window.scrollTo(0,0);
   }catch(e){error=(e as Error).message;}
   finally{switching=false;}
@@ -435,7 +440,7 @@
  <header class="app-header" bind:this={appHeader}>
   <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">{#if current}<button class="update-check" title={`Prado View ${current} · Check for updates`} disabled={checking||installing} onclick={()=>checkUpdate(true)}>Prado View</button>{:else}<span>Prado View</span>{/if}</div>
   {#if screen!=='connections'}
-   <button class="button quiet back" disabled={locked} onclick={()=>switchScreen('connections')} title="Stop the current session and return to Connections"><Icon name="back" size={16}/>{switching?'Closing…':'Connections'}</button>
+   <button class="button quiet back" disabled={locked} onclick={()=>switchScreen('connections')} title="Return to Connections"><Icon name="back" size={16}/>{switching?'Closing…':'Connections'}</button>
   {/if}
   {#if screen==='lpg'}
   <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>page='live'}>LPG</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>page='configuration'}>Configuration</button></nav>

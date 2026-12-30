@@ -16,12 +16,13 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
   You can use either connection or both. Recording starts automatically.
   **Stop recording** keeps the connections open.
 - **Diagnostics** opens the [experimental airbag reader](prado-srs.md).
-  Select the OBD adapter and choose **Connect OBD**. Once the connection is live,
-  opening Diagnostics stops logging and releases both adapters. **Read SRS once**
-  reconnects to the same OBD adapter for a single snapshot.
+  Select the OBD adapter and choose **Connect OBD**. Choose **Read SRS once**
+  to pause engine polling for one snapshot. LPG logging continues, and engine
+  polling resumes on the same Bluetooth connection.
 
-Use **← Connections** to end the current operation, finish recording and
-release both adapters. Choose **Review last recording** to review or export your data
+Use **← Connections** to switch tasks while keeping adapters and recordings
+active. This ends demo mode, restores owned injector overrides and cancels any
+pending SRS read. Disconnect both adapters to finish recording. Choose **Review last recording** to review or export your data
 before starting a new session. **Disconnect** inside LPG releases only the
 gas adapter and restores owned injector overrides.
 

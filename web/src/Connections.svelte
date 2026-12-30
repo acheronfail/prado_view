@@ -48,7 +48,7 @@
    <Icon name="chart" size={26}/><span><strong>LPG</strong><small id="lpg-hint">{access.lpg?'Inspect live data and ECU settings.':'Connect the gas ECU to inspect live data.'}</small></span><Icon name="arrow"/>
   </button>
   <button aria-label="Diagnostics" class="workspace" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={diagnose}>
-   <Icon name="diagnostics" size={26}/><span><strong>Diagnostics</strong><small id="diagnostics-hint">{access.diagnostics?'Stop logging and inspect airbag fault codes.':'Connect OBD to read airbag fault codes.'}</small></span><Icon name="arrow"/>
+   <Icon name="diagnostics" size={26}/><span><strong>Diagnostics</strong><small id="diagnostics-hint">{access.diagnostics?'Inspect airbag fault codes.':'Connect OBD to read airbag fault codes.'}</small></span><Icon name="arrow"/>
   </button>
  </div>
  <div class="offline">

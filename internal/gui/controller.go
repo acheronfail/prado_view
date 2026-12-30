@@ -168,6 +168,7 @@ type Controller struct {
 	obdState       OBDState
 	obdCancel      context.CancelFunc
 	obdDone        chan struct{}
+	srsRequests    chan srsRequest
 	calibrationJob *calibrationJob
 	mu             sync.Mutex
 	state          State
