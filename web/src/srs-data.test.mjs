@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {changedBytes,previousSRS,summary,bits,clearReason,delta,distinctCodes,possibleIdentifiers} from './srs-data.ts';
+import {captureLabel,changedBytes,previousSRS,summary,bits,clearReason,delta,distinctCodes,possibleIdentifiers} from './srs-data.ts';
 
 const a={request:'21E1',frames:['84F05861E1010110']};
 test('byte views strip framing and preserve service 13 data',()=>{
@@ -80,4 +80,12 @@ test('SRS group changes use the last matching capture and name only changed byte
  assert.equal(changedBytes(a,a),'');
  assert.equal(changedBytes(a,group('FF 00 01')),'');
  assert.equal(changedBytes(a,{...b,request:'2101'}),'');
+});
+
+test('SRS capture labels hide only the automatic scan timestamp',()=>{
+ const scan='All systems · 2026-12-30T14:38:10.782Z';
+ assert.equal(captureLabel(scan,'SRS data'),'SRS data');
+ assert.equal(captureLabel(scan+' · Warm','SRS lists'),'SRS lists · Warm');
+ assert.equal(captureLabel('All systems · Driver','Read'),'All systems · Driver');
+ assert.equal(captureLabel(undefined,'Read'),'Read');
 });

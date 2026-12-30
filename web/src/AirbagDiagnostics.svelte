@@ -1,12 +1,20 @@
 <script lang="ts">
- import {onDestroy,onMount} from 'svelte';
+ import {onDestroy,onMount,tick} from 'svelte';
  import {api} from './api';
  import type {OBDConnection,SRSReport,Snapshot} from './obd-connection.svelte';
- import {previousSRS,changedBytes,clearReason,distinctCodes,extraSRSReport,possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
+ import {captureLabel,previousSRS,changedBytes,clearReason,distinctCodes,extraSRSReport,possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
  import {localTime as time,liveValue,type DiagnosticReport} from './diagnostic-data';
  import ReadProgress from './ReadProgress.svelte';
  let {obd,disabled,initial='',reading=$bindable()}:{obd:OBDConnection;disabled:boolean;initial?:string;reading:boolean}=$props();
  let label=$state(''),error=$state(''),confirmation=$state(''),confirming=$state(false),clearing=$state(false);
+ let addingLabel=$state(false);
+ let labelInput=$state<HTMLInputElement>(),labelButton=$state<HTMLButtonElement>(),confirmInput=$state<HTMLInputElement>();
+ async function toggleLabel(){
+  addingLabel=!addingLabel;
+  if(!addingLabel)label='';
+  await tick();
+  (addingLabel?labelInput:labelButton)?.focus();
+ }
  let selected=$state(-1),baseline=$state(-1),copied=$state(false);
  let started=$state(0),activity=$state('');
  let responses=$state<HTMLElement>(),railHeight=$state(58);
@@ -31,9 +39,10 @@
  function cancelClear(){
   confirming=false;confirmation='';
  }
- function startClear(){
+ async function startClear(){
   if(!canClear)return;
-  confirmation='';confirming=true;window.scrollTo(0,0);
+  confirmation='';confirming=true;
+  await tick();confirmInput?.focus();
  }
  function record(kind:Snapshot['kind'],report:SRSReport){
   obd.recordSRS(kind,report);
@@ -54,7 +63,7 @@
     const report:SRSReport=await api('obd/srs',{...body,availability:kind==='availability'},controller.signal);
     record(kind,report);
    }
-   label='';
+   label='';addingLabel=false;
   }catch(e){if(!controller.signal.aborted)record(kind,{label,adapter:'',note:'',reads:null,error:(e as Error).message});}
   finally{reading=false;void obd.refresh().catch(()=>{});}
  }
@@ -87,15 +96,19 @@
     report={obd.state.inspection?.target==='58'?obd.state.inspection:undefined}
     stop={clearing?undefined:()=>controller?.abort()}/>
   {:else}
-   <input class="label" aria-label="Capture label" placeholder="Optional capture label" maxlength="100" bind:value={label}/>
+   <h2>Airbag SRS</h2>
+   {#if addingLabel}
+    <input class="label" bind:this={labelInput} aria-label="Capture label" placeholder="Capture label" maxlength="100" bind:value={label} onkeydown={e=>{if(e.key==='Escape')void toggleLabel();}}/>
+   {:else}
+    <span class="spacer"></span>
+   {/if}
+   <button class="button secondary" bind:this={labelButton} aria-expanded={addingLabel} onclick={toggleLabel}>{addingLabel?'Remove label':'+ Label'}</button>
    <button class="button primary" onclick={()=>read()} disabled={disabled||!ready||obd.busy}>Read SRS once</button>
-   <button class="button secondary failure" aria-describedby="reset-reason" title={reason||'Review the airbag reset confirmation'}
-    disabled={!canClear||confirming} onclick={startClear}>Clear SRS codes…</button>
   {/if}
  </div>
  <div class="panel">
   <div class="line section">
-   <h2>Airbag SRS</h2><span class="badge">Experimental</span>
+   {#if current}<h2>Capture #{rows.indexOf(current)+1} · {hints[current.kind]}</h2>{/if}<span class="badge">Experimental</span>
    <span>0x58 · K-line · 9600 baud</span>
    {#if current}
     <span class="spacer"></span>
@@ -131,7 +144,14 @@
     {:else}<p>Flash numbers are manual references. The reply cannot identify the failed component or confirm whether a fault is current.</p>{/if}
    </div>
   {/if}
+  <div class="line extras">
+   <strong>Additional reads</strong>
+   <button class="button secondary" onclick={()=>read('availability')} disabled={disabled||!ready||reading||clearing} title="Ask which local identifiers the SRS controller offers">Check SRS IDs · 2100</button>
+   <button class="button secondary" onclick={()=>read('data')} disabled={disabled||!ready||reading||clearing} title="Recheck the support mask and read the listed Prado data groups">Read SRS data</button>
+   <button class="button secondary" onclick={()=>read('lists')} disabled={disabled||!ready||reading||clearing} title="Compare list requests 130000 and 1300FF">Read SRS lists</button>
+  </div>
   <div class="reset" class:confirming>
+   <div class="line reset-action">
    <p id="reset-reason"><strong>Airbag reset</strong>
     {#if clearing}Waiting for the vehicle response.
     {:else if reading}Finish this read before clearing.
@@ -139,20 +159,19 @@
     {:else if !ready}Waiting for engine polling to resume.
     {:else}Latest snapshot saved. Clear only after repair, while parked with ignition on, engine off and jumper removed.{/if}
    </p>
+   {#if !confirming}
+    <button class="button secondary failure" aria-describedby="reset-reason" title={reason||'Review the airbag reset confirmation'}
+    disabled={!canClear||confirming} onclick={startClear}>Clear SRS codes…</button>
+   {/if}
+   </div>
    {#if confirming}
     <p class="failure">This request may erase all stored SRS codes and diagnostic history. Clearing cannot repair a fault. Confirm the vehicle is parked, ignition on, engine off and jumper removed.</p>
     <div class="line">
-     <label>Type CLEAR SRS to confirm <input autocomplete="off" spellcheck="false" bind:value={confirmation}/></label>
+     <label>Type CLEAR SRS to confirm <input autocomplete="off" spellcheck="false" bind:this={confirmInput} bind:value={confirmation} onkeydown={e=>{if(e.key==='Escape')cancelClear();}}/></label>
      <button class="button secondary" onclick={cancelClear}>Cancel</button>
      <button class="button secondary failure" disabled={!canClear||confirmation!=='CLEAR SRS'} onclick={clearCodes}>Clear all SRS codes</button>
     </div>
    {/if}
-  </div>
-  <div class="line extras">
-   <strong>Additional reads</strong>
-   <button class="button secondary" onclick={()=>read('availability')} disabled={disabled||!ready||reading||clearing} title="Ask which local identifiers the SRS controller offers">Check SRS IDs · 2100</button>
-   <button class="button secondary" onclick={()=>read('data')} disabled={disabled||!ready||reading||clearing} title="Recheck the support mask and read the listed Prado data groups">Read SRS data</button>
-   <button class="button secondary" onclick={()=>read('lists')} disabled={disabled||!ready||reading||clearing} title="Compare list requests 130000 and 1300FF">Read SRS lists</button>
   </div>
   <p class="guidance">Park with ignition on, engine off and jumper removed. Additional reads require a new snapshot before clearing. Engine polling pauses during SRS reads. LPG logging continues.</p>
   {#if error||obd.state.error}<p role="alert" class="failure">{error||obd.state.error}</p>{/if}
@@ -171,22 +190,22 @@
     </select></label>
    {/if}
   </div>
-  <div class="scroll history">
+  <div class="scroll history captures">
    <table>
-    <thead><tr><th>Time · local</th><th>Label</th>{#each columns as id}<th>{id}</th>{/each}<th>Possible codes</th><th>Clear · 14</th></tr></thead>
+    <thead><tr><th>Time · local</th><th>Read / label</th><th>Possible codes</th><th>Clear · 14</th>{#each columns as id}<th>{id}</th>{/each}</tr></thead>
     <tbody>
      {#each rows.map((row,i)=>({row,i})).reverse() as {row,i}}
       {@const report=row.report}
       <tr class:active={row===current}>
        <td><button aria-pressed={row===current} onclick={()=>{selected=i;cancelClear();}}>#{i+1} · {time(row.captured)}</button></td>
-       <td>{report.label||hints[row.kind]}{#if report.error} <span class="failure">Error</span>{/if}</td>
+       <td title={report.label}><span class="capture-label">{captureLabel(report.label,hints[row.kind])}</span>{#if report.error} <span class="failure">Error</span>{/if}</td>
+       <td>{codes(report)||'—'}</td>
+       <td>{row.kind==='clear'?(report.clear_reply?summary(report.clear_reply):report.clear_attempted?'Unknown':'Unconfirmed'):'—'}</td>
        {#each columns as id}
         {@const r=reply(report,id)}
         {@const diff=delta(reply(reference?.report,id),r)}
         <td class="mono" class:changed={diff!=='—'&&diff!=='Unchanged'}>{summary(r)}</td>
        {/each}
-       <td>{codes(report)||'—'}</td>
-       <td>{row.kind==='clear'?(report.clear_reply?summary(report.clear_reply):report.clear_attempted?'Unknown':'Unconfirmed'):'—'}</td>
       </tr>
      {:else}
       <tr><td colspan={columns.length+4} class="empty">No captures yet. Read SRS once to record a baseline.</td></tr>
@@ -202,6 +221,7 @@
     <h2>#{rows.indexOf(current)+1} · {current.kind==='clear'?'Clear request and pre-check':'Response data'}</h2>
     <span>{report.adapter}</span><span class="spacer"></span><span class="mono" title={current.captured}>{time(current.captured)} local</span>
    </div>
+   {#if report.label}<p>Capture label · {report.label}</p>{/if}
    {#if current.kind==='clear'}
     <p role="status">{report.clear_reply&&!report.clear_reply.negative_response?'ECU acknowledged the request. Read again to check for returning codes.':'Clear not confirmed. Check the response before continuing.'}</p>
     {#if report.clear_raw}<p>Raw clear response · <code>{JSON.stringify(report.clear_raw)}</code></p>{/if}
@@ -279,11 +299,15 @@
  .findings{border-bottom:1px solid var(--divider);padding:9px 16px;user-select:text}
  .findings p{margin:0;font-size:12px}
  .findings strong{font-size:13px;color:var(--warning)}
- .reset.confirming{background:var(--warning-bg)}
+ .reset-action p{flex:1;min-width:180px}
+ .reset.confirming .failure{margin-top:10px}
+ .reset.confirming .line .failure{margin-top:0}
+ .captures td,.captures th{padding-inline:8px}
+ .capture-label{display:inline-block;max-width:150px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;vertical-align:middle}
  .reset strong{margin-right:9px}
  .reset p{margin:0}
- .reset p+p,.reset .line{margin-top:10px}
- .guidance{font-size:12px;margin-top:0}
+ .reset p+.line{margin-top:10px}
+ .guidance{font-size:12px;margin-top:8px}
  .label{flex:1;min-width:155px}
  select,input{padding:8px 10px;border:1px solid var(--line);border-radius:7px;color:var(--ink);background:var(--surface);max-width:270px}
  .label{max-width:none}
@@ -292,7 +316,7 @@
  p{margin:10px 16px 13px;line-height:1.55;overflow-wrap:anywhere}
  .failure,.button.failure{color:var(--danger)}
  .button.failure{border-color:var(--danger-line)}
- .button.failure:disabled{opacity:1;color:var(--warning);border-color:var(--danger-line);background:var(--danger-bg)}
+ .button.failure:disabled{opacity:1;color:var(--warning);border:1px dashed var(--warning-line);background:transparent}
  .scroll{overflow:auto;user-select:text}
  .history{max-height:240px}
  table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
