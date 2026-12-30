@@ -64,7 +64,7 @@ jobs:
           case "$PLATFORM" in
             macos)
               file="PradoView-$version-macos-$ARCH.zip"
-              lipo -verify_arch "$([[ "$ARCH" == amd64 ]] && echo x86_64 || echo arm64)" PradoView.app/Contents/MacOS/PradoView
+              lipo PradoView.app/Contents/MacOS/PradoView -verify_arch "$([[ "$ARCH" == amd64 ]] && echo x86_64 || echo arm64)"
               ditto -c -k --keepParent PradoView.app "$file"
               export PRADOVIEW_TEST_MAC_ZIP="$PWD/$file"
               ;;
