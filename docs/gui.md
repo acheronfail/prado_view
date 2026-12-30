@@ -20,7 +20,8 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
   directly from Connections when OBD is live. The overview links to each capture.
 - **Diagnostics** opens the [Prado OBD reader](prado-obd.md) after **Connect OBD**
   receives engine data. Choose **Powertrain** for engine and transmission data,
-  **Other ECUs** for body and chassis controllers, or **Airbag SRS** for the
+  **ABS / VSC**, **Suspension**, **Body** or **Driver door** for an individual controller,
+  or **Airbag SRS** for the
   [experimental airbag reader](prado-srs.md). Read progress and cancellation
   stay at the top while scrolling. The [SRS clear action](prado-srs.md#compare-readings-after-a-clear-request)
   sits beside **Read SRS once** and requires a saved, recent snapshot.

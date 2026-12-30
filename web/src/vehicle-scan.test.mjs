@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readAllSystems,scanStats} from './vehicle-scan.ts';
+import {defaultCapture,readAllSystems,scanStats} from './vehicle-scan.ts';
 
 const connected=()=>({status:'connected',device:'test',sample:{time:new Date().toISOString()}});
 const fixture=()=>({
@@ -131,4 +131,17 @@ test('support gaps are counted separately and never add to the received total',(
  const rows=[{...reply('03','no_data'),availability:'profile_silence'},
   {...reply('0600','negative'),availability:'unsupported'},reply('2100','init_failed')];
  assert.deepEqual(scanStats({reads:rows}),{requests:3,replies:0,raw:0,silent:1,unsupported:1,codes:[]});
+});
+
+test('controller navigation prefers the main scan but preserves newer manual reads',()=>{
+ for(const [target,primary,extra] of [['13','all','atf-cruise'],['40','body','body-switches']]){
+  const main=result({scope:primary},[],target),supplement=result({scope:extra},[],target);
+  const scan={steps:[{target,report:main},{target,report:supplement}]};
+  const manual={...supplement,operation_id:'manual'};
+  assert.equal(defaultCapture([supplement,main],scan),main);
+  assert.equal(defaultCapture([manual,supplement,main],scan),manual);
+  assert.equal(defaultCapture([supplement],scan),supplement);
+  assert.equal(defaultCapture([supplement,main]),supplement);
+  assert.equal(defaultCapture([],scan),undefined);
+ }
 });

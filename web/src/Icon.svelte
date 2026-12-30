@@ -1,6 +1,13 @@
 <script lang="ts">
  let {name,size=20}: {name:string;size?:number}=$props();
  const paths:Record<string,string>={
+ overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+ engine:'M3 10v6m0-3h3m1-5h3V6h5v2h2v3h2l2-2h1v10h-1l-2-2h-2v2h-6l-3-3H6V8zM10 3h5m-2.5 0v3',
+ abs:'M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14M12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 4v4m0 2.5v.1',
+ suspension:'M6 3h12M12 3v3m-6 3 12-3m-12 7 12-3m-12 7 12-3m-6 2v5m-6 0h12',
+ body:'M4 11l2-6h12l2 6M3 11h18v7H3zM5 18v2m14-2v2M6 14h2m8 0h2',
+ door:'M4 21V10l7-7h9v18zM4 11h16m-6 4h3',
+ airbag:'M18 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM18 10l-2 7H8l-3 4m15-9-2 8h-8M7 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z',
  forward:'m9 5 7 7-7 7',scan:'M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4m1-4h5l2-4 3 8 2-4h4',
  system:'M3 4h18v13H3zM8 21h8m-4-4v4',
  dark:'M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z',

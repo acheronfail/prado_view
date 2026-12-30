@@ -5,7 +5,7 @@
  import {modules,powertrain,scopeName,type DiagnosticReport} from './diagnostic-data';
  import ReadProgress from './ReadProgress.svelte';
  import ScanOverview from './ScanOverview.svelte';
- import {readAllSystems,type ScanStep} from './vehicle-scan';
+ import {defaultCapture,readAllSystems,type ScanStep} from './vehicle-scan';
  import AirbagDiagnostics from './AirbagDiagnostics.svelte';
  import DiagnosticResults from './DiagnosticResults.svelte';
  import LiveEngine from './LiveEngine.svelte';
@@ -13,8 +13,13 @@
 
  let {obd,disabled,startScan=false,reading=$bindable()}:{obd:OBDConnection;disabled:boolean;startScan?:boolean;reading:boolean}=$props();
  const scan=$derived(obd.vehicleScan?.device===obd.device?obd.vehicleScan:undefined);
- const tabs=$derived([...(scan?['Overview']:[]),'Powertrain','Other ECUs','Airbag SRS']);
- let tab=$state('Powertrain'),scope=$state('all'),moduleScope=$state('body');
+ const systems=[
+  {name:'Powertrain',target:'13',icon:'engine'},
+  ...modules.map(m=>({...m,icon:m.scope})),
+  {name:'Airbag SRS',target:'58',icon:'airbag'},
+ ];
+ const tabs=$derived(scan?[{name:'Overview',target:'',icon:'overview'},...systems]:systems);
+ let tab=$state('Powertrain'),scope=$state('all');
  let label=$state(''),error=$state(''),selected=$state(''),watching=$state(false);
  let watched=$state.raw<string[]>([]);
  let started=$state(0),running=$state(''),samples=$state(0);
@@ -22,7 +27,7 @@
  let partial=$state.raw<DiagnosticReport>();
  let controller:AbortController|undefined;
  const device=$derived(obd.devices.find(d=>d.id===obd.device)?.name||obd.device);
- const module=$derived(modules.find(m=>m.scope===moduleScope)??modules[0]);
+ const module=$derived(modules.find(m=>m.name===tab)??modules[0]);
  const engine=$derived(tab==='Powertrain');
  const target=$derived(engine?'13':module.target);
  const history=$derived.by(()=>{
@@ -37,7 +42,7 @@
  // Keep same-scope filters alive until the first response reaches us.
  const waiting=$derived<DiagnosticReport>({target,scope:running,device:obd.device,operation_id:'',log_file:'',
   started:new Date(started).toISOString(),finished:'',reads:[]});
- const current=$derived(reading&&!watching?partial??waiting:history.find(r=>r.operation_id===selected)??history[0]);
+ const current=$derived(reading&&!watching?partial??waiting:history.find(r=>r.operation_id===selected)??defaultCapture(history,scan));
  const ready=$derived(obd.fresh&&obd.available&&obd.device===obd.state.device&&!obd.busy&&!active&&!disabled&&obd.vehicleScan?.state!=='running');
  const busy=$derived(reading||obd.busy);
  const plan=$derived(powertrain.find(p=>p.scope===scope)??powertrain[0]);
@@ -48,6 +53,7 @@
 
  function changeTab(name:string){
   if(busy)return;
+  if(name==='Powertrain'&&tab==='Overview')scope='all';
   tab=name;selected='';error='';
   window.scrollTo(0,0);
  }
@@ -79,10 +85,11 @@
   if(busy||!step.report?.operation_id)return;
   if(step.target==='58')changeTab('Airbag SRS');
   else if(step.target==='13'){
-   scope=step.scope;changeTab('Powertrain');
+   changeTab('Powertrain');scope=step.scope;
   }else{
-   moduleScope=step.target==='40'?'body':step.scope;
-   changeTab('Other ECUs');
+   const ecu=modules.find(m=>m.target===step.target);
+   if(!ecu)return;
+   changeTab(ecu.name);
   }
   selected=step.report.operation_id;
  }
@@ -141,43 +148,28 @@
 
 <svelte:window bind:scrollY/>
 <section class="diagnostics" aria-label="Vehicle diagnostics" style:--nav-height={navHeight+'px'} style:--tools-height={toolsHeight+'px'}>
- <div class="heading" class:hasScan={!!scan} bind:offsetHeight={navHeight}>
+ <aside class="heading" bind:offsetHeight={navHeight}>
   <h1>Diagnostics</h1>
+  <div class="link" title={device+' · '+obd.status}><Icon name="bluetooth" size={15}/><strong>{device}</strong>
+   <span>{obd.available?obd.status:'Unavailable'}</span>
+  </div>
+  <button class="button primary scan" title="Read all OBD systems while parked with ignition on and diagnostic jumper removed. No codes will be cleared."
+   disabled={!ready||busy} onclick={scanVehicle}><Icon name="scan" size={16}/>Read all systems</button>
   <nav aria-label="Diagnostic systems">
-   {#each tabs as name}
-    <button aria-pressed={tab===name} disabled={busy&&tab!==name} onclick={()=>changeTab(name)}>{name}</button>
+   {#each tabs as item (item.name)}
+    <button aria-label={item.name} aria-pressed={tab===item.name} disabled={busy} onclick={()=>changeTab(item.name)}>
+     <Icon name={item.icon} size={17}/>{item.name}{#if item.target}<code>{item.target}</code>{/if}
+    </button>
    {/each}
   </nav>
-  <div class="connection">
-   {#if scrollY>90}
-    <button class="top" onclick={()=>window.scrollTo(0,0)}>↑ Back to top</button>
-   {:else}
-    <div class="link"><Icon name="bluetooth" size={15}/><strong>{device}</strong>
-     <span>{obd.available?obd.status:'Unavailable'}</span>
-    </div>
-    {#if scan?.state!=='running'}
-     <button class="button primary scan" title="Read all OBD systems while parked with ignition on and diagnostic jumper removed. No codes will be cleared."
-      disabled={!ready||busy} onclick={scanVehicle}><Icon name="diagnostics" size={15}/>Read all systems</button>
-    {/if}
-   {/if}
-  </div>
- </div>
-
+  {#if scrollY>100}<button class="top" onclick={()=>window.scrollTo(0,0)}>↑ Back to top</button>{/if}
+ </aside>
+ <div class="readings">
  {#if tab==='Overview'&&scan}
   <ScanOverview {scan} {review} {active} now={obd.now} command={obd.state.diagnostic_command} {stop}/>
  {:else if tab==='Airbag SRS'}
   <AirbagDiagnostics {obd} {disabled} initial={selected} bind:reading/>
  {:else}
-  {#if !engine}
-   <div class="modules">
-    {#each modules as item}
-     <button aria-pressed={moduleScope===item.scope} disabled={busy} onclick={()=>{moduleScope=item.scope;selected='';error='';window.scrollTo(0,0);}}>
-      <span>{item.name}</span><code>0x{item.target}</code>
-     </button>
-    {/each}
-   </div>
-  {/if}
-
   <div class="controls" class:running={reading} bind:offsetHeight={toolsHeight}>
    {#if reading}
     <ReadProgress name={watching?'Watching '+watched.length+' signals':scopeName(running)}
@@ -198,10 +190,10 @@
        <Icon name="play" size={14}/>Start watch · {watched.length}/8
       </button>
      </div>
-    {:else if !engine&&moduleScope==='body'}
+    {:else if !engine&&module.scope==='body'}
      <button class="button secondary" onclick={()=>capture('body-switches')} disabled={!ready}>Read switches · 21E2</button>
     {/if}
-    <button class="button primary" onclick={()=>capture(engine?scope:moduleScope)} disabled={!ready||busy}>
+    <button class="button primary" onclick={()=>capture(engine?scope:module.scope)} disabled={!ready||busy}>
      <Icon name="diagnostics" size={16}/>
      {engine?(scope==='all'?'Read powertrain':'Read once'):'Read '+module.name}
     </button>
@@ -210,6 +202,7 @@
   {#if error||obd.state.error||!obd.available}
    <p role="alert" class="error">{error||obd.state.error||'Adapter status unavailable'}</p>
   {/if}
+  {#if !ready&&!busy&&!error&&!obd.state.error&&obd.available}<p class="intro" role="status">{obd.active?'Waiting for live engine data…':'Return to Connections and connect the OBD adapter.'}</p>{/if}
   {#if engine}
    <LiveEngine {obd}/>
   {:else}
@@ -224,12 +217,11 @@
   {:else if !reading}
    {#if engine}
     <section class="empty">
-     <h2>Powertrain scans <span>ECU 0x13 · KWP 9600</span></h2>
-     <p>Read all powertrain data or select a smaller scan. The ECU determines which fields are available.</p>
+     <h2>Quick reads <span>Powertrain · 0x13</span></h2>
      <div class="options">
       {#each powertrain.slice(1) as item}
-       <button onclick={()=>scope=item.scope} class:selected={scope===item.scope}>
-        <strong>{item.name}</strong><span>{item.info}</span><Icon name={scope===item.scope?'check':'arrow'} size={16}/>
+       <button title={ready?'Read '+item.name:'Waiting for live OBD data'} disabled={!ready||busy} onclick={()=>{scope=item.scope;void capture(item.scope);}}>
+        <strong>{item.name}</strong><span>{item.info}</span><Icon name="play" size={16}/>
        </button>
       {/each}
      </div>
@@ -242,38 +234,37 @@
    {/if}
   {/if}
  {/if}
+ </div>
 </section>
 
 <style>
  .diagnostics{
-  --nav-top:calc(var(--header-height,64px) + var(--nav-height));
+  --nav-top:var(--header-height,64px);
   --results-top:calc(var(--nav-top) + var(--tools-height));
-  max-width:1380px;margin:-12px auto 42px;min-width:0;color:var(--muted);font-size:13px;line-height:1.45
+  max-width:1420px;margin:0 auto 40px;min-width:0;color:var(--muted);font-size:13px;line-height:1.45;
+  display:grid;grid-template-columns:204px minmax(0,1fr);gap:24px;align-items:start
  }
- .heading,.connection,nav,.controls,.intro,.watch,.top,.clear{display:flex;align-items:center;gap:10px}
- .heading{position:sticky;top:var(--header-height,64px);z-index:16;background:var(--canvas);padding:10px 0;gap:16px}
+ .readings{min-width:0}
+ .heading,.link,nav,nav button,.controls,.intro,.watch,.clear{display:flex;align-items:center;gap:10px}
+ .heading{position:sticky;top:var(--header-height,64px);z-index:16;align-items:stretch;flex-direction:column;padding:8px 0;background:var(--canvas)}
  h1,h2,strong{color:var(--ink)}
- h1{font-size:23px;font-weight:710;letter-spacing:-.65px}
+ h1{font-size:23px;font-weight:710;letter-spacing:-.65px;line-height:1.2}
  h2{font-size:15px;font-weight:660}
  h2 span{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px}
- nav{border:1px solid var(--line);padding:3px;border-radius:9px;background:var(--inset);gap:2px;flex-shrink:0}
- nav button{border-radius:6px;padding:7px 13px;font-weight:600;color:var(--muted);font-size:13px}
- nav button[aria-pressed=true]{color:var(--accent);background:var(--surface);box-shadow:0 1px 3px #1125371c}
- nav button:hover:enabled,.top{color:var(--accent)}
- .connection{margin-left:auto;justify-content:flex-end;gap:6px;font-size:12px;min-width:0;white-space:nowrap}
- .link{display:flex;align-items:center;gap:5px;min-width:0}
- .heading .button.scan{height:36px;font-size:13px;padding:0 12px;margin-left:7px;flex-shrink:0}
- .connection strong,.connection span{overflow:hidden;text-overflow:ellipsis}
- .top{font-weight:620;padding:6px 10px;border-radius:6px}
- .top:hover,.clear:hover{background:var(--accent-bg)}
- .modules{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px}
- .modules button{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--surface);border:1px solid var(--line);padding:11px 14px;border-radius:9px;color:var(--ink);font-weight:620}
- code{color:var(--muted);font:12px ui-monospace,monospace}
- .modules button[aria-pressed=true]{color:var(--accent);background:var(--accent-bg);border-color:var(--accent);box-shadow:inset 0 0 0 .5px var(--accent)}
- .modules button:hover:enabled{border-color:var(--accent)}
+ nav{flex-direction:column;align-items:stretch;gap:3px;padding-top:12px;border-top:1px solid var(--line)}
+ nav button{padding:11px;border-radius:8px;font-size:14px;font-weight:560;color:var(--text);white-space:nowrap;text-align:left}
+ nav button:hover:enabled,.top:hover{color:var(--accent);background:var(--track)}
+ nav button[aria-pressed=true]{color:var(--accent);background:var(--accent-bg);font-weight:660;opacity:1}
+ nav code{margin-left:auto;color:inherit;font-size:11px}
+ .link{gap:5px;font-size:12px;white-space:nowrap}
+ .link strong,.link span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+ .link strong{flex:1}
+ .heading .button.scan{height:38px;min-width:0;padding:0 11px;margin:6px 0}
+ .top{color:var(--accent);padding:8px 10px;font-size:12px;font-weight:600;border-radius:6px}
+ code{font:12px ui-monospace,monospace}
  .controls,.empty{background:var(--surface);border:1px solid var(--line);border-radius:11px}
  .controls{position:sticky;top:var(--nav-top);z-index:12;margin-bottom:12px;box-shadow:0 3px 7px #11253708;padding:10px 13px}
- .controls::before{position:absolute;content:"";inset:-1px;z-index:-1;border-radius:inherit;box-shadow:0 0 0 5px var(--canvas);pointer-events:none}
+ .controls::before{position:absolute;content:"";inset:-1px;z-index:-1;border-radius:inherit;box-shadow:0 -10px 0 5px var(--canvas);pointer-events:none}
  .controls.running{background:var(--accent-bg);border-color:var(--accent-line)}
  .target{white-space:nowrap;margin:0 5px}
  .target code{margin-left:5px}
@@ -291,19 +282,24 @@
  .empty p{margin-top:4px;color:var(--muted);font-size:12px}
  .options{margin-top:12px}
  .options button{display:grid;grid-template-columns:165px 1fr 16px;gap:12px;text-align:left;align-items:center;width:100%;padding:11px 4px;border-top:1px solid var(--divider);font-size:12px}
- .options button:hover,.options .selected{background:var(--accent-bg);color:var(--accent)}
+ .options button:enabled:hover{background:var(--accent-bg);color:var(--accent)}
+ .options button :global(svg){color:var(--accent)}
  .options button strong{font-size:13px;font-weight:600}
  .hint{background:transparent;border-style:dashed;padding:24px 16px;text-align:center}
- @media(max-height:720px){.heading{padding:7px 0}.controls{padding:7px 12px;margin-bottom:9px}.modules button{padding-block:9px}.intro{margin:7px 0}}
- @media(max-width:1100px){.link{display:none}}
- @media(max-width:960px){.heading{gap:10px}nav button{padding:7px 9px}.connection{font-size:11px}.modules button{padding:11px 10px}.controls select{width:185px}.controls .button{padding:0 11px}.hasScan h1{display:none}}
- @media(max-width:760px){
-  h1,.connection span,.target code{display:none}
-  .controls{min-height:57px;padding:7px 10px;gap:6px}
-  .modules button{justify-content:center}.modules code{display:none}
-  .options button{grid-template-columns:130px 1fr 16px}
-  .controls select{width:160px}
-  .controls .button{font-size:12px;padding:0 9px}
+ @media(max-height:720px){.controls{padding:7px 12px;margin-bottom:9px}.intro{margin:7px 0}.options button{padding:8px 4px}}
+ @media(max-width:1130px),(max-height:575px){
+  .diagnostics{display:block;margin-top:-12px;--nav-top:calc(var(--header-height,64px) + var(--nav-height))}
+  .heading{align-items:center;flex-direction:row;gap:8px;padding:10px 0}
+  nav{flex:1;flex-direction:row;border:0;gap:2px;padding:0}
+  nav button{justify-content:center;flex:1;gap:6px;font-size:12px;padding:10px 7px}
+  .link,.top,h1,nav code{display:none}
+  .heading .button.scan{order:1;margin:0;height:36px;font-size:12px}
  }
- @media(max-width:600px){.heading{flex-wrap:wrap}.controls:not(.running){flex-wrap:wrap}.controls input{min-width:100px}.modules{grid-template-columns:repeat(2,1fr)}.connection strong{display:none}.target{display:none}}
+ @media(max-width:1020px){nav button :global(svg){display:none}}
+ @media(max-width:900px){
+  .controls select{width:185px}.controls .button{padding:0 11px}
+  .options button{grid-template-columns:148px 1fr 16px}
+ }
+ @media(max-width:790px){.heading{flex-wrap:wrap}nav{flex-wrap:wrap;flex-basis:100%}.heading .button.scan{flex:1}}
+ @media(max-width:690px){.controls:not(.running){flex-wrap:wrap}.controls input{min-width:100px}.options button{grid-template-columns:125px 1fr 15px}}
 </style>

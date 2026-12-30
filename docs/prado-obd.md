@@ -50,7 +50,7 @@ share a unique `All systems` label for each run, including partial runs.
 **Live engine** is the background sampler. Hide it for more space without
 stopping collection. Each reading expires separately.
 The results below it are timestamped snapshots. A scan can slow normal
-polling. **Other ECUs** and **Airbag SRS** temporarily switch the K-line
+polling. Body, chassis and **Airbag SRS** reads temporarily switch the K-line
 target, then restore engine polling. Gas ECU logging continues throughout.
 
 ## What the car can report
@@ -63,7 +63,7 @@ target, then restore engine polling. Gas ECU logging continues throughout.
 | ATF & cruise | Optional direct reads of `01B4` and `01B6` when the engine returns a short `01A0` map. These requests can still return NO DATA. |
 | Monitor tests | `05` for indicated oxygen sensor locations and `06` for component tests. The Toyota completion flags in `01EC` and `01F6` are separate from standard readiness and test results. |
 | Vehicle & adapter | `09` identification, calibration and counters. The adapter reports its own identity, protocol and supply voltage. The VIN may be included in the journal. |
-| Other ECUs | Select one controller. The reader checks support, requests codes and reads recognised data groups advertised by that controller. |
+| ABS / VSC, Suspension, Body, Driver door | Select the controller directly. The reader checks support, requests codes and reads recognised data groups advertised by that controller. |
 | Airbag SRS | See [SRS captures, list selectors and clear safeguards](prado-srs.md). |
 
 **Read powertrain** covers the engine ECU only. No scan clears codes, changes vehicle
@@ -140,7 +140,7 @@ off and checks service, identifiers, lengths and message order.
 
 ### Body switches
 
-Choose **Other ECUs → Body → Read switches · 21E2** for the single direct
+Choose **Body → Read switches · 21E2** for the single direct
 request. This also works as an independent check when a controller does
 not supply a usable availability mask.
 

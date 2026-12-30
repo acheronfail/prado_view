@@ -68,12 +68,12 @@
   {#if pending}
    <span class="scan-name">{name(report)}</span>
   {:else}
-   <select aria-label="Capture history" disabled={busy} value={report.operation_id} onchange={e=>{choose(e.currentTarget.value);comparison='previous';copyState='';}}>
+   {#if history.length>1}
+   <select title={name(report)} aria-label="Capture history" disabled={busy} value={report.operation_id} onchange={e=>{choose(e.currentTarget.value);comparison='previous';copyState='';}}>
     {#each history as r}
      <option value={r.operation_id}>{name(r)}</option>
     {/each}
    </select>
-   {#if history.length>1}
     <label>Compare
      <select aria-label="Comparison capture" bind:value={comparison} disabled={busy}>
       <option value="previous">Previous match</option>
@@ -83,6 +83,8 @@
       {/each}
      </select>
     </label>
+   {:else}
+    <span class="scan-name" title={name(report)}>{name(report)}</span>
    {/if}
    <button class="copy" disabled={busy} onclick={copy}>{copyState===report.operation_id?'Copied':'Copy JSON'}</button>
   {/if}
@@ -174,7 +176,7 @@
  .title,.summary,.toolbar,.filters,.group,label{display:flex;gap:10px;align-items:center;min-width:0}
  .title{padding:11px 15px 6px;min-height:51px}
  h2{font-size:15px;font-weight:680;color:var(--ink)}
- .scan-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .scan-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  label{gap:7px;font-size:12px}
  input,select{background-color:var(--surface);border:1px solid var(--line);color:var(--ink);height:33px;border-radius:6px;font-size:12px;padding:0 25px 0 10px;min-width:0;max-width:330px;background-position:right 8px center}
  label select{max-width:205px}
@@ -214,7 +216,7 @@
  th{background:var(--soft);position:sticky;top:0;font-weight:610}
  td{color:var(--text);font-family:ui-monospace,monospace}
  @media(max-width:1110px){.title>select{max-width:255px}.title label select{max-width:154px}.filters button{padding:6px}.toolbar{gap:6px}.toolbar input{width:180px}.groups{width:128px}}
- @media(max-width:1190px){.filters{display:none}.compact{display:block}.toolbar input{flex:1;max-width:none}.toolbar select{width:157px}}
+ @media(max-width:1250px){.filters{display:none}.compact{display:block}.toolbar input{flex:1;max-width:none}.toolbar select{width:157px}}
  @media(max-height:720px){.title{padding:8px 12px 4px;min-height:46px}.summary{padding:0 12px 6px;height:28px}.results{margin-top:10px}.toolbar{padding:7px 12px}.group{padding:5px 12px}}
  @media(max-width:740px){.title{gap:6px}.title label{font-size:0;gap:0}.summary{gap:10px}.toolbar{padding:7px 9px}.toolbar select{width:125px}.counts,.compared,.duration{display:none}}
 </style>

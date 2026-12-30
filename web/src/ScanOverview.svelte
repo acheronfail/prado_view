@@ -51,16 +51,21 @@
    <ReadProgress name={(scan.index+1)+'/'+scan.steps.length+' · '+current.name}
     {now} started={Date.parse(scan.started)} scanning {stop}
     command={scan.restoring?'restoring':command} report={progress}/>
+   <div class="stages" aria-hidden="true">
+    {#each scan.steps as step,i}
+     <i class:past={i<scan.index} class:reading={i===scan.index}></i>
+    {/each}
+   </div>
   {:else}
    <h2>{heading}</h2>
    <span>{localTime(scan.started)} · {seconds} s</span>
-   <button class="copy" onclick={copy}>{copied===scan.started?'Copied':'Copy all JSON'}</button>
+   <button class="copy" onclick={copy}>{copied===scan.started?'Copied':copied==='failed'?'Copy failed · Retry':'Copy all JSON'}</button>
   {/if}
  </div>
  <div class="totals">
   <span><b>{replies} / {requests}</b> replies</span>
   <span><b>{raw}</b> raw only</span>
-  {#if silent}<span><b>{silent}</b> silent as before</span>{/if}
+  {#if silent}<span><b>{silent}</b> silent in prior scans</span>{/if}
   {#if unsupported}<span><b>{unsupported}</b> unsupported</span>{/if}
   <span class:warn={other>0}><b>{other}</b> other unavailable</span>
   <span class:warn={!!codes.length}><b>{codes.length}</b> distinct {codes.length===1?'code':'codes'}</span>
@@ -101,6 +106,10 @@
  .heading,.totals,.notes,.error{padding:12px 17px}
  .heading,.totals,.notes,.columns{font-size:12px}
  .heading{position:sticky;top:var(--nav-top);z-index:11;height:var(--bar);padding-block:6px;background:var(--surface);border-radius:12px 12px 0 0;border-bottom:1px solid var(--divider)}
+ .stages{display:flex;gap:3px;position:absolute;bottom:0;left:0;right:0}
+ .stages i{flex:1;background:var(--accent-line);height:3px}
+ .stages .past{background:var(--accent)}
+ .stages .reading{background:linear-gradient(90deg,var(--accent) 50%,var(--accent-line) 50%)}
  .heading.running{background:var(--accent-bg);border-color:var(--accent-line)}
  h2{font-size:16px;font-weight:670;color:var(--ink)}
  .copy{margin-left:auto;color:var(--accent);font-weight:630}

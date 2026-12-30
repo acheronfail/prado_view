@@ -30,6 +30,16 @@ export type VehicleScan={
  index:number;restoring:boolean;steps:ScanStep[];
 };
 
+// A supplemental read can finish last. Open the main controller capture
+// by default, keeping the supplement available in the overview and history.
+export function defaultCapture(history:DiagnosticReport[],scan?:VehicleScan){
+ const latest=history[0];
+ if(!scan||!latest||!['atf-cruise','body-switches'].includes(latest.scope))return latest;
+ const steps=scan.steps.filter(step=>step.target===latest.target);
+ if(!steps.some(step=>step.report?.operation_id===latest.operation_id))return latest;
+ return history.find(r=>r.operation_id===steps[0].report?.operation_id)??latest;
+}
+
 export function scanStats(report?:DiagnosticReport|SRSReport){
  const reads=report?.reads??[];
  const codes=new Set<string>();
