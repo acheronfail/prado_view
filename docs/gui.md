@@ -399,9 +399,18 @@ it for recovery. Local development builds and browser mode show `dev` and disabl
 
 ### Publishing
 
-The Prado View workflow tests pushes to master and pull requests. A stable
-`vMAJOR.MINOR.PATCH` tag builds macOS arm64 and amd64, Windows amd64 and
-Linux amd64 ZIPs and publishes them with `update.json` and `update.json.sig`.
+On pushes to master and pull requests, Prado View runs the Go tests,
+frontend checks and tests, and a Linux amd64 desktop build. New commits
+cancel superseded CI runs on the same branch or pull request.
+
+For a full build, choose **Actions → Prado View → Run workflow**. This runs
+the tests and uploads development ZIPs for macOS arm64 and amd64, Windows
+amd64 and Linux amd64 as workflow artifacts. Manual runs never publish,
+even when started from a tag.
+
+Pushing a stable `vMAJOR.MINOR.PATCH` tag builds all four targets and
+publishes the ZIPs with `update.json` and `update.json.sig`. Release
+publication is queued separately from ordinary CI.
 The macOS bundles are ad-hoc signed and unnotarized. The update signature
 is independent of Apple signing.
 

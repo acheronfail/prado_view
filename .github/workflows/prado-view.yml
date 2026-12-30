@@ -1,14 +1,15 @@
 name: Prado View
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [master]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
-# Serialize commits through publication without dropping queued release tags.
+# Supersede ordinary CI per branch or PR. Each manual and tag run is independent.
 concurrency:
-  group: prado-view
-  queue: max
+  group: prado-view-${{ (github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' && github.ref_type != 'tag' }}
 
 permissions:
   contents: read
@@ -32,11 +33,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {runner: macos-15, platform: macos, arch: arm64}
-          - {runner: macos-15, platform: macos, arch: amd64}
-          - {runner: windows-2025, platform: windows, arch: amd64}
-          - {runner: ubuntu-24.04, platform: linux, arch: amd64}
+        include: >-
+          ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.ref_type == 'tag') &&
+            '[
+              {"runner":"ubuntu-24.04", "platform":"linux", "arch":"amd64"},
+              {"runner":"windows-2025", "platform":"windows", "arch":"amd64"},
+              {"runner":"macos-15", "platform":"macos", "arch":"arm64"},
+              {"runner":"macos-15", "platform":"macos", "arch":"amd64"}
+            ]' ||
+            '[{"runner":"ubuntu-24.04", "platform":"linux", "arch":"amd64"}]') }}
     runs-on: ${{ matrix.runner }}
     env:
       PLATFORM: ${{ matrix.platform }}
@@ -59,11 +64,14 @@ jobs:
         run: |
           go mod download
           version=dev
-          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_TYPE" == tag ]]; then
             version="${GITHUB_REF_NAME#v}"
             export PRADOVIEW_VERSION="$version"
           fi
           GOARCH="$ARCH" python3 scripts/build-gui.py "$PLATFORM"
+          if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && "$GITHUB_REF_TYPE" != tag ]]; then
+            exit 0
+          fi
           cd bin
           case "$PLATFORM" in
             macos)
@@ -82,7 +90,8 @@ jobs:
           esac
           cd ..
           go test -count=1 ./internal/updater
-      - uses: actions/upload-artifact@v6
+      - if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ matrix.platform }}-${{ matrix.arch }}
           path: bin/*.zip
@@ -90,7 +99,10 @@ jobs:
 
   release:
     needs: [test, build]
-    if: github.ref_type == 'tag'
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    concurrency:
+      group: prado-view-release
+      queue: max
     runs-on: ubuntu-24.04
     permissions:
       contents: write
