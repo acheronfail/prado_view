@@ -12,10 +12,11 @@ import (
 )
 
 type srsRequest struct {
-	label   string
-	clearID string
-	ctx     context.Context
-	result  chan srsResult
+	availability bool
+	label        string
+	clearID      string
+	ctx          context.Context
+	result       chan srsResult
 }
 type srsResult struct {
 	report obd.SRSReport
@@ -29,10 +30,10 @@ func (c *Controller) ReadSRS(parent context.Context, name string) (obd.SRSReport
 }
 
 func (c *Controller) srsSession(parent context.Context, name, clearID string) (obd.SRSReport, error) {
-	return c.runSRSSession(parent, name, clearID, "")
+	return c.runSRSSession(parent, name, srsRequest{clearID: clearID})
 }
 
-func (c *Controller) runSRSSession(parent context.Context, name, clearID, label string) (obd.SRSReport, error) {
+func (c *Controller) runSRSSession(parent context.Context, name string, req srsRequest) (obd.SRSReport, error) {
 	if !c.obdScan.TryLock() {
 		return obd.SRSReport{}, fmt.Errorf("OBD adapter busy")
 	}
@@ -43,7 +44,8 @@ func (c *Controller) runSRSSession(parent context.Context, name, clearID, label 
 		c.mu.Unlock()
 		ctx, cancel := context.WithTimeout(parent, 45*time.Second)
 		defer cancel()
-		req := srsRequest{label: label, clearID: clearID, ctx: ctx, result: make(chan srsResult, 1)}
+		req.ctx = ctx
+		req.result = make(chan srsResult, 1)
 		select {
 		case requests <- req:
 		case <-ctx.Done():
@@ -60,7 +62,7 @@ func (c *Controller) runSRSSession(parent context.Context, name, clearID, label 
 			return obd.SRSReport{}, ctx.Err()
 		}
 	}
-	if clearID != "" || c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
+	if req.availability || req.clearID != "" || c.closed || c.obdCancel != nil || c.cancel != nil || c.recording != nil {
 		c.mu.Unlock()
 		return obd.SRSReport{}, fmt.Errorf("OBD adapter unavailable for SRS")
 	}
@@ -77,7 +79,7 @@ func (c *Controller) runSRSSession(parent context.Context, name, clearID, label 
 		c.obdState = OBDState{Status: "disconnected"}
 		close(c.obdDone)
 	}()
-	req := srsRequest{ctx: ctx, label: label}
+	req.ctx = ctx
 	log, err := c.startSRSLog(name, req)
 	if err != nil {
 		return obd.SRSReport{}, fmt.Errorf("start SRS log: %w", err)
@@ -121,6 +123,9 @@ func (c *Controller) loggedSRS(name string, b *srsBaseline, req srsRequest, engi
 func (b *srsBaseline) run(req srsRequest, engine *obd.Client, port *diagnosticPort, dir string) (obd.SRSReport, error) {
 	previous := *b
 	*b = srsBaseline{}
+	if req.availability {
+		return obd.ReadPradoSRSAvailability(req.ctx, port)
+	}
 	if req.clearID != "" {
 		if req.clearID != previous.report.SnapshotID || time.Since(previous.captured) > 5*time.Minute {
 			return obd.SRSReport{}, fmt.Errorf("take a fresh SRS snapshot before clearing")

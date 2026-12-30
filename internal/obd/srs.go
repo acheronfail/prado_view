@@ -47,7 +47,7 @@ type SRSReport struct {
 // ReadPradoSRS is a single experimental session. Never return an engine
 // polling client for this address. No caller-supplied headers or services.
 func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (SRSReport, error) {
-	return pradoSRS(ctx, transport, nil)
+	return pradoSRS(ctx, transport, nil, false)
 }
 
 // ClearPradoSRS is only for a confirmed, saved snapshot on the same connection.
@@ -70,16 +70,27 @@ func (engine *Client) ClearPradoSRS(ctx context.Context, transport io.ReadWriter
 			}
 		}
 	}
-	return pradoSRS(ctx, transport, &before)
+	return pradoSRS(ctx, transport, &before, false)
 }
 
-func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport) (report SRSReport, err error) {
+// ReadPradoSRSAvailability asks only for local identifier 00. Some Toyota
+// controllers return an availability mask. This is unverified on J120 SRS.
+func ReadPradoSRSAvailability(ctx context.Context, transport io.ReadWriter) (SRSReport, error) {
+	return pradoSRS(ctx, transport, nil, true)
+}
+
+func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, availability bool) (report SRSReport, err error) {
 	defer func() {
 		if err != nil {
 			report.Error = err.Error()
 		}
 	}()
 	report.Note = "Current or historical status is unknown. The meaning of 21E1 and 21E2 is unverified on the Prado. This snapshot cannot confirm the system is fault-free."
+	requests := []string{"21E1", "21E2", "13"}
+	if availability {
+		requests = []string{"2100"}
+		report.Note = "Experimental identifier availability request. A response does not establish live sensor support."
+	}
 	c := &Client{input: bufio.NewReader(transport), output: transport}
 	banner, err := c.srsCommand(ctx, "ATZ")
 	if err != nil {
@@ -106,7 +117,7 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport) (
 	// Toyota current/history candidates, then ISO 14230 ReadDTC.
 	// Each is requested once. No retries or fallback to other controllers.
 	positive := false
-	for _, request := range []string{"21E1", "21E2", "13"} {
+	for _, request := range requests {
 		lines, e := c.srsCommand(ctx, request)
 		if e != nil {
 			return report, e
@@ -122,7 +133,7 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport) (
 			return report, fmt.Errorf("SRS %s rejected (NRC %s)", request, read.Negative)
 		}
 	}
-	if !positive {
+	if !positive && !availability {
 		return report, fmt.Errorf("SRS controller declined all reads")
 	}
 	if before != nil {

@@ -51,6 +51,32 @@ headers, positive response service, echoed local identifiers and checksums.
 Negative, multiple and mismatched replies remain separate. The raw traffic
 section shows each transfer with its local time, direction, text and hex.
 
+## Check SRS IDs · 2100
+
+This optional experiment uses the same OBD-AUS connection. While parked
+under the conditions above, choose **Check SRS IDs · 2100** once. The GUI
+logs one `21 00` request to the SRS ECU (58) as an `availability` operation,
+then resumes engine polling. It never requests additional IDs automatically.
+The check replaces any outstanding clear authorisation. Ordinary snapshots
+and clear pre-checks still use the original three reads.
+
+A [Toyota Corolla E11 / Prius P1 protocol example](https://de.scribd.com/document/1058706421/Toyota-Corolla-E11-Diagnose-Uber-OBD)
+shows `21 00` as an availability query. The example does not establish
+that the J120 airbag controller supports it. Only a single validated
+`61 00` reply with four data bytes is displayed as a possible mask,
+most significant bit first (01 to 20 hex). The last bit may indicate
+another page. Keep the raw frame. A negative response, NO DATA or a
+different layout is inconclusive. None of these outcomes identifies
+the buckle or rail sensor without further evidence.
+
+On a right-hand-drive J120 the driver's buckle connector B15 has separate
+circuits. Toyota shows the warning signal at the [combination meter, C11-17](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1580.pdf)
+and a [buckle input to the airbag controller](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1190.pdf)
+associated with B0121/B0122. The [seat rail position input](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1251.pdf)
+uses another pair of wires and corresponds to B1153. The three recorded
+unbuckled, buckled and unbuckled snapshots had identical 21E1, 21E2 and 13
+replies. No live buckle or rail position bit has been established.
+
 ## Diagnostic journal
 
 Look in `sessions/diagnostics/` under the [app data directory](gui.md).

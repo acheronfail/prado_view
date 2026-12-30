@@ -3,7 +3,7 @@ import {api} from './api';
 
 export type SRSReply={request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]};
 export type SRSReport={label?:string;operation_id?:string;trace?:{time:string;direction:string;hex:string;text:string;error?:string}[];captured_at?:string;log_file?:string;clear_raw?:string;adapter:string;note:string;error?:string;reads:SRSReply[]|null;snapshot_id?:string;clear_attempted?:boolean;clear_reply?:SRSReply};
-export type Snapshot={kind:'read'|'clear';report:SRSReport;captured:string;device:string};
+export type Snapshot={kind:'read'|'clear'|'availability';report:SRSReport;captured:string;device:string};
 type Device={id:string;name:string;rssi:number};
 
 // Keep discovery, the selected adapter and engine settings across workspaces.

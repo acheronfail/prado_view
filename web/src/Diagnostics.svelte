@@ -2,7 +2,7 @@
  import {onDestroy} from 'svelte';
  import {api} from './api';
  import type {OBDConnection,SRSReport,Snapshot} from './obd-connection.svelte';
- import {bits,delta,reply,requests,summary} from './srs-data';
+ import {possibleIdentifiers,bits,delta,reply,requests,summary} from './srs-data';
  import Icon from './Icon.svelte';
  let {obd,disabled,cancel,reading=$bindable()}:{obd:OBDConnection;disabled:boolean;cancel:()=>void;reading:boolean}=$props();
  let label=$state(''),error=$state(''),confirmation=$state(''),confirming=$state(false),clearing=$state(false);
@@ -10,6 +10,7 @@
  let controller:AbortController|undefined;
  const ready=$derived(obd.available&&obd.fresh&&obd.state.device===obd.device&&!!obd.device);
  const rows=$derived(obd.captures.filter(s=>s.device===obd.device));
+ const columns=$derived(rows.some(row=>row.kind==='availability')?[...requests,'2100']:requests);
  const latest=$derived(rows[rows.length-1]);
  const current=$derived(rows[selected]??latest);
  const reference=$derived(rows[baseline]??rows[0]);
@@ -24,15 +25,15 @@
   obd.captures=[...obd.captures,{kind,device:obd.device,report,captured}];
   selected=-1;copied=false;
  }
- async function read(){
+ async function read(availability=false){
   if(disabled||reading||clearing||!ready)return;
   confirming=false;confirmation='';reading=true;error='';
   controller=new AbortController();
   try{
-   const report:SRSReport=await api('obd/srs',{device:obd.device,label:label.trim()},controller.signal);
-   record('read',report);
+   const report:SRSReport=await api('obd/srs',{device:obd.device,label:label.trim(),availability},controller.signal);
+   record(availability?'availability':'read',report);
    label='';
-  }catch(e){if(!controller.signal.aborted)record('read',{label,adapter:'',note:'',reads:null,error:(e as Error).message});}
+  }catch(e){if(!controller.signal.aborted)record(availability?'availability':'read',{label,adapter:'',note:'',reads:null,error:(e as Error).message});}
   finally{reading=false;}
  }
  async function clearCodes(){
@@ -74,7 +75,8 @@
    {:else if reading||obd.state.status==='srs'}
     <button class="button secondary" disabled={disabled} onclick={cancel}>Cancel read</button>
    {:else}
-    <button class="button primary" onclick={read} disabled={disabled||!ready}>Read SRS once</button>
+    <button class="button primary" onclick={()=>read()} disabled={disabled||!ready}>Read SRS once</button>
+    <button class="button secondary" onclick={()=>read(true)} disabled={disabled||!ready} title="Experimental read of identifier 00 from the airbag ECU">Check SRS IDs · 2100</button>
    {/if}
    <button class="button secondary" disabled={!rows.length} onclick={copy}>{copied?'Copied':'Copy captures'}</button>
   </div>
@@ -88,21 +90,21 @@
    {#if rows.length}
     <label>Baseline <select bind:value={baseline}>
      {#each rows as row,i}
-      {#if row.kind==='read'}<option value={i}>#{i+1} · {time(row.captured)} {row.report.label??''}</option>{/if}
+      {#if row.kind!=='clear'}<option value={i}>#{i+1} · {time(row.captured)} {row.report.label??''}</option>{/if}
      {/each}
     </select></label>
    {/if}
   </div>
   <div class="scroll history">
    <table>
-    <thead><tr><th>Time · local</th><th>Label</th>{#each requests as id}<th>{id}</th>{/each}<th>Possible codes</th><th>Clear · 14</th></tr></thead>
+    <thead><tr><th>Time · local</th><th>Label</th>{#each columns as id}<th>{id}</th>{/each}<th>Possible codes</th><th>Clear · 14</th></tr></thead>
     <tbody>
      {#each rows.map((row,i)=>({row,i})).reverse() as {row,i}}
       {@const report=row.report}
       <tr class:active={row===current}>
        <td><button aria-pressed={row===current} onclick={()=>{selected=i;confirming=false;}}>#{i+1} · {time(row.captured)}</button></td>
-       <td>{report.label||(row.kind==='clear'?'Clear request':'Read')}{#if report.error} <span class="failure">Error</span>{/if}</td>
-       {#each requests as id}
+       <td>{report.label||(row.kind==='clear'?'Clear request':row.kind==='availability'?'ID check':'Read')}{#if report.error} <span class="failure">Error</span>{/if}</td>
+       {#each columns as id}
         {@const r=reply(report,id)}
         <td class="mono" class:changed={r&&reference&&delta(reply(reference.report,id),r)!=='Unchanged'}>{summary(r)}</td>
        {/each}
@@ -110,7 +112,7 @@
        <td>{row.kind==='clear'?(report.clear_reply?summary(report.clear_reply):report.clear_attempted?'Unknown':'Unconfirmed'):'—'}</td>
       </tr>
      {:else}
-      <tr><td colspan="7" class="empty">No captures yet. Read SRS once to record a baseline.</td></tr>
+      <tr><td colspan={columns.length+4} class="empty">No captures yet. Read SRS once to record a baseline.</td></tr>
      {/each}
     </tbody>
    </table>
@@ -132,7 +134,7 @@
     <table>
      <thead><tr><th>Request</th><th>Raw frame · hex</th><th>Data</th><th>Bits</th><th>vs #{rows.indexOf(reference)+1}</th></tr></thead>
      <tbody>
-      {#each current.kind==='clear'?[...requests,'14']:requests as id}
+      {#each current.kind==='availability'?['2100']:current.kind==='clear'?[...requests,'14']:requests as id}
        {@const r=reply(report,id)}
        <tr class="mono"><td>{id}</td><td>{r?.frames.join(' / ')??'—'}</td><td>{summary(r)}</td><td>{bits(r)||'—'}</td><td>{delta(reply(reference.report,id),r)}</td></tr>
       {/each}
@@ -140,6 +142,10 @@
     </table>
    </div>
    {#if reply(report,'13')?.candidate_dtcs?.includes('B1153')}<p><strong>B1153 · Flash 25</strong> · Driver’s seat position sensor circuit. The code alone cannot identify the failed component.</p>{/if}
+   {#if current.kind==='availability'}
+    {@const ids=possibleIdentifiers(reply(report,'2100'))}
+    <p>{#if ids===null}No interpretable availability mask.{:else}<strong>Possible local IDs · {ids.join(', ')||'No bits set'}</strong> · Assumes a four-byte Toyota support mask. No IDs were queried automatically.{/if}</p>
+   {/if}
    <p>{report.note}</p>
    <details>
     <summary>Adapter traffic · {report.trace?.length??0} {report.trace?.length===1?'transfer':'transfers'}</summary>

@@ -201,8 +201,9 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 func obdRoutes(mux *http.ServeMux, c *Controller) {
 	mux.HandleFunc("POST /api/obd/srs", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
-			Device string `json:"device"`
-			Label  string `json:"label"`
+			Device       string `json:"device"`
+			Label        string `json:"label"`
+			Availability bool   `json:"availability"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
 			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth adapter"))
@@ -212,7 +213,7 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 			fail(w, 400, fmt.Errorf("capture label is too long"))
 			return
 		}
-		report, err := c.runSRSSession(r.Context(), body.Device, "", body.Label)
+		report, err := c.runSRSSession(r.Context(), body.Device, srsRequest{label: body.Label, availability: body.Availability})
 		if err != nil && report.Error == "" {
 			fail(w, 409, err)
 			return

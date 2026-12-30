@@ -62,6 +62,9 @@ func (c *Controller) startSRSLog(device string, req srsRequest) (*srsLog, error)
 	}
 	log := &srsLog{file: file, name: filepath.Base(file.Name()), id: id, device: device, label: req.label}
 	action := "read"
+	if req.availability {
+		action = "availability"
+	}
 	if req.clearID != "" {
 		action = "clear"
 	}
@@ -198,7 +201,7 @@ func (c *Controller) finishSRSLog(l *srsLog, req srsRequest, before obd.SRSRepor
 		}
 	}
 	c.mu.Unlock()
-	if req.clearID == "" && prior != nil {
+	if !req.availability && req.clearID == "" && prior != nil {
 		changes := map[string]string{}
 		for _, old := range prior.Before.Reads {
 			changes[old.Request] = "missing"

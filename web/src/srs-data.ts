@@ -31,3 +31,17 @@ export function delta(a?:SRSReply,b?:SRSReply){
 export function bits(r?:SRSReply){
  return payload(r).map(v=>parseInt(v,16).toString(2).padStart(8,'0')).join(' ');
 }
+
+// Interpret only a single four-byte 61 00 response. The J120 SRS ECU
+// has no confirmed bitmap layout, so this remains a display hypothesis.
+export function possibleIdentifiers(r?:SRSReply){
+ const data=payload(r);
+ if(r?.request!=='2100'||data.length!==4)return null;
+ const ids:string[]=[];
+ data.forEach((byte,index)=>{
+  for(let i=0;i<8;i++){
+   if(parseInt(byte,16)&(128>>i))ids.push((index*8+i+1).toString(16).toUpperCase().padStart(2,'0'));
+  }
+ });
+ return ids;
+}

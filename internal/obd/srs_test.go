@@ -176,3 +176,28 @@ func TestConfirmedPradoClear(t *testing.T) {
 		})
 	}
 }
+
+func TestPradoSRSAvailability(t *testing.T) {
+	for _, tc := range []struct {
+		reply string
+		bad   bool
+	}{
+		{srsFrame(0x61, 0, 128, 0, 0, 0), false},
+		{srsFrame(0x7f, 0x21, 0x12), false},
+		{srsFrame(0x61, 1, 128, 0, 0, 0), true},
+		{"NO DATA", true},
+	} {
+		var tx bytes.Buffer
+		rx := "ELM327 V1.5\r>" + strings.Repeat("OK\r>", 9) + tc.reply + "\r>OK\r>"
+		report, err := ReadPradoSRSAvailability(t.Context(), struct {
+			io.Reader
+			io.Writer
+		}{strings.NewReader(rx), &tx})
+		if (err != nil) != tc.bad || !tc.bad && (len(report.Reads) != 1 || report.Reads[0].Request != "2100") {
+			t.Fatal(report, err)
+		}
+		if tx.String() != "ATZ\rATE0\rATL0\rATH1\rATM0\rATIB96\rATIIA58\rATSH8158F0\rATTP4\rATAL\r2100\rATPC\r" {
+			t.Fatal(tx.String())
+		}
+	}
+}
