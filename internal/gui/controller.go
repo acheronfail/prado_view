@@ -164,27 +164,28 @@ type Options struct {
 	Open        func(string) (reader, error)
 }
 type Controller struct {
-	obdScan        sync.Mutex
-	obdState       OBDState
-	obdCancel      context.CancelFunc
-	obdDone        chan struct{}
-	srsRequests    chan srsRequest
-	srsComparisons map[string]*srsComparison
-	calibrationJob *calibrationJob
-	mu             sync.Mutex
-	state          State
-	history        []Sample
-	historyHead    int
-	subscribers    map[chan event]bool
-	cancel         context.CancelFunc
-	done           chan struct{}
-	commands       chan injectorRequest
-	file           string
-	recording      *recordingFile
-	replay         *os.File
-	closed         bool
-	recordingIndex recordingIndex
-	options        Options
+	obdScan            sync.Mutex
+	obdState           OBDState
+	obdCancel          context.CancelFunc
+	obdDone            chan struct{}
+	srsRequests        chan srsRequest
+	diagnosticRequests chan diagnosticRequest
+	srsComparisons     map[string]*srsComparison
+	calibrationJob     *calibrationJob
+	mu                 sync.Mutex
+	state              State
+	history            []Sample
+	historyHead        int
+	subscribers        map[chan event]bool
+	cancel             context.CancelFunc
+	done               chan struct{}
+	commands           chan injectorRequest
+	file               string
+	recording          *recordingFile
+	replay             *os.File
+	closed             bool
+	recordingIndex     recordingIndex
+	options            Options
 }
 
 func New(options Options) (*Controller, error) {
@@ -296,7 +297,7 @@ func (c *Controller) connect(source, device string, record bool) error {
 	if c.closed {
 		return fmt.Errorf("Prado View is closing")
 	}
-	if active(c.state.Status) || c.obdState.Status == "srs" || c.obdState.Status == "stopping" {
+	if active(c.state.Status) || c.obdState.Status == "srs" || c.obdState.Status == "module" || c.obdState.Status == "stopping" {
 		return fmt.Errorf("disconnect the current session first")
 	}
 	ctx, cancel := context.WithCancel(context.Background())

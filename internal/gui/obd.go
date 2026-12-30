@@ -3,6 +3,7 @@ package gui
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -14,13 +15,14 @@ import (
 )
 
 type OBDState struct {
-	CompressorEnabled bool        `json:"compressor_enabled"`
-	Diagnostics       bool        `json:"diagnostics"`
-	Status            string      `json:"status"`
-	Device            string      `json:"device,omitempty"`
-	Error             string      `json:"error,omitempty"`
-	RateHz            float64     `json:"rate_hz,omitempty"`
-	Sample            *obd.Sample `json:"sample,omitempty"`
+	Inspection        *obd.DiagnosticReport `json:"inspection,omitempty"`
+	CompressorEnabled bool                  `json:"compressor_enabled"`
+	Diagnostics       bool                  `json:"diagnostics"`
+	Status            string                `json:"status"`
+	Device            string                `json:"device,omitempty"`
+	Error             string                `json:"error,omitempty"`
+	RateHz            float64               `json:"rate_hz,omitempty"`
+	Sample            *obd.Sample           `json:"sample,omitempty"`
 }
 
 func (c *Controller) OBD() OBDState {
@@ -47,7 +49,8 @@ func (c *Controller) ConnectOBD(name string, diagnostics bool, compressor bool) 
 	c.obdDone = make(chan struct{})
 	c.obdState = OBDState{Status: "connecting", Device: name, Diagnostics: diagnostics, CompressorEnabled: compressor}
 	c.srsRequests = make(chan srsRequest)
-	go c.runOBD(ctx, name, diagnostics, compressor, c.obdDone, c.srsRequests)
+	c.diagnosticRequests = make(chan diagnosticRequest)
+	go c.runOBD(ctx, name, diagnostics, compressor, c.obdDone, c.srsRequests, c.diagnosticRequests)
 	return nil
 }
 
@@ -72,13 +75,15 @@ func (c *Controller) openOBD(ctx context.Context, name string) (io.ReadWriteClos
 	return obdble.Open(ctx, name, 25*time.Second)
 }
 
-func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, compressor bool, done chan struct{}, requests <-chan srsRequest) {
+func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, compressor bool, done chan struct{}, requests <-chan srsRequest, inspections <-chan diagnosticRequest) {
 	var failure error
 	defer func() {
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		c.obdCancel = nil
 		c.srsRequests = nil
+		c.diagnosticRequests = nil
+		c.obdState.Inspection = nil
 		if c.cancel == nil && c.recording != nil {
 			if err := c.finishRecordingLocked(); err != nil {
 				c.state.Error = fmt.Sprintf("Save recording: %v", err)
@@ -101,59 +106,21 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 	stop := context.AfterFunc(ctx, func() { port.Close() })
 	defer stop()
 	traced := &diagnosticPort{ReadWriter: port}
-	engine := func() (*obd.Client, error) {
-		client, err := obd.ConnectPrado(ctx, traced)
-		if err == nil {
-			client.SetDiagnostics(diagnostics)
-			client.SetCompressor(compressor)
-		}
-		return client, err
-	}
-	client, err := engine()
+	client, err := obd.ConnectPrado(ctx, traced)
 	if err != nil {
 		failure = err
 		return
 	}
+	client.SetDiagnostics(diagnostics)
+	client.SetCompressor(compressor)
 	var baseline srsBaseline
 	firstSample := true
 	var previous time.Time
 	var average float64
-	for ctx.Err() == nil {
-		// Only switch protocols between complete engine cycles. Keep the port,
-		// recording and gas ECU running while engine data is unavailable.
-		select {
-		case req := <-requests:
-			if req.ctx.Err() != nil {
-				continue
-			}
-			c.mu.Lock()
-			if ctx.Err() != nil {
-				c.mu.Unlock()
-				req.result <- srsResult{err: ctx.Err()}
-				return
-			}
-			c.obdState.Status = "srs"
-			c.obdState.RateHz = 0
-			c.mu.Unlock()
-			report, readErr := c.loggedSRS(name, &baseline, req, client, traced)
-			req.result <- srsResult{report, readErr}
-			c.mu.Lock()
-			if ctx.Err() == nil {
-				c.obdState.Status = "connecting"
-			}
-			c.mu.Unlock()
-			client, err = engine()
-			if err != nil {
-				failure = fmt.Errorf("resume engine polling: %w", err)
-				return
-			}
-			previous, average = time.Time{}, 0
-		default:
-		}
+	poll := func() error {
 		sample, err := client.NextTrims(ctx)
 		if err != nil {
-			failure = err
-			return
+			return err
 		}
 		c.mu.Lock()
 		if ctx.Err() == nil {
@@ -195,10 +162,70 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 			previous = sample.Time
 		}
 		c.mu.Unlock()
+		return nil
+	}
+	setTarget := func(status string) {
+		c.mu.Lock()
+		defer c.mu.Unlock()
+		if ctx.Err() == nil {
+			c.obdState.Status = status
+			c.obdState.RateHz = 0
+		}
+	}
+	for ctx.Err() == nil {
+		// Only switch protocols between complete engine cycles. Keep the port,
+		// recording and gas ECU running while engine data is unavailable.
+		restore := false
+		select {
+		case req := <-inspections:
+			if req.ctx.Err() != nil {
+				continue
+			}
+			restore = req.plan.IsModule()
+			if req.plan.Scope == "srs-lists" {
+				baseline = srsBaseline{}
+			}
+			if restore {
+				setTarget("module")
+			}
+			report, readErr := c.loggedDiagnostics(ctx, name, req, client, traced, poll)
+			req.result <- diagnosticResult{report, readErr}
+			if errors.Is(readErr, obd.ErrDiagnosticLink) {
+				failure = readErr
+				return
+			}
+		case req := <-requests:
+			if req.ctx.Err() != nil {
+				continue
+			}
+			if ctx.Err() != nil {
+				req.result <- srsResult{err: ctx.Err()}
+				return
+			}
+			restore = true
+			setTarget("srs")
+			report, readErr := c.loggedSRS(name, &baseline, req, client, traced)
+			req.result <- srsResult{report, readErr}
+		default:
+		}
+		if restore {
+			setTarget("connecting")
+			if err := client.ResumePrado(ctx, traced); err != nil {
+				failure = fmt.Errorf("resume engine polling: %w", err)
+				return
+			}
+			previous, average = time.Time{}, 0
+		}
+		if err := poll(); err != nil {
+			failure = err
+			return
+		}
+
 	}
 }
 
 func obdRoutes(mux *http.ServeMux, c *Controller) {
+	mux.HandleFunc("POST /api/obd/diagnostics", c.handleDiagnosticRead)
 	mux.HandleFunc("POST /api/obd/srs", func(w http.ResponseWriter, r *http.Request) {
 		var body struct {
 			Device       string `json:"device"`
@@ -245,7 +272,7 @@ func obdRoutes(mux *http.ServeMux, c *Controller) {
 		}
 		defer c.obdScan.Unlock()
 		state := c.OBD()
-		if state.Status == "connecting" || state.Status == "connected" || state.Status == "stopping" {
+		if state.Status == "connecting" || state.Status == "connected" || state.Status == "srs" || state.Status == "module" || state.Status == "stopping" {
 			fail(w, 409, fmt.Errorf("disconnect OBD before scanning"))
 			return
 		}
