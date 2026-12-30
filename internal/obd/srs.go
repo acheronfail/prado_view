@@ -14,6 +14,7 @@ import (
 type SRSRead struct {
 	Request    string   `json:"request"`
 	Frames     []string `json:"frames"`
+	LocalData  []string `json:"local_data,omitempty"`
 	Negative   string   `json:"negative_response,omitempty"`
 	Candidates []string `json:"candidate_dtcs,omitempty"`
 }
@@ -33,7 +34,7 @@ func ReadPradoSRS(ctx context.Context, transport io.ReadWriter) (report SRSRepor
 			report.Error = err.Error()
 		}
 	}()
-	report.Note = "Experimental Toyota K-line profile. Compare with the SRS lamp. This snapshot cannot confirm the system is fault-free."
+	report.Note = "Current or historical status is unknown. The meaning of 21E1 and 21E2 is unverified on the Prado. This snapshot cannot confirm the system is fault-free."
 	c := &Client{input: bufio.NewReader(transport), output: transport}
 	banner, err := c.srsCommand(ctx, "ATZ")
 	if err != nil {
@@ -142,20 +143,28 @@ func parseSRS(request string, lines []string) (SRSRead, error) {
 		case len(data) == 3 && data[0] == 0x7f && fmt.Sprintf("%02X", data[1]) == request[:2]:
 			read.Negative = fmt.Sprintf("%02X", data[2])
 		case request == "13" && data[0] == 0x53:
-			// Only interpret complete counted J2012 pairs. Other Toyota
-			// layouts (including uncounted pairs) remain raw evidence.
-			if len(data) == 2+2*int(data[1]) {
-				for i := 2; i < len(data); i += 2 {
-					a, b := data[i], data[i+1]
-					if a == 0 && b == 0 {
-						continue
-					}
-					code := fmt.Sprintf("%c%02X%02X", "PCBU"[a>>6], a&63, b)
-					read.Candidates = append(read.Candidates, code)
+			// The 2004 Prado returned a single uncounted pair matching
+			// independent lamp code 25. Do not guess other short layouts
+			// (a truncated counted response can also be three bytes).
+			var pairs []byte
+			switch {
+			case len(data) == 3 && data[1] == 0x91 && data[2] == 0x53:
+				pairs = data[1:]
+			case len(data) >= 2 && len(data) == 2+2*int(data[1]):
+				pairs = data[2:]
+			}
+			for len(pairs) > 0 {
+				a, b := pairs[0], pairs[1]
+				pairs = pairs[2:]
+				if a == 0 && b == 0 {
+					continue
 				}
+				code := fmt.Sprintf("%c%02X%02X", "PCBU"[a>>6], a&63, b)
+				read.Candidates = append(read.Candidates, code)
 			}
 		case len(data) >= 3 && data[0] == 0x61 && fmt.Sprintf("21%02X", data[1]) == request:
-			// Preserve vendor-specific payload without assigning status bits.
+			// Keep each frame separate. No verified count or status bit layout.
+			read.LocalData = append(read.LocalData, fmt.Sprintf("% X", data[2:]))
 		default:
 			return read, fmt.Errorf("unexpected KWP service or identifier in %q", line)
 		}

@@ -4,7 +4,7 @@
  import type {OBDConnection} from './obd-connection.svelte';
  import Icon from './Icon.svelte';
  let {obd,disabled,cancel,reading=$bindable()}:{obd:OBDConnection;disabled:boolean;cancel:()=>void;reading:boolean}=$props();
- type SRSReport={adapter:string;note:string;error?:string;reads:{request:string;frames:string[];negative_response?:string;candidate_dtcs?:string[]}[]|null};
+ type SRSReport={adapter:string;note:string;error?:string;reads:{request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]}[]|null};
  let result=$state<{report:SRSReport;captured:string;device:string}|null>(null);
  let error=$state('');
  let controller:AbortController|undefined;
@@ -47,24 +47,31 @@
    {/if}
   </div>
   {#if error}<p class="failure" role="alert">{error}</p>{/if}
-  <p class="warning">Tested with simulated replies only. Treat codes as unconfirmed and have an active SRS warning checked by a qualified technician.</p>
+  <p class="warning">Treat codes as unconfirmed and have an active SRS warning checked by a qualified technician.</p>
  </div>
  {#if result&&result.device===obd.device}
   {@const report=result.report}
+  {@const codes=report.reads?.flatMap(reply=>reply.candidate_dtcs??[])??[]}
   <div class="panel" aria-live="polite">
    <h2>Snapshot at {result.captured}</h2><p>{report.adapter}</p>
    {#if report.error}<p class="failure" role="alert">{report.error}</p>{/if}
+   {#if codes.length}
+    <div class="finding">
+     <h3>Possible {codes.length===1?'code':'codes'} <strong>{codes.join(', ')}</strong></h3>
+     {#if codes.includes('B1153')}<p>B1153 corresponds to flash code 25 and points to the driver’s seat position sensor circuit. The code alone cannot identify the failed component.</p>{/if}
+    </div>
+   {/if}
+   <p>{report.note}</p>
    {#each report.reads??[] as reply}
     <div class="reply">
      <strong>{reply.request}</strong>
      {#if reply.negative_response} · ECU declined request ({reply.negative_response})
-     {:else if reply.candidate_dtcs?.length} · Possible codes <strong>{reply.candidate_dtcs.join(', ')}</strong>
+     {:else if reply.local_data?.length} · Toyota data <strong>{reply.local_data.join(' / ')}</strong>
+     {:else if reply.candidate_dtcs?.length} · Fault code response
      {:else} · Raw response{/if}
      {#each reply.frames??[] as frame}<code>{frame}</code>{/each}
-     {#if reply.candidate_dtcs?.includes('B1153')}<p>B1153 / flash 25 points to the driver’s seat position sensor circuit. Check the wiring and connectors before replacing the sensor.</p>{/if}
     </div>
    {/each}
-   <p>{report.note}</p>
   </div>
  {/if}
 </section>
@@ -81,6 +88,8 @@
  .device{display:inline-flex;gap:6px;align-items:center;font-weight:600;margin-right:6px}
  .warning{border-top:1px solid #e1e6eb;padding-top:16px;font-size:13px}
  .failure{color:#a12b32}
+ .finding{margin-top:16px;padding:14px;background:#fff6e4;border-radius:8px}
+ .finding p{margin-top:5px;color:#58431e}
  .reply{margin:16px 0;border-top:1px solid #e1e6eb;padding-top:16px}
  code{display:block;overflow-wrap:anywhere;user-select:text;margin-top:6px;background:#f5f7f9;padding:8px;border-radius:5px}
 </style>

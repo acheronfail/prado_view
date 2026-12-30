@@ -19,7 +19,7 @@ func srsFrame(payload ...byte) string {
 	return fmt.Sprintf("%X", append(raw, check))
 }
 
-// Synthetic ELM replies only. The exact outgoing transcript is a safety
+// Replay ELM replies without touching hardware. The exact outgoing transcript is a safety
 // invariant, including on failure and when BLE splits every byte.
 func testSRS(t *testing.T, commands, replies []string) (SRSReport, error) {
 	t.Helper()
@@ -67,9 +67,30 @@ func TestSRSFailClosed(t *testing.T) {
 	}
 }
 
+func TestPrado2004SRSSnapshot(t *testing.T) {
+	// OBD-AUS ELM327 v1.5, 2004 Grande. The lamp independently flashed 25.
+	frames := []string{"84F05861E1010110", "84F05861E2010111", "83F05853915302"}
+	report, err := testSRS(t, []string{"21E1", "21E2", "13"}, frames)
+	if err != nil || len(report.Reads) != 3 {
+		t.Fatalf("%+v, %v", report, err)
+	}
+	for i, r := range report.Reads {
+		if len(r.Frames) != 1 || r.Frames[0] != frames[i] {
+			t.Fatalf("lost frame: %+v", r)
+		}
+		if i < 2 {
+			if len(r.LocalData) != 1 || r.LocalData[0] != "01 01" || len(r.Candidates) != 0 {
+				t.Fatalf("unexpected local data: %+v", r)
+			}
+		} else if len(r.LocalData) != 0 || len(r.Candidates) != 1 || r.Candidates[0] != "B1153" {
+			t.Fatalf("wrong code: %+v", r)
+		}
+	}
+}
+
 func TestSRSNoGuessing(t *testing.T) {
 	report, err := testSRS(t, []string{"21E1", "21E2", "13"}, []string{
-		srsFrame(0x61, 0xe1, 0x91, 0x53), srsFrame(0x61, 0xe2, 0, 0), srsFrame(0x53, 0x91, 0x53)})
+		srsFrame(0x61, 0xe1, 0x91, 0x53), srsFrame(0x61, 0xe2, 0, 0), srsFrame(0x53, 0x91, 0x54)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,6 +98,15 @@ func TestSRSNoGuessing(t *testing.T) {
 		if len(r.Candidates) != 0 || len(r.Frames) != 1 {
 			t.Fatalf("wrong interpretation %+v", r)
 		}
+	}
+	for _, frame := range []string{srsFrame(0x53, 1, 0x91), srsFrame(0x53, 2, 0x91, 0x53), srsFrame(0x53, 0x91, 0x53, 0)} {
+		r, err := parseSRS("13", []string{frame})
+		if err != nil || len(r.Candidates) != 0 || len(r.Frames) != 1 {
+			t.Fatalf("unexpected decode %+v, %v", r, err)
+		}
+	}
+	if _, err := parseSRS("13", []string{"83F05853915303"}); err == nil {
+		t.Fatal("accepted bad checksum")
 	}
 	_, err = testSRS(t, []string{"21E1", "21E2", "13"}, []string{
 		srsFrame(0x7f, 0x21, 0x11), srsFrame(0x7f, 0x21, 0x31), srsFrame(0x7f, 0x13, 0x11)})

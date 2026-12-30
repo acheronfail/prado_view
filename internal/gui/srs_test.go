@@ -28,7 +28,7 @@ func TestSRSRoute(t *testing.T) {
 		mux.ServeHTTP(w, httptest.NewRequest("POST", "/api/obd/"+path, strings.NewReader(`{"device":"OBD-AUS"}`)))
 		return w
 	}
-	p := &srsPort{Reader: strings.NewReader("ELM327 v1.5\r>" + strings.Repeat("OK\r>", 9) + "84F05861E100000E\r>84F05861E200000F\r>84F0585301915304\r>OK\r>")}
+	p := &srsPort{Reader: strings.NewReader("ELM327 v1.5\r>" + strings.Repeat("OK\r>", 9) + "84F05861E1010110\r>84F05861E2010111\r>83F05853915302\r>OK\r>")}
 	c.options.OpenOBD = func(ctx context.Context, name string) (io.ReadWriteCloser, error) {
 		if name != "OBD-AUS" || c.OBD().Status != "srs" {
 			t.Fatal("missing reservation")
@@ -41,7 +41,7 @@ func TestSRSRoute(t *testing.T) {
 		return p, nil
 	}
 	w := post("srs")
-	if w.Code != 200 || !strings.Contains(w.Body.String(), "B1153") {
+	if w.Code != 200 || !strings.Contains(w.Body.String(), "B1153") || strings.Count(w.Body.String(), `"local_data":["01 01"]`) != 2 {
 		t.Fatal(w.Code, w.Body.String())
 	}
 	if !p.closed || c.OBD().Status != "disconnected" || c.recording != nil || c.obdCancel != nil {

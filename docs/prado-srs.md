@@ -1,9 +1,8 @@
 # Prado 120 SRS snapshot
 
 This experimental mode makes one read-only attempt through the OBD-AUS
-Bluetooth adapter. It has been tested against synthetic replies only. A 2004
-Australian V6 Prado engine session is confirmed, but SRS communication,
-the diagnostic address and response layout still need vehicle confirmation.
+Bluetooth adapter. A 2004 Australian Prado Grande returned three valid SRS
+responses at address 58. Their interpretation is still experimental.
 OBD2 Australia [advertises engine/general faults only](https://obd2australia.com.au/product/obd-aus-bluetooth-scan-tool-obd2-scan-tool/).
 
 ## First test on a Mac
@@ -43,14 +42,40 @@ bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
 - An initialization failure or NO DATA is inconclusive. The ECU may require
   different timing or a different interface. A negative response means
   the controller declined that request. Neither means the SRS passed.
-- The two Toyota identifiers are candidates for current and past fault
-  information. Their data stays raw until the Prado layout is verified.
-- Only a matching, counted 53 reply with complete two-byte pairs is shown
-  as possible J2012 codes. Other layouts stay raw. The reader has no
-  confirmed seat position live data or current versus historical decoding.
+- For service 13 the reader reports possible codes from complete counted
+  pairs. It also recognises the specific uncounted reply `53 91 53` below.
+  Other uncounted replies stay raw because truncated counted replies can
+  have the same length.
 - [Toyota RM990E, 05-1251 to 05-1260](https://www.jdmfsm.info/Auto/Japan/Toyota/Land%20Cruiser/J120%20Land%20Cruiser%20Prado%20%282002-2009%29/2002-2009%20Land%20Cruiser%20Prado%20RZJ120%20RZJ125%20TRJ120%20TRJ125%20GRJ120%20GRJ125%20Service%20Manual%20General%20%28PZ471-Z00W0-CA%29/htmlweb/rm/rm990e/m_05_1251.pdf)
   associates B1153 / 25 with the driver's seat position sensor circuit.
   This code alone cannot distinguish a sensor fault from damaged wiring.
+
+## 2004 Prado Grande capture
+
+The OBD-AUS identified itself as ELM327 V1.5. The following frames passed
+the length, address, service and checksum checks. The SRS lamp separately
+flashed 25, supporting the interpretation of `91 53` as B1153.
+
+| Request | Complete reply | Data after the service and identifier |
+| --- | --- | --- |
+| `21 E1` | `84F05861E1010110` | `01 01` |
+| `21 E2` | `84F05861E2010111` | `01 01` |
+| `13` | `83F05853915302` | `91 53` (possible B1153) |
+
+[Toyota RM990E, 05-1122–1123](https://www.jdmfsm.info/Auto/Japan/Toyota/Land%20Cruiser/J120%20Land%20Cruiser%20Prado%20%282002-2009%29/2002-2009%20Land%20Cruiser%20Prado%20RZJ120%20RZJ125%20TRJ120%20TRJ125%20GRJ120%20GRJ125%20Service%20Manual%20General%20%28PZ471-Z00W0-CA%29/htmlweb/rm/rm990e/m_05_1122.pdf)
+describes separate present and past SRS lamp checks. It gives no mapping to
+K-line identifiers. The Corolla E11 trace linked below labels E1 as current
+and E2 as past, but shows only `00 00` for both. The Grande returned identical
+data for both requests too. Neither example establishes which byte is a
+count, a flag or a code index, or whether either identifier refers to B1153.
+
+To test this hypothesis, compare snapshots against independently recorded
+present and past SRS codes from a Toyota diagnostic tester on the same car.
+The most useful comparison is after a repair when a fault is independently
+confirmed as historical only, before clearing any stored codes. Keep the
+three replies and the tester's code lists together. Avoid creating a fault
+for testing. The CLI exposes each validated identifier payload in
+`local_data` alongside the original frames.
 
 ## Protocol evidence and limits
 
@@ -72,4 +97,4 @@ bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
   expected addresses, length, checksum and response service.
 - Only the three fixed diagnostic reads are requested. No clearing,
   actuator tests, coding, address sweep or generic command entry is provided.
-  No engine polling or auto-recording starts in this mode.
+  The CLI runs only the snapshot. The GUI resumes its existing engine session.
