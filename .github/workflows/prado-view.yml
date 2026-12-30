@@ -5,6 +5,11 @@ on:
     branches: [master]
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
 
+# Serialize commits through publication without dropping queued release tags.
+concurrency:
+  group: prado-view
+  queue: max
+
 permissions:
   contents: read
 
