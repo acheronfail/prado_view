@@ -8,7 +8,7 @@
   items={obd.devices.map(d=>({id:d.id,name:d.name+(obd.devices.filter(a=>a.name===d.name).length>1?' · '+d.id.slice(0,8):'')}))}
   empty="No adapter found" refresh={()=>obd.scan()} refreshLabel="Scan for OBD adapters"
   active={obd.active} busy={obd.scanning} disabled={disabled||obd.busy}/>
-  <button class="button" class:primary={!obd.active} class:secondary={obd.active} onclick={()=>obd.toggle()} disabled={disabled||obd.busy||obd.scanning||obd.state.status==='srs'||obd.state.status==='module'||obd.state.status==='stopping'||(!obd.active&&!obd.device)}>{obd.active?'Disconnect OBD':'Connect OBD'}</button>
+  <button class="button" class:primary={!obd.active} class:quiet={obd.active} onclick={()=>obd.toggle()} disabled={disabled||obd.busy||obd.scanning||obd.state.status==='srs'||obd.state.status==='module'||obd.state.status==='stopping'||(!obd.active&&!obd.device)}>{obd.active?'Disconnect OBD':'Connect OBD'}</button>
 </div>
 {#if obd.error||obd.state.error}<p class="adapter-error" role="alert">{obd.error||obd.state.error}</p>{/if}
 <style>

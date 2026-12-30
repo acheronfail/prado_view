@@ -6,7 +6,7 @@
  }=$props();
  const selected=$derived(items.find(item=>item.id===value)?.name??value);
 </script>
-<div class="field">
+<div class="field" class:active>
  {#if items.length>1&&!active}
   <select aria-label={label} bind:value disabled={disabled||busy} title={selected}>
    {#each items as item}<option value={item.id}>{item.name}</option>{/each}
@@ -21,6 +21,7 @@
 </div>
 <style>
  .field{display:flex;flex:1;min-width:0;color:var(--text);border-radius:8px;background:var(--soft);border:1px solid var(--control-line);align-items:center;height:38px;font-size:13px}
+ .active{background:transparent;border-color:transparent}.active span{padding-left:0}
  select,span{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding-left:11px}
  select{height:100%;background-position:right 6px center}
  .missing{color:var(--muted)}

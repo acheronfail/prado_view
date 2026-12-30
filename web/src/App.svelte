@@ -19,11 +19,13 @@
  import EngineOBD from './EngineOBD.svelte';
  import OBDCharts from './OBDCharts.svelte';
  import {appendOBDHistory} from './obd-history';
- import ConnectionIndicators from './ConnectionIndicators.svelte';
+ import {workspaceAccess} from './connection-status';
  import type {OBDState,EngineSample} from './types';
  const obd=new OBDConnection(receiveOBD);
  const obdState=$derived(obd.state);
- let screen=$state<'connections'|'lpg'|'diagnostics'>('connections');
+ const workspaces={connections:'Connections',lpg:'LPG',diagnostics:'Diagnostics'};
+ type Workspace=keyof typeof workspaces;
+ let screen=$state<Workspace>('connections');
  let startScan=$state(false);
  let installing=$state(false),switching=$state(false),readingDiagnostics=$state(false);
  let obdHistory=$state.raw<EngineSample[]>([]);
@@ -31,6 +33,7 @@
   if((value.status==='connecting'||value.status==='connected')&&previous.status!=='connecting'&&previous.status!=='connected'&&previous.status!=='srs'&&previous.status!=='module')obdHistory=[];
   obdHistory=appendOBDHistory(obdHistory,value);
  }
+ let settings:HTMLDialogElement;
  let appHeader:HTMLElement;
  let headerHeight=$state(64);
  import {metricGroups,metricValue,metricRange,chartEvents,elapsedLabel,fuelSegments,fuelStates,pressureLimitSegments,type ChartAction} from './chartData';
@@ -63,6 +66,7 @@
  const isActive=$derived(active(session.status));
  const isLive=$derived(session.status==='live'||session.status==='recording');
  const obdActive=$derived(obd.active);
+ const access=$derived(workspaceAccess(session,obd.available?obdState:{status:'disconnected'},connected,obd.now));
  const canRecord=$derived(isLive||(!isActive&&obdState.status==='connected'));
 
  const latest=$derived.by(()=>{
@@ -152,8 +156,8 @@
   screen='lpg';
   window.scrollTo(0,0);
  }
- async function switchScreen(target:'connections'|'diagnostics',scan=false){
-  if(locked)return;
+ async function switchScreen(target:Workspace,scan=false){
+  if(locked||screen===target||target!=='connections'&&!access[target])return;
   switching=true;
   error='';
   try{
@@ -432,47 +436,42 @@
   .stats-grid{grid-template-columns:1fr 1fr}
  }
  .demo-badge{white-space:nowrap}
- .back{margin-right:auto}
- .workspace-tabs button{font-weight:600}
+ .workspace-tabs button{font-weight:600;color:var(--muted)}
+ .workspace-tabs button:disabled:not(.selected){opacity:.58;cursor:default}
+ .workspace-tabs button:disabled:hover:not(.selected){background:transparent}
+ .workspace-tabs button.selected{opacity:1;cursor:default}
+ .recording-bar{flex-wrap:wrap}
  .chart-controls{margin-left:auto}
  .section-heading .fuel-state-legend{margin:0 0 0 8px}
  @media(max-width:980px){
   .section-heading{flex-wrap:wrap}
   .section-heading .fuel-state-legend{order:3;width:100%;margin:0}
  }
- .app-header .brand{white-space:nowrap}
- @media(max-width:1260px){
-  .app-header{gap:10px;padding-inline:18px}
-  .app-header .workspace-tabs{margin-left:0}
-  .header-actions .quiet span{display:none}
- }
- @media(max-width:1130px){
-  .app-header:has(.workspace-tabs) .brand-info{display:none}
-  .header-actions .button{padding:0 9px}
-  .app-header:has(.workspace-tabs) :global(.connection-indicator svg){display:none}
- }
- @media(max-width:930px){
-  .app-header:has(.workspace-tabs){gap:7px;padding-inline:12px}
-  .app-header:has(.workspace-tabs) .back,.workspace-tabs button{padding-inline:7px}
-  .header-actions{gap:6px}
- }
- @media(max-width:800px){
-  .app-header{flex-wrap:wrap;height:auto;min-height:64px;padding-block:10px}
-  .app-header .workspace-tabs{order:3;flex-basis:100%}
- }
- .brand-info{display:flex;align-items:center;gap:14px}
- .app-header.home .brand{margin-right:auto}
- .app-header.home :global(.appearance){border-left:1px solid var(--line);padding-left:18px}
- .app-header .brand{font-size:19px;letter-spacing:-.55px}
- .app-header .brand-mark{height:34px;width:34px}
- .app-header:not(.home) .update-check{display:none}
- @media(max-width:930px){.app-header.home .brand-info{display:block}.app-header.home :global(.appearance){padding-left:10px}}
- @media(max-width:769px){.app-header.home :global(.connection-indicators){display:none}}
-
- .version{vertical-align:middle;font-size:11px;letter-spacing:0;font-weight:600;color:var(--muted);background:var(--inset);border-radius:5px;padding:2px 6px}
- .update-check{display:flex;align-items:center;gap:5px;min-height:22px;font-size:12px;font-weight:550;letter-spacing:0;color:var(--accent)}
+ .brand{white-space:nowrap;font-size:18px}
+ .app-header{justify-content:flex-start}
+ .header-actions{margin-left:auto}
+ .header-actions .button{height:36px}
+ .settings{width:min(340px,calc(100% - 24px));margin:auto;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 10px 36px #0002}
+ .settings::backdrop{background:var(--backdrop)}
+ .settings h2,.settings footer{display:flex;align-items:center;justify-content:space-between}
+ .settings h2{font-size:18px;margin-bottom:14px}
+ .settings h3{font-size:13px;margin:0 0 8px}
+ .settings footer{margin-top:18px;border-top:1px solid var(--divider);padding-top:14px;color:var(--muted);font-size:12px}
+ .update-check{display:flex;align-items:center;gap:5px;min-height:32px;font-weight:580;color:var(--accent)}
  .update-check:enabled:hover{text-decoration:underline}
- .update-check:disabled{opacity:1;color:var(--subtle)}
+ @media(max-width:1050px){
+  .app-header{gap:10px;padding-inline:14px}
+  .workspace-tabs{margin-left:0}
+  .workspace-tabs button,.header-actions .button{padding-inline:9px}
+  .header-actions{gap:8px}
+ }
+ @media(max-width:850px){
+  .app-header{gap:8px;padding-inline:12px}
+  .brand{font-size:16px;gap:6px}
+  .workspace-tabs button{padding-inline:7px}
+ }
+ @media(max-width:760px){.workspace-tabs{justify-content:center}.app-header{padding-block:8px}}
+ @media(max-width:530px){.brand span{display:none}}
  .pressure-limit{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:11px}
  .pressure-limit i{width:15px;border-top:2px dotted var(--subtle)}
  @media(any-pointer:coarse){.marker-placement{min-height:44px}}
@@ -488,36 +487,42 @@
 </style>
 
 <svelte:window onkeydown={(e)=>{if(e.key==='Escape'){saveMenu=false;placingMarker=false;}}} onclick={(e)=>{if(!(e.target as HTMLElement)?.closest('.save-wrap'))saveMenu=false;}}/>
-<svelte:head><title>Prado View · {screen==='lpg'?'LPG':screen==='diagnostics'?'Diagnostics':'Connections'}</title></svelte:head>
+<svelte:head><title>Prado View · {workspaces[screen]}</title></svelte:head>
 <div class="app-shell" style:--header-height={`${headerHeight}px`}>
- <header class="app-header" class:home={screen==='connections'} bind:this={appHeader}>
-  <div class="brand">
-   <img class="brand-mark" src="./icon.svg" alt="" width="31" height="31">
-   <div class="brand-info">
-    <span>Prado View <span class="version">{current?'v'+current:'dev'}</span></span>
-    {#if current}<button class="update-check" disabled={!current||checking||installing} onclick={()=>checkUpdate(true)}>
-     <Icon name="refresh" size={14}/>{checking?'Checking…':'Check for updates'}
-    </button>{/if}
-   </div>
-  </div>
-  {#if screen!=='connections'}
-   <button class="button quiet back" disabled={locked} onclick={()=>switchScreen('connections')} title="Return to Connections"><Icon name="back" size={16}/>{switching?'Closing…':'Connections'}</button>
-  {/if}
-  {#if screen==='lpg'}
-  <nav class="workspace-tabs" aria-label="Workspace"><button class:selected={page==='live'} aria-current={page==='live'?'page':undefined} onclick={()=>{page='live';window.scrollTo(0,0);}}>LPG</button><button class:selected={page==='configuration'} aria-current={page==='configuration'?'page':undefined} onclick={()=>{page='configuration';window.scrollTo(0,0);}}>Configuration</button></nav>
-  {/if}
-  <ConnectionIndicators {session} obd={obdState} {connected}/>
-  {#if screen==='connections'}<Appearance/>{/if}
-  {#if screen==='lpg'}
+ <header class="app-header" bind:this={appHeader}>
+  <div class="brand"><img class="brand-mark" src="./icon.svg" alt="" width="31" height="31"><span>Prado View</span></div>
+  <nav class="workspace-tabs" aria-label="Workspace">
+   {#each Object.keys(workspaces) as key}
+    {@const target=key as Workspace}
+    {@const selected=screen===target}
+    {@const available=target==='connections'||(target==='lpg'?access.lpg:access.diagnostics)}
+    <button class:selected aria-current={selected?'page':undefined} disabled={locked||selected||!available}
+     title={available||selected?undefined:target==='lpg'?'Connect the gas ECU first':'Connect OBD and wait for fresh data'}
+     onclick={()=>switchScreen(target)}>{workspaces[target]}</button>
+   {/each}
+  </nav>
   <div class="header-actions" inert={switching}>
    {#if session.simulated}<span class="demo-badge">Demo data</span>{/if}
-   <button class="button quiet" aria-label="Open recording" title="Open recording" onclick={()=>fileInput.click()} disabled={isActive||obdActive||busy}><Icon name="folder" size={18}/><span>Open recording</span></button>
+   {#if session.recording&&screen!=='lpg'}<span class="record-status"><i></i>Recording</span>{/if}
+   {#if screen==='lpg'}
    <div class="save-wrap"><button class="button secondary" bind:this={saveButton} onclick={()=>saveMenu=!saveMenu} disabled={busy||(!session.can_save_configuration&&(session.recording||!session.has_recording))} aria-expanded={saveMenu}><Icon name="save" size={18}/>{backup?'Saving…':'Save'}<Icon name="chevron" size={14}/></button>
     {#if saveMenu}<div class="save-menu">{#if !session.recording&&session.has_recording}<button onclick={promptForRecordingLabel}>Recording <span>.jsonl</span></button><button onclick={()=>save('csv')}>Spreadsheet <span>.csv</span></button>{/if}{#if session.can_save_configuration}<button onclick={()=>save('ml8')}>ECU configuration <span>.ml8</span></button>{/if}</div>{/if}
    </div>
+   {/if}
+   <button class="icon-button" title="Settings" aria-label="Settings" onclick={()=>settings.showModal()}><Icon name="settings" size={20}/></button>
   </div>
-  {/if}
  </header>
+ <dialog class="settings" bind:this={settings} aria-labelledby="settings-title">
+  <h2 id="settings-title">Settings<button class="icon-button" aria-label="Close settings" onclick={()=>settings.close()}><Icon name="close"/></button></h2>
+  <h3>Appearance</h3>
+  <Appearance/>
+  <footer>
+   <span>Prado View {current?'v'+current:'dev'}</span>
+   {#if current}<button class="update-check" disabled={checking||installing} onclick={()=>{settings.close();void checkUpdate(true);}}>
+    <Icon name="refresh" size={14}/>{checking?'Checking…':'Check for updates'}
+   </button>{/if}
+  </footer>
+ </dialog>
  <main inert={switching}>
   {#if updateVersion}
    <div class="message success" role="status">
@@ -530,8 +535,8 @@
   {#if !connected}<div class="message reconnect" role="status">Connecting to the app…</div>{/if}
   {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
   {#if screen==='connections'}
-   <Connections {obd} {session} {ports} bind:device disabled={!connected||locked} {refresh}
-    toggleGas={()=>isActive?stop():start('serial')} inspect={showLPG}
+   <Connections {access} {obd} {session} {ports} bind:device disabled={!connected||locked} {refresh}
+    toggleGas={()=>isActive?stop():start('serial')} inspect={()=>switchScreen('lpg')} review={showLPG}
     diagnose={scan=>switchScreen('diagnostics',scan)} demo={()=>start('demo')} openFile={()=>fileInput.click()}/>
   {:else if screen==='diagnostics'}
    <Diagnostics {obd} {startScan} disabled={switching||!connected||installing} bind:reading={readingDiagnostics}/>
@@ -550,6 +555,7 @@
      <Icon name={session.recording?'stop':'record'} size={16}/>{session.recording?'Stop recording':'Record'}
     </button>
    {/if}
+   <button class="button secondary" onclick={()=>{page=page==='live'?'configuration':'live';window.scrollTo(0,0);}}>{page==='live'?'Configuration':'Live data'}</button>
   </section>
   <div hidden={page!=='live'}>
   {#if obdActive}<EngineOBD {obd}/>{/if}

@@ -7,13 +7,13 @@
  import type {OBDConnection} from './obd-connection.svelte';
  import type {State} from './types';
  import {active} from './types';
- import {workspaceAccess} from './connection-status';
- let {obd,session,ports,device=$bindable(),disabled,refresh,toggleGas,inspect,diagnose,demo,openFile}:{
-  obd:OBDConnection;session:State;ports:string[];device:string;disabled:boolean;
+
+ let {access,review,obd,session,ports,device=$bindable(),disabled,refresh,toggleGas,inspect,diagnose,demo,openFile}:{
+  access:{lpg:boolean;diagnostics:boolean};review:()=>void;obd:OBDConnection;session:State;ports:string[];device:string;disabled:boolean;
   refresh:()=>void;toggleGas:()=>void;inspect:()=>void;diagnose:(scan?:boolean)=>void;demo:()=>void;openFile:()=>void;
  }=$props();
  const gas=$derived(active(session.status));
- const access=$derived(workspaceAccess(session,obd.available?obd.state:{status:'disconnected'},true,obd.now));
+ const extras=$derived([obd.diagnostics&&'Long-term trims, coolant and speed',obd.compressor&&'A/C compressor'].filter(Boolean).join(' · '));
  const logging=$derived(gas||obd.active);
  const gasStatus=$derived(session.status==='connecting'?'Connecting…':session.status==='stopping'?'Disconnecting…':gas?(session.simulated?'Demo':'Connected'):'Disconnected');
 </script>
@@ -22,7 +22,7 @@
   <div>
    <div class="model">Land Cruiser Prado <span>120 Series</span></div>
    <h1 id="connections-title">Connections</h1>
-   <p>Connect either adapter or both for combined logging.</p>
+   <p>{access.lpg&&access.diagnostics?'Switch views without disconnecting either adapter.':access.diagnostics?'Connect the gas ECU to unlock LPG.':access.lpg?'Connect OBD to unlock Diagnostics.':'Connect either adapter or both for combined logging.'}</p>
   </div>
   <div class="art"><PradoProfile/></div>
  </div>
@@ -37,12 +37,12 @@
     <AdapterField label="USB adapter" items={ports.map(id=>({id,name:id.replace(/^\/dev\/(cu\.)?/,'')}))}
      bind:value={device} active={gas} activeLabel={session.device?.replace(/^\/dev\/(cu\.)?/,'')} empty="No USB adapter found"
      {refresh} refreshLabel="Refresh USB adapters" {disabled}/>
-    <button class="button" class:primary={!gas} class:secondary={gas} onclick={toggleGas}
+    <button class="button" class:primary={!gas} class:quiet={gas} onclick={toggleGas}
      disabled={disabled||session.status==='stopping'||(!gas&&!device)}>{gas?'Disconnect':'Connect'}</button>
    </div>
    <div class="actions">
-    <button aria-label="LPG" disabled={disabled||!access.lpg} aria-describedby="lpg-hint" onclick={inspect}>
-     <Icon name="chart" size={18}/>LPG <Icon name="forward" size={15}/>
+    <button class="scan" disabled={disabled||!access.lpg} aria-describedby="lpg-hint" onclick={inspect}>
+     Open LPG
     </button>
     <span id="lpg-hint">{access.lpg?'Live data and configuration':'Requires gas ECU'}</span>
    </div>
@@ -55,8 +55,8 @@
    </div>
    <OBDPicker {obd} {disabled}/>
    <div class="actions">
-    <button aria-label="Diagnostics" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={()=>diagnose()}>
-     <Icon name="diagnostics" size={18}/>Diagnostics <Icon name="forward" size={15}/>
+    <button class="open" disabled={disabled||!access.diagnostics} aria-describedby="diagnostics-hint" onclick={()=>diagnose()}>
+     Open Diagnostics
     </button>
     <span id="diagnostics-hint" class="sr-only">{access.diagnostics?'Read sensors and codes':'Connect the OBD adapter first'}</span>
     <button class="scan" disabled={disabled||!access.diagnostics||!!obd.state.inspection||obd.vehicleScan?.state==='running'}
@@ -67,17 +67,18 @@
  </div>
  <section class="options">
   <div><h2>OBD logging</h2><p>{obd.active?'Disconnect OBD to edit':'Choose before connecting'}</p></div>
-  <LoggingOptions {obd} {disabled}/>
+  {#if obd.active}<span>{extras||"Basic engine data only"}</span>{:else}<LoggingOptions {obd} {disabled}/>{/if}
  </section>
- <p class="record-note" aria-live="polite"><Icon name="record" size={15}/>{session.recording?'Recording now. Disconnect to finish and review.':logging?'Recording is off.':'Recording starts automatically when you connect.'}</p>
+ {#if !logging}
+ <p class="record-note"><Icon name="record" size={15}/>Recording starts automatically when you connect.</p>
  <div class="offline">
-  {#if session.has_recording&&!logging}
-   <button class="button secondary" disabled={disabled} onclick={inspect}><Icon name="clock" size={16}/>Review last recording</button>
+  {#if session.has_recording}
+   <button class="button secondary" disabled={disabled} onclick={review}><Icon name="clock" size={16}/>Review last recording</button>
   {/if}
-  <button class="button quiet" disabled={disabled||logging} onclick={openFile}><Icon name="folder" size={17}/>Open recording</button>
-  <button class="button quiet" disabled={disabled||logging} onclick={demo}><Icon name="play" size={17}/>Try the demo</button>
-  {#if logging}<small>Disconnect to use offline tools.</small>{/if}
+  <button class="button quiet" {disabled} onclick={openFile}><Icon name="folder" size={17}/>Open recording</button>
+  <button class="button quiet" {disabled} onclick={demo}><Icon name="play" size={17}/>Try the demo</button>
  </div>
+ {/if}
 </section>
 <style>
  .connections{max-width:988px;margin:clamp(0px,calc((100vh - 680px)*.28),92px) auto 16px;font-size:14px}
@@ -87,7 +88,7 @@
  .model{text-transform:uppercase;font-weight:700;font-size:11px;letter-spacing:1.45px;color:var(--accent)}
  .model span{margin-left:9px;border-left:1px solid var(--control-line);padding-left:12px;color:var(--muted)}
  h1{font-size:36px;letter-spacing:-1.2px;font-weight:710;line-height:1.15;margin:8px 0}
- p,small{color:var(--muted)}
+ p,.options span{color:var(--muted)}
  .adapters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
  .adapter,.options{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #14283f04;min-width:0}
  .adapter{--pad:22px;display:flex;flex-direction:column;padding:var(--pad) var(--pad) 0;gap:21px}
@@ -110,17 +111,18 @@
  .actions .scan:disabled{background:var(--track)}
  .options{margin-top:16px;gap:16px 28px;padding:16px 22px;justify-content:space-between}
  .options h2{font-size:14px;letter-spacing:0}
- .options p,.record-note,small{font-size:12px}
+ .options p,.record-note,.options span{font-size:12px}
  .record-note{gap:7px;margin:14px 2px 0}
  .offline{border-top:1px solid var(--line);margin-top:26px;padding-top:14px;gap:6px;flex-wrap:wrap}
  .offline .quiet:first-child{margin-left:-12px}
- .offline small{margin-left:auto}
+ .actions .open{padding:0 10px;border:1px solid var(--control-line);font-size:13px;color:var(--ink)}
+ .actions .open:enabled:hover{background:var(--inset);text-decoration:none}
  @media(max-width:910px),(max-height:700px){
   .intro{min-height:114px;margin-bottom:14px}.art{width:45%}
   h1{font-size:30px}.intro p{font-size:13px}
   .adapter{--pad:16px;gap:15px}.adapters{gap:12px}
   .options{margin-top:12px;padding:12px 16px;gap:10px}
-  .actions{padding-block:8px}.actions .scan{padding:0 9px;font-size:12px}
+  .actions{padding-block:8px}.actions .open,.actions .scan{padding:0 8px;font-size:12px}
   .offline{margin-top:14px;padding-top:9px}
  }
  @media(max-height:700px){.art{max-width:350px}}
