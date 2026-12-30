@@ -10,7 +10,9 @@ export function connectionStatus(session:State,obd:OBDState,appConnected:boolean
  }
  let engine:Indicator={tone:'off',label:'OBD adapter disconnected'};
  if(!appConnected)engine={tone:'busy',label:'OBD adapter status unavailable'};
+ else if(obd.status==='module')engine={tone:'busy',label:'Reading vehicle controller'};
  else if(obd.status==='srs')engine={tone:'busy',label:'Reading airbag diagnostics'};
+ else if(obd.status==='connecting'&&obd.sample)engine={tone:'busy',label:'Restoring engine polling'};
  else if(obd.status==='connected'){
   const age=obd.sample?now-Date.parse(obd.sample.time):Infinity;
   engine=age>=0&&age<5000?{tone:'on',label:'OBD adapter connected'}:{tone:'busy',label:'OBD adapter waiting for fresh data'};

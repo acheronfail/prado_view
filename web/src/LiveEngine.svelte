@@ -1,0 +1,63 @@
+<script lang="ts">
+ import type {OBDConnection} from './obd-connection.svelte';
+ import {liveValue,localTime} from './diagnostic-data';
+
+ let {obd}:{obd:OBDConnection}=$props();
+ const sample=$derived(obd.state.sample);
+ const live=$derived(obd.available&&obd.fresh&&obd.device===obd.state.device);
+ const trim=(v?:number)=>v===undefined?undefined:(v>0?'+':'')+v.toFixed(1)+'%';
+ const loop=(v?:number)=>({1:'Open',2:'Closed',4:'Open · load',8:'Open · fault',16:'Closed · fault'} as Record<number,string>)[v??0];
+
+ const cells=$derived.by(()=>{
+  const s=sample;
+  const cell=(name:string,request:string,at?:string,v?:string,limit?:number)=>({
+   name,request,at,...liveValue(obd.now,live?at:undefined,v,limit)
+  });
+  return [
+   cell('Short trim · B1','0106',s?.time,trim(s?.stft_bank1_pct)),
+   cell('Short trim · B2','0108',s?.time,trim(s?.stft_bank2_pct)),
+   cell('Long trim · B1','0107',s?.ltft_bank1?.time,trim(s?.ltft_bank1?.value),15000),
+   cell('Long trim · B2','0109',s?.ltft_bank2?.time,trim(s?.ltft_bank2?.value),15000),
+   cell('Coolant','0105',s?.coolant?.time,s?.coolant?.value+' °C',25000),
+   cell('Speed','010D',s?.vehicle_speed?.time,s?.vehicle_speed?.value+' km/h',15000),
+   cell('A/C clutch','01EF',s?.ac_compressor?.time,s?.ac_compressor?.on?'On':'Off'),
+  ];
+ });
+ const loops=$derived(liveValue(obd.now,live?sample?.aux_time:undefined,
+  [loop(sample?.fuel_system_status[0]),loop(sample?.fuel_system_status[1])].map(v=>v||'—').join(' / ')));
+</script>
+
+<section aria-label="Live engine readings">
+ <div class="topline">
+  <h2><i class:live></i>{live?'Live engine':'Engine data paused'}</h2>
+  {#if live&&obd.state.rate_hz}<span>{obd.state.rate_hz.toFixed(1)} samples/s</span>{/if}
+  <span class="loops" title={'0103 · '+loops.age}>Fuel loop · B1 / B2 <b>{loops.value}</b></span>
+ </div>
+ <div class="metrics">
+  {#each cells as cell}
+   <div class="metric" title={cell.request+(cell.at?' · '+localTime(cell.at):'')}>
+    <span>{cell.name}</span>
+    <strong>{cell.value}</strong>
+    <small>{cell.age}</small>
+   </div>
+  {/each}
+ </div>
+</section>
+
+<style>
+ section{background:white;border-radius:12px;border:1px solid #dce3ea;overflow:hidden}
+ .topline,h2{display:flex;align-items:center;gap:9px}
+ .topline{padding:11px 16px;flex-wrap:wrap;border-bottom:1px solid #e8edf2;color:#627384;font-size:12px}
+ .loops{margin-left:auto}
+ b{color:#34485a;font-weight:620;margin-left:6px}
+ h2{font-size:14px;font-weight:660;color:#1a2b3c}
+ i{display:inline-block;width:8px;height:8px;background:#a0aaba;border-radius:100%}
+ i.live{background:#179875;box-shadow:0 0 0 3px #e2f5ee}
+ .metrics{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-block:14px}
+ .metric{padding:0 15px;border-right:1px solid #e8edf2;display:grid;gap:3px;align-content:start;min-width:0;color:#4c6072;font-size:12px}
+ .metric:last-child{border:0}
+ strong{font-size:20px;letter-spacing:-.5px;color:#1c3244;font-weight:665;font-variant-numeric:tabular-nums}
+ small{color:#667889;font-size:11px}
+ @media(max-width:1020px){.metric{padding:0 9px;font-size:11px}strong{font-size:17px}.metrics{padding-block:12px}}
+ @media(max-width:760px){.metrics{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}.metric:nth-child(4){border:0}.loops{margin:0}}
+</style>

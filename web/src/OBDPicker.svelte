@@ -11,7 +11,7 @@
   {/each}
  </select>
  <button class="icon-button" aria-label="Scan for OBD adapters" title="Scan for OBD adapters" onclick={()=>obd.scan()} disabled={disabled||obd.active||obd.busy||obd.scanning}><Icon name="refresh" size={17}/></button>
-  <button class="button secondary" onclick={()=>obd.toggle()} disabled={disabled||obd.busy||obd.scanning||obd.state.status==='srs'||obd.state.status==='stopping'||(!obd.active&&!obd.device)}>{obd.active?'Disconnect OBD':'Connect OBD'}</button>
+  <button class="button secondary" onclick={()=>obd.toggle()} disabled={disabled||obd.busy||obd.scanning||obd.state.status==='srs'||obd.state.status==='module'||obd.state.status==='stopping'||(!obd.active&&!obd.device)}>{obd.active?'Disconnect OBD':'Connect OBD'}</button>
 </div>
 {#if obd.error||obd.state.error}<p class="adapter-error" role="alert">{obd.error||obd.state.error}</p>{/if}
 <style>

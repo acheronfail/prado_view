@@ -8,6 +8,7 @@ export function reply(report:SRSReport,id:string){
 // Exclude the three-byte KWP header, positive response service, echoed
 // local identifier (21 only), and checksum. Keep count bytes in service 13.
 export function payload(r?:SRSReply){
+ if(r?.detail)return r.detail.data?.length===1?r.detail.data[0].split(' ').filter(Boolean):[];
  if(!r||r.negative_response||r.frames.length!==1)return [];
  const frame=r.frames[0];
  if(!/^(?:[0-9A-F]{2})+$/i.test(frame))return [];
@@ -16,6 +17,7 @@ export function payload(r?:SRSReply){
 }
 export function summary(r?:SRSReply){
  if(!r)return '—';
+ if(r.detail&&r.detail.status!=='ok')return r.detail.note??r.detail.status;
  if(r.negative_response)return 'NRC '+r.negative_response;
  if(r.request==='14')return 'ACK';
  return payload(r).join(' ')||r.frames.length+' frame(s)';

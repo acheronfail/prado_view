@@ -1,15 +1,19 @@
 import type {OBDState} from './types';
+import {remember,type DiagnosticReport,type DiagnosticRead} from './diagnostic-data';
 import {api} from './api';
 
-export type SRSReply={request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]};
+export type SRSReply={detail?:DiagnosticRead;codes?:DiagnosticRead['codes'];possible_count?:number;request:string;frames:string[];local_data?:string[];negative_response?:string;candidate_dtcs?:string[]};
 export type SRSReport={label?:string;operation_id?:string;trace?:{time:string;direction:string;hex:string;text:string;error?:string}[];captured_at?:string;log_file?:string;clear_raw?:string;adapter:string;note:string;error?:string;reads:SRSReply[]|null;snapshot_id?:string;clear_attempted?:boolean;clear_reply?:SRSReply};
-export type Snapshot={kind:'read'|'clear'|'availability';report:SRSReport;captured:string;device:string};
+export type Snapshot={kind:'read'|'clear'|'availability'|'lists';report:SRSReport;captured:string;device:string};
 type Device={id:string;name:string;rssi:number};
 
 // Keep discovery, the selected adapter and engine settings across workspaces.
 export class OBDConnection {
  captures=$state.raw<Snapshot[]>([]);
- state=$state<OBDState>({status:'disconnected'});
+ inspections=$state.raw<DiagnosticReport[]>([]);
+ watchable=$state.raw<string[]>([]);
+ clearable=$state('');
+ state=$state.raw<OBDState>({status:'disconnected'});
  device=$state('');
  devices=$state<Device[]>([]);
  diagnostics=$state(true);
@@ -18,18 +22,39 @@ export class OBDConnection {
  busy=$state(false);
  error=$state('');
  now=$state(Date.now());
- active=$derived(['connecting','connected','stopping','srs'].includes(this.state.status));
- fresh=$derived(this.state.status==='connected'&&!!this.state.sample&&this.now-Date.parse(this.state.sample.time)<5000);
- status=$derived(this.state.status==='srs'?'Reading SRS…':this.state.status==='connected'?(this.fresh?'Connected':'Waiting for data'):this.state.status==='connecting'?'Connecting…':this.state.status==='stopping'?'Disconnecting…':this.state.status==='error'?'Connection stopped':'Disconnected');
+ active=$derived(['connecting','connected','stopping','srs','module'].includes(this.state.status));
+ fresh=$derived(this.state.status==='connected'&&!!this.state.sample&&this.now>=Date.parse(this.state.sample.time)&&this.now-Date.parse(this.state.sample.time)<5000);
+ status=$derived.by(()=>{
+  switch(this.state.status){
+   case 'module':return 'Reading ECU…';
+   case 'srs':return 'Reading SRS…';
+   case 'connected':return this.fresh?'Connected':'Waiting for data';
+   case 'connecting':return this.state.sample?'Restoring engine polling…':'Connecting…';
+   case 'stopping':return 'Disconnecting…';
+   case 'error':return 'Connection stopped';
+   default:return 'Disconnected';
+  }
+ });
  available=$state(false);
  private revision=0;
  constructor(private onState:(state:OBDState,previous:OBDState)=>void){}
+
+ remember(report:DiagnosticReport){
+  this.inspections=remember(this.inspections,report);
+  if(!this.active||report.device!==this.device)return;
+  const ids=report.reads.filter(r=>r.watchable).map(r=>r.request);
+  if(ids.length)this.watchable=Array.from(new Set([...this.watchable,...ids]));
+ }
 
  async refresh(){
   const revision=++this.revision;
   const state:OBDState=await api('obd');
   if(revision!==this.revision)return;
   this.available=true;
+  if(state.device!==this.state.device||['error','stopping','disconnected'].includes(state.status)){
+   this.watchable=[];
+   this.clearable='';
+  }
   this.onState(state,this.state);
   this.state=state;
   this.now=Date.now();

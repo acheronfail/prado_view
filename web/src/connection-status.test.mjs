@@ -10,6 +10,8 @@ test('header distinguishes real connections, demo/replay and recording',()=>{
  assert.equal(result.serial.tone,'on');assert.equal(result.obd.tone,'on');assert.equal(result.recording.tone,'recording');
  for(const source of ['demo','replay'])assert.equal(connectionStatus({...live,source,recording:false},engine,true,now).serial.tone,'off');
  assert.equal(connectionStatus(live,engine,true,now+6000).obd.tone,'busy');
+ assert.equal(connectionStatus(live,{...engine,status:'connecting'},true,now).obd.label,'Restoring engine polling');
+ assert.equal(connectionStatus(live,{status:'connecting'},true,now).obd.label,'OBD adapter connecting');
  assert.equal(connectionStatus({...live,status:'connecting'},{status:'error'},true,now).serial.tone,'busy');
  assert.equal(connectionStatus(live,{status:'error'},true,now).obd.tone,'error');
  const offline=connectionStatus(live,engine,false,now);
@@ -28,7 +30,7 @@ test('workspace buttons require independent live connections',()=>{
  assert.deepEqual(workspaceAccess(idle,engine,true,now),{lpg:false,diagnostics:true});
  assert.deepEqual(workspaceAccess(gas,engine,true,now),{lpg:true,diagnostics:true});
  assert.deepEqual(workspaceAccess(gas,engine,false,now),neither);
- for(const status of ['connecting','stopping','stopped','error','replay','srs']){
+ for(const status of ['connecting','stopping','stopped','error','replay','srs','module']){
   assert.deepEqual(workspaceAccess({...gas,status},{...engine,status},true,now),neither);
  }
  assert.deepEqual(workspaceAccess({...gas,source:'demo'},engine,true,now+6000),neither);

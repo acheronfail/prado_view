@@ -1,3 +1,4 @@
+import type {DiagnosticReport} from './diagnostic-data';
 export type Channel = {id:string;group:number;name:string;petrol:number|null;gas:number|null};
 export type Diagnosis = {emergency_starts_used?:number;time:string;faults:{index:number;name:string;known:boolean}[];gas_override_mask?:number;gas_fault_mask?:number;petrol_fault_mask?:number;gas_minutes?:number;petrol_minutes?:number};
 export type OBDReading={time:string;value:number};
@@ -17,4 +18,4 @@ export const channelName=(c:Pick<Channel,'group'|'name'>)=>`${c.name}${c.group==
 export const modeName=(m?:string)=>({gas:'On gas',petrol:'On petrol',waiting:'Switching to gas',inactive:'ECU inactive'}[m??'']??'—');
 export const active=(s:string)=>['connecting','live','recording','stopping'].includes(s);
 
-export type OBDState={compressor_enabled?:boolean;diagnostics?:boolean;status:string;device?:string;error?:string;rate_hz?:number;sample?:EngineSample};
+export type OBDState={inspection?:DiagnosticReport;compressor_enabled?:boolean;diagnostics?:boolean;status:string;device?:string;error?:string;rate_hz?:number;sample?:EngineSample};

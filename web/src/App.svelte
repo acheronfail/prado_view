@@ -22,10 +22,10 @@
  const obd=new OBDConnection(receiveOBD);
  const obdState=$derived(obd.state);
  let screen=$state<'connections'|'lpg'|'diagnostics'>('connections');
- let installing=$state(false),switching=$state(false),readingSRS=$state(false);
+ let installing=$state(false),switching=$state(false),readingDiagnostics=$state(false);
  let obdHistory=$state.raw<EngineSample[]>([]);
  function receiveOBD(value:OBDState,previous:OBDState){
-  if((value.status==='connecting'||value.status==='connected')&&previous.status!=='connecting'&&previous.status!=='connected'&&previous.status!=='srs')obdHistory=[];
+  if((value.status==='connecting'||value.status==='connected')&&previous.status!=='connecting'&&previous.status!=='connected'&&previous.status!=='srs'&&previous.status!=='module')obdHistory=[];
   obdHistory=appendOBDHistory(obdHistory,value);
  }
  let appHeader:HTMLElement;
@@ -471,7 +471,7 @@
   {#if updateVersion}
    <div class="message success" role="status">
     <span>Prado View {updateVersion} is available. {isActive||obdActive?'Disconnect both adapters to update.':'Save any work before restarting.'}</span>
-    <button class="button secondary" disabled={!connected||locked||isActive||obdActive||readingSRS} onclick={installUpdate}>{installing?'Updating…':'Install and restart'}</button>
+    <button class="button secondary" disabled={!connected||locked||isActive||obdActive||readingDiagnostics} onclick={installUpdate}>{installing?'Updating…':'Install and restart'}</button>
     <button class="icon-button" aria-label="Dismiss update" disabled={installing} onclick={()=>updateVersion=''}><Icon name="close" size={17}/></button>
    </div>
   {/if}
@@ -483,7 +483,7 @@
     toggleGas={()=>isActive?stop():start('serial')} inspect={showLPG}
     diagnose={()=>switchScreen('diagnostics')} demo={()=>start('demo')} openFile={()=>fileInput.click()}/>
   {:else if screen==='diagnostics'}
-   <Diagnostics {obd} disabled={switching||!connected||installing} bind:reading={readingSRS} cancel={()=>switchScreen('connections')}/>
+   <Diagnostics {obd} disabled={switching||!connected||installing} bind:reading={readingDiagnostics}/>
   {:else}
   <section class="connection-bar" aria-label="Connection and recording controls">
    <div class="source-controls">
