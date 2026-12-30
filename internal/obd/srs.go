@@ -12,11 +12,13 @@ import (
 // SRSRead is one completed KWP read. Keep the frames even for negative
 // responses. E1/E2 layouts have not been confirmed on the Australian J120.
 type SRSRead struct {
-	Request    string   `json:"request"`
-	Frames     []string `json:"frames"`
-	LocalData  []string `json:"local_data,omitempty"`
-	Negative   string   `json:"negative_response,omitempty"`
-	Candidates []string `json:"candidate_dtcs,omitempty"`
+	Request    string           `json:"request"`
+	Frames     []string         `json:"frames"`
+	LocalData  []string         `json:"local_data,omitempty"`
+	Count      *int             `json:"possible_count,omitempty"`
+	Negative   string           `json:"negative_response,omitempty"`
+	Candidates []string         `json:"candidate_dtcs,omitempty"`
+	Codes      []DiagnosticCode `json:"codes,omitempty"`
 }
 
 type DiagnosticExchange struct {
@@ -84,7 +86,7 @@ func pradoSRS(ctx context.Context, transport io.ReadWriter, before *SRSReport, a
 			report.Error = err.Error()
 		}
 	}()
-	report.Note = "Current or historical status is unknown. The meaning of 21E1 and 21E2 is unverified on the Prado. This snapshot cannot confirm the system is fault-free."
+	report.Note = "21E1 and 21E2 may count present and past faults. The status of each code is unknown. This snapshot cannot confirm the system is fault-free."
 	requests := []string{"21E1", "21E2", "13"}
 	if availability {
 		requests = []string{"2100"}
@@ -200,11 +202,20 @@ func parseSRS(request string, lines []string) (SRSRead, error) {
 				if a == 0 && b == 0 {
 					continue
 				}
-				code := fmt.Sprintf("%c%02X%02X", "PCBU"[a>>6], a&63, b)
-				read.Candidates = append(read.Candidates, code)
+				code := diagnosticCode(a, b)
+				code.Candidate = true
+				read.Candidates = append(read.Candidates, code.Code)
+				read.Codes = append(read.Codes, code)
 			}
 		case len(data) >= 3 && data[0] == 0x61 && fmt.Sprintf("21%02X", data[1]) == request:
-			// Keep each frame separate. No verified count or status bit layout.
+			// Slots 7 and 8 use byte A. Keep the second byte and all
+			// frames intact. Do not infer per-code status or clearability.
+			if (request == "21E1" || request == "21E2") && len(data) == 4 && len(read.Frames) == 0 {
+				count := int(data[2])
+				read.Count = &count
+			} else {
+				read.Count = nil
+			}
 			read.LocalData = append(read.LocalData, fmt.Sprintf("% X", data[2:]))
 		default:
 			return read, fmt.Errorf("unexpected KWP service or identifier in %q", line)
