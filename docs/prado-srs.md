@@ -20,10 +20,10 @@ open bin/PradoView.app
    OBD-AUS. Close other OBD apps. Turn the ignition on with the engine off.
 2. In **Connections**, select OBD-AUS under **OBD adapter**. Allow
    Bluetooth access if prompted. Choose **Connect OBD** and wait for live data.
-   Choose **Diagnostics**. Both adapters stay connected.
+   Choose **Diagnostics → Airbag SRS**. Both adapters stay connected.
 3. Choose **Read SRS once**. Engine polling pauses for the snapshot and resumes
-   automatically. LPG logging continues. **Cancel read** or **← Connections** cancels a pending read
-   and returns to adapter selection.
+   automatically. LPG logging continues. **Cancel read** stops the pending
+   read. **← Connections** also returns to adapter selection.
 4. Keep the full result, including raw frames or the exact error. Compare
    any candidate codes with the SRS lamp. Do not use this tool to certify
    a repair. Have an active SRS warning checked by a qualified technician.
@@ -69,13 +69,29 @@ another page. Keep the raw frame. A negative response, NO DATA or a
 different layout is inconclusive. None of these outcomes identifies
 the buckle or rail sensor without further evidence.
 
+## Buckle and seat position
+
 On a right-hand-drive J120 the driver's buckle connector B15 has separate
 circuits. Toyota shows the warning signal at the [combination meter, C11-17](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1580.pdf)
 and a [buckle input to the airbag controller](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1190.pdf)
 associated with B0121/B0122. The [seat rail position input](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1251.pdf)
 uses another pair of wires and corresponds to B1153. The three recorded
 unbuckled, buckled and unbuckled snapshots had identical 21E1, 21E2 and 13
-replies. No live buckle or rail position bit has been established.
+replies. For the separate body ECU inputs, see
+[Body switches](prado-obd.md#body-switches). No live rail position bit has
+been established.
+
+## Additional lists
+
+**Read SRS lists** asks the airbag ECU for `13 00 00` and `13 00 FF`.
+Both P3 databases include these read templates. The app checks for the
+matching `53 00 00` and `53 00 FF` prefixes and preserves the original
+replies. Neither selector has been verified on this vehicle. An empty
+list or an unfamiliar response leaves fault status unknown.
+
+The operation uses the [general diagnostic journal](prado-obd.md#recording)
+and appears in the SRS history. It invalidates the previous clear
+authorisation. Only a new ordinary three-request snapshot can enable clearing.
 
 ## Diagnostic journal
 
@@ -163,6 +179,14 @@ K-line identifiers. The Corolla E11 trace linked below labels E1 as current
 and E2 as past, but shows only `00 00` for both. The Grande returned identical
 data for both requests too. Neither example establishes which byte is a
 count, a flag or a code index, or whether either identifier refers to B1153.
+
+The [P3 database comparison](prado-obd.md#reproduce-the-database-check)
+adds evidence. Both versions use a mask of `00 00 FF` for these two replies,
+selecting the first byte after `61 E1` or `61 E2`. A related Toyota profile
+names the equivalent fields present and past DTC counts, respectively.
+Prado View displays this as **possible present** and **possible past** for
+a single validated two-byte reply. For the Grande both would read 1.
+Byte B remains unknown. Neither count assigns B1153 to a particular list.
 
 To test this hypothesis, compare snapshots against independently recorded
 present and past SRS codes from a Toyota diagnostic tester on the same car.

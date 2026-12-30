@@ -1,6 +1,7 @@
 # Prado View desktop GUI
 
-Prado View is a local injector timing recorder with supervised injector checks. The Svelte/Tailwind UI
+Prado View records LPG and engine data, runs supervised injector checks
+and reads Prado diagnostic codes and sensors. The Svelte/Tailwind UI
 and uPlot charts are compiled into the Go executable. The native window uses
 WKWebView on macOS, WebView2 on Windows and WebKitGTK on Linux. No Wine, Node.js,
 network account, CDN or bundled Chromium is needed to run the finished app.
@@ -15,14 +16,15 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
   engine data, select a Bluetooth adapter and choose **Connect OBD**.
   You can use either connection or both. Recording starts automatically.
   **Stop recording** keeps the connections open.
-- **Diagnostics** opens the [experimental airbag reader](prado-srs.md).
-  Select the OBD adapter and choose **Connect OBD**. Choose **Read SRS once**
-  to pause engine polling for one snapshot. LPG logging continues, and engine
-  polling resumes on the same Bluetooth connection.
+- **Diagnostics** opens the [Prado OBD reader](prado-obd.md) after **Connect OBD**
+  receives engine data. Choose **Powertrain** for engine and transmission data,
+  **Other ECUs** for body and chassis controllers, or **Airbag SRS** for the
+  [experimental airbag reader](prado-srs.md). Switching controllers pauses
+  engine polling briefly. LPG logging continues.
 
 Use **← Connections** to switch tasks while keeping adapters and recordings
 active. This ends demo mode, restores owned injector overrides and cancels any
-pending SRS read. Disconnect both adapters to finish recording. Choose **Review last recording** to review or export your data
+pending diagnostic read or watch. Disconnect both adapters to finish recording. Choose **Review last recording** to review or export your data
 before starting a new session. **Disconnect** inside LPG releases only the
 gas adapter and restores owned injector overrides.
 
