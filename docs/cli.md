@@ -19,7 +19,7 @@ open bin/PradoView.app
 ```
 
 Prado View plots a line for each available injector channel on separate petrol/gas
-charts. It includes start/stop, pause/zoom, a cable-free demo, recording-file
+charts. It includes start/stop, pause/zoom, recording-file
 review and JSONL/CSV saving. The Svelte/Tailwind/uPlot bundle is embedded in Go;
 no frontend server or Node installation is needed by the person running it.
 Checks adds ECU faults/operating hours, bounded one-channel petrol substitution,
@@ -105,8 +105,7 @@ bank toggles, time windows, pause/zoom and retained readings after disconnect.
 When a real AEB connection is live, recent OBD samples join the short-term trim
 chart and the same JSONL recording, with their own timestamps retained. CSV exports append OBD time,
 optional OBD RPM, both trims, fuel-system status and auxiliary time. Samples older than five seconds are
-omitted; disconnects stop fresh values appearing. Demo data never acquires real
-OBD readings. Allow macOS Bluetooth access when prompted, and disconnect phone
+omitted; disconnects stop fresh values appearing. Allow macOS Bluetooth access when prompted, and disconnect phone
 apps using the adapter before connecting PradoView.
 
 The connection uses the [published early-Prado initialization

@@ -23,7 +23,7 @@ open bin/PradoView.app
    Choose **Diagnostics → Airbag SRS**. Both adapters stay connected.
 3. Choose **Read SRS once**. Engine polling pauses for the snapshot and resumes
    automatically. LPG logging continues. **Cancel read** stops the pending
-   read. **← Connections** also returns to adapter selection.
+   read. **Connections** also returns to adapter selection.
 4. Keep the full result, including raw frames or the exact error. Compare
    any candidate codes with the SRS lamp. Do not use this tool to certify
    a repair. Have an active SRS warning checked by a qualified technician.
@@ -39,7 +39,7 @@ bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
 
 ## Capture history
 
-Enter an optional label before each read. Select a timestamp to inspect that
+Use **+ Label** to name an individual read. Select a timestamp to inspect that
 capture. The default baseline is the previous capture of the same kind.
 Choose another baseline to compare with a specific read. The table groups captures by
 adapter for the life of the app. **Copy captures** copies the current
@@ -159,7 +159,7 @@ The 30 December captures did not include a clear request.
 
 1. Park with the ignition on, engine off and diagnostic jumper removed.
    Keep the vehicle stationary throughout. Choose **Read SRS once**.
-2. **Clear SRS codes…** is beside **Read SRS once** at the top of
+2. **Clear SRS codes…** appears in the **Airbag reset** row under
    **Diagnostics → Airbag SRS**. The reset message explains any missing
    prerequisite. With a complete, unambiguous read containing a candidate code, the GUI
    saves the original report as `sessions/srs-*.json` in its data directory.

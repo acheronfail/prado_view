@@ -9,7 +9,7 @@ network account, CDN or bundled Chromium is needed to run the finished app.
 ## Run
 
 On macOS, open `bin/PradoView.app` from the repository root. The app starts
-on **Connections**. Choose **Try the demo** to explore without a cable.
+on **Connections**. Choose **Open recording** to review a JSONL file offline.
 
 - **LPG** opens the live charts, LPG checks and configuration once the gas ECU is connected.
   Close the official AEB app before connecting the gas ECU over USB. For
@@ -24,15 +24,18 @@ on **Connections**. Choose **Try the demo** to explore without a cable.
   or **Airbag SRS** for the
   [experimental airbag reader](prado-srs.md). Read progress and cancellation
   stay at the top while scrolling. The [SRS clear action](prado-srs.md#compare-readings-after-a-clear-request)
-  sits beside **Read SRS once** and requires a saved, recent snapshot.
+  appears in the **Airbag reset** row and requires a saved, recent snapshot.
   Switching controllers pauses engine polling briefly. LPG logging continues.
 
-Use **← Connections** to switch tasks while keeping adapters and recordings
-active. This ends demo mode, restores owned injector overrides and cancels any
-pending diagnostic read or watch. Manage adapters and logging options on
-**Connections**. Disconnect both adapters there to finish recording, then
-choose **Review last recording** to review or export your data before
-starting a new session.
+Switch directly between **LPG** and **Diagnostics** in the header. Leaving a
+workspace restores owned injector overrides or cancels an active diagnostic
+read or watch. Adapters stay connected and telemetry recording continues.
+Manage adapters and logging options on **Connections**.
+
+Use **Stop recording** in the header to finish and **Export recording** to
+save JSONL or CSV from any workspace. Diagnostic journals are separate.
+After disconnecting both adapters, choose **Review last recording** on
+**Connections**. OBD-only playback shows engine charts without LPG controls.
 
 To open a recording directly from the repository root on macOS, run
 `open -a "$PWD/bin/PradoView.app" "path/to/recording.jsonl"`. To pass a
@@ -43,10 +46,10 @@ The macOS menu bar provides Prado View (About, Hide and Quit), Edit and Window
 menus with standard keyboard shortcuts. Quit follows the same shutdown path as
 closing the window, allowing the acquisition owner to finish its cleanup.
 
-- During a supported live connection, **Save → ECU configuration** saves a fresh
+- During a supported live connection, **LPG → Configuration → Back up ECU** saves a fresh
   complete AEB-compatible `.ml8` backup to the export folder. Charts pause briefly
   during the read. **Cancel backup** stops the request without disconnecting. Finish injector/bank overrides
-  first. Demo and replay cannot produce ECU backups. Current support is
+  first. **Save copy** saves the loaded configuration. Playback cannot produce ECU backups. Current support is
   MODELLO_2568D/11.52 with legacy protocol0, timing scale2560 and the verified
   capability/temperature profile. Other profiles report an error rather than
   producing an incomplete file. Backup does not change ECU settings.
@@ -98,15 +101,13 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   session. It saves and syncs the diagnosis before issuing any clear, then reads
   status again. **Before clear** reveals the original reported faults and survives
   reopen/export. Active faults may return; clearing does not establish a repair.
-  Operating-hour counters are preserved. Demo introduces an injector signal fault
-  after ten seconds so this flow can be explored without a vehicle.
+  Operating-hour counters are preserved.
 - **LPG checks → Petrol override** places one switch in each injector row (A/B/C and
   A'/B'/C' for the six-channel profile). On runs that channel on petrol; Off
   restores gas without changing other selections. Overrides remain selected
   until switched off, the connection closes or fuel operation changes. There is no
   channel selector or timed-check button. Fresh mask readback determines switch
-  state; foreign masks and conflicting checks are refused. Demo supports the same
-  independent selections. JSONL retains action/write/readback evidence, including
+  state; foreign masks and conflicting checks are refused. JSONL retains action/write/readback evidence, including
   restoration, and replay displays it without enabling controls.
 - **LPG checks → Compare fuels** compares petrol injection times while running on
   petrol versus gas. It finds steady periods at similar RPM and manifold
@@ -122,20 +123,21 @@ closing the window, allowing the acquisition owner to finish its cleanup.
   then tap the desired time on a chart. Add an optional note in the editor.
   **Cancel placement** exits marker placement. With a mouse, click a chart
   to place a marker directly.
-- The **Recording timeline** moves the current chart window anywhere in the
+- Choose **Timeline** while live, or pause the charts to reveal it. During LPG
+  playback it opens automatically. Move the chart window anywhere in the
   saved session, including while recording. The charts update as you drag.
   Scroll horizontally over any chart or hold **Shift** while scrolling to pan
   the same window. Choose a shorter chart window or zoom in to inspect a
   smaller range. **Reset view** returns replay to the end.
 - **Disconnect** releases the adapter and leaves the data available to
-  inspect. **Save** copies either raw JSONL or CSV to Downloads. JSONL includes
+  inspect. **Export recording** copies either raw JSONL or CSV to Downloads. JSONL includes
   the original packets, timebase, individual receipt times and calibration
   evidence. CSV includes a `simulated` column.
 - **Open recording** accepts these JSONL files, CLI monitor output and imported
   Wine captures. Cached engineering values are recomputed from the raw evidence.
   Recordings are validated and indexed in a temporary file for timeline
   navigation and export. Prado View removes it when you open another recording,
-  connect, or quit normally. Demo data stays labelled after reopening.
+  connect, or quit normally. Previously simulated recordings retain their label.
 
 The six active entries are labelled A/B/C and A'/B'/C', grouped under Bank1
 and Bank2. Existing recordings retain their original numeric group fields; only
@@ -259,13 +261,12 @@ Useful development options (not normal mechanic-facing controls):
 ```sh
 ./pradoview gui --no-open --data-dir /tmp/pradoview-test
 ./pradoview gui --device /dev/ttys012       # explicit adapter omitted by discovery
-./pradoview gui --demo-history 30m          # fill demo history for rendering stress tests
 ```
 
 `--data-dir` keeps sessions and exports under that directory for tests. Normal
 sessions are automatically stored under `os.UserConfigDir()/PradoView/sessions`:
 Library/Application Support on macOS, AppData/Roaming on Windows and the user
-config directory on Linux. **Save** creates a separate copy in Downloads and
+config directory on Linux. **Export recording** creates a separate copy in Downloads and
 refuses to overwrite existing files. No recording is automatically deleted.
 
 ## Implementation
@@ -363,7 +364,7 @@ as JSONL or CSV.
 
 **Stop recording** closes the file and leaves live charts, diagnostics, fuel
 selection and injector overrides running. Use **Record** to start a new file or
-**Save** to export the completed recording. Calibration travels with each
+**Export recording** to export the completed recording. Calibration travels with each
 gas ECU snapshot, so recordings begun mid-connection remain replayable.
 
 With recording off, telemetry stays in bounded chart history. Maintenance
@@ -394,8 +395,9 @@ the ZIP to a writable folder and keep the original names. On macOS move
 keep `PradoView-NOTICES.txt` next to the executable. Existing GasScope users
 continue to use their old data folder if no PradoView folder exists.
 
-Release builds check GitHub on startup. The installed version appears beside
-Prado View in the header. Click **Check for updates** to check again.
+Open **Settings** in the header to see the installed version or choose
+**System**, **Light** or **Dark** appearance. Release builds check GitHub on
+startup. Choose **Check for updates** in Settings to check again.
 Save your work,
 disconnect the LPG and OBD adapters and choose **Install and restart**.
 The app verifies the Ed25519 signature and the archive size and SHA-256

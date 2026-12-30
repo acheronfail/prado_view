@@ -23,8 +23,11 @@ The overview tracks ten steps across six addresses, one at a time.
 
 A failed controller remains visible. The next step waits for the same
 adapter to resume engine polling. **Cancel scan** keeps earlier results.
-**← Connections** cancels and keeps the adapters connected. To review,
+**Connections** cancels and keeps the adapters connected. To review,
 open **Diagnostics → Overview** and select a row, or use **Copy all JSON**.
+A completed scan groups replies by controller and counts a repeated code
+once per controller. Select **Systems with codes only** to narrow the list.
+Expand **All 10 scan steps** for the individual captures and skipped reads.
 The overview holds the latest scan in memory. The [journals](#recording)
 share a unique `All systems` label for each run, including partial runs.
 
@@ -44,7 +47,7 @@ share a unique `All systems` label for each run, including partial runs.
    show the matching replies or **Unavailable** to investigate failures.
    **Changed** filters the replies. An XOR mask shows which data bits changed.
 4. Select up to eight returned engine PIDs and choose **Start watch** to
-   repeat them. **Stop watch** ends the loop. **← Connections** cancels a
+   repeat them. **Stop watch** ends the loop. **Connections** cancels a
    pending read or watch and leaves the adapters connected.
 
 **Live engine** is the background sampler. Hide it for more space without

@@ -8,16 +8,14 @@ below retains its original default-curve contract for compatibility.
 
 # Configuration workspace
 
-The Configuration tab opens complete native `.ml8` files, reads a configuration through
-the existing acquisition owner, and saves a complete compatible copy. Opening a
-file works without an ECU connection. Switching tabs keeps the live chart mounted.
+**LPG → Configuration** opens complete native `.ml8` files, reads a configuration through
+the existing acquisition owner, and saves a complete compatible copy. You can also open a file during LPG playback. Switching tabs keeps the live chart mounted.
 
 The first groups are Vehicle setup and Gas changeover. Unsupported live reads
 display **Unavailable** rather than treating the native file serializer's fallback
-values as ECU measurements. Demo configurations are synthetic and retain a demo
-marker when saved and reopened. Imported files describe saved settings, not a live
+values as ECU measurements. Previously simulated files retain their marker when saved and reopened. Imported files describe saved settings, not a live
 ECU. Saving a copy does not apply anything to the ECU. File snapshots remain
-read-only; edits require a fresh read in the current ECU or demo session.
+read-only; edits require a fresh read in the current ECU session.
 
 Saved files can be compared against another file or the live ECU. Loading is
 available for the recovered legacy ECU profile using native scalar, vector and
@@ -30,7 +28,7 @@ Gas changeover now supports staged editing of acceleration/deceleration mode,
 threshold for the verified default temperature profile. Edit, review the changed
 values, then Apply. Cancel discards the draft. Changes can be applied with the
 engine running or stopped. The serial owner independently checks ECU access and
-overrides before allowing writes. Demo applies are explicitly simulated.
+overrides before allowing writes.
 
 ECU reads show progress based on completed unique queries in the current read
 plan, including supported and explicitly unavailable replies. Cache hits do not
