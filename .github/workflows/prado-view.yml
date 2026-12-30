@@ -23,13 +23,35 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
+      - uses: ./.github/actions/setup-go
       - run: go test -timeout 30m ./...
 
+  frontend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python3 scripts/build-frontend.py
+      # generate-notices.py needs only the versions and licenses of bundled packages.
+      - uses: actions/upload-artifact@v6
+        with:
+          name: frontend
+          if-no-files-found: error
+          path: |
+            internal/gui/assets/
+            web/node_modules/svelte/package.json
+            web/node_modules/svelte/LICENSE.md
+            web/node_modules/uplot/package.json
+            web/node_modules/uplot/LICENSE
+            web/node_modules/tailwindcss/package.json
+            web/node_modules/tailwindcss/LICENSE
+
   build:
+    needs: frontend
     strategy:
       fail-fast: false
       matrix:
@@ -47,15 +69,12 @@ jobs:
       PRADOVIEW_UPDATE_PUBLIC_KEY: ${{ vars.PRADOVIEW_UPDATE_PUBLIC_KEY }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
+      - uses: ./.github/actions/setup-go
+      - name: Set aside checked-in assets before embedding the tested frontend
+        run: mv internal/gui/assets "$RUNNER_TEMP/checked-in-assets"
+      - uses: actions/download-artifact@v7
         with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+          name: frontend
       - if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.1-dev
       - name: Build and test desktop
@@ -66,7 +85,7 @@ jobs:
             version="${GITHUB_REF_NAME#v}"
             export PRADOVIEW_VERSION="$version"
           fi
-          GOARCH=amd64 python3 scripts/build-gui.py "$PLATFORM"
+          GOARCH=amd64 python3 scripts/build-gui.py "$PLATFORM" --reuse-ui
           if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch && "$GITHUB_REF_TYPE" != tag ]]; then
             exit 0
           fi
@@ -123,12 +142,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache-dependency-path: go.sum
+      - uses: ./.github/actions/setup-go
       - uses: actions/download-artifact@v7
         with:
+          pattern: '*-{amd64,arm64}'
           path: dist
           merge-multiple: true
       - name: Sign packaged archives

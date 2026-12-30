@@ -416,9 +416,15 @@ the tests and uploads development ZIPs for macOS arm64 and amd64, Windows
 amd64 and Linux amd64 as workflow artifacts. Manual runs never publish,
 even when started from a tag.
 
-One `macos-26-intel` runner builds both Mac archives. It checks and builds
-the frontend once, then signs, packages and tests each architecture
-separately. If Intel runners are busy, set the repository Actions variable
+Linux checks, tests and builds the frontend once. Every desktop job embeds
+that same bundle and uses the accompanying package metadata for license
+notices. Local desktop builds still build the frontend by default.
+
+CI prefers an installed Go 1.x toolchain that meets the minimum in `go.mod`.
+Desktop builds and tests use the same Go build cache on each runner.
+
+One `macos-26-intel` runner builds, signs, packages and tests both Mac
+architectures separately. If Intel runners are busy, set the repository Actions variable
 `PRADOVIEW_MACOS_RUNNER` to `macos-26` for Apple Silicon on subsequent runs.
 Remove the variable to return to the default.
 

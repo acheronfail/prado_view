@@ -15,14 +15,14 @@ root=Path(__file__).resolve().parents[1]
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('platform',nargs='?',default='',metavar='PLATFORM',choices=['','macos','darwin','windows','linux'],help='macos, darwin, windows or linux (default: current platform)')
 parser.add_argument('--sign-identity',default='',help='macOS signing identity (name or SHA-1; overrides environment and local .env)')
-parser.add_argument('--reuse-ui',action='store_true',help='reuse the tested frontend from a preceding build in this workspace')
+parser.add_argument('--reuse-ui',action='store_true',help='use an already built frontend and its license metadata')
 args=parser.parse_args()
 host={'Darwin':'darwin','Windows':'windows','Linux':'linux'}.get(platform.system())
 if not host:raise SystemExit('Unsupported build host: '+platform.system())
 target={'macos':'darwin'}.get(args.platform,args.platform) or host
 if target=='darwin' and host!='darwin':
  raise SystemExit('macOS desktop builds require a Mac with Xcode command-line tools.')
-env=dict(os.environ);env.setdefault('GOCACHE',str(Path(tempfile.gettempdir())/'pradoview-build-cache'))
+env=dict(os.environ)
 env['CGO_ENABLED']='1'
 env['GOOS']=target
 # A Windows cross-build should run on ordinary x64 PCs, even from an ARM Mac.
@@ -56,12 +56,7 @@ if target=='linux':
   env['PRADOVIEW_PKG_CONFIG_REAL']=str(Path(pkg).resolve())
   env['PKG_CONFIG']=str(wrapper)
 if not args.reuse_ui:
- npm=shutil.which('npm.cmd' if os.name=='nt' else 'npm')
- if not npm:raise SystemExit('Install Node.js and npm before building the GUI.')
- subprocess.run([npm,'ci','--no-audit','--no-fund'],cwd=root/'web',check=True)
- subprocess.run([npm,'run','check'],cwd=root/'web',check=True)
- subprocess.run([npm,'test'],cwd=root/'web',check=True)
- subprocess.run([npm,'run','build'],cwd=root/'web',check=True)
+ subprocess.run([sys.executable,str(root/'scripts/build-frontend.py')],cwd=root,check=True)
 output=root/'bin';output.mkdir(exist_ok=True)
 flags='-s -w'
 version=env.get('PRADOVIEW_VERSION','')

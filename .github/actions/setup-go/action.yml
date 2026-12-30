@@ -1,0 +1,15 @@
+name: Set up Go for Prado View
+description: Prefer an installed Go toolchain compatible with go.mod
+runs:
+  using: composite
+  steps:
+    - name: Read minimum Go version
+      id: minimum
+      shell: bash
+      run: |
+        version=$(awk '$1 == "go" { print $2; exit }' go.mod)
+        echo "version=${version:?Missing Go version in go.mod}" >> "$GITHUB_OUTPUT"
+    - uses: actions/setup-go@v6
+      with:
+        go-version: '^${{ steps.minimum.outputs.version }}'
+        cache-dependency-path: go.sum
