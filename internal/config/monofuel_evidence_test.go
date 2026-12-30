@@ -13,6 +13,7 @@ import (
 // admitting the special profile or building its editor. No new ECU write path
 // or profile gate is enabled by this test.
 func TestMonofuelParameterEvidenceUsesExistingCodecs(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/monofuel_evidence.json")
 	if e != nil {
 		t.Fatal(e)

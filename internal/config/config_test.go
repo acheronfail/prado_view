@@ -7,6 +7,7 @@ import (
 )
 
 func TestDecodeNativeFeedbackAndLookahead(t *testing.T) {
+	t.Parallel()
 	// Independent fixed vector includes a Prt0 feedback line followed by the
 	// native format's two consumed lookahead bytes. No proprietary key needed.
 	b, _ := hex.DecodeString("2f8da9ce251787bcc50d7ee2934d5e009af5f4291aabf1f40536b2ddaa00019ce028cf871f5264182c9cadcc3500dbe9ad5a")
@@ -37,6 +38,7 @@ func TestDecodeNativeFeedbackAndLookahead(t *testing.T) {
 }
 
 func TestEncodeFeedbackAcrossLines(t *testing.T) {
+	t.Parallel()
 	plain := []byte("DECRYPTED_MLTP_FILE\r\n[Generale]\r\nCentralina=TEST\r\nPrt000=7\r\nPrt001=123\r\nValue=9\r\n")
 	encoded, err := Encode(plain, []byte("test"))
 	if err != nil {
@@ -60,6 +62,7 @@ func TestEncodeFeedbackAcrossLines(t *testing.T) {
 }
 
 func TestMalformedConfig(t *testing.T) {
+	t.Parallel()
 	for _, b := range []string{"garbage", "[Generale]\nX=Y", "[Generale]\nCentralina=TEST\x00"} {
 		if _, err := Parse([]byte(b)); err == nil {
 			t.Fatalf("accepted %q", b)

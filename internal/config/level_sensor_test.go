@@ -19,6 +19,7 @@ func levelFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestLevelSensorMatchesNativeCodecsAndInstalledChoices(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/level_sensor_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -79,6 +80,7 @@ func TestLevelSensorMatchesNativeCodecsAndInstalledChoices(t *testing.T) {
 	}
 }
 func TestLevelSensorPresetResetCustomPreservationAndPlans(t *testing.T) {
+	t.Parallel()
 	before, s := levelFixture(t)
 	on := 129
 	unchanged, e := EditLevelSensor(before.Data, LevelSensorEdit{Sensor: &on})
@@ -150,6 +152,7 @@ func TestLevelSensorPresetResetCustomPreservationAndPlans(t *testing.T) {
 	}
 }
 func TestLevelSensorFreshnessAvailabilityAndCartesioGate(t *testing.T) {
+	t.Parallel()
 	before, _ := levelFixture(t)
 	cartesio := 7
 	target, e := EditLevelSensor(before.Data, LevelSensorEdit{Sensor: &cartesio})
@@ -201,6 +204,7 @@ func TestLevelSensorFreshnessAvailabilityAndCartesioGate(t *testing.T) {
 func levelInt(value int) *int { return &value }
 
 func TestLevelSensorEditorMatchesNativeConfirmGuards(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/level_sensor_evidence.json")
 	if e != nil {
 		t.Fatal(e)

@@ -12,6 +12,7 @@ import (
 )
 
 func TestComponentAssemblyWithNativeDefaults(t *testing.T) {
+	t.Parallel()
 	f, err := os.Open("testdata/component_defaults.json.gz")
 	if err != nil {
 		t.Fatal(err)
@@ -74,6 +75,7 @@ func TestComponentAssemblyWithNativeDefaults(t *testing.T) {
 }
 
 func TestCustomComponentFreshValues(t *testing.T) {
+	t.Parallel()
 	schema, err := loadComponentSchema()
 	if err != nil {
 		t.Fatal(err)
@@ -141,6 +143,7 @@ func TestCustomComponentFreshValues(t *testing.T) {
 }
 
 func TestPreInjectionSelectedCurveAndWholeWordNativeFileFormatting(t *testing.T) {
+	t.Parallel()
 	schema, err := loadComponentSchema()
 	if err != nil {
 		t.Fatal(err)

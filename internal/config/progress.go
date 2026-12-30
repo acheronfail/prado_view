@@ -1,9 +1,6 @@
 package config
 
-import (
-	"context"
-	"encoding/json"
-)
+import "context"
 
 // Progress counts completed unique configuration queries against the remaining
 // read plan. Cached fields do not advance it, and failed reads never complete it.
@@ -36,8 +33,8 @@ func (r *Reader) beginProgress(ctx context.Context) error {
 	if fn == nil {
 		return nil
 	}
-	var schema nativeSchema
-	if err := json.Unmarshal(nativeSchemaJSON, &schema); err != nil {
+	schema, err := loadNativeSchema()
+	if err != nil {
 		return err
 	}
 	components, err := loadComponentSchema()

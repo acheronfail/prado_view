@@ -10,6 +10,7 @@ import (
 )
 
 func TestPetrolModeProfilesMatchNativeCompleteFileEvidence(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("../../research/petrol_modes_profile_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +67,7 @@ func TestPetrolModeProfilesMatchNativeCompleteFileEvidence(t *testing.T) {
 }
 
 func TestDiagnosisPreservesPetrolModesMatchingNative(t *testing.T) {
+	t.Parallel()
 	b, err := os.ReadFile("../../research/petrol_modes_diagnosis_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -145,6 +147,7 @@ func TestDiagnosisPreservesPetrolModesMatchingNative(t *testing.T) {
 }
 
 func TestPetrolModeReadSupportDoesNotEnableUnprovenInjectorPresets(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	for _, f2 := range []int{1, 9, 129, 137, 257, 265, 385, 393} {
 		data := mutateConfiguration(t, before.Data, "Generale", "Flag2", strconv.Itoa(f2))

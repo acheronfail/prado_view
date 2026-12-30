@@ -11,6 +11,7 @@ import (
 )
 
 func TestPressureAxesMatchNativeGrid(t *testing.T) {
+	t.Parallel()
 	evidence, err := os.ReadFile("../../research/pressure_axes_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -85,6 +86,7 @@ func TestPressureAxesMatchNativeGrid(t *testing.T) {
 }
 
 func TestPressureAxisPlansAndCombinedCorrections(t *testing.T) {
+	t.Parallel()
 	before := pressureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	setup, err := ReadPressureSetup(doc, before.Reads)

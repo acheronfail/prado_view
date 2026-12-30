@@ -62,6 +62,7 @@ func mutateConfiguration(t *testing.T, b []byte, section, key, value string) []b
 	return result
 }
 func TestComparisonShowsAllDifferencesAndBlocksPartialRestore(t *testing.T) {
+	t.Parallel()
 	before := comparisonFixture(t)
 	target := mutateConfiguration(t, before, "Accensione-Cambio", "RitardoMinimoCambio", "31")
 	c, e := CompareConfigurations(before, target)
@@ -84,6 +85,7 @@ func TestComparisonShowsAllDifferencesAndBlocksPartialRestore(t *testing.T) {
 	}
 }
 func TestComparisonIgnoresOnlyHostMetadataAndFuelRequestBits(t *testing.T) {
+	t.Parallel()
 	before := comparisonFixture(t)
 	target := before
 	for key, value := range map[string]string{"Sez0000.Prt0001": "Different producer", "Sez0000.Prt0002": "Different OS", "Generale.NomeConfigurazione": "different.ml8", "Generale.Flag1": "15488"} {
@@ -112,6 +114,7 @@ func TestComparisonIgnoresOnlyHostMetadataAndFuelRequestBits(t *testing.T) {
 	}
 }
 func TestComparisonRetainsRawThresholdDifferencesAndProfileBounds(t *testing.T) {
+	t.Parallel()
 	before := mutateConfiguration(t, comparisonFixture(t), "Accensione-Cambio", "TemperaturaCambio", "117")
 	target := mutateConfiguration(t, before, "Accensione-Cambio", "TemperaturaCambio", "118")
 	cmp, e := CompareConfigurations(before, target)

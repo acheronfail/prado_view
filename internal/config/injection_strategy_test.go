@@ -10,6 +10,7 @@ import (
 )
 
 func TestInjectionStrategyMatchesAllNativeReadCombinations(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/injection_strategy_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -52,6 +53,7 @@ func TestInjectionStrategyMatchesAllNativeReadCombinations(t *testing.T) {
 	}
 }
 func TestInjectionStrategyRequiresExactLiveEvidenceAndCannotBeChangedByEngineEdit(t *testing.T) {
+	t.Parallel()
 	before, _ := fullTankFixture(t)
 	doc := mustDoc(t, before.Data)
 	for _, kind := range []string{"measured", "missing", "unavailable", "short", "stale", "flag4-changed"} {

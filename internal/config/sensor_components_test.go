@@ -12,6 +12,7 @@ import (
 )
 
 func TestSensorComponentMigrationMatchesNativeParentCallbacks(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/sensor_change_matrix_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -110,6 +111,7 @@ func TestSensorComponentMigrationMatchesNativeParentCallbacks(t *testing.T) {
 }
 
 func TestSensorComponentMigrationAvailabilityAndInvalidPayloads(t *testing.T) {
+	t.Parallel()
 	pre, delay := Query{241, 11, -1, false}, Query{261, -1, -1, true}
 	for _, reads := range [][]ReadResult{nil, {{Query: pre, Available: false}, {Query: delay, Available: false}}} {
 		plan, e := sensorComponentChanges(0, 33, reads)
@@ -138,6 +140,7 @@ func TestSensorComponentMigrationAvailabilityAndInvalidPayloads(t *testing.T) {
 }
 
 func TestPreInjectionMigrationNativePrecisionAndBoundsMatrix(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/sensor_selection_evidence.json")
 	if e != nil {
 		t.Fatal(e)

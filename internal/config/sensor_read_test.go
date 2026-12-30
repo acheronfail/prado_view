@@ -12,6 +12,7 @@ import (
 )
 
 func TestCompleteConfigurationReadAllOrdinarySensorProfiles(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/sensor_selection_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -85,6 +86,7 @@ func TestCompleteConfigurationReadAllOrdinarySensorProfiles(t *testing.T) {
 }
 
 func TestCompleteReadRejectsUnknownSensorProfilesBeforeExport(t *testing.T) {
+	t.Parallel()
 	_, source := restoreFixture(t)
 	for _, raw := range [][]byte{{7, 0}, {31, 0}, {96, 0}, {0, 1}, {255, 255}, {0, 0, 0}, {}} {
 		source[Query{134, -1, -1, false}] = raw

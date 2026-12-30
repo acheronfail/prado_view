@@ -12,6 +12,7 @@ import (
 )
 
 func TestExtraInjectionProfilesMatchNativeCoreAndComponents(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/extra_injection_profile_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -52,6 +53,7 @@ func TestExtraInjectionProfilesMatchNativeCoreAndComponents(t *testing.T) {
 }
 
 func TestCompleteConfigurationReadsSensitivityDisabledAllSensors(t *testing.T) {
+	t.Parallel()
 	_, source := restoreFixture(t)
 	source[Query{241, 11, -1, false}] = []byte{88, 0}
 	source[Query{158, -1, -1, true}] = []byte{250, 251, 252, 253, 254, 255, 0, 1, 2, 3, 4, 5}
@@ -92,6 +94,7 @@ func TestCompleteConfigurationReadsSensitivityDisabledAllSensors(t *testing.T) {
 }
 
 func TestExtraInjectionFlagRestoreReviewAndPreservation(t *testing.T) {
+	t.Parallel()
 	calibration := []int{100, 500, 100, 500, 35, 826}
 	for _, base := range []uint16{9344, 1152, 1168} {
 		for _, f2 := range []byte{137, 129} {

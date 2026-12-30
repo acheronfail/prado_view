@@ -9,6 +9,7 @@ import (
 )
 
 func TestCanonicalRestoreBankLayoutMatchesNativeAcrossSensorProfiles(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/sensor_restore_evidence.json")
 	if e != nil {
 		t.Fatal(e)

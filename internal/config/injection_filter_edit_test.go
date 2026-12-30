@@ -10,6 +10,7 @@ import (
 )
 
 func TestInjectionFilterStagesReviewAndCompleteBackupReturn(t *testing.T) {
+	t.Parallel()
 	before, source := filterFixture(t)
 	desired := InjectionFilterChanges{"cell:0:0": 12.4, "cell:11:11": 51, "time:2": .901, "release:5": 77, "maximum_ms": 12.34}
 	target, e := EditInjectionFilter(before.Data, desired)
@@ -84,6 +85,7 @@ func TestInjectionFilterStagesReviewAndCompleteBackupReturn(t *testing.T) {
 }
 
 func TestInjectionFilterNoOpBoundsAndStoredAxisGuards(t *testing.T) {
+	t.Parallel()
 	before, _ := filterFixture(t)
 	settings, e := ReadInjectionFilter(mustDoc(t, before.Data), nil)
 	if e != nil {
@@ -148,6 +150,7 @@ func TestInjectionFilterNoOpBoundsAndStoredAxisGuards(t *testing.T) {
 }
 
 func TestInjectionFilterEditorMatchesAllNativeCodecInputs(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/injection_filter_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -179,6 +182,7 @@ func TestInjectionFilterEditorMatchesAllNativeCodecInputs(t *testing.T) {
 }
 
 func TestInjectionFilterMissingEvidenceBlocksWholeRestore(t *testing.T) {
+	t.Parallel()
 	before, _ := filterFixture(t)
 	target, e := EditInjectionFilter(before.Data, InjectionFilterChanges{"cell:0:0": 12, "release:0": 100})
 	if e != nil {
@@ -202,6 +206,7 @@ func TestInjectionFilterMissingEvidenceBlocksWholeRestore(t *testing.T) {
 }
 
 func TestInjectionFilterReturnsOriginalTimerOutsideWidgetRange(t *testing.T) {
+	t.Parallel()
 	_, source := filterFixture(t)
 	source[Query{152, -1, -1, true}][12] = 255
 	source[Query{152, -1, -1, true}][13] = 255

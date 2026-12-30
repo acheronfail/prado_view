@@ -29,6 +29,7 @@ func mapPresenceFixture(t *testing.T, flags uint16, flag2 byte, calibration []in
 	return restoreReadback(t, source), source
 }
 func TestMAPPresenceMatchesNativeHandler(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/map_presence_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -94,6 +95,7 @@ func TestMAPPresenceMatchesNativeHandler(t *testing.T) {
 }
 
 func TestMAPProfilesReadAllOrdinarySensorsAndComponents(t *testing.T) {
+	t.Parallel()
 	for _, flag := range []uint16{9344, 1152, 1168} {
 		for _, flag2 := range []byte{137, 129} {
 			for reducer := uint16(0); reducer < 7; reducer++ {
@@ -137,6 +139,7 @@ func TestMAPProfilesReadAllOrdinarySensorsAndComponents(t *testing.T) {
 }
 
 func TestMAPPresenceRequiresFreshCompleteCalibrationAndPreservesFuelState(t *testing.T) {
+	t.Parallel()
 	before, _ := mapPresenceFixture(t, 9344|0x1800, 137, []int{100, 500, 100, 500, 35, 826})
 	doc, _ := OpenDocument(before.Data)
 	for _, query := range []Query{{3, -1, -1, true}, {120, -1, -1, true}} {

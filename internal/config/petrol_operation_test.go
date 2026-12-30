@@ -23,6 +23,7 @@ func petrolFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestPetrolOperationModesMatchNativeResetsAndReadback(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/petrol_modes_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -96,6 +97,7 @@ func TestPetrolOperationModesMatchNativeResetsAndReadback(t *testing.T) {
 	}
 }
 func TestPetrolOperationNativeCapabilitiesAndNoOpPreservation(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/petrol_controls_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -145,6 +147,7 @@ func TestPetrolOperationNativeCapabilitiesAndNoOpPreservation(t *testing.T) {
 	}
 }
 func TestPetrolOperationCapabilityGatesRestoreAndInputValidation(t *testing.T) {
+	t.Parallel()
 	before, s := petrolFixture(t)
 	petrol := "petrol"
 	target, e := EditPetrolOperation(before.Data, PetrolOperationEdit{IdleMode: &petrol, HighMode: &petrol})
@@ -169,6 +172,7 @@ func TestPetrolOperationCapabilityGatesRestoreAndInputValidation(t *testing.T) {
 }
 
 func TestPetrolOperationNativeGasClassificationBoundary(t *testing.T) {
+	t.Parallel()
 	before, _ := petrolFixture(t)
 	data := mutateConfiguration(t, before.Data, "Generale", "Flag2", "9")
 	for _, rpm := range []int{8499, 8500, 9000} {

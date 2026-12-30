@@ -11,6 +11,7 @@ import (
 )
 
 func TestTemperatureAxisNativeSettersAndGridGuards(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/temperature_axes_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -108,6 +109,7 @@ func TestTemperatureAxisNativeSettersAndGridGuards(t *testing.T) {
 }
 
 func TestTemperatureAxisPlansPreserveSiblingsAcrossAllProfiles(t *testing.T) {
+	t.Parallel()
 	for r := uint16(0); r < 7; r++ {
 		for g := uint16(0); g < 3; g++ {
 			selector := r | g<<5
@@ -199,6 +201,7 @@ func TestTemperatureAxisPlansPreserveSiblingsAcrossAllProfiles(t *testing.T) {
 }
 
 func TestTemperatureAxisRejectsCrossingDraftAndPreservesZero(t *testing.T) {
+	t.Parallel()
 	before := correctionFixture(t)
 	for _, edits := range [][]TemperatureAxisEdit{
 		{{4, 36}, {5, 38}}, // Individually valid against original neighbours, crossing together.

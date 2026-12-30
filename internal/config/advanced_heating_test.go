@@ -26,6 +26,7 @@ func advancedHeatingFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestAdvancedHeatingCodecsAndLimitsMatchNative(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/advanced_heating_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -100,6 +101,7 @@ func TestAdvancedHeatingCodecsAndLimitsMatchNative(t *testing.T) {
 	}
 }
 func TestAdvancedHeatingReviewRestoreCapabilitiesAndSelectedCurves(t *testing.T) {
+	t.Parallel()
 	before, source := advancedHeatingFixture(t)
 	edit := HeatingEdit{Advanced: map[string]float64{"peak_microseconds": 1200, "hold_milliseconds": 8.1, "petrol_minimum_milliseconds": 6.1, "pressure_maximum_bar": 1.2, "gas_temperature_celsius": 24}}
 	target, e := EditHeatingSettings(before.Data, edit)
@@ -202,6 +204,7 @@ func TestAdvancedHeatingReviewRestoreCapabilitiesAndSelectedCurves(t *testing.T)
 }
 
 func TestAdvancedHeatingIndexedWriteEvidence(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/advanced_heating_write_evidence.json")
 	if e != nil {
 		t.Fatal(e)

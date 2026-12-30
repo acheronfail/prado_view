@@ -40,6 +40,7 @@ func sensorLiveFixture(t *testing.T, selector uint16) (Readback, restoreFixtureS
 }
 
 func TestSensorRestorePlansAll210TransitionsWithCanonicalBankVerification(t *testing.T) {
+	t.Parallel()
 	for reducer := uint16(0); reducer < 7; reducer++ {
 		for gas := uint16(0); gas < 3; gas++ {
 			old := reducer | gas<<5
@@ -118,6 +119,7 @@ func TestSensorRestorePlansAll210TransitionsWithCanonicalBankVerification(t *tes
 }
 
 func TestSensorRestoreReviewsHiddenRawDependencyAndRequiresCompleteEvidence(t *testing.T) {
+	t.Parallel()
 	before, _ := sensorLiveFixture(t, 0)
 	target, e := EditSensorSetup(before.Data, "reducer", 2)
 	if e != nil {

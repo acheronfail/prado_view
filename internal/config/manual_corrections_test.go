@@ -10,6 +10,7 @@ import (
 )
 
 func TestManualCorrectionsMatchNativeEvents(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/manual_corrections_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -124,6 +125,7 @@ func manualFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestManualCorrectionsStageSequenceAndCompleteReads(t *testing.T) {
+	t.Parallel()
 	before, _ := manualFixture(t)
 	plus := 5
 	minus := -5
@@ -191,6 +193,7 @@ func TestManualCorrectionsStageSequenceAndCompleteReads(t *testing.T) {
 }
 
 func TestManualCorrectionStepRetainsNativeOvershootAndCustomLevels(t *testing.T) {
+	t.Parallel()
 	before, source := manualFixture(t)
 	source[Query{149, 0, -1, true}] = []byte{48, 208, 7, 249}  // +48 / −48
 	source[Query{149, 1, -1, true}] = []byte{127, 128, 7, 249} // custom +127 / −128

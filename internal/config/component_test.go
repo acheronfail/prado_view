@@ -3,6 +3,7 @@ package config
 import "testing"
 
 func TestComponentFileModes(t *testing.T) {
+	t.Parallel()
 	// Native 8cb244 chooses either 8c8ddc + "%g" or the integer WriteInteger
 	// path. These independently inspected examples distinguish those branches.
 	pressure := ComponentFormat{true, 2, 65535, false, "ttFormula", []float64{1, 0, 0, 1024}, 0}
@@ -30,6 +31,7 @@ func TestComponentFileModes(t *testing.T) {
 }
 
 func TestComponentPrecisionPrecedesFileFormatting(t *testing.T) {
+	t.Parallel()
 	filter := ComponentFormat{true, 2, 65535, false, "ttFormula", []float64{1, 0, 0, 32768}, 0.0001}
 	if got, err := filter.FormatValue(9830); err != nil || got != "0.3" {
 		t.Fatalf("component precision: %q, %v", got, err)
@@ -41,6 +43,7 @@ func TestComponentPrecisionPrecedesFileFormatting(t *testing.T) {
 }
 
 func TestComponentRefusesUnresolvedConversions(t *testing.T) {
+	t.Parallel()
 	for _, format := range []ComponentFormat{
 		{StoreUserValue: true, Transformation: "ttCustom"},
 		{StoreUserValue: true, Transformation: "ttFormula", Coefficients: []float64{1}},

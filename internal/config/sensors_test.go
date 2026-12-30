@@ -3,6 +3,7 @@ package config
 import "testing"
 
 func TestSensorSetupNamesAndLiveEvidence(t *testing.T) {
+	t.Parallel()
 	before := temperatureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	s, e := ReadSensorSetup(doc, before.Reads)

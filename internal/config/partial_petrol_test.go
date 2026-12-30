@@ -10,6 +10,7 @@ import (
 )
 
 func TestPartialPetrolProfileCompatibilityMatches384NativeContexts(t *testing.T) {
+	t.Parallel()
 	baselineBytes, e := os.ReadFile("../../research/petrol_modes_component_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -90,6 +91,7 @@ func TestPartialPetrolProfileCompatibilityMatches384NativeContexts(t *testing.T)
 }
 
 func TestPartialPetrolStagingResetsAndPreservesNativeSiblings(t *testing.T) {
+	t.Parallel()
 	before, source := petrolFixture(t)
 	off := false
 	target, e := EditPetrolOperation(before.Data, PetrolOperationEdit{Partial: &off})
@@ -152,6 +154,7 @@ func TestPartialPetrolStagingResetsAndPreservesNativeSiblings(t *testing.T) {
 }
 
 func TestPartialPetrolLiveGatesAndNamedReview(t *testing.T) {
+	t.Parallel()
 	before, _ := petrolFixture(t)
 	off := false
 	target, e := EditPetrolOperation(before.Data, PetrolOperationEdit{Partial: &off})
@@ -195,6 +198,7 @@ func TestPartialPetrolLiveGatesAndNamedReview(t *testing.T) {
 }
 
 func TestPartialPetrolContributionOnlyCapabilityAllowsNativeGasDependency(t *testing.T) {
+	t.Parallel()
 	_, source := petrolFixture(t)
 	source[Query{21, -1, -1, false}] = []byte{1}
 	caps := make([]byte, 30)

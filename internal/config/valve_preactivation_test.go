@@ -10,6 +10,7 @@ import (
 )
 
 func TestValveNativeProfileAndSiblingPreservation(t *testing.T) {
+	t.Parallel()
 	raw, err := os.ReadFile("../../research/valve_preactivation_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -71,6 +72,7 @@ func TestValveNativeProfileAndSiblingPreservation(t *testing.T) {
 }
 
 func TestValveCapabilityReviewAndOriginalReturn(t *testing.T) {
+	t.Parallel()
 	_, source := heatingFixture(t)
 	source[Query{194, -1, -1, true}][16] = 4
 	before := restoreReadback(t, source)

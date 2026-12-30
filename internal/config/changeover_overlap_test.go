@@ -9,6 +9,7 @@ import (
 )
 
 func TestChangeoverOverlapMatchesNative(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/changeover_overlap_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -67,6 +68,7 @@ func TestChangeoverOverlapMatchesNative(t *testing.T) {
 	}
 }
 func TestChangeoverOverlapAvailabilityAndBounds(t *testing.T) {
+	t.Parallel()
 	before, source := transitionFixture(t, 9344, 137, 1)
 	setup, e := ReadChangeoverSetup(mustDoc(t, before.Data), before.Reads)
 	if e != nil {

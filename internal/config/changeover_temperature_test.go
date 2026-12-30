@@ -5,6 +5,7 @@ import (
 )
 
 func TestReducerTemperatureRequiresFreshDefaultProfile(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"supported", "missing", "sensor", "custom", "malformed", "out-of-range"} {
 		t.Run(kind, func(t *testing.T) {
 			reads := []ReadResult{{Query: Query{16, -1, -1, false}, Available: true, Data: []byte{64, 6}}, {Query: Query{17, -1, -1, false}, Available: true, Data: []byte{30}}, {Query: Query{15, -1, -1, false}, Available: true, Data: []byte{113}}, {Query: Query{3, -1, -1, true}, Available: true, Data: []byte{128, 36, 137, 0}}, {Query: Query{134, -1, -1, false}, Available: true, Data: []byte{0}}}
@@ -35,6 +36,7 @@ func TestReducerTemperatureRequiresFreshDefaultProfile(t *testing.T) {
 	}
 }
 func TestReducerRawValuePreservedAndOptionalForOlderClients(t *testing.T) {
+	t.Parallel()
 	raw := uint16(117)
 	old := Changeover{Speed: 1600, Delay: 30, Temperature: &raw}
 	desired := old

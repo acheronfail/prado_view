@@ -29,6 +29,7 @@ func bankDocument(t *testing.T, before Readback, values []int) []byte {
 	return b
 }
 func TestBankCorrectionMatchesCompleteNativeHandler(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/bank_correction_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -98,6 +99,7 @@ func TestBankCorrectionMatchesCompleteNativeHandler(t *testing.T) {
 	}
 }
 func TestBankCorrectionPlanAvailabilityAndNoop(t *testing.T) {
+	t.Parallel()
 	before, source := transitionFixture(t, 9344, 137, 1)
 	for _, level := range []int{-20, 0, 20} {
 		target, e := EditBankCorrection(before.Data, level)

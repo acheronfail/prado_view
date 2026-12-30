@@ -10,6 +10,7 @@ import (
 )
 
 func TestInjectorPresetStagesCompleteResetAndPreservesVehicleMetadata(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	target, e := EditInjectorPreset(before.Data, 42)
 	if e != nil {
@@ -58,6 +59,7 @@ func TestInjectorPresetStagesCompleteResetAndPreservesVehicleMetadata(t *testing
 	}
 }
 func TestInjectorPresetNativeMatrixEvidenceAndUnchangedSelection(t *testing.T) {
+	t.Parallel()
 	m, e := injectorPresets()
 	if e != nil {
 		t.Fatal(e)
@@ -102,6 +104,7 @@ func TestInjectorPresetNativeMatrixEvidenceAndUnchangedSelection(t *testing.T) {
 	}
 }
 func TestInjectorPresetRejectsUnsupportedProfileGeometryAndRequest(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	if _, e := EditInjectorPreset(before.Data, 255); e == nil {
 		t.Fatal("unknown preset accepted")
@@ -130,6 +133,7 @@ func TestInjectorPresetRejectsUnsupportedProfileGeometryAndRequest(t *testing.T)
 }
 
 func TestEveryInjectorPresetProducesACompleteRestorableCandidate(t *testing.T) {
+	t.Parallel()
 	base := calibrationMapFixture(t)
 	m, e := injectorPresets()
 	if e != nil {
@@ -184,6 +188,7 @@ func TestEveryInjectorPresetProducesACompleteRestorableCandidate(t *testing.T) {
 }
 
 func TestInjectorPresetRequiresMeasuredDependencyInputs(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	for _, record := range []uint16{3, 52, 120, 134, 148} {

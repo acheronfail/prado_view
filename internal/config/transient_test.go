@@ -17,6 +17,7 @@ func transientFixture(t *testing.T, flag2 byte) (Readback, restoreFixtureSource)
 	return restoreReadback(t, source), source
 }
 func TestTransientDraftMatchesNativeSettersAndSignedReadback(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/transient_settings_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -103,6 +104,7 @@ func TestTransientDraftMatchesNativeSettersAndSignedReadback(t *testing.T) {
 	}
 }
 func TestTransientToggleAndValidation(t *testing.T) {
+	t.Parallel()
 	before, _ := transientFixture(t, 137)
 	enabled := true
 	target, err := EditTransientSetup(before.Data, TransientEdit{IdleEnabled: &enabled})

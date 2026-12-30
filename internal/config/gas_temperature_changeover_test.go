@@ -9,6 +9,7 @@ import (
 )
 
 func TestGasTemperatureModeRawChangesMatchCompleteNativeTransitions(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/gas_changeover_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -44,6 +45,7 @@ func TestGasTemperatureModeRawChangesMatchCompleteNativeTransitions(t *testing.T
 }
 
 func TestGasTemperatureChangeoverStageLoadReturnAndEvidence(t *testing.T) {
+	t.Parallel()
 	before, source := sensorLiveFixture(t, 0)
 	enabled := true
 	target, e := EditGasTemperatureChangeover(before.Data, &enabled, nil)
@@ -104,6 +106,7 @@ func TestGasTemperatureChangeoverStageLoadReturnAndEvidence(t *testing.T) {
 	}
 }
 func TestGasTemperatureChangeoverThresholdAndRawNoops(t *testing.T) {
+	t.Parallel()
 	before, _ := sensorLiveFixture(t, 0)
 	enabled, disabled := true, false
 	untouched, e := EditGasTemperatureChangeover(before.Data, &disabled, nil)
@@ -147,6 +150,7 @@ func TestGasTemperatureChangeoverThresholdAndRawNoops(t *testing.T) {
 }
 
 func TestGasTemperatureThresholdCannotBeSkippedDuringOtherChanges(t *testing.T) {
+	t.Parallel()
 	before, _ := sensorLiveFixture(t, 0)
 	enabled, wanted := true, 21
 	target, e := EditChangeoverSetup(before.Data, ChangeoverEdit{Speed: 1700, Delay: 20, GasTemperatureEnabled: &enabled, GasTemperatureCelsius: &wanted})

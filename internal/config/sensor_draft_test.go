@@ -17,8 +17,8 @@ func sensorDraftFixture(t *testing.T, selector uint16) []byte {
 	if e != nil {
 		t.Fatal(e)
 	}
-	var schema nativeSchema
-	if e = json.Unmarshal(nativeSchemaJSON, &schema); e != nil {
+	schema, e := loadNativeSchema()
+	if e != nil {
 		t.Fatal(e)
 	}
 	values := map[string]string{}
@@ -74,6 +74,7 @@ func sensorDraftFixture(t *testing.T, selector uint16) []byte {
 }
 
 func TestCompleteSensorDraftMatchesNativeMatrixAndPreservesBankTrims(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/sensor_change_matrix_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -152,6 +153,7 @@ func TestCompleteSensorDraftMatchesNativeMatrixAndPreservesBankTrims(t *testing.
 }
 
 func TestCompleteSensorDraftRejectsInvalidDependencies(t *testing.T) {
+	t.Parallel()
 	base := sensorDraftFixture(t, 0)
 	for _, edit := range [][3]string{{"Generale", "Flag1", "0"}, {"Generale", "Flag2", "0"}, {"Generale", "Centralina", "other"}, {"Temperatura", "TipoSensoreTemperaturaGas", "7"}, {"Iniezione", "CorrSecondaBancata11", "128"}, {"Accensione-Cambio", "TemperaturaMotoreCambio", "256"}, {"PRERISCALDAMENTO_ADVANCED", "TemperaturaGas11", "NaN"}} {
 		changed := mutateConfiguration(t, base, edit[0], edit[1], edit[2])

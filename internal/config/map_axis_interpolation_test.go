@@ -9,6 +9,7 @@ import (
 )
 
 func TestMapAxisInterpolationMatchesNativeWidgetsAndCommits(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/map_axis_interpolation_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -93,6 +94,7 @@ func TestMapAxisInterpolationMatchesNativeWidgetsAndCommits(t *testing.T) {
 	}
 }
 func TestMapAxisInterpolationOverridesBoundsAndNoop(t *testing.T) {
+	t.Parallel()
 	before, _ := mapAxisFixture(t)
 	// Generation runs first regardless of map iteration order. Explicit points then override it.
 	target, e := EditMapAxes(before.Data, MapAxisChanges{"rpm_max": 6000, "time_max": 18, "rpm:0": 400, "time:0": 1.51})

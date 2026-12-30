@@ -30,6 +30,7 @@ func railPressureFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, source), source
 }
 func TestRailPressureNativeScaleAndTimingHeadings(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/rail_pressure_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +67,7 @@ func TestRailPressureNativeScaleAndTimingHeadings(t *testing.T) {
 	}
 }
 func TestRailPressureDraftPlanReadbackAndNoOp(t *testing.T) {
+	t.Parallel()
 	before, source := railPressureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	curve, err := readRailPressure(doc, before.Reads)
@@ -124,6 +126,7 @@ func TestRailPressureDraftPlanReadbackAndNoOp(t *testing.T) {
 	}
 }
 func TestRailPressureAvailabilityModeAndStaleEvidence(t *testing.T) {
+	t.Parallel()
 	before, source := railPressureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	for _, record := range []uint16{3, 120, 121, 55, 189} {

@@ -10,6 +10,7 @@ import (
 )
 
 func TestStartStopMatchesNativeAndPreservesFlags(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/start_stop_evidence.json")
 	if e != nil {
 		t.Fatal(e)

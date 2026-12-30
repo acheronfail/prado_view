@@ -25,6 +25,7 @@ func pressureFixture(t *testing.T) Readback {
 	return restoreReadback(t, source)
 }
 func TestPressureCurveMatchesIsolatedNativeExecution(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/pressure_settings_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -52,6 +53,7 @@ func TestPressureCurveMatchesIsolatedNativeExecution(t *testing.T) {
 	}
 }
 func TestPressureDraftPreservesOtherSettingsAndPlansBothVectors(t *testing.T) {
+	t.Parallel()
 	before := pressureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	s, e := ReadPressureSetup(doc, before.Reads)
@@ -124,6 +126,7 @@ func TestPressureDraftPreservesOtherSettingsAndPlansBothVectors(t *testing.T) {
 }
 
 func TestWorkingPressureMatchesNativeGridEvidence(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/working_pressure_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -198,6 +201,7 @@ func TestWorkingPressureMatchesNativeGridEvidence(t *testing.T) {
 }
 
 func TestWorkingPressurePlanCombinedEditAndStaleEvidence(t *testing.T) {
+	t.Parallel()
 	before := pressureFixture(t)
 	working, low := 970, 505
 	target, err := EditPressureSettings(before.Data, PressureEdit{Working: &working})

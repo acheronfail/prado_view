@@ -11,6 +11,7 @@ import (
 )
 
 func TestSensorRawMigrationMatchesNativeParents(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/sensor_change_matrix_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -33,8 +34,8 @@ func TestSensorRawMigrationMatchesNativeParents(t *testing.T) {
 	if evidence.SHA != "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433" || len(evidence.Cases) != 210 {
 		t.Fatal("invalid native transition evidence")
 	}
-	var schema nativeSchema
-	if err = json.Unmarshal(nativeSchemaJSON, &schema); err != nil {
+	schema, err := loadNativeSchema()
+	if err != nil {
 		t.Fatal(err)
 	}
 	for _, c := range evidence.Cases {
@@ -102,6 +103,7 @@ func TestSensorRawMigrationMatchesNativeParents(t *testing.T) {
 }
 
 func TestSensorRawMigrationRejectsUnknownAndIncompleteInputs(t *testing.T) {
+	t.Parallel()
 	for _, request := range []struct {
 		selector, kind string
 		code           byte

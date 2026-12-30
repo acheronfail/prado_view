@@ -11,6 +11,7 @@ import (
 )
 
 func TestStrategyDraftMatchesEveryNativeInjectorReset(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/strategy_presets_model2568d.json")
 	if e != nil {
 		t.Fatal(e)
@@ -90,6 +91,7 @@ func mustJSON(t *testing.T, value any) []byte {
 	return b
 }
 func TestStrategyReviewedPlanRoundTripsAndRejectsOtherChanges(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	source := restoreFixtureSource{}
 	for _, r := range before.Reads {
@@ -168,6 +170,7 @@ func TestStrategyReviewedPlanRoundTripsAndRejectsOtherChanges(t *testing.T) {
 }
 
 func TestStrategyDraftRejectsUnauditedProfiles(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	choice := 2
 	for _, field := range []struct{ section, key, value string }{

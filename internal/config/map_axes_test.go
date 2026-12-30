@@ -27,6 +27,7 @@ func mapAxisFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestMapAxesNativeCodecsAndStagedEffects(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/map_axes_evidence.json")
 	if e != nil {
 		t.Fatal(e)

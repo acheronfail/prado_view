@@ -15,6 +15,7 @@ func engineFixture(t *testing.T) Readback {
 	return restoreReadback(t, source)
 }
 func TestEngineRPMEncodingAndPreservedFlag(t *testing.T) {
+	t.Parallel()
 	before := engineFixture(t)
 	for _, count := range []int{3, 4, 5, 6, 8} {
 		for _, input := range []string{"single_coil", "dual_coil", "tachometer", "tachometer_4"} {
@@ -50,6 +51,7 @@ func TestEngineRPMEncodingAndPreservedFlag(t *testing.T) {
 	}
 }
 func TestEngineCylinderEditResetsSequenceAndPreservesOtherSettings(t *testing.T) {
+	t.Parallel()
 	before := engineFixture(t)
 	// Tachometer tracks count; start with six cylinders, then select four.
 	_, source := restoreFixture(t)
@@ -108,6 +110,7 @@ func TestEngineCylinderEditResetsSequenceAndPreservesOtherSettings(t *testing.T)
 	}
 }
 func TestEngineUnchangedDoesNotResetCustomSequence(t *testing.T) {
+	t.Parallel()
 	before := engineFixture(t)
 	before.Data = mutateConfiguration(t, before.Data, "Sez0001", "Prt00000_0", "7")
 	target, e := EditEngineSetup(before.Data, EngineSetup{6, "single_coil", true})
@@ -127,6 +130,7 @@ func TestEngineUnchangedDoesNotResetCustomSequence(t *testing.T) {
 	}
 }
 func TestEngineRejectsUnsupportedAndUnavailable(t *testing.T) {
+	t.Parallel()
 	before := engineFixture(t)
 	for _, desired := range []EngineSetup{{7, "single_coil", false}, {6, "unknown", false}, {0, "", false}} {
 		if _, e := EditEngineSetup(before.Data, desired); e == nil {
@@ -154,6 +158,7 @@ func TestEngineRejectsUnsupportedAndUnavailable(t *testing.T) {
 }
 
 func TestEngineMutationClearsManufacturerFlag(t *testing.T) {
+	t.Parallel()
 	before := engineFixture(t)
 	before.Data = mutateConfiguration(t, before.Data, "Generale", "Ufficiale", "1")
 	target, e := EditEngineSetup(before.Data, EngineSetup{6, "dual_coil", true})

@@ -21,6 +21,7 @@ func cutoffLeaningFixture(t *testing.T, flag1, flag2 int) (Readback, restoreFixt
 	return restoreReadback(t, source), source
 }
 func TestCutoffLeaningNativeConversions(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/cutoff_leaning_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -65,6 +66,7 @@ func TestCutoffLeaningNativeConversions(t *testing.T) {
 	}
 }
 func TestCutoffLeaningPlansBackupReadbackAndCustomNoOp(t *testing.T) {
+	t.Parallel()
 	for _, f1 := range []int{9344, 1152, 1168} {
 		for _, f2 := range []int{137, 129} {
 			for _, values := range [][2]int{{-100, 1}, {-1, 254}, {100, 0}} {
@@ -123,6 +125,7 @@ func TestCutoffLeaningPlansBackupReadbackAndCustomNoOp(t *testing.T) {
 	}
 }
 func TestCutoffLeaningFreshAndIndependentAvailability(t *testing.T) {
+	t.Parallel()
 	before, _ := cutoffLeaningFixture(t, 9344, 137)
 	doc := mustDoc(t, before.Data)
 	for _, record := range []uint16{136, 137} {

@@ -32,6 +32,7 @@ func calibrationMapFixture(t *testing.T) Readback {
 	return restoreReadback(t, source)
 }
 func TestCalibrationMapMatchesNativeOrientationAndScale(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	doc, e := OpenDocument(before.Data)
 	if e != nil {
@@ -46,6 +47,7 @@ func TestCalibrationMapMatchesNativeOrientationAndScale(t *testing.T) {
 	}
 }
 func TestMapDraftChangesOnlyVisibleSelectedCells(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	target, e := EditCalibrationMap(before.Data, []MapCellEdit{{0, 0, 0}, {11, 11, 255}})
 	if e != nil {
@@ -84,6 +86,7 @@ func TestMapDraftChangesOnlyVisibleSelectedCells(t *testing.T) {
 	}
 }
 func TestMapDraftRejectsInvalidCoordinatesValuesAndDuplicates(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	for _, edits := range [][]MapCellEdit{nil, {{12, 0, 120}}, {{0, 12, 120}}, {{-1, 0, 120}}, {{0, 0, -1}}, {{0, 0, 256}}, {{0, 0, 121}, {0, 0, 122}}} {
 		if _, e := EditCalibrationMap(before.Data, edits); e == nil {
@@ -96,6 +99,7 @@ func TestMapDraftRejectsInvalidCoordinatesValuesAndDuplicates(t *testing.T) {
 	}
 }
 func TestUnavailableMapCannotBePresentedAsLiveDefaults(t *testing.T) {
+	t.Parallel()
 	before := calibrationMapFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	reads := append([]ReadResult(nil), before.Reads...)

@@ -69,6 +69,7 @@ func loadNativeFixture(t *testing.T) (nativeFixture, *configWire) {
 }
 
 func TestNativeConfigurationFieldsAgainstOriginalCode(t *testing.T) {
+	t.Parallel()
 	fixture, wire := loadNativeFixture(t)
 	reader := NewReader(&protocol.Client{Transport: wire, Echo: protocol.EchoFrame}, 0)
 	doc, err := ReadNativeFields(context.Background(), reader, "0038340b")
@@ -108,6 +109,7 @@ func TestNativeConfigurationFieldsAgainstOriginalCode(t *testing.T) {
 }
 
 func TestNativeConfigurationRejectsWrongProfileOrShape(t *testing.T) {
+	t.Parallel()
 	_, wire := loadNativeFixture(t)
 	if _, err := ReadNativeFields(context.Background(), NewReader(nil, 0), "other"); err == nil {
 		t.Fatal("unsupported ECU accepted")

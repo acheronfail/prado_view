@@ -9,6 +9,7 @@ import (
 )
 
 func TestHeatingParametersMatchNativeHandlersAndRoles(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/heating_parameters_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -107,6 +108,7 @@ func TestHeatingParametersMatchNativeHandlersAndRoles(t *testing.T) {
 	}
 }
 func TestHeatingParametersReviewAndCapabilityBoundaries(t *testing.T) {
+	t.Parallel()
 	before, source := heatingFixture(t)
 	source[Query{148, -1, -1, true}] = []byte{22, 22}
 	before = restoreReadback(t, source)

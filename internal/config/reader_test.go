@@ -19,6 +19,7 @@ type fixtureWire struct {
 func (w *fixtureWire) Write(b []byte) (int, error) { return w.written.Write(b) }
 
 func TestReaderNativeFramesContinueAfterUnsupportedParameter(t *testing.T) {
+	t.Parallel()
 	// Fixed captured frames: capability words, unsupported scalar102, then
 	// record124's two-byte element probe. Each response includes its real checksum
 	// byte; EchoFrame must consume the complete request echo before decoding it.
@@ -53,6 +54,7 @@ func (f sourceFunc) ReadParameter(record uint16, row, column int, vector bool) (
 }
 
 func TestReaderUnavailableDoesNotBecomeZero(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	r := NewReader(sourceFunc(func(record uint16, row, column int, vector bool) ([]byte, error) {
 		calls++
@@ -76,6 +78,7 @@ func TestReaderUnavailableDoesNotBecomeZero(t *testing.T) {
 }
 
 func TestReaderStopsAfterTransactionFailure(t *testing.T) {
+	t.Parallel()
 	for _, failure := range []error{
 		io.ErrUnexpectedEOF,
 		&protocol.StatusError{Status: 0x96, Payload: []byte{0x10}},
@@ -98,6 +101,7 @@ func TestReaderStopsAfterTransactionFailure(t *testing.T) {
 }
 
 func TestReaderCacheIsPerExportAndCoordinate(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	source := sourceFunc(func(uint16, int, int, bool) ([]byte, error) {
 		calls++
@@ -125,6 +129,7 @@ func TestReaderCacheIsPerExportAndCoordinate(t *testing.T) {
 }
 
 func TestReaderCancellationAndInvalidQueryDoNotTouchSource(t *testing.T) {
+	t.Parallel()
 	calls := 0
 	r := NewReader(sourceFunc(func(uint16, int, int, bool) ([]byte, error) {
 		calls++

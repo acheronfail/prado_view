@@ -9,6 +9,7 @@ import (
 )
 
 func TestPressureSensorNativePresetsAndProfiles(t *testing.T) {
+	t.Parallel()
 	var native struct {
 		SHA      string                  `json:"exe_sha256"`
 		Dropdown []struct{ Codes []int } `json:"installed_dropdown"`
@@ -75,6 +76,7 @@ func TestPressureSensorNativePresetsAndProfiles(t *testing.T) {
 	}
 }
 func TestPressureSensorDraftsAndRestore(t *testing.T) {
+	t.Parallel()
 	before := pressureFixture(t)
 	for code, p := range pressurePresets {
 		for selector := 0; selector <= 70; selector++ {
@@ -175,6 +177,7 @@ func TestPressureSensorDraftsAndRestore(t *testing.T) {
 }
 
 func TestPressureSensorInstalledChoicesAndFlagOnlyGuard(t *testing.T) {
+	t.Parallel()
 	before := pressureFixture(t)
 	setup, err := ReadPressureSensor(mustDoc(t, before.Data), before.Reads)
 	if err != nil || len(setup.Options) != 3 {
@@ -223,6 +226,7 @@ func TestPressureSensorInstalledChoicesAndFlagOnlyGuard(t *testing.T) {
 }
 
 func TestPressureSensorEvidenceMatchesEstablishedSchemas(t *testing.T) {
+	t.Parallel()
 	read := func(path string) map[string]json.RawMessage {
 		t.Helper()
 		raw, err := os.ReadFile("../../research/" + path)

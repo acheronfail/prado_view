@@ -23,6 +23,7 @@ func monofuelFixture(t *testing.T, enabled bool) (Readback, restoreFixtureSource
 }
 
 func TestMonofuelModePreservesInactiveValuesAndReturnsToOrdinaryModes(t *testing.T) {
+	t.Parallel()
 	for _, speed := range []uint16{0, 1600, 1601} {
 		before, source := monofuelFixture(t, false)
 		source[Query{16, -1, -1, false}] = []byte{byte(speed), byte(speed >> 8)}
@@ -69,6 +70,7 @@ func TestMonofuelModePreservesInactiveValuesAndReturnsToOrdinaryModes(t *testing
 }
 
 func TestMonofuelCompoundParametersReviewAndExactReadback(t *testing.T) {
+	t.Parallel()
 	before, source := monofuelFixture(t, false)
 	on := true
 	params := MonofuelChanges{"priming_seconds": 1.2, "minimum_temperature": 0, "maximum_temperature": 80, "minimum_injections": 7, "maximum_injections": 12, "minimum_injection_ms": 4.25, "maximum_injection_ms": 15.5, "filter_rpm": 2800, "filter_time_ms": 6.25, "filter_seconds": 6}
@@ -136,6 +138,7 @@ func TestMonofuelCompoundParametersReviewAndExactReadback(t *testing.T) {
 }
 
 func TestMonofuelNoOpBoundsAndStrictJSON(t *testing.T) {
+	t.Parallel()
 	before, _ := monofuelFixture(t, true)
 	doc, _ := OpenDocument(before.Data)
 	settings, e := ReadMonofuelSetup(doc, before.Reads)
@@ -167,6 +170,7 @@ func TestMonofuelNoOpBoundsAndStrictJSON(t *testing.T) {
 }
 
 func TestMonofuelRequiresMatchingPositiveEvidence(t *testing.T) {
+	t.Parallel()
 	before, _ := monofuelFixture(t, false)
 	on := true
 	target, e := EditChangeoverSetup(before.Data, ChangeoverEdit{Speed: 1600, Delay: 30, Monofuel: &on})
@@ -198,6 +202,7 @@ func TestMonofuelRequiresMatchingPositiveEvidence(t *testing.T) {
 }
 
 func TestMonofuelActiveParameterGatesAndUnavailableExit(t *testing.T) {
+	t.Parallel()
 	before, source := monofuelFixture(t, true)
 	target, e := EditChangeoverSetup(before.Data, ChangeoverEdit{Speed: 1600, Delay: 30, MonofuelParameters: MonofuelChanges{"filter_rpm": 2800}})
 	if e != nil {

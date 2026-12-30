@@ -11,6 +11,7 @@ import (
 )
 
 func TestMasterDiagnosisMatchesNativeAndPreservesSiblings(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/master_diagnosis_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -109,6 +110,7 @@ func TestMasterDiagnosisMatchesNativeAndPreservesSiblings(t *testing.T) {
 	}
 }
 func TestDiagnosisDisabledCompleteReadsAndEditors(t *testing.T) {
+	t.Parallel()
 	mapBase := calibrationMapFixture(t)
 	pressureBase := pressureFixture(t)
 	for reducer := uint16(0); reducer < 7; reducer++ {
@@ -171,6 +173,7 @@ func TestDiagnosisDisabledCompleteReadsAndEditors(t *testing.T) {
 	}
 }
 func TestMasterDiagnosisAvailabilityAndMaskFreshness(t *testing.T) {
+	t.Parallel()
 	before, _ := diagnosticFixture(t, 0, 0)
 	doc, _ := OpenDocument(before.Data)
 	for _, q := range []Query{{28, -1, -1, true}, {31, 0, -1, true}, {31, 1, -1, true}, {31, 2, -1, true}} {

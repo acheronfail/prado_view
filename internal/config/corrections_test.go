@@ -29,6 +29,7 @@ func correctionFixture(t *testing.T) Readback {
 	return restoreReadback(t, source)
 }
 func TestCorrectionScalesAndAxesMatchNativeHelpers(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/correction_tables_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -87,6 +88,7 @@ func TestCorrectionScalesAndAxesMatchNativeHelpers(t *testing.T) {
 	}
 }
 func TestCorrectionDraftPreservesAxesAndPlansOnlyEditedVector(t *testing.T) {
+	t.Parallel()
 	before := correctionFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	curves := ReadCorrectionCurves(doc, before.Reads)
@@ -154,6 +156,7 @@ func TestCorrectionDraftPreservesAxesAndPlansOnlyEditedVector(t *testing.T) {
 	}
 }
 func TestCorrectionReadDoesNotFabricateTemperatureAxes(t *testing.T) {
+	t.Parallel()
 	before := correctionFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	for i := range doc {

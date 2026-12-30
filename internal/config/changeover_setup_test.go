@@ -17,6 +17,7 @@ func changeoverSetupFixture(t *testing.T, selector uint16) (Readback, restoreFix
 	return restoreReadback(t, source), source
 }
 func TestChangeoverOptionsMatch483NativeEngineeringDispatchCases(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/changeover_temperature_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -62,6 +63,7 @@ func TestChangeoverOptionsMatch483NativeEngineeringDispatchCases(t *testing.T) {
 	}
 }
 func TestChangeoverSetupStagesSelectedCurveAndPreservesRawNoOp(t *testing.T) {
+	t.Parallel()
 	for reducer := uint16(0); reducer < 7; reducer++ {
 		for gas := uint16(0); gas < 3; gas++ {
 			selector := reducer | gas<<5
@@ -117,6 +119,7 @@ func TestChangeoverSetupStagesSelectedCurveAndPreservesRawNoOp(t *testing.T) {
 	}
 }
 func TestChangeoverDraftBoundsAndUnknownProfiles(t *testing.T) {
+	t.Parallel()
 	before, _ := changeoverSetupFixture(t, 0)
 	for _, edit := range []ChangeoverEdit{{Speed: 399, Delay: 30}, {Speed: 1601, Delay: 251}, {Speed: 1600, Delay: 30, Temperature: ptrInt(-41)}, {Speed: 1600, Delay: 30, Temperature: ptrInt(121)}} {
 		if _, e := EditChangeoverSetup(before.Data, edit); e == nil {

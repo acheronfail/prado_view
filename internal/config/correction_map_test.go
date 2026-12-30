@@ -24,6 +24,7 @@ func correctionMapFixture(t *testing.T) Readback {
 	return restoreReadback(t, source)
 }
 func TestCorrectionMapNativeDisplayAndCompleteSnapshot(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/correction_map_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -100,6 +101,7 @@ func TestCorrectionMapNativeDisplayAndCompleteSnapshot(t *testing.T) {
 	}
 }
 func TestCorrectionMapRejectsIncompleteStaleAndUnsupportedEvidence(t *testing.T) {
+	t.Parallel()
 	before := correctionMapFixture(t)
 	doc := mustDoc(t, before.Data)
 	queries := []Query{{3, -1, -1, true}, {121, -1, -1, false}, {55, -1, -1, true}, {61, -1, -1, true}}
@@ -154,6 +156,7 @@ func setCorrectionMapTestValue(doc Document, section, key, value string) {
 }
 
 func TestCorrectionMapStagedAssignmentsPreserveCustomSiblingsAndBackupDomain(t *testing.T) {
+	t.Parallel()
 	before := correctionMapFixture(t)
 	values := CorrectionMapValues{"0:0": -50, "5:3": 17, "11:5": 50}
 	target, e := EditCorrectionMap(before.Data, values)
@@ -240,6 +243,7 @@ func mustCorrectionMap(t *testing.T, b Readback) CorrectionMap {
 	return m
 }
 func TestCorrectionMapLoadRequiresWholePositiveEvidence(t *testing.T) {
+	t.Parallel()
 	before := correctionMapFixture(t)
 	target, e := EditCorrectionMap(before.Data, CorrectionMapValues{"0:0": 17})
 	if e != nil {
@@ -277,6 +281,7 @@ func TestCorrectionMapLoadRequiresWholePositiveEvidence(t *testing.T) {
 }
 
 func TestCorrectionMapCompleteBackupRetainsUnusualAxes(t *testing.T) {
+	t.Parallel()
 	_, source := mapAxisFixture(t)
 	for row := 0; row < 12; row++ {
 		source[Query{235, row, -1, true}] = []byte{128, 129, 255, 0, 1, 127}

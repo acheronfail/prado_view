@@ -25,6 +25,7 @@ func calibrationSettingsFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestCalibrationSettingsNativeCodecsAndSensorCurves(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/calibration_setup_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -138,6 +139,7 @@ func TestCalibrationSettingsNativeCodecsAndSensorCurves(t *testing.T) {
 }
 
 func TestCalibrationSettingsStagedCompoundReviewAndBackupReturn(t *testing.T) {
+	t.Parallel()
 	before, s := calibrationSettingsFixture(t)
 	view, e := ReadCalibrationSettings(mustDoc(t, before.Data), before.Reads)
 	if e != nil || len(view.Parameters) != 7 || view.DefaultTime == nil || view.DefaultTime.Uniform != nil {
@@ -212,6 +214,7 @@ func TestCalibrationSettingsStagedCompoundReviewAndBackupReturn(t *testing.T) {
 }
 
 func TestCalibrationSettingsNoOpsBoundsAndUnavailableWrites(t *testing.T) {
+	t.Parallel()
 	before, s := calibrationSettingsFixture(t)
 	view, e := ReadCalibrationSettings(mustDoc(t, before.Data), nil)
 	if e != nil {

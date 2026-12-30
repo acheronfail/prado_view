@@ -22,6 +22,7 @@ func temperatureFixture(t *testing.T) Readback {
 	return restoreReadback(t, source)
 }
 func TestGasTemperatureLimitsMatchNativeSettersAndGetters(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/temperature_settings_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -56,6 +57,7 @@ func TestGasTemperatureLimitsMatchNativeSettersAndGetters(t *testing.T) {
 	}
 }
 func TestTemperatureStagingToggleQuantisationAndWholeVector(t *testing.T) {
+	t.Parallel()
 	before := temperatureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	s, e := ReadTemperatureSetup(doc, before.Reads)
@@ -122,6 +124,7 @@ func mustInt(t *testing.T, s string) int {
 	return n
 }
 func TestTemperatureLiveCapabilitiesAndAvailability(t *testing.T) {
+	t.Parallel()
 	before := temperatureFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	for _, record := range []uint16{3, 81, 134, 194} {
@@ -164,6 +167,7 @@ func TestTemperatureLiveCapabilitiesAndAvailability(t *testing.T) {
 }
 
 func TestTemperatureHighVisibilityAndProfiles(t *testing.T) {
+	t.Parallel()
 	before := temperatureFixture(t)
 	for _, change := range [][3]string{{"Diagnosi", "Abilitazione2", "0"}, {"Generale", "Flag1", "9360"}, {"Temperatura", "TipoSensoreTemperaturaGas", "255"}} {
 		doc, _ := OpenDocument(before.Data)

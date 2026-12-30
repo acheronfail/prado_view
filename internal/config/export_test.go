@@ -19,6 +19,7 @@ func (w completeWire) Write(data []byte) (int, error) {
 	return w.configWire.Write(data)
 }
 func TestCompleteConfigurationFile(t *testing.T) {
+	t.Parallel()
 	_, fixture := loadNativeFixture(t)
 	reader := NewReader(&protocol.Client{Transport: completeWire{fixture}, Echo: protocol.EchoFrame}, 0)
 	doc, err := ReadDocument(context.Background(), reader, "0038340b", "PradoView test.ml8")

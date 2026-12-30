@@ -10,6 +10,7 @@ import (
 )
 
 func TestMapResetUsesAuditedNativeModelWithoutChangingStrategy(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/map_reset_evidence.json")
 	if e != nil {
 		t.Fatal(e)

@@ -16,6 +16,7 @@ func fullTankFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestFullTankMatchesNativeAndPreservesOtherFlagFamilies(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/full_tank_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -61,6 +62,7 @@ func TestFullTankMatchesNativeAndPreservesOtherFlagFamilies(t *testing.T) {
 	}
 }
 func TestFullTankReviewPlanAndAvailability(t *testing.T) {
+	t.Parallel()
 	before, s := fullTankFixture(t)
 	enabled := true
 	target, e := EditLevelSensor(before.Data, LevelSensorEdit{FullTank: &enabled})

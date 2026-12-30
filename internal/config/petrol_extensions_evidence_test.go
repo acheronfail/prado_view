@@ -7,6 +7,7 @@ import (
 )
 
 func TestPetrolExtensionsNativeRoutingEvidence(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/petrol_extensions_evidence.json")
 	if e != nil {
 		t.Fatal(e)

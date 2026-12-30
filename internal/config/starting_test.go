@@ -18,6 +18,7 @@ func startingFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestEmergencyStartAllowanceMatchesNativeBytesAndPreservesSettings(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/starting_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -76,6 +77,7 @@ func TestEmergencyStartAllowanceMatchesNativeBytesAndPreservesSettings(t *testin
 	}
 }
 func TestStartingModesCompleteRestoreAndNativeSchemaEvidence(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/starting_profile_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -141,6 +143,7 @@ func TestStartingModesCompleteRestoreAndNativeSchemaEvidence(t *testing.T) {
 	}
 }
 func TestStartingAvailabilityInactiveInputsAndCustomNoOp(t *testing.T) {
+	t.Parallel()
 	before, s := startingFixture(t)
 	for _, available := range []bool{false, true} {
 		for _, value := range []byte{0, 1, 2, 128, 255} {

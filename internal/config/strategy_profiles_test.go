@@ -9,6 +9,7 @@ import (
 )
 
 func TestStrategyProfilesReadCompleteNativeAndComponentEvidence(t *testing.T) {
+	t.Parallel()
 
 	var core struct {
 		SHA      string `json:"exe_sha256"`
@@ -129,6 +130,7 @@ func TestStrategyProfilesReadCompleteNativeAndComponentEvidence(t *testing.T) {
 	}
 }
 func TestStrategyReadRejectsUnprovenRuntimeProfiles(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"missing-flags", "short-flags", "other-option", "other-sensor", "extended-protocol", "invalid-combination", "other-map", "other-diagnosis"} {
 		t.Run(kind, func(t *testing.T) {
 			_, s := restoreFixture(t)

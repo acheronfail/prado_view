@@ -9,6 +9,7 @@ import (
 )
 
 func TestPreInjectionComponentRestoreSelectedCurvesAndFreshReadback(t *testing.T) {
+	t.Parallel()
 	_, source := restoreFixture(t)
 	for reducer := uint16(0); reducer < 7; reducer++ {
 		for gas := uint16(0); gas < 3; gas++ {
@@ -53,6 +54,7 @@ func TestPreInjectionComponentRestoreSelectedCurvesAndFreshReadback(t *testing.T
 }
 
 func TestPreInjectionComponentCapturedFrameAndInvalidRestoreInputs(t *testing.T) {
+	t.Parallel()
 	_, source := restoreFixture(t)
 	source[preInjectionTemperatureQuery] = []byte{195, 0}
 	before := restoreReadback(t, source)

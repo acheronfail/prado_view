@@ -6,6 +6,7 @@ import (
 )
 
 func TestOrderedNativeINI(t *testing.T) {
+	t.Parallel()
 	plain := []byte("[Generale]\r\nCentralina=TEST\r\nN cilindri=6\r\nDescrizAuto=Workshop = test\r\nNoteConfig=\r\n[Iniezione]\r\nPrt0001=7\r\nPrt0000=3\r\n")
 	doc, err := ParseDocument(plain)
 	if err != nil {
@@ -29,6 +30,7 @@ func TestOrderedNativeINI(t *testing.T) {
 }
 
 func TestOrderedINIRejectsAmbiguity(t *testing.T) {
+	t.Parallel()
 	base := Section{Name: "Generale", Entries: []Entry{{"Centralina", "TEST"}}}
 	for _, doc := range []Document{
 		{base, {Name: "generale"}},

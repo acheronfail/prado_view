@@ -16,6 +16,7 @@ func minimumGasFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, source), source
 }
 func TestMinimumGasFallbackPreservesSiblingFlagsAndReturnsBackup(t *testing.T) {
+	t.Parallel()
 	before, source := minimumGasFixture(t)
 	on := true
 	target, e := EditPetrolOperation(before.Data, PetrolOperationEdit{MinimumGas: &on})
@@ -78,6 +79,7 @@ func TestMinimumGasFallbackPreservesSiblingFlagsAndReturnsBackup(t *testing.T) {
 	}
 }
 func TestMinimumGasFallbackRequiresFreshCapabilityAndFlags(t *testing.T) {
+	t.Parallel()
 	before, _ := minimumGasFixture(t)
 	on := true
 	target, e := EditPetrolOperation(before.Data, PetrolOperationEdit{MinimumGas: &on})
@@ -125,6 +127,7 @@ func TestMinimumGasFallbackRequiresFreshCapabilityAndFlags(t *testing.T) {
 	}
 }
 func TestMinimumGasFallbackNativeRoutingAndCapturedEligibility(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/minimum_gas_sequence_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -170,6 +173,7 @@ func TestMinimumGasFallbackNativeRoutingAndCapturedEligibility(t *testing.T) {
 }
 
 func TestMinimumGasFallbackCompleteNativeLayoutEvidence(t *testing.T) {
+	t.Parallel()
 	read := func(name string) map[string]json.RawMessage {
 		t.Helper()
 		data, e := os.ReadFile("../../research/" + name)

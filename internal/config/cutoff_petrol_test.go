@@ -9,6 +9,7 @@ import (
 )
 
 func TestCutoffPetrolMatchesNativeCountAndPlans(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/cutoff_petrol_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -102,6 +103,7 @@ func TestCutoffPetrolMatchesNativeCountAndPlans(t *testing.T) {
 }
 
 func TestCutoffPetrolDefaultsGuardsAndAvailability(t *testing.T) {
+	t.Parallel()
 	_, source := transientFixture(t, 137)
 	source[Query{106, -1, -1, false}] = []byte{0}
 	before := restoreReadback(t, source)

@@ -10,6 +10,7 @@ import (
 )
 
 func TestPressureCalibrationMatchesEveryNativeInteger(t *testing.T) {
+	t.Parallel()
 	raw, e := os.ReadFile("../../research/pressure_calibration_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -46,6 +47,7 @@ func TestPressureCalibrationMatchesEveryNativeInteger(t *testing.T) {
 	}
 }
 func TestCustomPressureCalibrationDraftsPreserveSiblingsAndRestore(t *testing.T) {
+	t.Parallel()
 	before := pressureFixture(t)
 	offset, slope, mo, ms := -109, 701, -91, 501
 	target, e := EditPressureSensorSettings(before.Data, PressureSensorEdit{Offset: &offset, Slope: &slope, MAPOffset: &mo, MAPSlope: &ms})
@@ -137,6 +139,7 @@ func TestCustomPressureCalibrationDraftsPreserveSiblingsAndRestore(t *testing.T)
 	}
 }
 func TestPressureCalibrationRejectsInvalidAndAmbiguousEdits(t *testing.T) {
+	t.Parallel()
 	data := pressureFixture(t).Data
 	zero, minus, large, preset := 0, -1, 3001, 1
 	standard := true

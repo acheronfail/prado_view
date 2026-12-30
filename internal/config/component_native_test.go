@@ -8,6 +8,7 @@ import (
 )
 
 func TestComponentFormattingAgainstNativeFactoryConversions(t *testing.T) {
+	t.Parallel()
 	f, err := os.Open("testdata/component_defaults.json.gz")
 	if err != nil {
 		t.Fatal(err)

@@ -8,6 +8,7 @@ import (
 )
 
 func TestDocumentProgressTracksUniqueReadsAndSkippedMetadata(t *testing.T) {
+	t.Parallel()
 	var updates []Progress
 	ctx := WithProgress(context.Background(), func(p Progress) { updates = append(updates, p) })
 	source := sourceFunc(func(record uint16, row, column int, vector bool) ([]byte, error) {
@@ -49,6 +50,7 @@ func TestDocumentProgressTracksUniqueReadsAndSkippedMetadata(t *testing.T) {
 	}
 }
 func TestFailedDocumentProgressNeverCompletes(t *testing.T) {
+	t.Parallel()
 	for _, kind := range []string{"cancelled", "transport", "profile"} {
 		t.Run(kind, func(t *testing.T) {
 			ctx, cancel := context.WithCancel(context.Background())

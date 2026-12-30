@@ -26,6 +26,7 @@ func transitionFixture(t *testing.T, flag1, flag2, control int) (Readback, resto
 	return restoreReadback(t, source), source
 }
 func TestCylinderTransitionMatchesNativeHandlerAndPreservesSiblings(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/cylinder_transition_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -106,6 +107,7 @@ func TestCylinderTransitionMatchesNativeHandlerAndPreservesSiblings(t *testing.T
 	}
 }
 func TestCylinderTransitionAvailabilityCustomNoOpAndReview(t *testing.T) {
+	t.Parallel()
 	before, source := transitionFixture(t, 9344, 137, 1)
 	doc := mustDoc(t, before.Data)
 	setup, err := ReadChangeoverSetup(doc, before.Reads)

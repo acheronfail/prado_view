@@ -21,6 +21,7 @@ func heatingFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	return restoreReadback(t, s), s
 }
 func TestInjectorHeatingMatchesNativeFlagCasesAndPreservesParameters(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/heating_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -59,6 +60,7 @@ func TestInjectorHeatingMatchesNativeFlagCasesAndPreservesParameters(t *testing.
 	}
 }
 func TestInjectorHeatingReadReviewAndCompleteRestore(t *testing.T) {
+	t.Parallel()
 	before, s := heatingFixture(t)
 	settings, e := ReadInjectorHeating(mustDoc(t, before.Data), before.Reads)
 	if e != nil || settings.Enabled || !settings.CanEdit || settings.TemperatureCelsius == nil || *settings.TemperatureCelsius != -20 || settings.PeakMicroseconds == nil || *settings.PeakMicroseconds != 1400 || *settings.PeriodMilliseconds != 22 {
@@ -107,6 +109,7 @@ func TestInjectorHeatingReadReviewAndCompleteRestore(t *testing.T) {
 	}
 }
 func TestInjectorHeatingAvailabilityAndFreshSiblings(t *testing.T) {
+	t.Parallel()
 	before, s := heatingFixture(t)
 	doc := mustDoc(t, before.Data)
 	target, e := EditInjectorHeating(before.Data, true)
@@ -171,6 +174,7 @@ func TestInjectorHeatingAvailabilityAndFreshSiblings(t *testing.T) {
 }
 
 func TestHeatingReadingsUseNativeSelectedGasCurve(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/heating_evidence.json")
 	if e != nil {
 		t.Fatal(e)

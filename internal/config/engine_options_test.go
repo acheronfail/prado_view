@@ -8,6 +8,7 @@ import (
 )
 
 func TestEngineOptionsMatchNativeAndPreserveOtherSettings(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/engine_options_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -56,6 +57,7 @@ func TestEngineOptionsMatchNativeAndPreserveOtherSettings(t *testing.T) {
 	}
 }
 func TestEngineOptionsCapabilitiesReviewAndRestore(t *testing.T) {
+	t.Parallel()
 	_, s := heatingFixture(t)
 	s[Query{194, -1, -1, true}][6] = 128
 	before := restoreReadback(t, s)

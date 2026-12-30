@@ -10,6 +10,7 @@ import (
 )
 
 func TestMapFactorMatchesNativeReadbacksAndChangesOnly188(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/map_factor_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -71,6 +72,7 @@ func TestMapFactorMatchesNativeReadbacksAndChangesOnly188(t *testing.T) {
 	}
 }
 func TestMapFactorLiveEvidenceIsRequiredForWholeLoad(t *testing.T) {
+	t.Parallel()
 	before, source := mapAxisFixture(t)
 	source[Query{188, -1, -1, false}] = []byte{129}
 	before = restoreReadback(t, source)

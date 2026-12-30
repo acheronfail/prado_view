@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"strconv"
+	"sync"
 )
 
 //go:embed native_model2568d.json
@@ -35,13 +36,22 @@ type nativeSchema struct {
 	Fields         []nativeField `json:"fields"`
 }
 
+// The embedded schema and its nested slices are shared read-only across readers.
+var loadNativeSchema = sync.OnceValues(func() (*nativeSchema, error) {
+	var schema nativeSchema
+	if err := json.Unmarshal(nativeSchemaJSON, &schema); err != nil {
+		return nil, err
+	}
+	return &schema, nil
+})
+
 // ReadNativeFields assembles the native serializer's fields from fresh queries
 // and separately recovered factory defaults. This is an intermediate document:
 // component fields and application metadata must be assembled before encoding a
 // complete AEB file. The acquisition owner must exclusively own reader's source.
 func ReadNativeFields(ctx context.Context, reader *Reader, identification string) (Document, error) {
-	var schema nativeSchema
-	if err := json.Unmarshal(nativeSchemaJSON, &schema); err != nil {
+	schema, err := loadNativeSchema()
+	if err != nil {
 		return nil, err
 	}
 	if identification != schema.Identification {

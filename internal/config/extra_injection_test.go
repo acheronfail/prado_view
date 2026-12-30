@@ -18,6 +18,7 @@ func extraInjectionFixture(t *testing.T, flag uint16, diagnosis byte) (Readback,
 	return restoreReadback(t, s), s
 }
 func TestExtraInjectionTimingCodecMatchesNative(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/extra_injection_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -41,6 +42,7 @@ func TestExtraInjectionTimingCodecMatchesNative(t *testing.T) {
 	}
 }
 func TestExtraInjectionDraftPlanPreservesInactiveAndSiblingValues(t *testing.T) {
+	t.Parallel()
 	for _, f1 := range []uint16{9344, 1152, 1168} {
 		for _, d := range []byte{137, 129} {
 			for _, off := range []uint16{0, 512} {
@@ -95,6 +97,7 @@ func TestExtraInjectionDraftPlanPreservesInactiveAndSiblingValues(t *testing.T) 
 	}
 }
 func TestExtraInjectionAvailabilityBoundsAndCustomNoop(t *testing.T) {
+	t.Parallel()
 	before, _ := extraInjectionFixture(t, 9344, 137)
 	setup, e := ReadExtraInjectionSetup(mustDoc(t, before.Data), before.Reads)
 	if e != nil {

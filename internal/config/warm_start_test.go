@@ -21,6 +21,7 @@ func warmFixture(t *testing.T, selector int) Readback {
 	return restoreReadback(t, source)
 }
 func TestWarmStartMatchesNativeEvidence(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/warm_start_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -144,6 +145,7 @@ func TestWarmStartMatchesNativeEvidence(t *testing.T) {
 }
 
 func TestWarmStartNoopValidationAndEvidence(t *testing.T) {
+	t.Parallel()
 	before := warmFixture(t, 0)
 	doc, _ := OpenDocument(before.Data)
 	setup, err := ReadWarmStartSetup(doc, before.Reads)

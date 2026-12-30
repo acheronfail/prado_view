@@ -37,8 +37,8 @@ var restoreModelData = sync.OnceValues(func() (*restoreModel, error) {
 	if e := json.Unmarshal(restoreSchemaData, &model); e != nil {
 		return nil, e
 	}
-	var native nativeSchema
-	if e := json.Unmarshal(nativeSchemaJSON, &native); e != nil {
+	native, e := loadNativeSchema()
+	if e != nil {
 		return nil, e
 	}
 	if model.Identification != native.Identification || model.Timebase != native.Timebase || model.SHA != "714d5a3c80e8d66eb20cda987a678b6d271496dde37b1f48a14cdc842a5c3433" {

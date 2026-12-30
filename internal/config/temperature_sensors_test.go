@@ -10,6 +10,7 @@ import (
 )
 
 func TestSelectedTemperatureOptionsMatch1428NativeSetterGetterCases(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/temperature_sensor_settings_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -92,6 +93,7 @@ func selectedTemperatureFixture(t *testing.T, selector uint16) (Readback, restor
 }
 
 func TestSelectedTemperatureDraftReadbackSentinelAndSiblingPreservation(t *testing.T) {
+	t.Parallel()
 	for reducer := uint16(0); reducer < 7; reducer++ {
 		for gas := uint16(0); gas < 3; gas++ {
 			selector := reducer | gas<<5

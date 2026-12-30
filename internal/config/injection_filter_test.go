@@ -47,6 +47,7 @@ func filterFixture(t *testing.T) (Readback, restoreFixtureSource) {
 }
 
 func TestInjectionFilterFileAndMatchingLiveRead(t *testing.T) {
+	t.Parallel()
 	before, _ := filterFixture(t)
 	for _, reads := range [][]ReadResult{nil, before.Reads} {
 		got, e := ReadInjectionFilter(mustDoc(t, before.Data), reads)
@@ -67,6 +68,7 @@ func TestInjectionFilterFileAndMatchingLiveRead(t *testing.T) {
 }
 
 func TestInjectionFilterRejectsUnavailableMalformedAndStaleReads(t *testing.T) {
+	t.Parallel()
 	before, _ := filterFixture(t)
 	for _, q := range []Query{{3, -1, -1, true}, {121, -1, -1, false}, {61, -1, -1, true}, {114, -1, -1, true}, {115, -1, -1, true}, {152, -1, -1, true}, {113, 0, -1, true}, {113, 11, -1, true}} {
 		for mode := 0; mode < 3; mode++ {
@@ -101,6 +103,7 @@ func TestInjectionFilterRejectsUnavailableMalformedAndStaleReads(t *testing.T) {
 }
 
 func TestInjectionFilterNativeConversionEvidence(t *testing.T) {
+	t.Parallel()
 	data, e := os.ReadFile("../../research/injection_filter_evidence.json")
 	if e != nil {
 		t.Fatal(e)

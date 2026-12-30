@@ -1,10 +1,7 @@
 // Code generated from the researched Resources.dll file-format data. DO NOT EDIT.
 package config
 
-import (
-	"encoding/json"
-	"fmt"
-)
+import "fmt"
 
 // This is the release's file obfuscation key, not an ECU authentication secret.
 // Embedding the format data keeps exported files independent of an AEB install.
@@ -29,9 +26,6 @@ func OpenDocument(data []byte) (Document, error) {
 	if err != nil {
 		return nil, err
 	}
-	if _, err = doc.MarshalINI(); err != nil {
-		return nil, err
-	}
 	values := map[string]string{}
 	for _, s := range doc {
 		for _, e := range s.Entries {
@@ -41,8 +35,8 @@ func OpenDocument(data []byte) (Document, error) {
 	if values["Generale.Centralina"] != "MODELLO_2568D" || values["Sez0000.Prt0000"] != "11.52" {
 		return nil, fmt.Errorf("this ECU configuration profile is not supported yet")
 	}
-	var native nativeSchema
-	if err = json.Unmarshal(nativeSchemaJSON, &native); err != nil {
+	native, err := loadNativeSchema()
+	if err != nil {
 		return nil, err
 	}
 	for _, f := range native.Fields {

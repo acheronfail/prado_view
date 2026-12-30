@@ -3,7 +3,6 @@ package config
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
 	"testing"
 	"time"
@@ -21,8 +20,8 @@ func (s restoreFixtureSource) ReadParameter(record uint16, row, column int, vect
 }
 func restoreFixture(t *testing.T) (Readback, restoreFixtureSource) {
 	t.Helper()
-	var schema nativeSchema
-	if e := json.Unmarshal(nativeSchemaJSON, &schema); e != nil {
+	schema, e := loadNativeSchema()
+	if e != nil {
 		t.Fatal(e)
 	}
 	source := restoreFixtureSource{}
@@ -67,6 +66,7 @@ func restoreReadback(t *testing.T, source restoreFixtureSource) Readback {
 	return Readback{Data: data, Reads: r.Results()}
 }
 func TestRestorePlansNativeScalarsVectorsAndTables(t *testing.T) {
+	t.Parallel()
 	before, source := restoreFixture(t)
 	// Change all native fields which have a recovered write source, together.
 	// This covers aliases and complete table/vector payloads, not just 3 scalars.
@@ -138,6 +138,7 @@ func TestRestorePlansNativeScalarsVectorsAndTables(t *testing.T) {
 	}
 }
 func TestRestoreBlocksWholeFileForUnknownUnavailableOrMalformedNativeSetting(t *testing.T) {
+	t.Parallel()
 	before, _ := restoreFixture(t)
 	for _, change := range []struct{ section, key, value string }{
 		{"Extra", "Unknown", "1"},
@@ -155,6 +156,7 @@ func TestRestoreBlocksWholeFileForUnknownUnavailableOrMalformedNativeSetting(t *
 	}
 }
 func TestRestoreOptionalModuleAvailabilityIsExplicit(t *testing.T) {
+	t.Parallel()
 	before, _ := restoreFixture(t)
 	doc, _ := OpenDocument(before.Data)
 	values := documentValues(doc)
@@ -214,6 +216,7 @@ func TestRestoreOptionalModuleAvailabilityIsExplicit(t *testing.T) {
 	}
 }
 func TestNotesPackingAndMetadataPlan(t *testing.T) {
+	t.Parallel()
 	before, source := restoreFixture(t)
 	source[Query{53, -1, -1, true}][0] = 0x11
 	source[Query{53, -1, -1, true}][1] = 0x42
@@ -243,6 +246,7 @@ func TestNotesPackingAndMetadataPlan(t *testing.T) {
 }
 
 func TestProgrammingDateMatchesCapturedNativeCalendarDate(t *testing.T) {
+	t.Parallel()
 	local := time.FixedZone("Australia/Adelaide", 10*3600+30*60)
 	value, e := RestoreDate(time.Date(2026, 11, 9, 0, 15, 0, 0, local))
 	if e != nil || !bytes.Equal(value, []byte{0xff, 0xb4}) {
@@ -258,6 +262,7 @@ func TestProgrammingDateMatchesCapturedNativeCalendarDate(t *testing.T) {
 }
 
 func TestNotesPaddingAndHostInjectorLabelAreNotECUChanges(t *testing.T) {
+	t.Parallel()
 	before, _ := restoreFixture(t)
 	target := mutateConfiguration(t, before.Data, "Generale", "NoteConfig", "")
 	target = mutateConfiguration(t, target, "Iniezione", "NomeIniettore", "FILE LABEL ONLY")
@@ -268,6 +273,7 @@ func TestNotesPaddingAndHostInjectorLabelAreNotECUChanges(t *testing.T) {
 }
 
 func TestInjectorTypeRestoreUsesCapturedIndexedWrites(t *testing.T) {
+	t.Parallel()
 	_, source := restoreFixture(t)
 	source[Query{148, -1, -1, true}] = []byte{22, 22}
 	before := restoreReadback(t, source)

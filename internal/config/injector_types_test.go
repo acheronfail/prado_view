@@ -7,6 +7,7 @@ import (
 )
 
 func TestInjectorNamesMatchNativeResourceLookups(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/injector_presets_evidence.json")
 	if e != nil {
 		t.Fatal(e)

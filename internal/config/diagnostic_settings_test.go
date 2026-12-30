@@ -22,6 +22,7 @@ func diagnosticFixture(t *testing.T, flags3, flags4 uint16) (Readback, restoreFi
 	return restoreReadback(t, source), source
 }
 func TestDiagnosticStartupMatchesNativeFlagsAndReadback(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/diagnostic_settings_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -104,6 +105,7 @@ func TestDiagnosticStartupMatchesNativeFlagsAndReadback(t *testing.T) {
 	}
 }
 func TestDiagnosticStartupCapabilityAndFreshEvidence(t *testing.T) {
+	t.Parallel()
 	before, _ := diagnosticFixture(t, 0x1234, 0xabcd)
 	doc, _ := OpenDocument(before.Data)
 	for _, available := range []bool{false, true} {

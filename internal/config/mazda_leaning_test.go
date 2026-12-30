@@ -10,6 +10,7 @@ import (
 )
 
 func TestMazdaLeaningNativeProfilesAndPreservedCustomValues(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../../research/mazda_leaning_evidence.json")
 	if err != nil {
 		t.Fatal(err)
@@ -107,6 +108,7 @@ func mustDoc(t *testing.T, data []byte) Document {
 	return d
 }
 func TestMazdaLeaningAvailabilityValidationAndReview(t *testing.T) {
+	t.Parallel()
 	_, source := transientFixture(t, 137)
 	source[Query{22, -1, -1, false}] = []byte{0}
 	before := restoreReadback(t, source)

@@ -8,6 +8,7 @@ import (
 )
 
 func TestLevelRangeMatchesNativeCaptureAndFind(t *testing.T) {
+	t.Parallel()
 	b, e := os.ReadFile("../../research/level_range_evidence.json")
 	if e != nil {
 		t.Fatal(e)
@@ -73,6 +74,7 @@ func TestLevelRangeMatchesNativeCaptureAndFind(t *testing.T) {
 	}
 }
 func TestLevelRangeStagesOnlyFileBackedThresholds(t *testing.T) {
+	t.Parallel()
 	before, _ := levelFixture(t)
 	code := 131
 	refs := LevelRange{Empty: 220, Full: 20}
@@ -116,6 +118,7 @@ func TestLevelRangeStagesOnlyFileBackedThresholds(t *testing.T) {
 	}
 }
 func TestLevelRangeIsMeasuredOnlyAndDoesNotEnterTheSavedFile(t *testing.T) {
+	t.Parallel()
 	before, _ := levelFixture(t)
 	doc := mustDoc(t, before.Data)
 	settings, e := ReadLevelSensor(doc, nil)
