@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// Tagged macOS builds supply the final ZIP. Only copies inside
+// Manual and tagged macOS builds supply the final ZIP. Only copies inside
 // the test directory are unpacked, altered or replaced.
 func TestSignedAppBundle(t *testing.T) {
 	archivePath := os.Getenv("PRADOVIEW_TEST_MAC_ZIP")

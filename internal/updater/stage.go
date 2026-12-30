@@ -204,7 +204,7 @@ func (s *Stage) verifyMac(ctx context.Context) error {
 	}
 	team := teamPattern.FindSubmatch(details)
 	if team == nil {
-		// CI builds use ad-hoc signing. The signed manifest authenticates the ZIP.
+		// Older releases and local builds can be ad-hoc signed. The signed manifest authenticates the ZIP.
 		return exec.CommandContext(ctx, "/usr/bin/codesign", "--verify", "--deep", "--strict", filepath.Join(s.dir, "PradoView.app")).Run()
 	}
 	requirement := `=anchor apple generic and identifier "fail.acheron.pradoview" and certificate leaf[subject.OU] = "` + string(team[1]) + `"`

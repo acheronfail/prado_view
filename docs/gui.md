@@ -431,8 +431,16 @@ Remove the variable to return to the default.
 Pushing a stable `vMAJOR.MINOR.PATCH` tag builds all four targets and
 publishes the ZIPs with `update.json` and `update.json.sig`. Release
 publication is queued separately from ordinary CI.
-The macOS bundles are ad-hoc signed and unnotarized. The update signature
-is independent of Apple signing.
+Manual and tagged macOS builds use the
+[dist-tools Apple release action](https://github.com/acheronfail/dist-tools/tree/v1.2.1/actions/apple-release)
+to sign each app with Developer ID, submit it to Apple for notarization and
+staple the ticket before packaging. Both ZIPs must pass the updater tests
+before upload. If signing or notarization fails, the release stops.
+Local builds never submit anything to Apple.
+
+The Mac job uses `APPLE_NOTARY_AUTH_MODE=api-team` and the repository
+secrets synced by dist-tools. Apple signing is separate from signing the
+update manifest.
 
 The workflow embeds the repository name and the Actions variable
 `PRADOVIEW_UPDATE_PUBLIC_KEY`. Only the release signing step reads the
