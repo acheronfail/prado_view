@@ -168,7 +168,7 @@ runtime licenses. Output is ignored by Git:
 On Debian-based Linux systems, install the native prerequisites with
 `sudo apt-get install build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev`.
 
-The green injector-rail icon is shared by the header, browser favicon and native
+The silver Prado icon is shared by the header, browser favicon and native
 window. macOS bundles include `PradoView.icns` for Finder and the Dock; Windows
 builds embed a multi-resolution icon in the executable (set `WINDRES` if the
 MinGW resource compiler is not on PATH; Zig supplies its own). Linux builds include `pradoview.svg` and a

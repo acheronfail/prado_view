@@ -46,7 +46,7 @@ def main():
     artwork.set('height', '128')
     for rect in artwork.findall('{http://www.w3.org/2000/svg}rect'):
         # Only remove the background's corners before applying the macOS mask;
-        # retain rounded details in the actual mark (e.g. the injector rail).
+        # retain rounded details in the vehicle silhouette.
         if rect.get('width') == '128' and rect.get('height') == '128':
             rect.set('rx', '0')
     mac_svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">

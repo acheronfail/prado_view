@@ -1,6 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="29" fill="#14856c"/>
-  <rect x="27" y="35" width="74" height="14" rx="7" fill="white"/>
-  <path d="M40 49v23M64 49v23M88 49v23" stroke="white" stroke-width="7" stroke-linecap="round"/>
-  <path d="m37 87-3 6m9-6 3 6m15-6-3 6m9-6 3 6m15-6-3 6m9-6 3 6" stroke="white" stroke-width="5" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Prado View</title>
+  <defs>
+    <linearGradient id="silver" x1="0" y1="0" x2="1" y2=".78">
+      <stop stop-color="#a0a6ad"/>
+      <stop offset=".18" stop-color="#e4e7e9"/>
+      <stop offset=".32" stop-color="#fafbfc"/>
+      <stop offset=".55" stop-color="#c3c8ce"/>
+      <stop offset=".68" stop-color="#adb3ba"/>
+      <stop offset=".89" stop-color="#e4e7e9"/>
+      <stop offset="1" stop-color="#c3c7cc"/>
+    </linearGradient>
+    <linearGradient id="light" x2="0" y2="1">
+      <stop stop-color="#fff" stop-opacity=".65"/>
+      <stop offset=".06" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".88" stop-color="#343a42" stop-opacity="0"/>
+      <stop offset="1" stop-color="#343a42" stop-opacity=".23"/>
+    </linearGradient>
+    <pattern id="grain" width="128" height="1" patternUnits="userSpaceOnUse">
+      <path stroke="#fff" stroke-opacity=".22" stroke-width=".25" d="M0 .25H128M0 .7H128"/>
+      <path stroke="#272d36" stroke-opacity=".1" stroke-width=".15" d="M0 .5H128"/>
+    </pattern>
+  </defs>
+  <rect width="128" height="128" rx="29" fill="url(#silver)"/>
+  <rect width="128" height="128" rx="29" fill="url(#grain)"/>
+  <rect width="128" height="128" rx="29" fill="url(#light)"/>
+  <g transform="translate(.5 -1)" fill="#343940" fill-rule="evenodd">
+    <!-- Roof rails, rear spare and the five-door 120 body. -->
+    <path d="M33 47l3-2h30l3 2zM23 57q-2 0-2 3v9q0 2 2 2h2l.3-14z"/>
+    <path d="M26 71l.5-14 2.5-8q.3-1 2-1h36q4 0 7.5 2.5L86 59l12 1.8q4.5.7 6 4.7l.5 4 1.5 1v3.8l-3 1.7-4 1
+      C98 63 79 63 78 77H51C50 63 31 63 30 76l-5-1-1-3z
+      M32 51l-2 6q0 1 1 1l12 1 1.5-8z
+      M48 51l-1.5 8 15.5.5-.5-8.5z
+      M64.5 51l.5 8.5h12v-2h3l-7-5q-2-1.5-5-1.5z
+      M96 63q1 4 4 4h3q-1-4-7-4z"/>
+    <path d="M52 78h25v1.5H52z
+      M49 77a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0
+      M44.5 77a4 4 0 1 0-8 0 4 4 0 1 0 8 0
+      M97 77a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0
+      M92.5 77a4 4 0 1 0-8 0 4 4 0 1 0 8 0"/>
+  </g>
 </svg>
