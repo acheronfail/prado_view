@@ -38,7 +38,7 @@
  type WarmStart={enabled:boolean;temperature:{raw:number;celsius:number;options:TemperatureOption[]};can_edit_temperature:boolean};
  type TemperatureOption={celsius:number;raw:number;actual:number};
  type Configuration={gas_temperature_changeover?:{enabled:boolean;temperature:{raw:number;celsius:number;options:{celsius:number;raw:number;actual:number}[]}};correction_map?:CorrectionMap;map_factor?:MapFactor;manual_corrections?:ManualCorrections;calibration_settings?:CalibrationSettings;injection_filter?:InjectionFilter;monofuel?:MonofuelSettings;valve_preactivation?:ValveSettings;strategy?:StrategySettings;level_sensor?:LevelSettings;engine_options?:EngineOptions;heating?:HeatingSettings;emergency_starts?:{allowed:number;can_edit:boolean};petrol_operation?:PetrolSettings;extra_injections?:ExtraSettings;bank_correction?:BankSettings;start_stop?:{enabled:boolean};changeover_overlap?:{milliseconds:number};cylinder_transition?:{injections:number};calibration_rpm?:number;transients?:TransientSettings;diagnostics?:DiagnosticSettings;warm_start?:WarmStart;sensors?:SensorSettings;corrections?:CorrectionCurve[];temperature?:TemperatureSettings;temperature_error?:string;pressure?:PressureSettings;pressure_error?:string;injector?:InjectorSettings;injector_error?:string;engine?:EngineSettings;engine_error?:string;map?:CalibrationMap;map_error?:string;temperature_options?:TemperatureOption[];changeover?:Changeover;name:string;source:'ecu'|'file'|'demo';session?:string;time:string;notes?:string;data:string;groups:{title:string;fields:{label:string;value:string|null;unit?:string}[]}[]};
- let {session,sample}:{session:State;sample?:Sample}=$props();
+ let {session,sample,backup,backUp}:{session:State;sample?:Sample;backup?:AbortController;backUp:()=>void}=$props();
  let pane=$state<'setup'|'map'|'corrections'|'calibration'>('setup'),mapEditing=$state(false),setupEditing=$state<'engine'|'injector'|'pressure'|'temperature'|'corrections'|'diagnostics'|'transients'|'bank'|'extra'|'petrol'|'heating'|'options'|'level'|'strategy'|'pressureSensor'|'valves'|'filter'|'calibrationSettings'|'manual'|'axes'|'factor'|'correctionMap'|null>(null);
  let sectionEditing=$state<string|null>(null);
  let collectingEdits:StagedSetting[]|null=null;
@@ -229,9 +229,14 @@
  {#snippet actions()}
  <div class="configuration-actions">
   <button class="button" class:primary={!configuration&&canRead} class:secondary={!!configuration||!canRead} onclick={read} disabled={!canRead||busy||saving||editing||draftEditing||!!progress}><Icon name="refresh" size={16}/>{busy?(editing?'Applying…':workingLabel):fileLoaded?'Compare with ECU':session.source==='demo'?'Load demo':'Read ECU'}</button>
+  {#if backup}
+   <button class="button secondary" onclick={()=>backup?.abort()}>Cancel backup</button>
+  {:else if session.can_save_configuration}
+   <button class="button secondary" onclick={backUp} disabled={busy||saving||editing||draftEditing||!!progress} title="Save the current ECU configuration as an .ml8 file">Back up ECU</button>
+  {/if}
   {#if fileLoaded}<button class="button secondary" onclick={()=>compareInput.click()} disabled={busy||saving||editing||draftEditing||!!progress}><Icon name="folder" size={17}/>Compare file</button>{/if}
   <button class="button secondary" onclick={()=>input.click()} disabled={busy||saving||editing||draftEditing||!!progress}><Icon name="folder" size={17}/>Open file</button>
-  {#if configuration}<button class="button secondary" onclick={save} disabled={!configuration||busy||saving||editing||draftEditing||!!progress}><Icon name="save" size={17}/>{saving?'Saving…':'Save copy'}</button>{/if}
+  {#if configuration}<button class="button secondary" onclick={save} title="Save the loaded configuration as a file" disabled={!configuration||busy||saving||editing||draftEditing||!!progress}><Icon name="save" size={17}/>{saving?'Saving…':'Save copy'}</button>{/if}
  </div>
  {/snippet}
  {#if configuration}<header class="configuration-heading"><div><h1>Vehicle configuration</h1>{#if !editable&&!configuration?.engine&&!configuration?.injector&&!configuration?.strategy?.can_edit&&!comparison&&pane==='setup'}<span class="readonly">Read-only</span>{/if}</div>{@render actions()}</header>{/if}
