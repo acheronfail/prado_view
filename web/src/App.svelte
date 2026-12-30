@@ -416,9 +416,30 @@
  .recording-bar{display:flex;align-items:center;gap:14px;min-height:40px;margin-bottom:10px}
  .recording-bar strong{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
  .recording-bar .button{height:36px;min-width:110px}
- @media(max-width:940px){.recording-bar .button{padding-inline:9px}}
+ .stats-grid{margin:12px 0 16px;grid-template-columns:1fr 1fr 1.38fr 1fr}
+ .stat{padding:10px 16px}
+ .stat>span{font-size:12px}
+ .stat>div{margin-top:1px}
+ .fuel-stat{display:grid;grid-template-columns:1fr auto;column-gap:6px;align-items:center}
+ .fuel-stat>span,.fuel-stat>.fuel-value{grid-column:1}
+ .playback{min-width:120px}
+ @media(max-width:940px){
+  .stat{padding:10px}
+  .stat .fuel-value{font-size:16px}
+  .recording-bar .button{padding-inline:9px}
+ }
+ @media(max-width:760px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+ }
  .demo-badge{white-space:nowrap}
  .back{margin-right:auto}
+ .workspace-tabs button{font-weight:600}
+ .chart-controls{margin-left:auto}
+ .section-heading .fuel-state-legend{margin:0 0 0 8px}
+ @media(max-width:980px){
+  .section-heading{flex-wrap:wrap}
+  .section-heading .fuel-state-legend{order:3;width:100%;margin:0}
+ }
  .app-header .brand{white-space:nowrap}
  @media(max-width:1260px){
   .app-header{gap:10px;padding-inline:18px}
@@ -545,10 +566,17 @@
    <div class="stats-grid">
     <div class="stat"><span>Engine speed</span><div>{latest?.rpm?.toLocaleString()??'—'}<small>rpm</small></div></div>
     <div class="stat"><span>Gas pressure</span><div>{latest&&latest.mode!=='inactive'?latest.pressure.toFixed(2):'—'}<small>bar</small></div></div>
-    <div class="stat"><span>Fuel</span><div class="fuel-value"><i class:gas={latest?.mode==='gas'}></i>{modeName(latest?.mode)}</div>{#if latest}<FuelSwitch sample={latest} sessionState={session}/>{/if}</div>
+    <div class="stat fuel-stat"><span>Fuel</span><div class="fuel-value"><i class:gas={latest?.mode==='gas'}></i>{modeName(latest?.mode)}</div>{#if latest}<FuelSwitch sample={latest} sessionState={session}/>{/if}</div>
     <div class="stat"><span>Channel spread <small>{latest?.mode==='gas'?'gas':'petrol'}</small></span><div>{spread===null?'—':spread.toFixed(2)}<small>ms</small></div></div>
    </div>
-    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1><div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label><button class:paused={viewPaused} class="button secondary view-button" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">LPG checks</button></div></div>
+    <div class="section-heading" bind:this={chartToolbar}><h1>Telemetry</h1>
+   <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
+    <strong>Fuel state</strong>
+    {#each Object.entries(fuelStates) as [mode,state] (mode)}
+     <span><span class="fuel-state-swatch" class:waiting={mode==='waiting'} style:background-color={$signalColor(state.fill)} aria-hidden="true"></span>{state.label}</span>
+    {/each}
+   </div>
+   <div class="chart-controls"><label class="window-control"><span class="sr-only">Chart window</span><select aria-label="Chart window" value={windowSeconds} onchange={changeWindow}><option value={15}>15 seconds</option><option value={60}>1 minute</option><option value={300}>5 minutes</option><option value={1800}>30 minutes</option></select></label><button class:paused={viewPaused} class="button secondary view-button playback" onclick={()=>isActive?pause():resetView()} disabled={!samples.length||(!isActive&&!zoom&&!reviewing)}><Icon name={viewPaused?'play':'pause'} size={16}/>{!isActive?'Reset view':viewPaused?'Resume live':'Pause view'}</button><button class:diagnostics-selected={checksOpen} class="button secondary view-button" bind:this={diagnosticsButton} onclick={toggleDiagnostics} aria-expanded={checksOpen} aria-controls="diagnostics-panel">LPG checks</button></div></div>
    {#if timelineID&&timelineDuration>0}
     <div class="recording-timeline">
      <div class="timeline-heading">
@@ -589,12 +617,6 @@
      </form>
     {/if}
    {/if}
-   <div class="fuel-state-legend" role="group" aria-label="Fuel state legend">
-    <strong>Fuel state</strong>
-    {#each Object.entries(fuelStates) as [mode,state] (mode)}
-     <span><span class="fuel-state-swatch" class:waiting={mode==='waiting'} style:background-color={$signalColor(state.fill)} aria-hidden="true"></span>{state.label}</span>
-    {/each}
-   </div>
    <div class="analysis-workspace" class:diagnostics-open={checksOpen&&!!latest}>
    {#if latest}<aside id="diagnostics-panel" class="diagnostics-panel" hidden={!checksOpen} aria-label="LPG checks">{#key session.session}<Checks sample={latest} state={session} sessionId={session.session} onClose={closeDiagnostics}/>{/key}</aside>{/if}
    <section class="chart-stack" aria-label="Telemetry charts">

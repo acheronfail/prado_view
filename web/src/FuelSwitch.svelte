@@ -14,4 +14,4 @@
  <button onclick={change} disabled={busy||unavailable}>{busy?'Switching…':target==='gas'?'Use gas':'Use petrol'}</button>
  {#if error}<p role="alert">{error}</p>{/if}
 {/if}
-<style>button{font:inherit;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 10px;margin-top:8px;cursor:pointer}button:disabled{opacity:.45;cursor:default}p{font-size:12px;line-height:1.4;color:var(--danger);margin:8px 0 0}</style>
+<style>button{font:inherit;font-size:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--text);padding:6px 10px;white-space:nowrap;grid-column:2;grid-row:1/3;min-height:34px;cursor:pointer}button:hover:enabled{background:var(--inset)}button:disabled{opacity:.45;cursor:default}p{grid-column:1/-1;font-size:12px;line-height:1.4;color:var(--danger);margin:8px 0 0}</style>
