@@ -416,6 +416,12 @@ the tests and uploads development ZIPs for macOS arm64 and amd64, Windows
 amd64 and Linux amd64 as workflow artifacts. Manual runs never publish,
 even when started from a tag.
 
+One `macos-26-intel` runner builds both Mac archives. It checks and builds
+the frontend once, then signs, packages and tests each architecture
+separately. If Intel runners are busy, set the repository Actions variable
+`PRADOVIEW_MACOS_RUNNER` to `macos-26` for Apple Silicon on subsequent runs.
+Remove the variable to return to the default.
+
 Pushing a stable `vMAJOR.MINOR.PATCH` tag builds all four targets and
 publishes the ZIPs with `update.json` and `update.json.sig`. Release
 publication is queued separately from ordinary CI.
