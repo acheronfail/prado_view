@@ -37,6 +37,28 @@ bin/PradoView.app/Contents/MacOS/PradoView obd-srs --ble OBD-AUS \
   --trace "$HOME/Desktop/prado-srs-$(date +%Y%m%d-%H%M%S).jsonl"
 ```
 
+## Compare seat positions with OBD-AUS
+
+[Toyota NCF233E, BE-74](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/ncf/ncf233e/m_be_0071.pdf#page=4)
+describes a two-state seat rail sensor. We have no verified live seat data
+identifier for this ECU. This experiment compares the same three diagnostic
+requests already used by the snapshot reader.
+
+1. With the car parked, ignition on, engine off and jumper removed, open
+   **Diagnostics → Compare seat positions**. Keep the buckle state unchanged.
+2. Move the driver's seat fully forward, let it stop and capture. Repeat
+   fully rearward, then fully forward again. Keep clear of the seat rails.
+3. Expand **Raw frames** and use **Copy frames** before leaving the screen.
+   The comparison itself stays in memory. There is no need to clear codes
+   or disconnect anything.
+
+For 21E1 and 21E2, a mask marks bits that flipped on the rearward reading
+and returned on the final forward reading. Bytes are numbered from one
+after the identifier. Framing and checksums are excluded. Service 13 is
+compared separately as fault information. Repeat any apparent pattern to
+check reproducibility. A change could reflect an intermittent fault.
+Identical data cannot establish whether the sensor is working.
+
 ## Compare readings after a clear request
 
 Clearing may erase **all SRS fault history** and cannot repair a fault.
