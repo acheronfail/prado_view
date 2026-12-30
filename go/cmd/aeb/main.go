@@ -27,6 +27,7 @@ const usage = `aeb — experimental AEB2001N protocol research client
 
   aeb inspect PATH                      Inspect a Windows EXE/DLL offline
   aeb ports                             List serial port candidates
+  aeb obd-srs --ble OBD-AUS             Experimental read-only Toyota SRS snapshot (or --device PATH)
   aeb obd-trims --device PATH           Log early Prado engine fuel trims as CSV
   aeb obd-trims --ble OBD-AUS             Connect via BLE on macOS
   aeb decode --hex HEX                  Validate an ACK/count/payload/checksum response
@@ -85,6 +86,8 @@ func run(ctx context.Context, args []string, out, errout io.Writer) error {
 	switch args[0] {
 	case "gui":
 		return runGUI(ctx, args[1:], out, errout)
+	case "obd-srs":
+		return runOBDSRS(ctx, args[1:], out, errout)
 	case "obd-trims":
 		return runOBDTrims(ctx, args[1:], out, errout)
 	case "help", "-h", "--help":

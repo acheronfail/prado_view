@@ -1,0 +1,103 @@
+package obd
+
+import (
+	"bytes"
+	"context"
+	"fmt"
+	"io"
+	"strings"
+	"testing"
+	"testing/iotest"
+)
+
+func srsFrame(payload ...byte) string {
+	raw := append([]byte{0x80 + byte(len(payload)), 0xf0, 0x58}, payload...)
+	var check byte
+	for _, v := range raw {
+		check += v
+	}
+	return fmt.Sprintf("%X", append(raw, check))
+}
+
+// Synthetic ELM replies only. The exact outgoing transcript is a safety
+// invariant, including on failure and when BLE splits every byte.
+func testSRS(t *testing.T, commands, replies []string) (SRSReport, error) {
+	t.Helper()
+	setup := []string{"ATZ", "ATE0", "ATL0", "ATH1", "ATM0", "ATIB96", "ATIIA58", "ATSH8158F0", "ATTP4", "ATAL"}
+	rx := "ATZ\rELM327 v1.5\r>ATE0\rOK\r>" + strings.Repeat("OK\r>", len(setup)-2)
+	for _, reply := range replies {
+		rx += reply + "\r>"
+	}
+	var tx bytes.Buffer
+	port := struct {
+		io.Reader
+		io.Writer
+	}{iotest.OneByteReader(strings.NewReader(rx + "OK\r>")), &tx}
+	result, err := ReadPradoSRS(t.Context(), port)
+	want := strings.Join(append(append(setup, commands...), "ATPC"), "\r") + "\r"
+	if tx.String() != want {
+		t.Fatalf("sent %q, want %q, error %v", tx.String(), want, err)
+	}
+	return result, err
+}
+
+func TestReadSRS(t *testing.T) {
+	report, err := testSRS(t, []string{"21E1", "21E2", "13"}, []string{
+		"BUS INIT: ...OK\r84 F0 58 61 E1 00 00 0E", srsFrame(0x7f, 0x21, 0x12),
+		srsFrame(0x53, 1, 0x91, 0x53)})
+	if err != nil || report.Adapter != "ELM327 V1.5" || len(report.Reads) != 3 || report.Reads[1].Negative != "12" || strings.Join(report.Reads[2].Candidates, ",") != "B1153" {
+		t.Fatalf("%+v, %v", report, err)
+	}
+}
+
+func TestSRSFailClosed(t *testing.T) {
+	valid := srsFrame(0x61, 0xe1, 0, 0)
+	for _, bad := range []string{"", "NO DATA", "?", "BUS INIT: ...ERROR", "BUS INIT: ...OK", "BUFFER FULL",
+		"61E10000", "84F05861E10000FF", "83F05861E100000E",
+		"84F01361E100000E", "84F15861E100000E", srsFrame(0x61, 0xe2, 0, 0),
+		srsFrame(0x7f, 0x13, 0x12), srsFrame(0x7f, 0x21, 0x78),
+		valid + "\rNO DATA", valid + "\r" + srsFrame(0x7f, 0x21, 0x12)} {
+		if _, err := testSRS(t, []string{"21E1"}, []string{bad}); err == nil {
+			t.Errorf("accepted %q", bad)
+		}
+	}
+	report, err := testSRS(t, []string{"21E1", "21E2"}, []string{valid, "NO DATA"})
+	if err == nil || !strings.Contains(report.Error, "NO DATA") || len(report.Reads) != 1 {
+		t.Fatalf("expected partial result, got %+v %v", report, err)
+	}
+}
+
+func TestSRSNoGuessing(t *testing.T) {
+	report, err := testSRS(t, []string{"21E1", "21E2", "13"}, []string{
+		srsFrame(0x61, 0xe1, 0x91, 0x53), srsFrame(0x61, 0xe2, 0, 0), srsFrame(0x53, 0x91, 0x53)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range report.Reads {
+		if len(r.Candidates) != 0 || len(r.Frames) != 1 {
+			t.Fatalf("wrong interpretation %+v", r)
+		}
+	}
+	_, err = testSRS(t, []string{"21E1", "21E2", "13"}, []string{
+		srsFrame(0x7f, 0x21, 0x11), srsFrame(0x7f, 0x21, 0x31), srsFrame(0x7f, 0x13, 0x11)})
+	if err == nil {
+		t.Fatal("all requests declined")
+	}
+}
+
+func TestSRSSetupFailure(t *testing.T) {
+	var tx bytes.Buffer
+	port := struct {
+		io.Reader
+		io.Writer
+	}{strings.NewReader("ELM327 V1.5\r>?\r>"), &tx}
+	if _, err := ReadPradoSRS(t.Context(), port); err == nil || tx.String() != "ATZ\rATE0\r" {
+		t.Fatalf("adapter refusal %q %v", tx.String(), err)
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	tx.Reset()
+	if _, err := ReadPradoSRS(ctx, port); err == nil || tx.Len() != 0 {
+		t.Fatalf("cancel %q %v", tx.String(), err)
+	}
+}

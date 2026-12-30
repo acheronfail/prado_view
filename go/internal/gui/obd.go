@@ -64,6 +64,13 @@ func (c *Controller) DisconnectOBD() {
 	}
 }
 
+func (c *Controller) openOBD(ctx context.Context, name string) (io.ReadWriteCloser, error) {
+	if c.options.OpenOBD != nil {
+		return c.options.OpenOBD(ctx, name)
+	}
+	return obdble.Open(ctx, name, 25*time.Second)
+}
+
 func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, compressor bool, done chan struct{}) {
 	var failure error
 	defer func() {
@@ -83,13 +90,7 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 		}
 		close(done)
 	}()
-	open := c.options.OpenOBD
-	if open == nil {
-		open = func(ctx context.Context, name string) (io.ReadWriteCloser, error) {
-			return obdble.Open(ctx, name, 25*time.Second)
-		}
-	}
-	port, err := open(ctx, name)
+	port, err := c.openOBD(ctx, name)
 	if err != nil {
 		failure = err
 		return
@@ -155,6 +156,22 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 }
 
 func obdRoutes(mux *http.ServeMux, c *Controller) {
+	mux.HandleFunc("POST /api/obd/srs", func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Device string `json:"device"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1024)).Decode(&body); err != nil || body.Device == "" || len(body.Device) > 100 {
+			fail(w, 400, fmt.Errorf("choose an OBD Bluetooth adapter"))
+			return
+		}
+		report, err := c.ReadSRS(r.Context(), body.Device)
+		if err != nil && report.Error == "" {
+			fail(w, 409, err)
+			return
+		}
+		// Preserve partial replies if a later read failed.
+		jsonOut(w, report)
+	})
 	mux.HandleFunc("POST /api/obd/scan", func(w http.ResponseWriter, r *http.Request) {
 		if !c.obdScan.TryLock() {
 			fail(w, 409, fmt.Errorf("Bluetooth scan already in progress"))

@@ -41,6 +41,12 @@ go build -o /tmp/aeb ./cmd/aeb
 /tmp/aeb catalog --filter TInj
 ```
 
+## Prado 120 airbag diagnostics
+
+See [Prado SRS snapshot](docs/prado-srs.md) to try one experimental read
+with the engine OBD connection idle, either from GasScope or with
+`obd-srs --ble OBD-AUS`. Vehicle compatibility is unconfirmed.
+
 ## Early Prado engine fuel trims
 
 `obd-trims` is an experimental logger for the Toyota engine ECU using an

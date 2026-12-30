@@ -36,12 +36,47 @@ func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) erro
 	if fs.NArg() != 0 || (*device == "") == (*ble == "") || *count < 0 || *interval < 0 {
 		return fmt.Errorf("usage: aeb obd-trims (--device PATH | --ble NAME) [--baud N] [--count N] [--interval DURATION] [--trace PATH]")
 	}
+	return withOBDPort(ctx, *device, *ble, *baud, *trace, func(transport io.ReadWriter) error {
+		if *probe {
+			client, err := obd.ConnectPrado(ctx, transport)
+			if err != nil {
+				return err
+			}
+			encoder := json.NewEncoder(out)
+			for i := 0; *count == 0 || i < *count; i++ {
+				replies, err := client.ProbeCompressor(ctx)
+				if err != nil {
+					return err
+				}
+				for _, reply := range replies {
+					if err := encoder.Encode(reply); err != nil {
+						return err
+					}
+				}
+				if *count > 0 && i+1 == *count {
+					break
+				}
+				timer := time.NewTimer(*interval)
+				select {
+				case <-ctx.Done():
+					timer.Stop()
+					return nil
+				case <-timer.C:
+				}
+			}
+			return nil
+		}
+		return writeOBDTrims(ctx, transport, out, *count, *interval, *full, *diagnostics, *compressor)
+	})
+}
+
+func withOBDPort(ctx context.Context, device, ble string, baud int, trace string, run func(io.ReadWriter) error) error {
 	var port io.ReadWriteCloser
 	var err error
-	if *ble != "" {
-		port, err = obdble.Open(ctx, *ble, 25*time.Second)
+	if ble != "" {
+		port, err = obdble.Open(ctx, ble, 25*time.Second)
 	} else {
-		port, err = serial.Open(*device, *baud, 5*time.Second)
+		port, err = serial.Open(device, baud, 5*time.Second)
 	}
 	if err != nil {
 		return err
@@ -49,44 +84,15 @@ func runOBDTrims(ctx context.Context, args []string, out, errout io.Writer) erro
 	defer port.Close()
 
 	var transport io.ReadWriter = port
-	if *trace != "" {
-		file, err := os.OpenFile(*trace, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+	if trace != "" {
+		file, err := os.OpenFile(trace, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
 		if err != nil {
 			return err
 		}
 		defer file.Close()
 		transport = &traced{ReadWriter: port, encoder: json.NewEncoder(file)}
 	}
-	if *probe {
-		client, err := obd.ConnectPrado(ctx, transport)
-		if err != nil {
-			return err
-		}
-		encoder := json.NewEncoder(out)
-		for i := 0; *count == 0 || i < *count; i++ {
-			replies, err := client.ProbeCompressor(ctx)
-			if err != nil {
-				return err
-			}
-			for _, reply := range replies {
-				if err := encoder.Encode(reply); err != nil {
-					return err
-				}
-			}
-			if *count > 0 && i+1 == *count {
-				break
-			}
-			timer := time.NewTimer(*interval)
-			select {
-			case <-ctx.Done():
-				timer.Stop()
-				return nil
-			case <-timer.C:
-			}
-		}
-		return nil
-	}
-	return writeOBDTrims(ctx, transport, out, *count, *interval, *full, *diagnostics, *compressor)
+	return run(transport)
 }
 
 func writeOBDTrims(ctx context.Context, transport io.ReadWriter, out io.Writer, count int, interval time.Duration, full bool, diagnostics bool, compressor bool) error {
