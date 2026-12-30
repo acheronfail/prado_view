@@ -204,7 +204,11 @@ func TestDemoInjectorHTTPAndExpiry(t *testing.T) {
 
 func TestControllerFaultClearEvidenceReplayAndCounters(t *testing.T) {
 	c := testController(t)
-	c.options.DemoHistory = 15 * time.Second
+	c.options.testSource = func() reader {
+		d := newDemo()
+		d.faults[0], d.faultSeeded = 1, true
+		return d
+	}
 	if err := c.Start("demo", ""); err != nil {
 		t.Fatal(err)
 	}

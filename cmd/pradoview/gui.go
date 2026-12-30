@@ -7,7 +7,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/acheronfail/prado_view/internal/desktop"
 	"github.com/acheronfail/prado_view/internal/gui"
@@ -26,7 +25,6 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 	browser := fs.Bool("browser", false, "open the system browser instead of a native window")
 	data := fs.String("data-dir", "", "session storage (default: user application data)")
 	device := fs.String("device", "", "additional explicit serial device if OS discovery omits it")
-	demoHistory := fs.Duration("demo-history", 0, "seed up to 30m of simulated data for offline chart stress testing")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}
@@ -46,10 +44,7 @@ func runGUI(ctx context.Context, args []string, out, errout io.Writer) error {
 		}
 		exports = filepath.Join(home, "Downloads")
 	}
-	if *demoHistory < 0 || *demoHistory > 30*time.Minute {
-		return fmt.Errorf("--demo-history must be between 0 and 30m")
-	}
-	options := gui.Options{DataDir: *data, ExportDir: exports, DemoHistory: *demoHistory}
+	options := gui.Options{DataDir: *data, ExportDir: exports}
 	if *device != "" {
 		options.Ports = func() ([]string, error) {
 			ports, err := serial.Ports()

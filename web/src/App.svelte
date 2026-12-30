@@ -84,7 +84,6 @@
  const recordingTitle=$derived.by(()=>{
   if(session.status==='replay')return session.title||'Opened recording';
   if(screen==='playback')return standaloneOBD?'OBD recording':'Recorded session';
-  if(session.simulated)return 'Demonstration';
   return 'Gas ECU';
  });
  const standaloneHistory=$derived.by(()=>{
@@ -160,9 +159,9 @@
   return vals.length>1?Math.max(...vals)-Math.min(...vals):null;
  });
  const locked=$derived(busy||obd.busy||switching||installing||!!session.configuration_progress||!!session.calibration?.active);
- function showTelemetry(view:'lpg'|'playback'){
+ function showPlayback(){
   page='live';
-  screen=view;
+  screen='playback';
   window.scrollTo(0,0);
  }
  async function switchScreen(target:Workspace,scan=false){
@@ -171,8 +170,7 @@
   error='';
   try{
    if(screen==='lpg'&&isActive){
-    if(session.source==='demo')await api('stop',{});
-    else if(isLive&&session.injector?.supported){
+    if(isLive&&session.injector?.supported){
      // End supervised overrides before hiding their controls. This is a
      // no-op on the ECU when the session owns no overrides.
      await api('injector',{session:session.session,operation:'restore'});
@@ -206,7 +204,7 @@
  }
  function applyState(s:State){
   // File launches and native Open Document events bypass the landing screen.
-  if(s.status==='replay'&&s.session!==lastSession)showTelemetry('playback');
+  if(s.status==='replay'&&s.session!==lastSession)showPlayback();
   if(s.timeline?.id!==session.timeline?.id){
    timelineOpen=false;
    placingMarker=false;
@@ -260,8 +258,8 @@
   });
   return()=>{stopPolling();headerObserver.disconnect();stream.close();clearTimeout(toastTimer);cancelWindowLoad();};
  });
- async function start(kind:'serial'|'demo'){
-  if(busy)return;busy=true;error='';try{await api('connect',{source:kind,device:kind==='serial'?device:''});if(kind==='demo')showTelemetry('lpg');}catch(e){error=(e as Error).message;}finally{busy=false;}
+ async function start(){
+  if(busy)return;busy=true;error='';try{await api('connect',{source:'serial',device});}catch(e){error=(e as Error).message;}finally{busy=false;}
  }
  async function stop(){busy=true;error='';try{await api('stop',{});}catch(e){error=(e as Error).message;}finally{busy=false;}}
  async function record(){busy=true;error='';try{await api('recording',{session:session.session,recording:!session.recording});}catch(e){error=(e as Error).message;}finally{busy=false;}}
@@ -445,15 +443,15 @@
  @media(max-width:760px){
   .stats-grid{grid-template-columns:1fr 1fr}
  }
- .demo-badge{white-space:nowrap}
+ .simulation-badge{white-space:nowrap}
  .workspace-tabs button{font-weight:600;color:var(--muted)}
  .workspace-tabs button:disabled:not(.selected){opacity:.58;cursor:default}
  .workspace-tabs button:disabled:hover:not(.selected){background:transparent}
  .workspace-tabs button.selected{opacity:1;cursor:default}
  .recording-bar{flex-wrap:wrap}
  .record-status b{min-width:42px}
- @media(max-width:800px){.header-actions .record-status span{display:none}.app-header:has(.demo-badge) .brand span{display:none}}
- @media(max-width:530px){.header-actions{flex-wrap:wrap;justify-content:flex-end;flex:1}.header-actions .demo-badge{display:none}.record-status b{display:none}}
+ @media(max-width:800px){.header-actions .record-status span{display:none}.app-header:has(.simulation-badge) .brand span{display:none}}
+ @media(max-width:530px){.header-actions{flex-wrap:wrap;justify-content:flex-end;flex:1}.header-actions .simulation-badge{display:none}.record-status b{display:none}}
  .section-heading{flex-wrap:wrap;margin-bottom:8px}
  .chart-controls{margin-left:auto;flex-wrap:wrap}
  .marker-placement[aria-pressed=true]{color:var(--accent);background:var(--accent-bg)}
@@ -524,7 +522,7 @@
    {/if}
   </nav>
   <div class="header-actions" inert={switching}>
-   {#if session.simulated&&screen!=='connections'}<span class="demo-badge">Demo data</span>{/if}
+   {#if session.simulated&&screen==='playback'}<span class="simulation-badge">Simulated data</span>{/if}
    {#if session.recording}
     <span class="record-status" title="Telemetry recording"><i></i><span>Recording</span><b>{elapsedLabel(recordingElapsed)}</b></span>
    {/if}
@@ -574,8 +572,8 @@
   {#if toast}<div class="message success" role="status"><Icon name="check"/><span>{toast}</span><button class="icon-button" aria-label="Dismiss notification" onclick={()=>toast=''}><Icon name="close" size={17}/></button></div>{/if}
   {#if screen==='connections'}
    <Connections {access} {obd} {session} {ports} bind:device disabled={!connected||locked} {refresh}
-    toggleGas={()=>isActive?stop():start('serial')} inspect={()=>switchScreen('lpg')} review={()=>showTelemetry('playback')}
-    diagnose={scan=>switchScreen('diagnostics',scan)} demo={()=>start('demo')} openFile={()=>fileInput.click()}/>
+    toggleGas={()=>isActive?stop():start()} inspect={()=>switchScreen('lpg')} review={showPlayback}
+    diagnose={scan=>switchScreen('diagnostics',scan)} openFile={()=>fileInput.click()}/>
   {:else if screen==='diagnostics'}
    <Diagnostics {obd} {startScan} disabled={switching||!connected||installing} bind:reading={readingDiagnostics}/>
   {:else}

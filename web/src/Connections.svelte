@@ -8,14 +8,14 @@
  import type {State} from './types';
  import {active} from './types';
 
- let {access,review,obd,session,ports,device=$bindable(),disabled,refresh,toggleGas,inspect,diagnose,demo,openFile}:{
+ let {access,review,obd,session,ports,device=$bindable(),disabled,refresh,toggleGas,inspect,diagnose,openFile}:{
   access:{lpg:boolean;diagnostics:boolean};review:()=>void;obd:OBDConnection;session:State;ports:string[];device:string;disabled:boolean;
-  refresh:()=>void;toggleGas:()=>void;inspect:()=>void;diagnose:(scan?:boolean)=>void;demo:()=>void;openFile:()=>void;
+  refresh:()=>void;toggleGas:()=>void;inspect:()=>void;diagnose:(scan?:boolean)=>void;openFile:()=>void;
  }=$props();
  const gas=$derived(active(session.status));
  const extras=$derived([obd.diagnostics&&'Long-term trims, coolant and speed',obd.compressor&&'A/C compressor'].filter(Boolean).join(' · '));
  const logging=$derived(gas||obd.active);
- const gasStatus=$derived(session.status==='connecting'?'Connecting…':session.status==='stopping'?'Disconnecting…':gas?(session.simulated?'Demo':'Connected'):'Disconnected');
+ const gasStatus=$derived(session.status==='connecting'?'Connecting…':session.status==='stopping'?'Disconnecting…':gas?'Connected':'Disconnected');
 </script>
 <section class="connections" aria-labelledby="connections-title">
  <div class="intro">
@@ -76,7 +76,6 @@
    <button class="button secondary" disabled={disabled} onclick={review}><Icon name="clock" size={16}/>Review last recording</button>
   {/if}
   <button class="button quiet" {disabled} onclick={openFile}><Icon name="folder" size={17}/>Open recording</button>
-  <button class="button quiet" {disabled} onclick={demo}><Icon name="play" size={17}/>Try the demo</button>
  </div>
  {/if}
 </section>

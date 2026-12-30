@@ -144,11 +144,9 @@ func (c *Controller) runOBD(ctx context.Context, name string, diagnostics bool, 
 			c.obdState.Status = "connected"
 			c.obdState.Sample = &sample
 			// Serial snapshots already carry the latest OBD cycle. Save OBD
-			// on its own when those snapshots are unavailable. Demo history
-			// is backfilled before adding any current OBD readings.
+			// on its own when those snapshots are unavailable.
 			gasSuppliesOBD := c.state.Source == "serial" && (c.state.Status == "live" || c.state.Status == "recording")
-			fillingDemoHistory := c.state.Source == "demo" && c.state.Status == "connecting"
-			if !gasSuppliesOBD && !fillingDemoHistory {
+			if !gasSuppliesOBD {
 				s := telemetry.Snapshot{Time: sample.Time, Engine: &sample, EngineOnly: true}
 				if err := c.captureSampleLocked(s, true); err != nil {
 					c.obdState.Error = fmt.Sprintf("Save recording: %v", err)

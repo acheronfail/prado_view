@@ -57,7 +57,7 @@
  const inactiveChangeover=$derived(mode==='gas'||mode==='monofuel');
  const draftEditing=$derived(mapEditing||setupEditing!==null||sectionEditing!==null||editing);
  const live=$derived(session.status==='live'||session.status==='recording');
- const canRead=$derived(live&&(session.can_save_configuration||session.source==='demo'));
+ const canRead=$derived(live&&session.can_save_configuration);
  const progress=$derived(session.configuration_progress??(session.calibration?.active?{stage:session.calibration.stage,completed:session.calibration.percent,total:100}:undefined));
  const percent=$derived(progress&&progress.total>0?Math.min(100,Math.floor(progress.completed/progress.total*100)):null);
  const editable=$derived(!!configuration?.changeover&&!invalidated);
@@ -135,7 +135,7 @@
   if(!comparison||comparison.source!=='ecu'||!comparison.comparison.can_restore||comparisonInvalidated||busy)return;
   const candidate=comparison,id=++request,sessionId=session.session;abort?.abort();abort=new AbortController();busy=true;error='';notice='';workingLabel='Loading…';
   try{const result=await response(await fetch('api/configuration/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:sessionId,expected:candidate.current.data,target:candidate.target.data,...(candidate.level_range?{level_range:candidate.level_range}:{}),...(candidate.strategy_edit?{strategy_edit:candidate.strategy_edit}:{}),...(candidate.heating_edit?{heating_edit:candidate.heating_edit}:{})}),signal:abort.signal}));
-   if(id===request&&sessionId===session.session){configuration=result.configuration;comparison=null;openedFileName='';notice=`${configuration?.source==='demo'?'Demo configuration loaded.':'Configuration loaded and verified.'} Backup saved to ${result.folder.split(/[\\/]/).filter(Boolean).pop()}.`;}
+   if(id===request&&sessionId===session.session){configuration=result.configuration;comparison=null;openedFileName='';notice=`Configuration loaded and verified. Backup saved to ${result.folder.split(/[\\/]/).filter(Boolean).pop()}.`;}
   }catch(e){if(id===request&&(e as Error).name!=='AbortError'){comparisonInvalidated=true;error=`${(e as Error).message.replace(/[.]+$/,'')}. Compare with the ECU again before loading.`;}}
   finally{if(id===request)busy=false;}
  }
@@ -188,7 +188,7 @@
    const target=await stageSettings(original,steps,async(kind,body)=>response(await fetch('api/configuration/'+kind,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:abort!.signal})));
    const result=await response(await fetch('api/configuration/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(wasLive?{session:sessionId,target:target.data,...(levelRange?{level_range:levelRange}:{}),...(strategy?{strategy_edit:strategy}:{}),...(heating?{heating_edit:heating}:{})}:{current:original.data,target:target.data,...(strategy?{strategy_edit:strategy}:{}),...(heating?{heating_edit:heating}:{})}),signal:abort.signal}));
    if(id!==request||(wasLive&&sessionId!==session.session))return false;
-   configuration=result.target;comparison=result;comparisonInvalidated=false;leftFileName=wasLive?(session.source==='demo'?'Demo ECU':'ECU'):(openedFileName||original.name);openedFileName='Edited configuration';await tick();comparisonElement?.scrollIntoView({block:'start'});comparisonElement?.focus({preventScroll:true});return true;
+   configuration=result.target;comparison=result;comparisonInvalidated=false;leftFileName=wasLive?'ECU':(openedFileName||original.name);openedFileName='Edited configuration';await tick();comparisonElement?.scrollIntoView({block:'start'});comparisonElement?.focus({preventScroll:true});return true;
   }catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;return false;}finally{if(id===request)busy=false;}
  }
  function sectionDisabled(title:string,allowed:string[]=[]){return busy||saving||!!progress||invalidated||(sectionEditing!==null&&sectionEditing!==title)||(setupEditing!==null&&!allowed.includes(setupEditing))||(editing&&sectionEditing!==title);}
@@ -209,7 +209,7 @@
   if(busy)return;const candidate=fileLoaded?configuration:null,id=++request,sessionId=session.session;abort?.abort();abort=new AbortController();busy=true;error='';notice='';comparisonInvalidated=!!candidate;workingLabel=candidate?'Comparing…':'Reading…';
   try{
    const data=await response(await fetch(candidate?'api/configuration/compare':'api/configuration/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(candidate?{session:sessionId,target:candidate.data}:{session:sessionId}),signal:abort.signal}));
-   if(id===request&&sessionId===session.session){if(candidate){comparison=data;comparisonInvalidated=false;leftFileName=session.source==='demo'?'Demo ECU':'ECU';}else{configuration=data;comparison=null;}invalidated=false;cancelEdit();}
+   if(id===request&&sessionId===session.session){if(candidate){comparison=data;comparisonInvalidated=false;leftFileName='ECU';}else{configuration=data;comparison=null;}invalidated=false;cancelEdit();}
   }catch(e){if(id===request&&(e as Error).name!=='AbortError')error=(e as Error).message;}finally{if(id===request)busy=false;}
  }
 
@@ -228,7 +228,7 @@
 <section class="configuration-workspace" aria-label="Vehicle configuration">
  {#snippet actions()}
  <div class="configuration-actions">
-  <button class="button" class:primary={!configuration&&canRead} class:secondary={!!configuration||!canRead} onclick={read} disabled={!canRead||busy||saving||editing||draftEditing||!!progress}><Icon name="refresh" size={16}/>{busy?(editing?'Applying…':workingLabel):fileLoaded?'Compare with ECU':session.source==='demo'?'Load demo':'Read ECU'}</button>
+  <button class="button" class:primary={!configuration&&canRead} class:secondary={!!configuration||!canRead} onclick={read} disabled={!canRead||busy||saving||editing||draftEditing||!!progress}><Icon name="refresh" size={16}/>{busy?(editing?'Applying…':workingLabel):fileLoaded?'Compare with ECU':'Read ECU'}</button>
   {#if backup}
    <button class="button secondary" onclick={()=>backup?.abort()}>Cancel backup</button>
   {:else if session.can_save_configuration}
@@ -244,7 +244,7 @@
  {#if error}<div class="message error" role="alert"><Icon name="alert" size={17}/><span>{error}</span></div>{/if}
  {#if notice}<div class="message success" role="status"><Icon name="check" size={17}/><span>{notice}</span></div>{/if}
  {#if configuration}
-  <div class="configuration-source"><strong>{configuration.name}</strong><span class:demo={configuration.source==='demo'}>{!configuration.session&&openedFileName==='Edited configuration'?(configuration.source==='demo'?'Demo draft':'Draft configuration'):configuration.source==='file'?'Configuration file':configuration.source==='demo'?'Demo settings':'ECU snapshot'}</span><time>{new Date(configuration.time).toLocaleTimeString()}</time></div>
+  <div class="configuration-source"><strong>{configuration.name}</strong><span class:demo={configuration.source==='demo'}>{!configuration.session&&openedFileName==='Edited configuration'?(configuration.source==='demo'?'Simulated draft':'Draft configuration'):configuration.source==='file'?'Configuration file':configuration.source==='demo'?'Simulated settings':'ECU snapshot'}</span><time>{new Date(configuration.time).toLocaleTimeString()}</time></div>
   <nav class="configuration-tabs" aria-label="Configuration sections"><button class:chosen={pane==='setup'} aria-pressed={pane==='setup'} onclick={()=>{pane='setup';window.scrollTo(0,0);}} disabled={draftEditing}>Setup</button><button class:chosen={pane==='map'} aria-pressed={pane==='map'} onclick={()=>{pane='map';window.scrollTo(0,0);}} disabled={editing||draftEditing}>Calibration map</button><button class:chosen={pane==='corrections'} aria-pressed={pane==='corrections'} onclick={()=>{pane='corrections';window.scrollTo(0,0);}} disabled={editing||draftEditing}>Corrections</button><button class:chosen={pane==='calibration'} aria-pressed={pane==='calibration'} onclick={()=>{pane='calibration';window.scrollTo(0,0);}} disabled={draftEditing}>Calibrate</button></nav>
   {#if pane==='calibration'}<CalibrationPanel {session} data={configuration.data} targetRPM={configuration.calibration_rpm} disabled={!live||configuration.session!==session.session||draftEditing||!!comparison||invalidated||busy||saving||!!progress}/>{#if configuration.calibration_settings&&(configuration.calibration_settings.parameters.length||configuration.calibration_settings.default_time)}<CalibrationSettingsPanel settings={configuration.calibration_settings} disabled={busy||saving||!!progress||invalidated||!!session.calibration?.active} onreview={desired=>reviewDraft('calibration-settings',{desired})} onediting={active=>{if(!sectionEditing)setupEditing=active?'calibrationSettings':null;}}/>{/if}{/if}
   {#if pane==='map'}
@@ -275,7 +275,7 @@
    {#if correctionMapDifferences.length}<details class="other-differences"><summary>Correction map ({correctionMapDifferences.length} values)</summary>{#if configuration.correction_map}<button class="edit-button" onclick={()=>{pane='map';mapView='correction';}} disabled={busy}>View map</button>{/if}<table><thead><tr><th>Cell</th><th>{leftFileName||'Current'}</th><th>{openedFileName||'Saved file'}</th></tr></thead><tbody>{#each correctionMapDifferences as d}{@const cell=d.key.match(/Prt0003(\d+)_(\d+)/)!}<tr><th>Row {Number(cell[1])+1} · Column {Number(cell[2])+1}{#if !d.supported}<small>Cannot load</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
    {#if otherDifferences.length}<details class="other-differences"><summary>Other settings ({otherDifferences.length})</summary><table><tbody>{#each otherDifferences as d}<tr><th><small>{d.section}</small>{d.label}{#if !d.supported}<small>Cannot load</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
    {#if unavailableDifferences.length}<details class="other-differences"><summary>Not supported by this ECU ({unavailableDifferences.length})</summary><table><tbody>{#each unavailableDifferences as d}<tr><th><small>{d.section}</small>{d.label}{#if !d.supported}<small>Cannot load</small>{/if}</th><td>{d.before}</td><td>{d.after}</td></tr>{/each}</tbody></table></details>{/if}
-   {#if comparison.source==='ecu'&&activeDifferences.length}<div class="edit-actions"><button class="button primary" onclick={loadConfiguration} disabled={busy||saving||draftEditing||!!progress||!canRead||!comparison.comparison.can_restore||comparisonInvalidated||comparison.session!==session.session}>{busy?'Loading…':session.source==='demo'?'Load into demo ECU':'Load into ECU'}</button></div>{/if}
+   {#if comparison.source==='ecu'&&activeDifferences.length}<div class="edit-actions"><button class="button primary" onclick={loadConfiguration} disabled={busy||saving||draftEditing||!!progress||!canRead||!comparison.comparison.can_restore||comparisonInvalidated||comparison.session!==session.session}>{busy?'Loading…':'Load into ECU'}</button></div>{/if}
   </section>{/if}
   <div class="configuration-groups" aria-busy={busy} hidden={!!comparison||pane!=='setup'}>{#each configuration.groups as group}<SettingsCard title={group.title} disabled={sectionDisabled(group.title)} onediting={active=>sectionEditing=active?group.title:null} onreview={reviewSection} editor={group.title==='Gas changeover'?{start:edit,cancel:cancelEdit,review:reviewChangeover,changed:()=>!!changes.length||monofuelChanged||monofuelParameterChanged||warmChanged||transitionChanged||overlapChanged||startStopChanged||emergencyChanged||gasTemperatureChanged,valid:()=>valid,enabled:()=>editable,priority:0}:undefined}>
     <dl>{#each group.fields.filter(f=>!(group.title==='Gas changeover'&&['Engine speed','Petrol-to-gas delay','Reducer temperature'].includes(f.label)&&(editing?inactiveChangeover:configuration?.changeover?.speed===0||configuration?.monofuel?.enabled))&&!(group.title==='Vehicle setup'&&((configuration?.engine&&f.label==='Cylinders')||(configuration?.injector&&f.label==='Gas injectors')||(configuration?.strategy&&['Injection strategy','Turbo adaptation'].includes(f.label))))) as field}<div><dt>{#if editing&&group.title==='Gas changeover'&&(['Changeover mode','Engine speed','Petrol-to-gas delay'].includes(field.label)||(field.label==='Reducer temperature'&&canEditTemperature))}<label for={'changeover-'+field.label.replace(/ /g,'-')}>{field.label}</label>{:else}{field.label}{/if}</dt><dd class:unavailable={field.value===null}>
@@ -316,7 +316,7 @@
   <div class="configuration-empty">
    <Icon name="settings" size={36}/>
    <h1>Vehicle configuration</h1>
-   <p>{canRead&&session.source==='demo'?'Load sample settings or open an AEB configuration file.':canRead?'Read the gas ECU or open an AEB configuration file.':'Open an AEB configuration file or connect the gas ECU to read its settings.'}</p>
+   <p>{canRead?'Read the gas ECU or open an AEB configuration file.':'Open an AEB configuration file or connect the gas ECU to read its settings.'}</p>
    {@render actions()}
   </div>
  {/if}

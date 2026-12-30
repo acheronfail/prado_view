@@ -154,14 +154,14 @@ type reader interface {
 	Close() error
 }
 type Options struct {
-	Updates     *DesktopUpdates
-	ScanOBD     func(context.Context, time.Duration) ([]obdble.Device, error)
-	OpenOBD     func(context.Context, string) (io.ReadWriteCloser, error)
-	DemoHistory time.Duration
-	DataDir     string
-	ExportDir   string
-	Ports       func() ([]string, error)
-	Open        func(string) (reader, error)
+	Updates    *DesktopUpdates
+	ScanOBD    func(context.Context, time.Duration) ([]obdble.Device, error)
+	OpenOBD    func(context.Context, string) (io.ReadWriteCloser, error)
+	testSource func() reader // Only populated by testController.
+	DataDir    string
+	ExportDir  string
+	Ports      func() ([]string, error)
+	Open       func(string) (reader, error)
 }
 type Controller struct {
 	obdScan            sync.Mutex
@@ -189,9 +189,6 @@ type Controller struct {
 }
 
 func New(options Options) (*Controller, error) {
-	if options.DemoHistory < 0 || options.DemoHistory > 30*time.Minute {
-		return nil, fmt.Errorf("demo history must be between 0 and 30m")
-	}
 	if options.Ports == nil {
 		options.Ports = serial.Ports
 	}
@@ -274,8 +271,8 @@ func (c *Controller) Connect(source, device string) error {
 }
 
 func (c *Controller) connect(source, device string, record bool) error {
-	if source != "demo" && source != "serial" {
-		return fmt.Errorf("choose a vehicle or demonstration")
+	if source != "serial" && !(source == "demo" && c.options.testSource != nil) {
+		return fmt.Errorf("choose a serial adapter")
 	}
 	if source == "serial" {
 		ports, err := c.options.Ports()
@@ -305,11 +302,6 @@ func (c *Controller) connect(source, device string, record bool) error {
 	c.done = make(chan struct{})
 	c.commands = make(chan injectorRequest, 1)
 	started := time.Now().UTC()
-	var demoHistory time.Duration
-	if source == "demo" && c.recording == nil {
-		demoHistory = c.options.DemoHistory
-		started = started.Add(-demoHistory)
-	}
 	next := State{Status: "connecting", Source: source, Simulated: source == "demo", Device: device, Started: started, Session: fmt.Sprintf("live-%d", time.Now().UnixNano())}
 	if c.recording != nil {
 		next.Started = c.state.Started
@@ -325,10 +317,10 @@ func (c *Controller) connect(source, device string, record bool) error {
 	}
 	c.state = next
 	c.sendLocked("state", c.snapshotLocked(true))
-	go c.run(ctx, source, device, started, demoHistory, record, c.done, c.commands)
+	go c.run(ctx, source, device, started, record, c.done, c.commands)
 	return nil
 }
-func (c *Controller) run(ctx context.Context, source, device string, started time.Time, demoHistory time.Duration, record bool, done chan struct{}, commands chan injectorRequest) {
+func (c *Controller) run(ctx context.Context, source, device string, started time.Time, record bool, done chan struct{}, commands chan injectorRequest) {
 	var failure error
 	defer func() {
 		c.mu.Lock()
@@ -348,9 +340,7 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 	}()
 	var r reader
 	if source == "demo" {
-		d := newDemo()
-		d.started = started
-		r = d
+		r = c.options.testSource()
 	} else {
 		r, failure = c.options.Open(device)
 	}
@@ -375,29 +365,13 @@ func (c *Controller) run(ctx context.Context, source, device string, started tim
 		failure = err
 		return
 	}
-	if d, ok := r.(*demo); ok {
-		for offset := time.Duration(0); offset < demoHistory; offset += 200 * time.Millisecond {
-			if ctx.Err() != nil {
-				return
-			}
-			s, err := d.at(ctx, started.Add(offset))
-			if err != nil {
-				failure = err
-				return
-			}
-			if err := c.captureSample(s, false); err != nil {
-				failure = err
-				return
-			}
-		}
-	}
 	c.mu.Lock()
 	if c.state.Status != "stopping" {
 		c.state.Status = "live"
 		if c.state.Recording {
 			c.state.Status = "recording"
 		}
-		c.sendLocked("state", c.snapshotLocked(demoHistory > 0))
+		c.sendLocked("state", c.snapshotLocked(false))
 	}
 	c.mu.Unlock()
 	for ctx.Err() == nil {

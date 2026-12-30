@@ -22,12 +22,29 @@ import (
 
 func testController(t *testing.T) *Controller {
 	t.Helper()
-	c, err := New(Options{DataDir: t.TempDir(), Ports: func() ([]string, error) { return []string{"test-port"}, nil }})
+	c, err := New(Options{
+		DataDir:    t.TempDir(),
+		Ports:      func() ([]string, error) { return []string{"test-port"}, nil },
+		testSource: func() reader { return newDemo() },
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(c.Close)
 	return c
+}
+
+func TestNoSimulationInDesktopController(t *testing.T) {
+	c, err := New(Options{DataDir: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	for _, start := range []func(string, string) error{c.Connect, c.Start} {
+		if err := start("demo", ""); err == nil {
+			t.Fatal("desktop controller accepted a simulated connection")
+		}
+	}
 }
 
 func TestCSVSensorEvidence(t *testing.T) {
