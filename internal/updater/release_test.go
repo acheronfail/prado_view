@@ -187,9 +187,17 @@ func TestPrepare(t *testing.T) {
 	f := newFeed(t, data)
 	r, err := check(t.Context(), f.base, f.key, "1.0.0", l.platform+"-amd64")
 	must(t, err)
-	s, err := r.prepare(t.Context(), exe, l)
+	var events []Progress
+	s, err := r.prepare(t.Context(), exe, l, func(p Progress) { events = append(events, p) })
 	must(t, err)
-	if _, err = r.prepare(t.Context(), exe, l); err == nil {
+	size := int64(len(data))
+	n := len(events)
+	if n < 4 || events[0] != (Progress{Phase: "download", Total: size}) ||
+		events[n-3] != (Progress{Phase: "download", Total: size, Received: size}) ||
+		events[n-2].Phase != "verify" || events[n-1].Phase != "unpack" {
+		t.Fatalf("unexpected update progress: %+v", events)
+	}
+	if _, err = r.prepare(t.Context(), exe, l, nil); err == nil {
 		t.Fatal("concurrent staging succeeded")
 	}
 	if got := string(read(t, filepath.Join(s.dir, l.executable))); got != "new" {
@@ -200,7 +208,7 @@ func TestPrepare(t *testing.T) {
 	s.Discard()
 	for _, bad := range [][]byte{data[:len(data)-1], append(data, 1), bytes.Repeat([]byte("x"), len(data))} {
 		write(t, filepath.Join(f.dir, r.asset.File), bad)
-		if _, err = r.prepare(t.Context(), exe, l); err == nil {
+		if _, err = r.prepare(t.Context(), exe, l, nil); err == nil {
 			t.Fatal("accepted corrupt ZIP")
 		}
 		absent(t, s.dir)
@@ -208,7 +216,7 @@ func TestPrepare(t *testing.T) {
 	if string(read(t, exe)) != "old" {
 		t.Fatal("overwrote original")
 	}
-	if _, err = r.prepare(t.Context(), exe+".renamed", l); err == nil {
+	if _, err = r.prepare(t.Context(), exe+".renamed", l, nil); err == nil {
 		t.Fatal("updated unexpected executable")
 	}
 }

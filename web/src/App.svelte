@@ -2,6 +2,7 @@
  import {signalColor} from './appearance';
  import {onMount,tick} from 'svelte';
  import Appearance from './Appearance.svelte';
+ import UpdateProgressBar,{type UpdateProgress} from './UpdateProgress.svelte';
  import Connections from './Connections.svelte';
  import Diagnostics from './Diagnostics.svelte';
  import {OBDConnection} from './obd-connection.svelte';
@@ -235,8 +236,9 @@
   }catch(e){if(manual)error=(e as Error).message;}
   finally{checking=false;}
  }
+ let updateProgress=$state.raw<UpdateProgress>();
  async function installUpdate(){
-  installing=true;
+  error='';toast='';updateProgress=undefined;installing=true;
   try{await api('updates/install/'+updateVersion,{});}
   catch(e){error=(e as Error).message;installing=false;}
  }
@@ -255,6 +257,9 @@
   stream.onopen=()=>connected=true;
   stream.onerror=()=>connected=false;
   stream.addEventListener('state',(e)=>{applyState(JSON.parse((e as MessageEvent).data));connected=true;});
+  stream.addEventListener('update-progress',e=>{
+   if(installing)updateProgress=JSON.parse((e as MessageEvent).data);
+  });
   stream.addEventListener('calibration',(e)=>{const update=JSON.parse((e as MessageEvent).data);if(update.session===session.session)session={...session,calibration:update.calibration};});
   stream.addEventListener('sample',(e)=>{
    const s:Sample=JSON.parse((e as MessageEvent).data);if(samples.length&&Date.parse(s.time)<=Date.parse(samples[samples.length-1].time))return;
@@ -568,11 +573,13 @@
   </footer>
  </dialog>
  <main inert={switching}>
-  {#if updateVersion}
+  {#if installing}
+   <UpdateProgressBar version={updateVersion} progress={updateProgress}/>
+  {:else if updateVersion}
    <div class="message success" role="status">
     <span>Prado View {updateVersion} is available. {isActive||obdActive?'Disconnect both adapters to update.':'Save any work before restarting.'}</span>
-    <button class="button secondary" disabled={!connected||locked||isActive||obdActive||readingDiagnostics} onclick={installUpdate}>{installing?'Updating…':'Install and restart'}</button>
-    <button class="icon-button" aria-label="Dismiss update" disabled={installing} onclick={()=>updateVersion=''}><Icon name="close" size={17}/></button>
+    <button class="button secondary" disabled={!connected||locked||checking||isActive||obdActive||readingDiagnostics} onclick={installUpdate}>Install and restart</button>
+    <button class="icon-button" aria-label="Dismiss update" onclick={()=>updateVersion=''}><Icon name="close" size={17}/></button>
    </div>
   {/if}
   {#if error||session.error}<div class="message error" role="alert"><Icon name="alert"/><span>{error||session.error}</span>{#if error}<button class="icon-button" aria-label="Dismiss error" onclick={()=>error=''}><Icon name="close" size={17}/></button>{/if}</div>{/if}

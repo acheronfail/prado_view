@@ -21,7 +21,7 @@ func TestSignedAppBundle(t *testing.T) {
 	f := newFeed(t, read(t, archivePath))
 	r, err := check(t.Context(), f.base, f.key, "1.0.0", runtime.GOOS+"-"+runtime.GOARCH)
 	must(t, err)
-	s, err := r.prepare(t.Context(), filepath.Join(dir, l.executable), l)
+	s, err := r.prepare(t.Context(), filepath.Join(dir, l.executable), l, nil)
 	must(t, err)
 	write(t, filepath.Join(s.dir, "PradoView.app/Contents/Resources/tampered"), []byte("unsealed"))
 	if err = s.verifyMac(t.Context()); err == nil {

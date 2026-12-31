@@ -55,15 +55,15 @@ type Stage struct {
 // Discard removes a private stage before handing it to the installer.
 func (s *Stage) Discard() { os.RemoveAll(s.dir) }
 
-func (r Release) Prepare(ctx context.Context) (*Stage, error) {
+func (r Release) Prepare(ctx context.Context, report func(Progress)) (*Stage, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return nil, err
 	}
-	return r.prepare(ctx, exe, packageLayout(runtime.GOOS, runtime.GOARCH))
+	return r.prepare(ctx, exe, packageLayout(runtime.GOOS, runtime.GOARCH), report)
 }
 
-func (r Release) prepare(ctx context.Context, exe string, l layout) (*Stage, error) {
+func (r Release) prepare(ctx context.Context, exe string, l layout, report func(Progress)) (*Stage, error) {
 	dir, err := l.directory(exe)
 	if err != nil {
 		return nil, err
@@ -76,21 +76,26 @@ func (r Release) prepare(ctx context.Context, exe string, l layout) (*Stage, err
 	}
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
-	if err = s.download(ctx, r); err != nil {
+	if report == nil {
+		report = func(Progress) {}
+	}
+	if err = s.download(ctx, r, report); err != nil {
 		s.Discard()
 		return nil, err
 	}
 	return s, nil
 }
 
-func (s *Stage) download(ctx context.Context, r Release) error {
+func (s *Stage) download(ctx context.Context, r Release, report func(Progress)) error {
 	archive := filepath.Join(s.dir, "update.zip")
 	f, err := os.OpenFile(archive, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
 	if err != nil {
 		return err
 	}
 	h := sha256.New()
-	err = fetch(ctx, r.DownloadURL(), io.MultiWriter(f, h), r.asset.Size)
+	progress := &downloadProgress{total: r.asset.Size, report: report}
+	report(Progress{Phase: "download", Total: r.asset.Size})
+	err = fetch(ctx, r.DownloadURL(), io.MultiWriter(f, h, progress), r.asset.Size)
 	closeErr := f.Close()
 	if err != nil {
 		return err
@@ -98,6 +103,7 @@ func (s *Stage) download(ctx context.Context, r Release) error {
 	if closeErr != nil {
 		return closeErr
 	}
+	report(Progress{Phase: "verify"})
 	info, err := os.Stat(archive)
 	if err != nil {
 		return err
@@ -105,6 +111,7 @@ func (s *Stage) download(ctx context.Context, r Release) error {
 	if info.Size() != r.asset.Size || hex.EncodeToString(h.Sum(nil)) != r.asset.SHA256 {
 		return errors.New("PradoView download failed integrity verification")
 	}
+	report(Progress{Phase: "unpack"})
 	if err = s.unpack(ctx, archive); err != nil {
 		return err
 	}

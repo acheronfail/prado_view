@@ -110,7 +110,7 @@ func TestMain(m *testing.M) {
 				if err != nil {
 					panic(err)
 				}
-				stage, err = r.Prepare(context.Background())
+				stage, err = r.Prepare(context.Background(), nil)
 				if err != nil {
 					panic(err)
 				}

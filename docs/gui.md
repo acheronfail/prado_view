@@ -406,6 +406,8 @@ Open **Settings** in the header to see the installed version or choose
 startup. Choose **Check for updates** in Settings to check again.
 Save your work,
 disconnect the LPG and OBD adapters and choose **Install and restart**.
+The bar tracks the download and estimates the remaining transfer time.
+Verification, unpacking and restart are shown separately.
 The app verifies the Ed25519 signature and the archive size and SHA-256
 before extracting it. It checks both connections again before shutdown.
 The helper restores the old files if the replacement UI fails to start.

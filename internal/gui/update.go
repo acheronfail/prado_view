@@ -67,11 +67,17 @@ func updateRoutes(mux *http.ServeMux, c *Controller) {
 			fail(w, 409, busy)
 			return
 		}
-		stage, err := pending.Prepare(r.Context())
+		report := func(progress updater.Progress) {
+			c.mu.Lock()
+			c.sendLocked("update-progress", progress)
+			c.mu.Unlock()
+		}
+		stage, err := pending.Prepare(r.Context(), report)
 		if err != nil {
 			fail(w, 502, err)
 			return
 		}
+		report(updater.Progress{Phase: "restart"})
 		finish, err := stage.Start()
 		if err != nil {
 			stage.Discard()
