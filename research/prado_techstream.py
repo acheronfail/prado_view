@@ -25,7 +25,7 @@ SYSTEMS = {
     21: ("D_Door_P3", 0xA1),
 }
 REFERENCE = "OCC_DETECT_P3"
-FILES = ["Toyota", "M_English", "A_B_P4", REFERENCE] + [k for k, addr in SYSTEMS.values()]
+FILES = ["Toyota", "M_English", "A_B_P4", "A_B_CAN_P4", REFERENCE] + [k for k, addr in SYSTEMS.values()]
 
 
 def check(valid, message):
@@ -150,11 +150,16 @@ def commands(master, modern):
     result = {k: set() for k in (*SYSTEMS, 59)}
     for r in master.rows(18):
         category, slot = u16(r), u16(r, 2)
-        if category not in result or slot not in (7, 8, 10, 11, 15, 16, 21) or u16(r, 8):
+        startup = category in (21, 47) and slot in (104, 105, 107)
+        if category not in result or u16(r, 8) or (not startup and slot not in (7, 8, 10, 11, 15, 16, 21)):
             continue
         tpl = templates[u16(r, 6)]
         parts = [part(tpl, offset).hex().upper() for offset in (2, 4, 6)]
         result[category].add((slot, *parts))
+    # Templates do not specify the adapter's physical wake-up sequence.
+    for key in (21, 47):
+        check({(104, "81", "", ""), (105, "2100", "", "61"), (107, "2100", "", "61")}
+              <= result[key], "body and door startup")
     for key in (15, 59):
         for slot, ident in ((7, "E1"), (8, "E2")):
             check((slot, "21"+ident, "0000FF", "61"+ident) in result[key], "DTC layout")
@@ -208,7 +213,17 @@ def inspect(root, modern):
             check(choices(db, message, 0xb1, 0) == {0: "OK", 1: "NG"}, "judder")
             # Reviewed direct reads for this vehicle's short A0 response.
             shape = {(pid, a, b): scale for pid, a, b, _, scale in fields[key]}
-            for pid, size in ((0xa9, 2), (0xb1, 1), (0xb2, 6), (0xb3, 6),
+            for pid, scale in {
+                0x81: (25, 32, 0, 0, 1, "V"), 0x82: (64, 25, 0, 0, 1, "ms"),
+                0x83: (25, 8, 0, 0, 2, ""), 0x84: (125, 16, 0, 0, 3, ""),
+                0x85: (25, 32, -100, 0, 0, "%"), 0x86: (25, 32, -100, 0, 0, "%"),
+                0x87: (5, 1, -640, 0, 1, "°"), 0x88: (5, 1, 0, 0, 1, "KW"),
+                0x94: (2000, 51, 0, 0, 2, "%"), 0x95: (1, 1, 0, 0, 0, "step"),
+                0x9b: (1, 1, -40, 0, 0, "℃"),
+            }.items():
+                check(shape[pid, 0, 7] == scale, f"unexpected scale for {pid:02X}")
+            check(shape[0xa9, 0, 15] == (625, 2, 0, 0, 7, "ml"), "injection volume")
+            for pid, size in ((0x89, 3), (0xa9, 2), (0xb1, 1), (0xb2, 6), (0xb3, 6),
                               (0xb7, 3), (0xb8, 3), (0xbc, 1), (0xbd, 1), (0xbe, 1)):
                 check(max(b for q, a, b in shape if q == pid) == size * 8 - 1,
                       f"unexpected width for {pid:02X}")
@@ -229,9 +244,15 @@ def inspect(root, modern):
             expected = {8: {0x5223: "C1223", 0x5241: "C1241"},
                         12: {0x5735: "C1735"}, 15: {0x9153: "B1153"}}
             check(expected[key].items() <= dtcs.items(), "unrecognised code in " + name)
+        if key == 12:
+            check((7, 0, 7, "Engine Speed", (100, 1, 0, 0, 0, "rpm")) in fields[key], "TEMS RPM")
+        if key == 21:
+            check(any(f[:4] == (4, 0, 0, "Courtesy Switch") for f in fields[key]), "door switch")
         if key == 15:
             check(not fields[key], "unexpected SRS data list")
         if key == 47:
+            check({(0xe2, 24, 24, "D Door Curtsey SW"), (0xe2, 31, 31, "D-Door Lock Pos SW")}
+                  <= {f[:4] for f in fields[key]}, "driver door switches")
             for start, switch in ((8, "D"), (9, "P")):
                 check(any(f[:4] == (0xE2, start, start, switch+" Seat Buckle SW")
                           for f in fields[key]), "body switch layout")
@@ -244,6 +265,11 @@ def inspect(root, modern):
         check(seats == {(0, 7): "Driver Seat Position", (8, 15): "Passenger Classification",
                         (16, 23): "Passenger Detection", (24, 31): "Left side Buckle SW",
                         (32, 39): "Right side Buckle SW"}, "P4 seat data layout")
+    if (root / "A_B_CAN_P4.ddb").exists():
+        can = {(a, b): name for pid, a, b, name, _ in signals(Database(root, "A_B_CAN_P4"), message)
+               if pid == 4}
+        check(can[24, 31] == "Right side Buckle SW" and can[32, 39] == "Left side Buckle SW",
+              "CAN P4 front buckle order")
     reference = set(signals(Database(root, REFERENCE), message))
     for pid, period in ((0xE1, "Present"), (0xE2, "Past")):
         check(any(f[:4] == (pid, 0, 7, "Number of "+period+" DTC") for f in reference),
@@ -311,6 +337,8 @@ def main():
     print("T15 timing fields · Body and door 250, engine 100, ABS, suspension and SRS 55.")
     if have_p4:
         print("58 P3 has no signal list. P4 seat group 04 spans five bytes, GRJ returned four.")
+    print("40 / A1 startup templates · 81 and 2100. 40 21E2 D.7 courtesy, D.0 lock.")
+    print("13 direct 81–89, 94, 95, 9B reviewed. A9 AB / 32000 mL. 38 2107 A × 100 rpm.")
     print("13 short A0 check · A9 B1 B2 B3 B7 B8 BC BD BE layouts verified.")
     print("13 0101 byte A contains MIL and emission count. 01D1 01 means no EGR.")
     print("13 01D8 has eight individual masks. Flag names remain unverified.")
