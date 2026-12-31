@@ -97,12 +97,12 @@ func Apply() error {
 		return errors.New("update was not confirmed")
 	}
 	target := filepath.Join(filepath.Dir(dir), l.executable)
-	err = s.install(func() error { return startAndWait(launchCommand(target, RestartFlag), 60*time.Second) })
+	err = s.install(func() error { return restartInstalled(target, RestartFlag) })
 	if err != nil {
 		// The previous installation has been restored unless rollback itself
 		// failed. Leave any unrestored backups in place for manual recovery.
 		if _, backupErr := os.Stat(filepath.Join(dir, "old")); os.IsNotExist(backupErr) {
-			if launchErr := launchCommand(target, FailedFlag).Start(); launchErr != nil {
+			if launchErr := restartInstalled(target, FailedFlag); launchErr != nil {
 				return errors.Join(err, launchErr)
 			}
 		}
@@ -113,7 +113,7 @@ func Apply() error {
 // Started acknowledges startup from the new application's GUI event loop.
 func Started(updated bool) {
 	if updated {
-		os.Stdout.Write([]byte{1})
+		confirmRestart()
 	}
 	// Windows locks the helper EXE and files until it exits. Remove only
 	// those known files, and only after the helper has removed the backup.

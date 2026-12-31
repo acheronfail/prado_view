@@ -97,7 +97,13 @@ func TestPartialInstallFailure(t *testing.T) {
 // Re-execute the test binary under the packaged name so the real helper,
 // pipes, file locks, shutdown order and relaunch run on the host OS.
 func TestMain(m *testing.M) {
-	if dir := os.Getenv("PRADOVIEW_TEST_INSTALL"); dir != "" && len(os.Args) == 2 {
+	dir := os.Getenv("PRADOVIEW_TEST_INSTALL")
+	// Launch Services starts a fresh process without the parent's test environment.
+	if runtime.GOOS == "darwin" && len(os.Args) == 2 && (os.Args[1] == RestartFlag || os.Args[1] == FailedFlag) {
+		exe, _ := os.Executable()
+		dir, _ = packageLayout("darwin", runtime.GOARCH).directory(exe)
+	}
+	if dir != "" && len(os.Args) == 2 {
 		switch os.Args[1] {
 		case "--test-parent":
 			var stage *Stage
@@ -127,11 +133,11 @@ func TestMain(m *testing.M) {
 			}
 			os.Exit(0)
 		case RestartFlag, FailedFlag:
-			if os.Args[1] == RestartFlag && os.Getenv("PRADOVIEW_TEST_CRASH") == "yes" {
+			if _, err := os.Stat(filepath.Join(dir, "crash")); os.Args[1] == RestartFlag && err == nil {
 				os.Exit(3)
 			}
 			Started(os.Args[1] == RestartFlag)
-			if runtime.GOOS == "windows" {
+			if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
 				waitForCleanup(dir)
 			}
 			if err := os.WriteFile(filepath.Join(dir, "result"), []byte(os.Args[1]), 0600); err != nil {
@@ -176,12 +182,20 @@ func TestNativeRestart(t *testing.T) {
 			if runtime.GOOS == "darwin" {
 				write(t, filepath.Join(dir, stageName, l.executable), original)
 				write(t, filepath.Join(dir, stageName, "PradoView.app/Contents/Resources/new"), []byte("new"))
+				for _, root := range []string{dir, filepath.Join(dir, stageName)} {
+					write(t, filepath.Join(root, "PradoView.app/Contents/Info.plist"), []byte(`<plist version="1.0"><dict>
+						<key>CFBundleIdentifier</key><string>fail.acheron.pradoview.restart-test</string>
+						<key>CFBundleExecutable</key><string>PradoView</string>
+						<key>CFBundlePackageType</key><string>APPL</string>
+						<key>LSBackgroundOnly</key><true/>
+					</dict></plist>`))
+				}
 			}
 			cmd := exec.Command(target, "--test-parent")
 			cmd.Env = append(os.Environ(), "PRADOVIEW_TEST_INSTALL="+dir, "PRADOVIEW_TEST_FEED="+f.base, "PRADOVIEW_TEST_PUB="+f.key)
 			want := RestartFlag
 			if crash {
-				cmd.Env = append(cmd.Env, "PRADOVIEW_TEST_CRASH=yes")
+				write(t, filepath.Join(dir, "crash"), nil)
 				want = FailedFlag
 			}
 			if out, err := cmd.CombinedOutput(); err != nil {

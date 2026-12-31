@@ -410,7 +410,9 @@ The bar tracks the download and estimates the remaining transfer time.
 Verification, unpacking and restart are shown separately.
 The app verifies the Ed25519 signature and the archive size and SHA-256
 before extracting it. It checks both connections again before shutdown.
-The helper restores the old files if the replacement UI fails to start.
+On macOS the helper reopens the installed app through Launch Services so
+Bluetooth permission follows the new bundle. The helper restores the old
+files if the replacement UI fails to start.
 If an interrupted install leaves a `.pradoview-update/old` folder, preserve
 it for recovery. Local development builds and browser mode show `dev` and disable
 **Check for updates**.

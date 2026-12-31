@@ -79,7 +79,7 @@ func main() {
 			}
 			return
 		case updater.RestartFlag, updater.FailedFlag:
-			// stdout is reserved for the helper's single-byte acknowledgement.
+			// Keep stdout available for platforms that acknowledge startup by pipe.
 			if err := runGUI(ctx, nil, io.Discard, os.Stderr); err != nil {
 				fmt.Fprintln(os.Stderr, err)
 				os.Exit(1)

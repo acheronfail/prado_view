@@ -41,6 +41,10 @@
     if (manager.state == CBManagerStatePoweredOn) {
         if (!name) { [condition lock]; ready=YES; [condition unlock]; }
         [manager scanForPeripheralsWithServices:@[[CBUUID UUIDWithString:@"FFF0"]] options:nil];
+    } else if (manager.state == CBManagerStateUnauthorized) {
+        [self fail:@"Allow Prado View in System Settings → Privacy & Security → Bluetooth."];
+    } else if (manager.state == CBManagerStatePoweredOff) {
+        [self fail:@"Turn on Bluetooth to scan for adapters."];
     } else if (manager.state != CBManagerStateUnknown && manager.state != CBManagerStateResetting) {
         [self fail:[NSString stringWithFormat:@"Bluetooth unavailable (state %ld); check Bluetooth power and permission", (long)manager.state]];
     }
