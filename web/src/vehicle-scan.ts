@@ -37,7 +37,9 @@ export function defaultCapture(history:DiagnosticReport[],scan?:VehicleScan){
  if(!scan||!latest||!['atf-cruise','body-switches'].includes(latest.scope))return latest;
  const steps=scan.steps.filter(step=>step.target===latest.target);
  if(!steps.some(step=>step.report?.operation_id===latest.operation_id))return latest;
- return history.find(r=>r.operation_id===steps[0].report?.operation_id)??latest;
+ const primary=history.find(r=>r.operation_id===steps[0].report?.operation_id);
+ if(!primary?.reads.some(received)&&latest.reads.some(received))return latest;
+ return primary??latest;
 }
 
 export function scanStats(report?:DiagnosticReport|SRSReport){
@@ -82,7 +84,7 @@ export function groupControllers(rows:ScanRow[]){
   const matches=rows.filter(r=>r.step.target===target);
   if(!matches.length)return [];
   const available=matches.filter(r=>r.step.report?.operation_id);
-  const capture=available.find(r=>r.codes.length)??available[0];
+  const capture=available.find(r=>r.codes.length)??available.find(r=>r.replies)??available[0];
   return [{
    name,target,step:capture?.step,failed:matches.some(r=>r.step.state==='failed'),
    codes:[...new Set(matches.flatMap(r=>r.codes))],

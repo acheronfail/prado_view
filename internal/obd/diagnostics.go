@@ -71,6 +71,8 @@ type DiagnosticRead struct {
 	Note            string            `json:"note,omitempty"`
 	Lines           []string          `json:"lines"`
 	InitialLines    []string          `json:"initial_lines,omitempty"`
+	SlowInitLines   []string          `json:"slow_init_lines,omitempty"`
+	FastInitLines   []string          `json:"fast_init_lines,omitempty"`
 	SelectorOmitted bool              `json:"selector_omitted,omitempty"`
 	Data            []string          `json:"data,omitempty"`
 	Page            bool              `json:"page,omitempty"`
@@ -181,7 +183,7 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 	if err == nil && len(s.report.Reads) == 0 && (s.source == 0x40 || s.source == 0xa1) &&
 		len(lines) == 1 && strings.Join(strings.Fields(lines[0]), "") == "BUSINIT:...ERROR" && s.ctx.Err() == nil {
 		r.InitialLines = lines
-		lines, err = s.retryBodyInit(command)
+		lines, err = s.retryBodyInit(&r)
 	}
 	r.Lines = lines
 	r.DurationMS = time.Since(r.Time).Milliseconds()
@@ -226,7 +228,7 @@ func (s *diagnosticScan) ask(group, name, command string, decode decoder) Diagno
 		// A legacy handshake on its own isn't proof of a connection.
 		// Only continue with other body requests after a valid KWP frame.
 		if len(r.InitialLines) != 0 && s.err == nil && (r.Status == "no_data" || r.Status == "adapter_error" || r.Status == "invalid") {
-			s.err = fmt.Errorf("%w: no verified reply from 0x%02X after the second handshake", errTarget, s.source)
+			s.err = fmt.Errorf("%w: no verified reply from 0x%02X after initialization retries", errTarget, s.source)
 		}
 		if len(command) == 4 && command[:2] == "01" && !r.Page && (r.Status == "ok" || r.Status == "raw") {
 			id, _ := strconv.ParseUint(command[2:], 16, 8)

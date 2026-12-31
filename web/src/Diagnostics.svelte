@@ -185,6 +185,8 @@
        <Icon name="play" size={14}/>Start watch · {watched.length}/8
       </button>
      </div>
+    {:else if !engine&&module.scope==='door'}
+     <button class="button secondary" onclick={()=>{changeTab('Body');void capture('body-switches');}} disabled={!ready||busy}>Read via Body · 21E2</button>
     {:else if !engine&&module.scope==='body'}
      <button class="button secondary" onclick={()=>capture('body-switches')} disabled={!ready}>Read switches · 21E2</button>
     {/if}

@@ -172,3 +172,12 @@ test('engine speed comparison uses live readings with their own times',()=>{
  assert.deepEqual(result.map(s=>s.split(' at ')[0]),['Engine 1431 rpm','ABS 1434 rpm','TEMS 2100 rpm']);
  assert.deepEqual(rpmComparison([step('abs','2143','123'),step('all','010C','0','invalid'),{scope:'suspension'}]),[]);
 });
+
+test('Body opens a successful switch capture when the main handshake failed',()=>{
+ const main=result({scope:'body'},[reply('2100','init_failed')],'40');
+ const switches=result({scope:'body-switches'},[reply('21E2')],'40');
+ const steps=[main,switches].map(report=>({target:'40',report}));
+ assert.equal(defaultCapture([switches,main],{steps}),switches);
+ const [body]=groupControllers(steps.map(step=>({step,...scanStats(step.report)})));
+ assert.equal(body.step.report,switches);
+});

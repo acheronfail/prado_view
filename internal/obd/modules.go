@@ -86,6 +86,15 @@ func (s *diagnosticScan) module(scope string) {
 		}
 		return nil
 	})
+	// A silent mask need not cost another handshake. Check only the
+	// reviewed switch request, and only with independent evidence of
+	// the target. Never extend a valid bitmap or a rejected request.
+	if scope == "body" && s.previousRead("2100").Status == "ok" && s.previousRead("21E0").Status == "no_data" {
+		s.local(scope, 0xe2)
+	}
+	if scope == "door" && s.previousRead("2100").Status == "no_data" && count != nil {
+		s.local(scope, 4)
+	}
 	for id, enabled := range ids {
 		if enabled && id%32 != 0 && id != 0xe1 && moduleSignals[scope][byte(id)] != "" {
 			s.local(scope, byte(id))

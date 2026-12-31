@@ -295,6 +295,8 @@ func TestGRJSeparatedInit(t *testing.T) {
 			c, e := moduleFixture(0x40)
 			e.replies["21E2"] = "BUS INIT: ...ERROR"
 			e.replies["ATSI"] = si
+			e.replies["ATTP5"] = "OK"
+			e.replies["ATFI"] = "BUS INIT: ...ERROR"
 			e.hook = func() {
 				if e.commands[len(e.commands)-1] == "ATSI" {
 					e.replies["21E2"] = moduleFrame(0x40, "61E20080")
@@ -402,6 +404,78 @@ func TestGRJTextAndLimits(t *testing.T) {
 	}
 }
 
+func TestGRJFastBodyInit(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		for _, tc := range []struct {
+			scope, q, payload string
+			addr              byte
+		}{
+			{"body", "2100", "610000000000", 0x40}, {"body-switches", "21E2", "61E210800081", 0x40}, {"door", "2100", "610010000000", 0xa1},
+		} {
+			for _, fi := range []string{"OK", "BUS INIT: ...OK", "?", "BUS INIT: ...ERROR", "OK\rNO DATA", "wrong source", "rejected protocol", "cancel"} {
+				c, e := moduleFixture(tc.addr)
+				ctx, cancel := context.WithCancel(t.Context())
+				e.replies[tc.q] = "BUS INIT: ...ERROR"
+				e.replies["ATSI"] = "BUS INIT: ...ERROR"
+				e.replies["ATTP5"] = "OK"
+				e.replies["ATFI"] = fi
+				e.replies["2104"] = moduleFrame(tc.addr, "610480")
+				e.replies["13"] = moduleFrame(tc.addr, "539211")
+				if fi == "rejected protocol" {
+					e.replies["ATTP5"] = "?"
+				}
+				e.hook = func() {
+					if e.commands[len(e.commands)-1] == "ATFI" {
+						e.replies[tc.q] = moduleFrame(tc.addr, tc.payload)
+						if fi == "wrong source" {
+							e.replies["ATFI"] = "OK"
+							e.replies[tc.q] = moduleFrame(0x58, tc.payload)
+						}
+						if fi == "cancel" {
+							e.replies["ATFI"] = "OK"
+							cancel()
+						}
+					}
+				}
+				r, err := c.ReadDiagnostics(ctx, DiagnosticPlan{Scope: tc.scope}, nil)
+				cancel()
+				row := lookupRead(t, r, tc.q)
+				wire := strings.Join(e.commands, " ")
+				if !strings.HasSuffix(wire, "ATKW1 ATPC") || len(row.SlowInitLines) != 1 || len(row.InitialLines) != 1 || strings.Count(wire, "ATFI") > 1 {
+					t.Fatal(wire, row)
+				}
+				if fi != "rejected protocol" && (!strings.Contains(wire, fmt.Sprintf("ATSI ATPC ATKW1 ATTP5 ATIB96 ATSH81%02XF0 ATAT0 ATST50 ATFI", tc.addr)) || len(row.FastInitLines) == 0) {
+					t.Fatal(wire, row)
+				}
+				switch fi {
+				case "OK", "BUS INIT: ...OK":
+					if err != nil || row.Status != "ok" || strings.Count(wire, tc.q) != 2 {
+						t.Fatal(wire, err, row)
+					}
+					if tc.scope == "door" && lookupRead(t, r, "2104").Fields[7].Value != "On" {
+						t.Fatal(r)
+					}
+					if tc.scope == "body" && lookupRead(t, r, "13").Codes[0].Meaning != "Driver door ECU communication stopped" {
+						t.Fatal(r)
+					}
+				case "wrong source":
+					if !errors.Is(err, errTarget) || row.Status != "invalid" || len(r.Reads) != 1 {
+						t.Fatal(wire, err, row)
+					}
+				case "cancel":
+					if !errors.Is(err, context.Canceled) || strings.Count(wire, tc.q) != 1 {
+						t.Fatal(wire, err)
+					}
+				default:
+					if !errors.Is(err, errTarget) || row.Status != "init_failed" || strings.Count(wire, tc.q) != 1 || len(r.Reads) != 1 {
+						t.Fatal(wire, err, row)
+					}
+				}
+			}
+		}
+	})
+}
+
 func TestGRJSilent80(t *testing.T) {
 	for _, tc := range []struct {
 		mask, high, short string
@@ -444,6 +518,33 @@ func TestGRJSilent80(t *testing.T) {
 			}
 			if lookupRead(t, r, "0182").Watchable || len(lookupRead(t, r, "0180").Supported) > 0 {
 				t.Fatal("invented support")
+			}
+		}
+	}
+}
+
+func TestGRJSwitchesWithSilentPage(t *testing.T) {
+	for _, tc := range []struct {
+		scope, page, request, proof, payload string
+		addr                                 byte
+	}{
+		{"body", "21E0", "21E2", "2100", "610000000000", 0x40},
+		{"door", "2100", "2104", "21E1", "61E100", 0xa1},
+	} {
+		for _, test := range []struct {
+			page        string
+			proof, want bool
+		}{
+			{"NO DATA", true, true}, {"NO DATA", false, false}, {moduleFrame(tc.addr, "7F2112"), true, false}, {moduleFrame(tc.addr, "61"+tc.page[2:]+"00000000"), true, false},
+		} {
+			c, e := moduleFixture(tc.addr)
+			e.replies[tc.page] = test.page
+			if test.proof {
+				e.replies[tc.proof] = moduleFrame(tc.addr, tc.payload)
+			}
+			_, err := c.ReadDiagnostics(t.Context(), DiagnosticPlan{Scope: tc.scope}, nil)
+			if err != nil || slices.Contains(e.commands, tc.request) != test.want {
+				t.Fatal(tc, test, err, e.commands)
 			}
 		}
 	}

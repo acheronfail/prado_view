@@ -2,7 +2,7 @@ export type DiagnosticField = {label:string;value:string;unit?:string;source?:st
 export type DiagnosticRead = {
  request:string;name:string;group:string;time:string;duration_ms:number;
  status:'ok'|'raw'|'negative'|'pending'|'no_data'|'invalid'|'adapter_error'|'incomplete'|'interrupted'|'init_failed';
- availability?:'profile_silence'|'unsupported';note?:string;lines:string[]|null;initial_lines?:string[];selector_omitted?:boolean;data?:string[];page?:boolean;supported?:string[];
+ availability?:'profile_silence'|'unsupported';note?:string;lines:string[]|null;initial_lines?:string[];slow_init_lines?:string[];fast_init_lines?:string[];selector_omitted?:boolean;data?:string[];page?:boolean;supported?:string[];
  fields?:DiagnosticField[];codes?:{code:string;meaning?:string;flash?:number;candidate?:boolean}[];
  dtc_count?:number;mil?:boolean;watchable?:boolean;
 };
@@ -25,7 +25,7 @@ export const modules = [
  {scope:'body',target:'40',name:'Body',info:'Belt buckle inputs, brake light, doors, lighting, mirrors and wipers. Read switches directly with 21E2.'},
  {scope:'abs',target:'29',name:'ABS / VSC',info:'Wheel speeds, brake switches, stability control, pressure and motion sensors.'},
  {scope:'suspension',target:'38',name:'Suspension',info:'Rear height, damper steps, suspension switches and compressor state.'},
- {scope:'door',target:'A1',name:'Driver door',info:'Window controls, anti-pinch inputs, mirror sensors and door switches.'},
+ {scope:'door',target:'A1',name:'Driver door',info:'Window controls, anti-pinch inputs, mirror sensors and door switches. Body 21E2 can also report the driver lock and courtesy inputs.'},
 ];
 const other=[
  {scope:'watch',name:'Watch'}, {scope:'body-switches',name:'Body switches'}, {scope:'srs-lists',name:'SRS lists'}, {scope:'srs-data',name:'SRS data'},
@@ -84,7 +84,7 @@ export function searchRead(r:DiagnosticRead,query:string){
  const words=query.trim().toLowerCase().split(/\s+/);
  if(!words[0])return true;
  const text=[
-  r.request,r.name,r.note,resultText(r),groupNames[r.group],statusNames[r.status],...(r.initial_lines??[]),...(r.lines??[]),...(r.data??[]),
+  r.request,r.name,r.note,resultText(r),groupNames[r.group],statusNames[r.status],...(r.initial_lines??[]),...(r.slow_init_lines??[]),...(r.fast_init_lines??[]),...(r.lines??[]),...(r.data??[]),
   ...(r.supported??[]),...(r.fields??[]).flatMap(f=>[f.label,f.value,f.source,f.unit,f.candidate?'candidate':'']),
   ...(r.codes??[]).flatMap(c=>[c.code,c.meaning]),
  ].join(' ').toLowerCase();
@@ -148,6 +148,7 @@ export function commandText(command?:string){
  if(!command)return 'Waiting for adapter…';
  if(command==='restoring')return 'Restoring engine polling';
  if(command==='sampling')return 'Sampling fuel trims';
+ if(command==='ATFI'||command==='ATTP5')return 'Trying fast initialization';
  if(command==='ATSI')return 'Checking slow initialization';
  if(command==='ATKW0')return 'Waiting for idle K-line';
  if(command==='ATPC')return 'Closing K-line session';

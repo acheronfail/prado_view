@@ -243,6 +243,12 @@ var pradoCodes = map[string]string{
 	"B2799": "Engine immobiliser system",
 
 	// J120 chassis and body fault charts, RM990E and RM1017E.
+	// RM990E, multiplex communication DTC chart.
+	"B1211": "Driver door ECU communication stopped",
+	"B1214": "Door bus short to battery",
+	"B1215": "Door bus short to ground",
+	"B1249": "Double locking ECU communication stopped",
+	"B1269": "Theft deterrent ECU communication stopped",
 	"B1221": "Driver window switch circuit",
 	"B1222": "Driver door lock switch circuit",
 	"B1231": "Driver window anti-pinch limit",

@@ -47,7 +47,7 @@ func (c *Client) adapterOK(ctx context.Context, cmd string) error {
 // service, and checksum validation unchanged. ELM327 ST 50 gives 320 ms
 // and KW0 permits older ISO protocol keyword variants during init.
 // ATZ in ResumePrado restores the engine's normal adapter settings.
-func (s *diagnosticScan) retryBodyInit(command string) ([]string, error) {
+func (s *diagnosticScan) retryBodyInit(r *DiagnosticRead) ([]string, error) {
 	// Close the adapter protocol and let the previous session expire on
 	// the wire. Both P3 T15 records have 5000 at offset 36. The quiet
 	// interval and post-init delay are experiments, not ELM register values.
@@ -70,6 +70,7 @@ func (s *diagnosticScan) retryBodyInit(command string) ([]string, error) {
 	// a failed handshake from a silent first request. Older adapters may
 	// reject SI itself. Only '?' permits falling back to implicit slow init.
 	lines, err := s.c.diagnosticCommand(s.ctx, "ATSI")
+	r.SlowInitLines = lines
 	if err != nil {
 		return nil, err
 	}
@@ -84,10 +85,46 @@ func (s *diagnosticScan) retryBodyInit(command string) ([]string, error) {
 		case <-time.After(250 * time.Millisecond):
 		}
 	case "?":
+	case "BUSINIT:...ERROR":
+		return s.fastBodyInit(r)
 	default:
-		return lines, fmt.Errorf("%w: separate slow initialization failed for 0x%02X before %s", errTarget, s.source, command)
+		return lines, fmt.Errorf("%w: separate slow initialization failed for 0x%02X before %s", errTarget, s.source, r.Request)
 	}
-	return s.c.diagnosticCommand(s.ctx, command)
+	return s.c.diagnosticCommand(s.ctx, r.Request)
+}
+
+// The recorded 40 and A1 sessions failed both slow starts before any
+// data request reached the controller. Try one temporary KWP fast start.
+// AT FI owns StartCommunication. Never send a second 81 or search addresses.
+func (s *diagnosticScan) fastBodyInit(r *DiagnosticRead) ([]string, error) {
+	for _, cmd := range []string{"ATPC", "ATKW1", "ATTP5", "ATIB96", fmt.Sprintf("ATSH81%02XF0", s.source), "ATAT0", "ATST50"} {
+		lines, err := s.c.diagnosticCommand(s.ctx, cmd)
+		if err != nil {
+			return lines, err
+		}
+		if len(lines) != 1 || lines[0] != "OK" {
+			return lines, fmt.Errorf("%w: slow initialization failed and the adapter rejected %s before fast initialization", errTarget, cmd)
+		}
+	}
+	lines, err := s.c.diagnosticCommand(s.ctx, "ATFI")
+	r.FastInitLines = lines
+	if err != nil {
+		return lines, err
+	}
+	if len(lines) == 1 {
+		switch strings.Join(strings.Fields(lines[0]), "") {
+		case "OK", "BUSINIT:...OK":
+			select {
+			case <-s.ctx.Done():
+				return nil, s.ctx.Err()
+			case <-time.After(250 * time.Millisecond):
+				return s.c.diagnosticCommand(s.ctx, r.Request)
+			}
+		case "?":
+			return lines, fmt.Errorf("%w: adapter rejected AT FI after both slow starts failed", errTarget)
+		}
+	}
+	return lines, fmt.Errorf("%w: slow and fast initialization failed for 0x%02X before %s", errTarget, s.source, r.Request)
 }
 
 // Decode the short, physically addressed KWP frames returned with ATH1.

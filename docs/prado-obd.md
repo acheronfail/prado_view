@@ -172,7 +172,7 @@ diagnostic line. The driver door is on the body network. See RM990E
 [multiplex pre-check](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1823.pdf).
 
 Only that standalone initialisation error on the first body or door request
-triggers one retry. Both catalogues have longer timing values for these
+starts the retry sequence. Both catalogues have longer timing values for these
 controllers. The retry uses `ATST50` and `ATAT0` for a fixed 320 ms response
 timeout and `ATKW0` for legacy keywords. These ELM settings are experimental.
 The 22:43 scan still failed with those settings. The updated retry
@@ -180,11 +180,29 @@ reapplies the physical target, leaves 5.1 seconds of quiet time and uses
 [`AT SI`](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf)
 to perform the five-baud initialisation separately. An OK permits the
 original request after 250 ms. A lone `?` falls back to implicit init.
-An explicit failure ends the attempt before sending the request again.
-These intervals need a live test. The database timing fields do not
-specify an ELM command or establish the cause of the previous failures.
-The journal includes both attempts. Each frame must still pass all address,
-service and checksum checks. Normal engine setup resets the adapter.
+
+On 31 December the separate start also returned `BUS INIT: ...ERROR`.
+Only this pair of errors triggers a final experimental fast start at the same
+address and 9600 baud. Both catalogues contain `81` and `2100` templates.
+They do not establish which wake-up sequence this car accepts.
+The app selects temporary protocol 5 with `AT TP 5` and requests
+[`AT FI`](https://www.elmelectronics.com/wp-content/uploads/2017/01/ELM327DS.pdf#page=18).
+A single OK or BUS INIT success permits the original request after 250 ms.
+The adapter may reject the command. The journal retains each attempt.
+Only a validated KWP response can establish communication. Engine setup
+resets the adapter afterwards.
+
+EWD527E shows DLC3 pin 7 connected to Body B9-17. The driver door uses the
+BEAN door bus. A failed `A1` connection alone says nothing about that bus.
+**Driver door → Read via Body · 21E2** opens the independent Body capture.
+Byte D carries candidate driver courtesy (bit 7) and lock (bit 0) inputs.
+The [RM990E multiplex chart](https://toyotamanuals.gitlab.io/PZ471-Z00W0-CA/htmlweb/rm/rm990e/m_05_1824.pdf)
+also identifies `B1211`, `B1214`, `B1215`, `B1249` and `B1269`.
+
+A valid Body `2100` and silent `21E0` allow a direct `21E2` on the same link.
+For Driver Door, a silent `2100` and a verified one-byte `21E1` count
+allow the switch request `2104`. Neither fallback extends a valid mask.
+The all-systems scan skips the extra Body step if it already tried `21E2`.
 
 The two databases agree on the driver switch at `B.7` (mask `80`) and
 passenger switch at `B.6` (mask `40`). A is the first data byte after
