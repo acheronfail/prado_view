@@ -41,6 +41,12 @@ func Open(ctx context.Context, url string, openRecording func(context.Context, s
 		}
 	}()
 	w.Navigate(url)
+	// Ask for focus once on the UI thread after the window is ready.
+	w.Dispatch(func() {
+		if window := w.Window(); window != nil && ctx.Err() == nil {
+			activateWindow(window)
+		}
+	})
 	w.Run()
 	return nil
 }

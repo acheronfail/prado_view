@@ -5,3 +5,5 @@ package desktop
 import "unsafe"
 
 func installIcon(unsafe.Pointer) func() { return func() {} }
+
+func activateWindow(unsafe.Pointer) {}
